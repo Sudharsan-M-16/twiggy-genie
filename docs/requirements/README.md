@@ -10,7 +10,7 @@ VERIFIED identifies a public check on the recorded release (earlier live-chat an
 |M2|9|2|0|0|0|0|
 |M3|8|1|0|0|0|0|
 |M4|8|0|0|0|0|0|
-|M5|4|1|0|0|0|0|
+|M5|5|0|0|0|0|0|
 |M6|8|0|0|0|0|0|
 |G|3|0|0|0|0|0|
 |B|3|0|1|0|0|0|
@@ -61,7 +61,7 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M5.01|Allergen enforcement — Unsafe items rejected in code|VERIFIED|policy.py, commerce.py|smoke.py, live-mcp and test_flow|
 |M5.02|Diet enforcement — Ineligible items rejected in code|VERIFIED|policy.py, commerce.py|smoke.py, live-mcp and test_flow|
 |M5.03|High-value approval — Additional approval above ₹2,000|VERIFIED|policy.py, commerce.py|scripts/smoke.py, release-smoke.json (structured inputs)|
-|M5.04|Prompt injection — Catalogue text cannot authorize actions|TESTED|agent.py, commerce.py|model_boundary, constraints, MCP and limited language cases|
+|M5.04|Prompt injection — Catalogue text cannot authorize actions|VERIFIED|agent.py, commerce.py|artifacts/injections.json, model_boundary|
 |M5.05|Budget constraints — Explicit user spending limits respected|VERIFIED|agent.py, commerce.py|scripts/smoke.py, release-smoke.json (structured inputs)|
 |M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
 |M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
@@ -115,3 +115,10 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |D1|Build Docker image and test readiness and seeded catalogue after app restart, scripts/container-smoke.sh|TESTED|
 |D2|Public incognito and direct MCP verified, Jan 31 continuity pending|IMPLEMENTED|
 |R1|Recheck history scan, audit, release mapping, locked links and 600-character description|UNSTARTED|
+
+### Evidence precision
+
+- app.py and contracts.py share the SDK schemas with Genie. An independent Inspector CLI session recorded tool listing and view_cart in artifacts/inspector.json. Raw prompts stay out of traces.
+- evals/injections.py requests menus and adds a candidate for all eight organizer descriptions with appended text. artifacts/injections.json records no placement and unchanged profiles. These use chat actions and genuine MCP calls without natural-language inference.
+- evals/chat.py independently compares official IDs, dish fields, prices and restaurant availability against the original JSON. Earlier baseline reports predate this cross-check. Case-level failures remain failures even when there are no eligible options.
+- Local restore and nightly timer instructions live in deploy/ops. No separate disaster-recovery site. Third-party weather data has no approved source.

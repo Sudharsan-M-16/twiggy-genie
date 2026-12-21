@@ -101,3 +101,33 @@ def test_multilingual_limits():
     assert extract("veg up to ₹450.50, no tree nuts")["allergens_to_exclude"] == [
         "treenut"
     ]
+
+
+def test_provider_failure_bounds():
+    def down(request):
+        raise httpx.ConnectError("network unavailable")
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(down)) as http:
+            p = Planner(http, "http://localhost:8087/v1", "fixture")
+            with pytest.raises(ValueError, match="context limit"):
+                await p.propose("x" * 11000, {})
+            assert p.calls == 0
+            with pytest.raises(httpx.ConnectError):
+                await p.propose("show choices", {})
+            assert p.calls == 2
+            with pytest.raises(ValueError, match="call limit"):
+                await p.propose("try again", {})
+            assert p.calls == 3 and not p.usage
+
+    asyncio.run(run())
+
+
+def test_restrictive_language():
+    assert extract("eggetarian and mild") == dict(diet="eggetarian", max_spice=1)
+    assert extract("need Jain food under ₹120.50") == dict(
+        diet="jain", max_price=120.49
+    )
+    assert merge({"diet": "jain"}, {"diet": "veg", "max_price": None}) == {
+        "diet": "jain"
+    }

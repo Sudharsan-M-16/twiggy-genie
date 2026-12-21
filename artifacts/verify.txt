@@ -1,37 +1,37 @@
 uv sync --locked
-Resolved 61 packages in 0.78ms
+Resolved 61 packages in 0.70ms
 Checked 57 packages in 0.24ms
 uv pip check
-Checked 57 packages in 0.47ms
+Checked 57 packages in 0.48ms
 All installed packages are compatible
 uv run --locked ruff format --check .
-39 files already formatted
+43 files already formatted
 uv run --locked ruff check .
 All checks passed!
 uv run --locked pyright
 0 errors, 0 warnings, 0 informations
 uv run --locked pytest -q --cov --cov-report=term-missing --cov-report=json:.coverage.json
-................................................................         [100%]
+.......................................................................  [100%]
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.12.16-final-0 _______________
 
 Name                          Stmts   Miss Branch BrPart  Cover   Missing
 -------------------------------------------------------------------------
-backend/twiggy/agent.py         291     37    150     31    84%   123, 154->156, 216, 218, 248, 257, 259-260, 262-263, 296, 301, 306, 352, 373, 389, 391, 395, 400, 407, 418, 440, 456, 460, 467-473, 482, 485, 492, 499, 503, 509, 512-517, 523
+backend/twiggy/agent.py         314     37    170     34    85%   123, 154->156, 167, 201, 224, 226, 252, 272-273, 275-276, 365, 392, 408, 410, 414, 419, 426, 441, 444->453, 454, 484, 490, 494, 502, 511, 514, 521, 528, 532, 538, 541-546, 550, 552, 556, 558
 backend/twiggy/app.py           135     11     34      5    89%   45, 76, 116-125, 179, 214->exit
 backend/twiggy/auth.py           84      4      8      2    93%   69-70, 94, 136
 backend/twiggy/chat.py          110     10     16      5    88%   70, 122-126, 186->exit, 188, 193, 195, 197
-backend/twiggy/commerce.py      213      2    122      3    99%   224, 252->257, 287
+backend/twiggy/commerce.py      213      1    122      2    99%   224, 252->257
 backend/twiggy/contracts.py      76      0      0      0   100%
 backend/twiggy/db.py             34      0      0      0   100%
-backend/twiggy/group.py          95     13     38      9    83%   62, 65-67, 69, 72, 80, 87, 91, 102, 126, 142-143
+backend/twiggy/group.py          95      4     38      2    95%   69, 87, 142-143
 backend/twiggy/official.py       82     17     24      1    72%   157-168, 181-190
-backend/twiggy/planner.py       125     10     56      8    89%   52, 58, 85, 97->91, 140, 153, 156, 162-164, 179
+backend/twiggy/planner.py       130      2     60      2    98%   155, 181
 backend/twiggy/policy.py         71      0     24      0   100%
 backend/twiggy/seed.py           83      1     26      1    98%   128
 -------------------------------------------------------------------------
-TOTAL                          1399    105    498     65    90%
+TOTAL                          1427     87    522     54    92%
 Coverage JSON written to file .coverage.json
-64 passed in 12.32s
+71 passed in 13.80s
 python3 -c "import json; print('Branch coverage', json.load(open('.coverage.json'))['totals']['percent_branches_covered'])"
-Branch coverage 82.93172690763052
+Branch coverage 86.59003831417624

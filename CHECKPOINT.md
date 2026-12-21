@@ -43,3 +43,5 @@ Next verify public injection and expiry, improve multilingual inference and no-r
 08:39 UTC · Flows in evals/mixed.json passed 3/3 locally on a working tree based on 615acbc before commit. Added explicit quantity and reference guards after a failing mocked model test, mixed-language edits and responses, 65 tests. All eight appended descriptions passed live UI-action API checks via evals/injections.py. Real 15-minute scripts/lifecycle.py check running. Do not restart the live service during that check.
 
 08:44 UTC · Nightly backup timer installed, same-host restore verified. AWS Free Plan active, balance about US$160 before billing lag. scripts/lifecycle.py still observing live order, expiry rejected. Official raw field check locally 35/40 with no detected discrepancies. Mixed language mobile regression reproduced after haan when panel was closed.
+
+08:47 UTC · 71 backend tests passed (86.59% branches). Eight local browser checks passed including typed Hinglish placement on mobile after a failing regression. New UI illustrations, session-switch controls and independent eval cross-check at 013a68a. Pending live promotion after SSE lifecycle run.

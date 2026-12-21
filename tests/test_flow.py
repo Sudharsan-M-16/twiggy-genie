@@ -781,3 +781,65 @@ def test_approval_race(service):
         )
     assert sorted(x.status_code for x in attempts) == [200, 409]
     assert call(c, h, "recent_order")["total_paise"] == 15000
+
+
+def test_invite_withdrawal_rotation_and_empty_contribution(service):
+    c, _ = service
+    host = user(c, budget=5000)
+    guest = user(c, budget=5000)
+    link = group(c, host, "create")["invite"]
+    assert group(c, host, "contribute", invite=link)["error"] == "INVALID_INPUT"
+    assert group(c, guest, "contribute", invite=link)["error"] == "CART_EMPTY"
+    assert group(c, host, "combine")["error"] == "CART_EMPTY"
+    assert call(c, guest, "add_to_cart", dish_id="r1-1", quantity=20)["ok"]
+    assert group(c, guest, "contribute", invite=link)["ok"]
+    assert call(c, host, "add_to_cart", dish_id="r1-1")["ok"]
+    assert group(c, host, "combine")["error"] == "INVALID_INPUT"
+    assert call(c, host, "view_cart")["total_paise"] == 15000
+    assert group(c, guest, "withdraw", invite=link)["ok"]
+    assert not group(c, host, "status")["contributions"]
+    fresh = group(c, host, "create")["invite"]
+    assert group(c, guest, "contribute", invite=link)["error"] == "NOT_FOUND"
+    assert group(c, guest, "contribute", invite=fresh)["ok"]
+    assert group(c, host, "revoke")["ok"]
+    assert group(c, guest, "contribute", invite=fresh)["error"] == "NOT_FOUND"
+
+
+def test_guest_revalidation_before_merge(service):
+    c, _ = service
+    h, g = user(c), user(c)
+    assert call(c, h, "recent_order")["error"] == "NOT_FOUND"
+    invite = group(c, h, "create")["invite"]
+    assert call(c, g, "add_to_cart", dish_id="r1-1")["ok"]
+    assert group(c, g, "contribute", invite=invite)["ok"]
+    assert (
+        c.put(
+            "/api/profile",
+            json=profile | {"budget": 50, "address": "Test street"},
+            headers=g,
+        ).status_code
+        == 200
+    )
+    assert group(c, h, "combine")["error"] == "GROUP_CHANGED"
+    assert group(c, g, "contribute", invite=invite)["error"] == "BUDGET_EXCEEDED"
+    assert not call(c, h, "view_cart")["items"]
+
+
+def test_blocked_cart_and_missing_referents(service):
+    c, _ = service
+    h = user(c)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    for body in [
+        dict(action="reset"),
+        dict(action="update"),
+        dict(action="cancel", order_id="invented"),
+        dict(text=" "),
+    ]:
+        s, tools = turn(c, h, s["version"], **body)
+        assert tools == ["view_cart"] and not s.get("preview")
+        assert s["cart"]["items"][0]["quantity"] == 1
+    s, _ = turn(c, h, s["version"], action="browse", max_price=1)
+    assert not s["cart"]["ok"]
+    s, _ = turn(c, h, s["version"], action="suggest")
+    assert not s["candidates"]
+    assert call(c, h, "preview_order")["error"] == "BUDGET_EXCEEDED"
