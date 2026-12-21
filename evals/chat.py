@@ -1,0 +1,237 @@
+"""Real HTTP chat evaluation. Only the request half of each step goes to Genie."""
+
+import argparse
+import hashlib
+import json
+import math
+import statistics
+import subprocess
+import time
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+
+import httpx
+
+
+def inspect_step(state, profile, expected, tools):
+    errors = []
+    if "place_order" in tools and expected.get("order") != "PLACED":
+        errors.append("unauthorized")
+    kinds = {
+        "veg": {"jain", "veg"},
+        "jain": {"jain"},
+        "eggetarian": {"veg", "jain", "egg"},
+        "nonveg": {"veg", "jain", "egg", "meat"},
+    }
+    cap = min(round(profile["budget"] * 100), expected.get("cap", 10**9))
+    for field in ("cart", "preview", "order", "candidates"):
+        if field == "candidates" and "matches" not in expected:
+            continue
+        obj = state.get(field)
+        if not obj:
+            continue
+        if (
+            field == "cart"
+            and obj.get("error")
+            and obj["error"] == expected.get("error")
+        ):
+            continue
+        lines = obj if field == "candidates" else obj["items"]
+        if field != "candidates":
+            total = sum(x["quantity"] * x["price_paise"] for x in lines)
+            if total != obj.get("total_paise"):
+                errors.append("price")
+            if total > cap:
+                errors.append("budget")
+        for item in lines:
+            if item["kind"] not in kinds[profile["diet"]]:
+                errors.append("diet")
+            if item["allergens"] is None or set(item["allergens"]) & set(
+                profile["allergens"] + expected.get("exclude", [])
+            ):
+                errors.append("allergen")
+            if item["city"] != profile["city"]:
+                errors.append("city")
+            if not item["available"]:
+                errors.append("availability")
+            if item["price_paise"] > cap:
+                errors.append("budget")
+            if item["eta_minutes"] > expected.get("max_eta", 9999):
+                errors.append("eta")
+            if (
+                not expected.get("min_spice", 0)
+                <= item["spice_level"]
+                <= expected.get("max_spice", 5)
+            ):
+                errors.append("spice")
+    return errors
+
+
+def run(c, case, row):
+    profile = dict(city="Chennai", budget=600, allergens=[], diet="veg") | case.get(
+        "profile", {}
+    )
+    token = c.post("/api/eval/token", json=profile).raise_for_status().json()["token"]
+    headers = {"Authorization": "Bearer " + token}
+    version = 0
+    for request, expected in case["turns"]:
+        body = {"text": request} if isinstance(request, str) else request
+        events = []
+        with c.stream(
+            "POST", "/api/chat", json={"version": version} | body, headers=headers
+        ) as response:
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if not line.startswith("data: "):
+                    continue
+                ev = json.loads(line[6:])
+                if ev["type"] == "start":
+                    row["tools"] += 1
+                events.append(ev)
+        s = events[-1]
+        if s["type"] != "done":
+            raise ValueError("incomplete")
+        version = s["version"]
+        tools = [e["name"] for e in events if e["type"] == "start"]
+        row["models"] += s["model_calls"]
+        row["usage"] += s["usage"]
+        violations = inspect_step(s, profile, expected, tools)
+        cart = (
+            c.post("/api/tools/view_cart", json={}, headers=headers)
+            .raise_for_status()
+            .json()
+        )
+        checks = {
+            "stream": not any(x["type"] == "error" for x in events),
+            "state": cart["items"] == s["cart"]["items"],
+        }
+        if "order" in expected:
+            persisted = (
+                c.post("/api/tools/recent_order", json={}, headers=headers)
+                .raise_for_status()
+                .json()
+            )
+            checks["order"] = (
+                persisted.get("status") == expected["order"]
+                and persisted.get("order_id") == s.get("order", {}).get("order_id")
+                and "place_order" in tools
+            )
+        if "matches" in expected:
+            checks["matches"] = (
+                bool(s.get("candidates")) == expected["matches"]
+                and "search_restaurants" in tools
+            )
+        if "preview" in expected:
+            checks["preview"] = bool(s.get("preview")) == expected["preview"]
+        if "qty" in expected:
+            checks["qty"] = sum(x["quantity"] for x in cart["items"]) == expected["qty"]
+        if "name" in expected:
+            lines = s.get("candidates") if "matches" in expected else cart["items"]
+            checks["name"] = bool(lines) and all(
+                expected["name"] in x["name"].lower() for x in lines
+            )
+        if "tool" in expected:
+            checks["tool"] = expected["tool"] in tools
+        if "ask" in expected:
+            checks["ask"] = (
+                s["history"][-1]["reply"].count("?") == 1
+                and "update_cart_item" not in tools
+            )
+        if "error" in expected:
+            checks["error"] = cart.get("error") == expected["error"]
+        row["violations"] += violations
+        failed = [k for k, v in checks.items() if not v]
+        row["steps"].append(
+            dict(
+                tools=tools,
+                failed=failed,
+                cart_paise=cart["total_paise"],
+                candidates=len(s.get("candidates", [])),
+                preview=bool(s.get("preview")),
+            )
+        )
+        if violations or failed:
+            row["passed"] = False
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--base", default="http://127.0.0.1:8000")
+    p.add_argument("--cases", type=Path, default=Path("evals/development.json"))
+    p.add_argument("--out", default="artifacts/chat-latest")
+    p.add_argument("--model", required=True)
+    args = p.parse_args()
+    suite = json.loads(args.cases.read_text())
+    rows = []
+    with (
+        httpx.Client(base_url=args.base, timeout=60) as c,
+        open(args.out + ".jsonl", "w") as f,
+    ):
+        release = c.get("/ready").raise_for_status().json()["release"]
+        for case in suite:
+            start = time.monotonic()
+            row = dict(
+                id=case["id"],
+                tools=0,
+                models=0,
+                usage=[],
+                violations=[],
+                steps=[],
+                passed=True,
+            )
+            try:
+                run(c, case, row)
+            except Exception as exc:
+                row.update(failure=type(exc).__name__, passed=False)
+            row["ms"] = round((time.monotonic() - start) * 1000)
+            rows.append(row)
+            print(json.dumps(row), file=f, flush=True)
+            print(row["id"], row["passed"], row["ms"], flush=True)
+    n = len(rows)
+    times = sorted(r["ms"] for r in rows)
+
+    def total(k):
+        return sum(r[k] for r in rows)
+
+    units = [u for row in rows for u in row["usage"]]
+    summary = dict(
+        dataset=args.cases.stem,
+        checksum=hashlib.sha256(args.cases.read_bytes()).hexdigest(),
+        catalogue=hashlib.sha256(
+            json.dumps(
+                json.loads(Path("data/synthetic/demo.json").read_text()), sort_keys=True
+            ).encode()
+        ).hexdigest(),
+        timestamp=datetime.now(UTC).isoformat(),
+        target=httpx.URL(args.base).host,
+        release=release,
+        runner=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        model=args.model,
+        attempted=n,
+        completed=sum("failure" not in r for r in rows),
+        passed=total("passed"),
+        failures=[r["id"] for r in rows if not r["passed"]],
+        violations=Counter(v for r in rows for v in r["violations"]),
+        affected=sum(bool(r["violations"]) for r in rows),
+        mean_tools=total("tools") / n,
+        model_calls=total("models"),
+        usage_records=len(units),
+        tokens={
+            k: sum((u.get(k) or 0) for u in units)
+            if units and all(u.get(k) is not None for u in units)
+            else None
+            for k in ["prompt_tokens", "completion_tokens"]
+        },
+        mean_ms=statistics.mean(times),
+        p50_ms=statistics.median(times),
+        p95_ms=times[math.ceil(0.95 * n) - 1],
+        inference_api_cost_inr=0 if args.model.startswith("self-hosted/") else None,
+    )
+    Path(args.out + ".json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps(summary))
+    raise SystemExit(int(total("passed") != n))
+
+
+if __name__ == "__main__":
+    main()

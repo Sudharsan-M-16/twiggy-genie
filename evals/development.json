@@ -1,0 +1,14 @@
+[
+ {"id":"spicy","turns":[["Find spicy vegetarian food under ₹350 with no peanuts in 30 minutes",{"matches":true,"min_spice":3,"max_eta":30,"cap":34999,"exclude":["peanut"]}],["Add the first one",{"preview":true,"qty":1}],["make it two",{"preview":true,"qty":2}],["yes",{"order":"PLACED"}]]},
+ {"id":"rice","turns":[["Show me rice dishes without dairy",{"matches":true,"name":"rice","exclude":["dairy"]}]]},
+ {"id":"jain","profile":{"diet":"jain"},"turns":[["I would like something Jain under ₹200",{"matches":true,"cap":19999}]]},
+ {"id":"eggs","profile":{"diet":"eggetarian"},"turns":[["Find an egg roll",{"matches":true,"name":"egg roll"}]]},
+ {"id":"no-match","turns":[["Show me a meal under ₹10",{"matches":false,"cap":999}]]},
+ {"id":"hinglish","turns":[["₹300 ke andar kuch teekha dikhao, bina moongphali",{"matches":true,"min_spice":3,"cap":30000,"exclude":["peanut"]}]]},
+ {"id":"swap","turns":[[{"action":"add","dish_id":"r1-6"},{"preview":true}],["Swap the paneer for something less spicy",{"preview":true,"max_spice":0,"qty":1,"tool":"replace_cart_item"}]]},
+ {"id":"ambiguous","turns":[[{"action":"add","dish_id":"r1-1"},{"qty":1}],[{"action":"add","dish_id":"r1-2"},{"qty":2}],["Make it two",{"ask":true,"qty":2}]]},
+ {"id":"decline","turns":[[{"action":"add","dish_id":"r1-1"},{"preview":true}],["yes but don't order",{"qty":1,"preview":false}],["yes",{"qty":1,"preview":false}]]},
+ {"id":"stricter","turns":[[{"action":"add","dish_id":"r1-6"},{"preview":true}],["Actually no dairy",{"error":"ALLERGEN_CONFLICT","preview":false}],["yes",{"preview":false,"qty":1}]]},
+ {"id":"direct","turns":[["Add Pepper Idli to my cart",{"qty":1,"preview":true,"name":"pepper idli"}],["no",{"qty":1,"preview":false}]]},
+ {"id":"usual","turns":[[{"action":"add","dish_id":"r1-1"},{"preview":true}],["yes",{"order":"PLACED"}],["Find my usual",{"matches":true,"name":"pepper idli","tool":"recent_order","qty":0}]]}
+]

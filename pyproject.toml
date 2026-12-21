@@ -6,7 +6,7 @@ dependencies=["fastapi","uvicorn","sqlalchemy>=2,<2.1","alembic","psycopg[binary
 [dependency-groups]
 dev=["pytest","pytest-cov","hypothesis","ruff","pyright","pgserver"]
 [tool.pytest.ini_options]
-pythonpath=["backend"]
+pythonpath=["backend","."]
 [tool.pyright]
 extraPaths=["backend"]
 include=["backend/twiggy"]
