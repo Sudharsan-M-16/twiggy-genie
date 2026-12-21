@@ -33,3 +33,5 @@ Local group increment · 30 minute invitation, one private proposal per authenti
 Supersedes prior unavailable status. Six organizer files locally ignored, no raw redistribution. See artifacts/catalogue.json and backend/twiggy/official.py. CATALOGUE=official selects separate local cluster. 63 tests passed before evaluation runner extension. First real model baseline next.
 
 Baseline 18/40, corrected oracle 23/40 (clarification needs no search). Reproduced almond vs tree_nut miss and fixed. Updated party size, descriptor and category handling. 64 backend tests, 82.93% branch coverage. Public pre-import pg_dump on host. Verify new release and record public results next.
+
+Public 5a5f7d8763e5 and CI success. Official 120/3000, 111 open, zero open synthetic. artifacts/official-public.json real Qwen 35/40; official-smoke.json and inspector.json successful. Two official Playwright runs passed after waiting for menu. Boot race mobile group needs fix. Guide at docs/WALKTHROUGH_GUIDE.md.

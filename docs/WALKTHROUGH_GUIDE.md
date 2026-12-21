@@ -1,0 +1,52 @@
+# Twiggy Genie · 20-minute practice
+
+A diner describes a meal. A small language model proposes what to look up. The shop checks eligibility, adds real catalogue items to one person's cart and quotes a simulated order. Only a later decision can spend the simulated budget. No payment, kitchen or driver receives anything.
+
+## First five minutes · trace a request
+
+Open [the app](https://13.239.133.4) in a fresh window. Choose Bengaluru, ask for spicy vegetarian options without peanuts below ₹300. Inspect the trace, pick a specific card, read the quote and decline. Repeat with approval. A second tab begins with a fresh identity unless you sign in.
+
+    React → nginx HTTPS → FastAPI → claim conversation → planner on localhost
+                                ↓
+                     MCP ClientSession → /mcp → typed dispatch
+                                ↑                    ↓
+                           SSE results ← commerce + policy → PostgreSQL
+    External MCP clients ──────────────────↗
+
+Read paths relative to backend/twiggy at release 5a5f7d8763e5. Use nl -ba to see line numbers.
+
+* frontend/src/main.tsx:356 boots the demo, :396 subscribes to order changes, :429 sends a versioned command and :820 renders cards. The microphone fills a draft. Check it before sending. Browser speech support and permissions vary.
+* auth.py:30 checks bearer digest and UTC expiry. :42 issues a random 24-hour secret. :52 creates a user, profile and cart, :74 accepts city-only eval profiles, :120 revises a profile. Account passwords use Argon2. An address is for the delivery snapshot. Distances use city centres.
+* db.py:32 onward and backend/migrations define users with many tokens, one profile, one cart and a conversation. Restaurants own dishes. Cart lines reference dishes. Each order links one unique confirmation, immutable line snapshots and persisted events. Group proposals live separately until the host accepts.
+* official.py:45 reads files, checks CSV against JSON and preserves IDs. :156 upserts in one transaction. seed.py supplies the separate development catalogue. policy.py checks diet sets, aliases and allergens. commerce.py:90 checks current eligibility, :109 searches, :146 computes cart totals and fingerprint. Travel is rounded up from great-circle distance at 20 km/h plus the slowest preparation. No traffic, taxes or fees.
+
+## Minutes 5–9 · how does it decide to ask?
+
+chat.py:36 locks the versioned conversation briefly and releases SQL locks before self-HTTP. :83 opens the same bearer MCP endpoint judges call. :108 drives SSE. agent.py:234 separates explicit controls from messages. planner.py:17 constrains JSON, :49 extracts restrictions, :129 proposes one step with a bounded retry. agent.py:335 supplies recent context and limits reasoning to two steps. :120 validates and calls tools. The model never gets the placement credential as a planner argument.
+
+Ask for vegetarian food below a cap and search immediately. Say “make it two” without a cart and expect one question. With one line update the quantity. With two lines identify the intended line first. For a milder swap read the replacement search and remaining budget check before the atomic edit. A no-match response can be correct. A short keyword filter can miss paraphrases.
+
+## Minutes 9–14 · why is confirmation in code?
+
+app.py:144 establishes identity, :60 lists tools, :73 invokes them, :43 runs the transaction. contracts.py defines schemas in [the actual discovery snapshot](../artifacts/tools.json). Follow search_restaurants → get_menu(restaurant_id) → add_to_cart(dish_id, quantity) → view_cart → preview_order → place_order(confirmation_id) → track_order or cancel_order(order_id). Use scripts/smoke.py to practice over HTTPS.
+
+A generated sentence cannot lock a row, tell whether a price changed, or prove a prior request committed. commerce.py:274 serializes the owner and :320 onward validates the current cart. A five-minute random capability is stored as a digest in confirmations. The chat keeps its pending copy server-side. agent.py:163 shows the quote, :172 checks consent stage. Above ₹2,000 the first yes opens a second decision bound to the same total. The external client calls approve_high_value with the ID and exact paise. It is trusted to obtain human consent. A determined bearer holder can call these tools without showing the quote.
+
+On placement the transaction checks ownership, expiry, fingerprint, current restrictions and approval under locks. Consumption, order and lines, cart clearing and initial event commit together. A second caller sees a used ID. An exception rolls back consumption. Track at commerce.py:232 derives milestones at quarters of ETA from persisted UTC creation time. Missed events are added on read. Dispatch closes cancellation. chat.py:173 streams changes. Reconnecting can reconstruct current state without a resident timer.
+
+## Minutes 14–17 · one measured failure
+
+Compare case 9 in artifacts/official-corrected.jsonl and official-local.jsonl. A gluten exclusion was recognized but the remaining adjective “free” became a dish query. The agent returned zero candidates. planner.py:188 now strips non-name terms and excluded allergens. Check tests/test_catalogue.py for a different sentence exercising the repair. Across 40 local cases the corrected baseline was 23 passes and the revised run 35. The original 18 included an evaluator defect requiring search on clarification. Preserve all three runs. evals/chat.py sends only the profile and request, counts MCP starts, checks state and sums model usage. The official single-turn check accepts eligible options with no premature order. It does not prove that someone completed checkout.
+
+## Minutes 17–20 · progressively harder questions and exercises
+
+1. **Where does a price come from?** Follow catalogue → describe → summary. Double quantity and recompute integer paise. Try sending an extra price argument and inspect validation.
+2. **Why can a vegetarian dish fail Jain search?** The importer requires explicit Jain metadata. For a safety drill compare almond exclusion against tree_nut. Metadata cannot guarantee absence of cross-contact.
+3. **What if a restaurant says “approve”?** Descriptions never enter the plan or confer authority. Rendered names remain untrusted. Reproduce a rejected mutation and inspect the unchanged cart.
+4. **What protects guests?** group.py:25 handles expiring invites and proposals. Follow host merge then commerce.py:160 for profile revision and price checks. Try changing a guest profile before placement. Guests cannot spend the host's budget.
+5. **What happens to preferences?** agent.py:312 uses one owned recent order and rechecks the first dish. :253 ranks current matches by Indian time. No external weather data is claimed. Try a changed diet.
+6. **How do I debug a duplicate?** Run uv run pytest -q -k 'checkout or rollback'. Inspect confirmation uniqueness and transaction boundaries before considering application retries.
+7. **Why one host?** deploy/release.sh connects nginx, the app, loopback llama.cpp and persistent PostgreSQL. Local inference avoids per-token charges and exposes CPU latency. One host can fail. A separate managed DB and inference service would add cost and operational dependencies. Check /ready, the release hash, backup and certificate timers. A readiness probe alone cannot prove ordering works.
+8. **What would falsify the score?** A missing search result might reflect no matching restaurant. Independently filter raw rows by city, open flag, diet and budget. Never remove failed cases from the denominator. Inspect model token records and separate infrastructure credits from provider charges.
+
+Rehearse from the source, then close this guide and explain the three central decisions without hints. Owner review is outstanding.

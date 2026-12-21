@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-21T08:28:32.075152+00:00",
+  "url": "https://13.239.133.4",
+  "client": "@modelcontextprotocol/inspector@2.20.0",
+  "release": "5a5f7d8763e5",
+  "names": [
+    "search_restaurants",
+    "get_menu",
+    "add_to_cart",
+    "recent_order",
+    "restrict_cart",
+    "view_cart",
+    "update_cart_item",
+    "remove_from_cart",
+    "replace_cart_item",
+    "clear_cart",
+    "preview_order",
+    "approve_high_value",
+    "place_order",
+    "track_order",
+    "cancel_order"
+  ],
+  "empty_cart": true
+}
