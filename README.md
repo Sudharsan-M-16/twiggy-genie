@@ -2,9 +2,15 @@
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
-The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl example below with the public origin in place of localhost. Configure a client that accepts a bearer header. [MCP Inspector](artifacts/inspector.json) discovered 15 tools and read a fresh cart. The [public release check](artifacts/release-smoke.json) exercises all eight required calls, cart edits, approval above ₹2,000, concurrency and ownership. Example IDs below are for local fixtures. On the public server use R001 or the restaurant_id from search and a returned eligible dish_id.
+The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl example below with the public origin in place of localhost. Configure a client that accepts a bearer header. [MCP Inspector](artifacts/inspector.json) discovered 15 tools and read a fresh cart. The [public release check](artifacts/current-smoke.json) exercises all eight required calls, cart edits, approval above ₹2,000, concurrency and ownership. Example IDs below are for local fixtures. On the public server use R001 or the restaurant_id from search and a returned eligible dish_id.
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
+
+### Release 50a69a537239
+
+[CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50763401045) · [Live browser checks](artifacts/browser-50a69a.txt) · [Flagged menus](artifacts/injections.json) · [Backup drill](deploy/ops/README.md). The public repository was created at 05:22:36 UTC on 21 December 2026. The EC2 app serves the built frontend, PostgreSQL data and loopback model. Run the model and browser suites separately on this CPU-limited host.
+
+The [real-time monitor](artifacts/lifecycle.jsonl) saw four stages across six SSE connections and rejected an expired preview. It terminated before delivery. A [host simulator read](artifacts/lifecycle-recovery.json) on that one test order recorded all five events. The final SSE notification remains unverified. Repeat with `uv run python scripts/lifecycle.py https://13.239.133.4` and allow 16 minutes. The [repository guide](docs/WALKTHROUGH_GUIDE.md) explains why a preview cannot confer human consent on its own.
 
 ### Organizer v1 and measured results
 
@@ -19,7 +25,7 @@ CATALOGUE=official make dev
 # From another terminal with organizer files, reproduce the public evaluation
 uv run python evals/chat.py --base https://13.239.133.4 --cases "$(find data/official -name intents.json -print -quit)" --model self-hosted/qwen2.5-1.5b --out artifacts/repeat
 uv run python scripts/smoke.py https://13.239.133.4
-(cd frontend && npx playwright install chromium && APP_URL=https://13.239.133.4 OFFICIAL=1 npx playwright test -g 'host reviews|official menu|signup')
+(cd frontend && npx playwright install chromium && APP_URL=https://13.239.133.4 OFFICIAL=1 TEST_MODEL=1 npx playwright test -g 'host reviews|official menu|signup|mixed language|keyboard fallback')
 ```
 
 |One pass over 40 supplied development intents|Passed|Mean tools|Model calls|Mean / median / p95 ms|
@@ -31,7 +37,7 @@ uv run python scripts/smoke.py https://13.239.133.4
 
 Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Per-case traces](artifacts/official-public.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
-Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. We did not change the oracle to count these as successes.
+Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 
 Self-hosted Qwen2.5 1.5B on the Sydney demo host used 6,512 prompt and 697 completion tokens publicly. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
 

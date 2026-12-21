@@ -557,6 +557,26 @@ def test_model_boundary(service, monkeypatch):
                     Turn(text=text, version=0)
                 )
 
+            # Empty references, named restaurants and party size all constrain discovery.
+            assert "?" in await say("make it two", "change", quantity=9)
+            assert "?" in await say("remove this", "remove")
+            await say("show South Indian for two", "search", spice="mild")
+            assert state["candidates"] and all(
+                x["spice_level"] <= 1
+                and x["price_paise"] * 2 <= 70000
+                and x["cuisine"] == "South Indian"
+                for x in state["candidates"]
+            )
+            await say("show desserts from Market Street 88", "search")
+            assert not state["candidates"]
+            await say("show spicy dishes", "search")
+            assert state["candidates"] and all(
+                x["spice_level"] >= 3 for x in state["candidates"]
+            )
+            assert "?" in await say("add a dish", "add", index=2)
+            assert not state["cart"]["items"]
+            await say("show idli for six", "search")
+            assert not state["candidates"]
             await say(
                 "find vegetarian food below ₹450 without peanuts in 50 minutes",
                 "search",
@@ -599,6 +619,21 @@ def test_model_boundary(service, monkeypatch):
             await say("preview", "preview")
             await say("do not order", "add")
             assert not state.get("pending")
+            await say("double it", "change")
+            assert state["cart"]["items"][0]["quantity"] == 2
+            assert "?" in await say("replace it", "swap")
+            await say("preview", "preview")
+            await say("haan", "search")
+            assert state["order"]["status"] == "PLACED"
+            await say("where is my order", "search")
+            assert "recent_order" in [x.get("name") for x in events]
+            await say("show my usual", "search")
+            assert state["candidates"][0]["dish_id"] == "r1-1"
+            assert not state["cart"]["items"]
+            await say("bina doodh idli dikhao", "search")
+            await say("pehla add karo", "add")
+            assert "karun" in await say("do kar do", "change")
+            assert state["cart"]["items"][0]["quantity"] == 2
 
     asyncio.run(scenario())
 
@@ -843,3 +878,35 @@ def test_blocked_cart_and_missing_referents(service):
     s, _ = turn(c, h, s["version"], action="suggest")
     assert not s["candidates"]
     assert call(c, h, "preview_order")["error"] == "BUDGET_EXCEEDED"
+
+
+def test_group_overflow_keeps_all_accepted_proposals(service):
+    c, _ = service
+    h = user(c, budget=5000)
+    link = group(c, h, "create")["invite"]
+    for i in range(9):
+        g = user(c)
+        call(c, g, "add_to_cart", dish_id="r1-1")
+        response = group(c, g, "contribute", invite=link)
+        if i < 8:
+            assert response["ok"]
+        else:
+            assert response["error"] == "GROUP_FULL"
+    assert len(group(c, h, "status")["contributions"]) == 8
+    assert group(c, h, "combine")["ok"]
+    assert call(c, h, "view_cart")["items"][0]["quantity"] == 8
+    other = group(c, user(c), "create")["invite"]
+    assert group(c, h, "contribute", invite=other)["error"] == "GROUP_LOCKED"
+
+
+def test_cancelled_order_is_terminal(service):
+    c, _ = service
+    h = user(c)
+    call(c, h, "add_to_cart", dish_id="r1-1")
+    code = call(c, h, "preview_order")["confirmation_id"]
+    key = call(c, h, "place_order", confirmation_id=code)["order_id"]
+    cancelled = call(c, h, "cancel_order", order_id=key)
+    assert cancelled["status"] == "CANCELLED"
+    assert call(c, h, "cancel_order", order_id=key)["error"] == "INVALID_ORDER_STATE"
+    assert call(c, h, "track_order", order_id=key)["timeline"] == cancelled["timeline"]
+    assert call(c, h, "recent_order")["timeline"] == cancelled["timeline"]

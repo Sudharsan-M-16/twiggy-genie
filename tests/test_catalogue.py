@@ -34,3 +34,80 @@ def test_coarse_labels_and_query():
     text = "I am looking for a light gluten-free meal"
     assert grounded_query(text, text, extract(text)) == ""
     assert amount("dosa for three") == 3
+
+
+def test_import_retirement_rollback_and_repeat(monkeypatch, tmp_path):
+    """Throwaway, independent database so fixture replacement cannot affect other scenarios."""
+    import pgserver
+    import sqlalchemy as sa
+    from twiggy import db, official
+    from twiggy.commerce import Refusal, execute
+    from twiggy.seed import load
+
+    server = pgserver.get_server(tmp_path / "import")
+    monkeypatch.setenv(
+        "DATABASE_URL", server.get_uri().replace("postgresql:", "postgresql+psycopg:")
+    )
+    engine = db.database()
+    try:
+        db.meta.create_all(engine)
+        official.install(load(Path("data/synthetic/demo.json"))[0])
+        with engine.begin() as conn:
+            conn.execute(db.users.insert().values(id="legacy"))
+            conn.execute(
+                db.profiles.insert().values(
+                    user_id="legacy",
+                    revision=0,
+                    diet="veg",
+                    allergens=[],
+                    city="Chennai",
+                    budget_paise=50000,
+                )
+            )
+            conn.execute(
+                db.carts.insert().values(user_id="legacy", limits={}, revision=0)
+            )
+            execute(conn, "legacy", "add_to_cart", dict(dish_id="r1-1"))
+            preview = execute(conn, "legacy", "preview_order", {})
+            kitchen = dict(
+                conn.execute(
+                    sa.select(db.restaurants).where(db.restaurants.c.id == "r1")
+                )
+                .mappings()
+                .one()
+            )
+            dish = dict(
+                conn.execute(sa.select(db.dishes).where(db.dishes.c.id == "r1-1"))
+                .mappings()
+                .one()
+            )
+        kitchen.update(id="new", source="fixture")
+        dish.update(id="new-item", restaurant_id="missing", source="fixture")
+        replacement = dict(restaurants=[kitchen], dishes=[dish])
+        with pytest.raises(sa.exc.IntegrityError):
+            official.install(replacement)
+        with engine.begin() as conn:
+            assert execute(conn, "legacy", "view_cart", {}).ok
+            assert not conn.scalar(
+                sa.select(db.restaurants.c.id).where(db.restaurants.c.id == "new")
+            )
+        dish.update(restaurant_id="new")
+        official.install(replacement)
+        official.install(replacement)
+        with engine.begin() as conn:
+            cart = execute(conn, "legacy", "view_cart", {})
+            assert cart.items[0].dish_id == "r1-1" and cart.error == "RESTAURANT_CLOSED"
+            with pytest.raises(Refusal, match="RESTAURANT_CLOSED"):
+                execute(
+                    conn,
+                    "legacy",
+                    "place_order",
+                    dict(confirmation_id=preview.confirmation_id),
+                )
+            assert [
+                x.dish_id
+                for x in execute(conn, "legacy", "search_restaurants", {}).items
+            ] == ["new-item"]
+    finally:
+        engine.dispose()
+        server.cleanup()

@@ -95,3 +95,36 @@ if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
     });
   });
 }
+
+if (process.env.OFFICIAL === "1") {
+  test("keyboard fallback without speech APIs never submits a draft", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(window, "webkitSpeechRecognition");
+      Reflect.deleteProperty(window, "speechSynthesis");
+    });
+    const posts: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" && r.url().endsWith("/api/chat"))
+        posts.push("turn");
+    });
+    await page.goto("/");
+    const box = page.getByLabel("Message Genie");
+    await expect(box).toBeEditable({ timeout: 12000 });
+    await expect(page.getByLabel("Dictate message")).toHaveCount(0);
+    await box.focus();
+    await page.keyboard.type("yes");
+    await expect(box).toHaveValue("yes");
+    expect(posts).toHaveLength(0);
+    await page.keyboard.press("Control+a");
+    await page.keyboard.press("Backspace");
+    await page.getByRole("button", { name: "For right now" }).press("Enter");
+    await expect(page.getByText("Your matches")).toBeVisible({
+      timeout: 12000,
+    });
+    await expect(page.getByLabel("Read reply")).toHaveCount(0);
+    await expect(page.getByTestId("tracking")).toHaveCount(0);
+    expect(posts).toHaveLength(1);
+  });
+}
