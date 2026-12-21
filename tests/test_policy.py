@@ -1,9 +1,11 @@
 import json
-import pytest
-from hypothesis import given, strategies as st
-from twiggy.policy import conflict, allergens, travel, Profile, paise
-from twiggy.seed import load, generate
 from pathlib import Path
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+from twiggy.policy import Profile, allergens, conflict, paise, travel
+from twiggy.seed import generate, load
 
 
 def test_seed(tmp_path):
@@ -46,3 +48,19 @@ def test_policy():
         conflict("veg", ["peanut"], "veg", allergens(["milk, Ground-Nuts"]))
         == "ALLERGEN_CONFLICT"
     )
+
+
+def test_related_allergens():
+    for exclude, label in [
+        ("nuts", "cashew"),
+        ("gluten", "wheat"),
+        ("tree nuts", "almonds"),
+        ("Peanut oil", "peanuts"),
+        ("dairy products", "milk"),
+        ("peanut (groundnut)", "peanut"),
+    ]:
+        assert (
+            conflict("veg", [label], "veg", allergens([exclude])) == "ALLERGEN_CONFLICT"
+        )
+    with pytest.raises(ValueError):
+        allergens(["123"])

@@ -2,6 +2,7 @@ import math
 import re
 from decimal import Decimal
 from typing import Annotated, Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ORIGINS = {

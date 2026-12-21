@@ -1,12 +1,17 @@
 """Load only the canonical demo format. No assumptions about organizer columns."""
 
-import csv, hashlib, json, sys
+import csv
+import hashlib
+import json
+import sys
 from pathlib import Path
 from typing import Literal
+
 from pydantic import Field, field_validator
 from sqlalchemy.dialects.postgresql import insert
+
 from . import db
-from .policy import Input, Label, ORIGINS, allergens, city
+from .policy import ORIGINS, Input, Label, allergens, city
 
 
 class Restaurant(Input):

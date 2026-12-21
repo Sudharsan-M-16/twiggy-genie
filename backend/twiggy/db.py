@@ -1,14 +1,13 @@
 import os
+
 import sqlalchemy as sa
-from sqlalchemy import (
-    Column as C,
-    String as S,
-    Integer as I,
-    Boolean as B,
-    ForeignKey as FK,
-    JSON,
-    CheckConstraint as Check,
-)
+from sqlalchemy import JSON
+from sqlalchemy import Boolean as B
+from sqlalchemy import CheckConstraint as Check
+from sqlalchemy import Column as C
+from sqlalchemy import ForeignKey as FK
+from sqlalchemy import Integer as I
+from sqlalchemy import String as S
 
 meta = sa.MetaData()
 

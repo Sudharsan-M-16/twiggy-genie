@@ -120,7 +120,7 @@ def test_identity(service):
 )
 def test_refusals(service, dish, error):
     c, _ = service
-    h = user(c)
+    h = user(c, allergens=[]) if error == "BUDGET_EXCEEDED" else user(c)
     assert call(c, h, "add_to_cart", dish_id=dish)["error"] == error
     assert not call(c, h, "view_cart")["items"]
 
@@ -229,3 +229,138 @@ def test_mcp(service):
             ] == "CANCELLED"
 
     asyncio.run(asyncio.wait_for(scenario(), 20))
+
+
+@pytest.mark.parametrize(
+    "change,code",
+    [
+        (
+            "update confirmations set expires=now() - interval '1 second'",
+            "CONFIRMATION_EXPIRED",
+        ),
+        ("update dishes set price=price+1 where id='r1-1'", "CART_CHANGED"),
+        ("update restaurants set is_open=false where id='r1'", "RESTAURANT_CLOSED"),
+        (
+            "update dishes set allergens='[\"peanut\"]' where id='r1-1'",
+            "ALLERGEN_CONFLICT",
+        ),
+        ("update dishes set available=false where id='r1-1'", "ITEM_UNAVAILABLE"),
+        ("profile", "CART_CHANGED"),
+    ],
+)
+def test_stale(service, change, code):
+    c, db = service
+    h = user(c)
+    call(c, h, "add_to_cart", dish_id="r1-1")
+    cid = call(c, h, "preview_order")["confirmation_id"]
+    try:
+        if change == "profile":
+            assert (
+                c.put(
+                    "/api/profile",
+                    headers=h,
+                    json=profile | dict(address="Another street"),
+                ).status_code
+                == 200
+            )
+        else:
+            with db.begin() as tx:
+                tx.execute(text(change))
+        assert call(c, h, "place_order", confirmation_id=cid)["error"] == code
+        assert call(c, h, "view_cart")["items"]
+    finally:
+        with db.begin() as tx:
+            tx.execute(
+                text(
+                    "update dishes set price=15000,allergens='[]',available=true where id='r1-1'"
+                )
+            )
+            tx.execute(text("update restaurants set is_open=true where id='r1'"))
+
+
+def test_rollback_and_clock(service, monkeypatch):
+    from datetime import timedelta
+
+    from twiggy import commerce
+
+    c, db = service
+    h = user(c)
+    call(c, h, "add_to_cart", dish_id="r1-1")
+    cid = call(c, h, "preview_order")["confirmation_id"]
+    with db.begin() as tx:
+        tx.execute(
+            text(
+                "alter table orders add constraint simulate_failure check(false) not valid"
+            )
+        )
+    try:
+        assert (
+            call(c, h, "place_order", confirmation_id=cid)["error"]
+            == "SERVICE_UNAVAILABLE"
+        )
+    finally:
+        with db.begin() as tx:
+            tx.execute(text("alter table orders drop constraint simulate_failure"))
+    oid = call(c, h, "place_order", confirmation_id=cid)["order_id"]
+    with db.begin() as tx:
+        uid, created, eta = tx.execute(
+            text("select user_id,created,eta from orders where id=:oid"), dict(oid=oid)
+        ).one()
+        for i, status in enumerate(
+            ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
+        ):
+            instant = created + timedelta(minutes=i * eta / 4)
+            monkeypatch.setattr(commerce, "now", lambda t=instant: t)
+            assert commerce.track(tx, uid, oid).status == status
+            if i >= 3:
+                with pytest.raises(commerce.Refusal, match="INVALID_ORDER_STATE"):
+                    commerce.track(tx, uid, oid, True)
+
+
+def test_constraints(service):
+    c, _ = service
+    h = user(c, budget=500)
+
+    def run(name, **kw):
+        return call(c, h, name, **kw)
+
+    assert (
+        run("add_to_cart", dish_id="r1-1", max_eta_minutes=13)["error"]
+        == "CONSTRAINT_CONFLICT"
+    )
+    assert run("add_to_cart", dish_id="r1-1", max_price=200)["ok"]
+    assert (
+        run("add_to_cart", dish_id="r1-1", max_price=500)["error"] == "BUDGET_EXCEEDED"
+    )
+    assert run("add_to_cart", dish_id="r2-9")["error"] == "CART_CONFLICT"
+    assert (
+        run("replace_cart_item", dish_id="r1-1", new_dish_id="r2-9")["total_paise"]
+        == 9500
+    )
+    assert run("clear_cart")["items"] == []
+    assert run("preview_order")["error"] == "CART_EMPTY"
+    assert run("search_restaurants", min_rating=5)["items"] == []
+    assert (
+        run("get_menu", restaurant_id="r1", spice_level=4)["items"][0]["eta_minutes"]
+        == 14
+    )
+    assert (
+        run("search_restaurants", max_spice=1, limit=1)["items"][0]["spice_level"] <= 1
+    )
+    assert run("add_to_cart", dish_id="r1-1", quantity=True)["error"] == "INVALID_INPUT"
+
+
+def test_malformed_and_expired(service):
+    c, db = service
+    h = user(c)
+    assert (
+        c.post("/api/eval/token", json=profile | dict(budget=300.001)).status_code
+        == 422
+    )
+    assert (
+        c.post("/api/eval/token", content=iter([b" " * 65537, b"{}"])).status_code
+        == 413
+    )
+    with db.begin() as tx:
+        tx.execute(text("update tokens set expires=now()"))
+    assert c.post("/mcp", headers=h).status_code == 401

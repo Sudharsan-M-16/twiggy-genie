@@ -1,0 +1,25 @@
+"""Run an isolated local Postgres cluster on a Unix socket."""
+
+import os
+import subprocess
+from pathlib import Path
+
+import pgserver
+
+root = Path(".pg-local").resolve()
+root.mkdir(mode=0o700, exist_ok=True)
+server = pgserver.get_server(root)
+env = dict(
+    os.environ,
+    DATABASE_URL=server.get_uri().replace("postgresql:", "postgresql+psycopg:"),
+    PYTHONPATH="backend",
+)
+try:
+    for args in [
+        ["alembic", "upgrade", "head"],
+        ["python", "-m", "twiggy.seed"],
+        ["uvicorn", "twiggy.app:app", "--no-access-log"],
+    ]:
+        subprocess.run(args, env=env, check=True)
+finally:
+    server.cleanup()
