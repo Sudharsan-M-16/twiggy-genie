@@ -1,0 +1,1004 @@
+import { useEffect, useState, useRef, type FormEvent } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUp,
+  ChevronDown,
+  ChevronRight,
+  Clock3,
+  MapPin,
+  Minus,
+  Plus,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+  UserRound,
+  X,
+  Check,
+  Trash2,
+  Mic,
+  Volume2,
+  Leaf,
+  History,
+  Utensils,
+  Flame,
+  RefreshCw,
+} from "lucide-react";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/manrope";
+import {
+  json,
+  request,
+  stream,
+  type State,
+  type Cart,
+  type Profile,
+  type Item,
+  type Trace,
+  type Command,
+  type Order,
+} from "./api";
+import "./style.css";
+
+const cities = ["Chennai", "Bengaluru", "Mumbai"];
+const initial: Profile = {
+  city: "Chennai",
+  budget: 500,
+  diet: "veg",
+  allergens: [],
+};
+const empty: State = { version: 0, history: [], online: false };
+const money = (value: number) =>
+  "₹" + (value / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const label = (x: string) => x.replaceAll("_", " ").toLowerCase();
+const art = (id: string) => {
+  if (id.endsWith("-10"))
+    return {
+      backgroundImage: "url(/curd.webp)",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    };
+  const n = Math.min(Number(id.split("-")[1]) || 1, 9) - 1;
+  return {
+    backgroundPosition: (n % 3) * 50 + "% " + Math.floor(n / 3) * 50 + "%",
+  };
+};
+function Logo() {
+  return (
+    <div className="logo">
+      <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden>
+        <rect width="44" height="44" rx="15" fill="#145d43" />
+        <path d="M8 20h28q-3 15-14 15T8 20" fill="#d7fa8a" />
+        <path
+          d="M22 19Q10 18 12 9q10 0 10 10M23 18q0-11 11-11-1 10-11 11"
+          fill="#d7fa8a"
+        />
+        <path
+          d="M18 25q4 6 8 0"
+          stroke="#145d43"
+          strokeWidth="2"
+          strokeLinecap="round"
+          fill="none"
+        />
+      </svg>
+      Twiggy<span>Genie</span>
+    </div>
+  );
+}
+function Bag() {
+  return (
+    <svg width="125" height="115" viewBox="0 0 140 125" aria-hidden>
+      <ellipse cx="69" cy="109" rx="54" ry="7" fill="#e0ead9" />
+      <path
+        fill="#c6e671"
+        stroke="#164e39"
+        strokeWidth="2.5"
+        d="M41 37h63l10 65-77 6-12-10z"
+      />
+      <path
+        d="M41 37l-4 70-12-9z"
+        fill="#87b159"
+        stroke="#164e39"
+        strokeWidth="2"
+      />
+      <path
+        d="M55 46C49 4 90 4 84 46M63 80q10 12 21-1"
+        fill="none"
+        stroke="#164e39"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
+      <path
+        stroke="#164e39"
+        strokeWidth="5"
+        strokeLinecap="round"
+        d="M59 66v5m28-7v5"
+      />
+      <path
+        fill="#f4b33d"
+        d="M117 16l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM16 48l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"
+      />
+    </svg>
+  );
+}
+function Account({
+  profile,
+  account,
+  close,
+  save,
+  logout,
+}: {
+  profile: Profile;
+  account: boolean;
+  close: () => void;
+  save: (
+    p: Profile,
+    mode: string,
+    email: string,
+    password: string,
+  ) => Promise<void>;
+  logout: () => void;
+}) {
+  const [mode, setMode] = useState(account ? "edit" : "login"),
+    [error, setError] = useState(""),
+    [saving, setSaving] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const val = (key: string) => String(f.get(key) || "").trim();
+    setSaving(true);
+    try {
+      await save(
+        {
+          city: val("city"),
+          address: val("address"),
+          diet: val("diet"),
+          budget: Number(val("budget")),
+          allergens: val("allergens")
+            .split(/[,;]/)
+            .map((s) => s.trim())
+            .filter(Boolean),
+        },
+        mode,
+        val("email"),
+        String(f.get("password") || ""),
+      );
+      close();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <dialog ref={ref} onCancel={close}>
+      <form onSubmit={submit}>
+        <div className="row">
+          <h2>
+            {mode === "login"
+              ? "Welcome back"
+              : mode === "edit"
+                ? "My profile"
+                : "Create account"}
+          </h2>
+          <button type="button" aria-label="Close" onClick={close}>
+            <X />
+          </button>
+        </div>
+        {mode !== "edit" && (
+          <>
+            <label>
+              Email
+              <input name="email" type="email" required autoComplete="email" />
+            </label>
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                minLength={12}
+                placeholder="12 characters minimum"
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                required
+              />
+            </label>
+          </>
+        )}
+        {mode !== "login" && (
+          <>
+            <small>Use demo details only. No real deliveries.</small>
+            <div className="row">
+              <label>
+                City
+                <select name="city" defaultValue={profile.city}>
+                  {cities.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Diet
+                <select name="diet" defaultValue={profile.diet}>
+                  {["veg", "jain", "eggetarian", "nonveg"].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label>
+              Address
+              <input
+                name="address"
+                required
+                minLength={3}
+                defaultValue={profile.address}
+                placeholder="Demo street"
+              />
+            </label>
+            <label>
+              Allergens
+              <input
+                name="allergens"
+                defaultValue={profile.allergens.join(", ")}
+                placeholder="Peanuts, milk"
+              />
+            </label>
+            <label>
+              Default budget (₹)
+              <input
+                name="budget"
+                type="number"
+                required
+                min={1}
+                step=".01"
+                defaultValue={profile.budget}
+              />
+            </label>
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <button className="primary" disabled={saving}>
+          {mode === "edit"
+            ? "Save changes"
+            : mode === "login"
+              ? "Sign in"
+              : "Register"}
+        </button>
+        {mode === "edit" ? (
+          <button type="button" onClick={logout}>
+            Sign out
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setMode(mode === "login" ? "signup" : "login")}
+          >
+            {mode === "login" ? "Create account" : "Back to sign in"}
+          </button>
+        )}
+      </form>
+    </dialog>
+  );
+}
+function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
+  const status = [
+    "PLACED",
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED",
+  ];
+  const idx = status.indexOf(order.status);
+  return (
+    <section data-testid="tracking">
+      <h3>Latest order · {money(order.total_paise)}</h3>
+      {idx < 0 ? (
+        <p>Cancelled</p>
+      ) : (
+        <>
+          <ol>
+            {status.map((s, i) => (
+              <li key={s} className={i <= idx ? "reached" : ""}>
+                {label(s)}{" "}
+                {order.timeline[i] &&
+                  new Date(order.timeline[i].at).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+              </li>
+            ))}
+          </ol>
+          {idx < 3 && (
+            <button className="line" onClick={cancel}>
+              Cancel order
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+function App() {
+  const [token, setToken] = useState(""),
+    [account, setAccount] = useState(false),
+    [profile, setProfile] = useState(initial),
+    [login, setLogin] = useState(false);
+  const [state, setState] = useState<State>(empty),
+    [food, setFood] = useState<Item[]>([]),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [msg, setMsg] = useState(""),
+    [trace, setTrace] = useState<Trace[]>([]),
+    [progress, setProgress] = useState(""),
+    [filters, setFilters] = useState(false),
+    [category, setCategory] = useState("All"),
+    [view, setView] = useState(false);
+  const bottom = useRef<HTMLDivElement>(null),
+    bag = useRef<HTMLElement>(null),
+    guard = useRef(false),
+    input = useRef<HTMLInputElement>(null);
+  const cart = state.cart,
+    lines = cart?.items || [],
+    qty = lines.reduce((n, x) => n + x.quantity, 0),
+    order = state.order,
+    preview = state.preview;
+  async function boot(
+    p: Profile,
+    auth = "",
+    registered = false,
+    signal?: AbortSignal,
+  ) {
+    const key =
+      auth ||
+      (await json<{ token: string }>("eval/token", "", p, "POST", signal))
+        .token;
+    const [s, c, menu] = await Promise.all([
+      json<State>("chat", key, undefined, "GET", signal),
+      json<Cart>("tools/view_cart", key, {}),
+      json<Cart>("tools/search_restaurants", key, { limit: 40 }),
+    ]);
+    if (signal?.aborted) return;
+    setToken(key);
+    setProfile(p);
+    setAccount(registered);
+    setState({
+      ...s,
+      cart: c,
+      preview: s.preview?.revision === c.revision ? s.preview : undefined,
+    });
+    setFood(menu.items);
+    setTrace([]);
+    setCategory("All");
+    setError("");
+    setView(false);
+  }
+  useEffect(() => {
+    const ctrl = new AbortController();
+    boot(initial, "", false, ctrl.signal).catch(() => {
+      if (!ctrl.signal.aborted)
+        setError("Unable to load the demo. Refresh to retry.");
+    });
+    return () => ctrl.abort();
+  }, []);
+  useEffect(() => {
+    if (!token || !order || ["CANCELLED", "DELIVERED"].includes(order.status))
+      return;
+    const ctrl = new AbortController(),
+      id = order.order_id;
+    const connect = async () => {
+      while (!ctrl.signal.aborted) {
+        try {
+          await stream(
+            await request(
+              "orders/" + id + "/events",
+              token,
+              undefined,
+              "GET",
+              ctrl.signal,
+            ),
+            (e) => {
+              const update = e as unknown as Order;
+              setState((s) =>
+                s.order?.order_id === id && s.order.status !== "CANCELLED"
+                  ? { ...s, order: update }
+                  : s,
+              );
+            },
+          );
+        } catch {
+          if (ctrl.signal.aborted) return;
+        }
+        if (!ctrl.signal.aborted) await new Promise((r) => setTimeout(r, 3000));
+      }
+    };
+    void connect();
+    return () => ctrl.abort();
+  }, [token, order?.order_id, order?.status]);
+  async function send(body: Command) {
+    if (!token || guard.current) return;
+    guard.current = true;
+    setBusy(true);
+    setError("");
+    setTrace([]);
+    setProgress("Connecting…");
+    let complete = false;
+    try {
+      await stream(
+        await request("chat", token, { ...body, version: state.version }),
+        (e) => {
+          if (e.type === "start") setProgress(label(e.name) + "…");
+          if (e.type === "planning") setProgress("Finding your next step…");
+          if (e.type === "tool") setTrace((t) => [...t, e]);
+          if (e.type === "error") setError(e.message);
+          if (e.type === "done") {
+            complete = true;
+            setState(e);
+            setMsg("");
+            setCategory("All");
+            if (
+              e.preview ||
+              body.action === "decline" ||
+              body.action === "extra" ||
+              body.action === "approve" ||
+              body.action === "track"
+            )
+              setView(true);
+            setTimeout(
+              () => bottom.current?.scrollIntoView({ block: "nearest" }),
+              40,
+            );
+          }
+        },
+      );
+      if (!complete)
+        throw new Error(
+          "Connection interrupted. Review your cart before retrying.",
+        );
+    } catch (e) {
+      setError((e as Error).message);
+      try {
+        const current = await json<State>("chat", token);
+        setState({
+          ...current,
+          preview: undefined,
+          cart: await json<Cart>("tools/view_cart", token, {}),
+        });
+      } catch {
+        setToken("");
+      }
+    } finally {
+      guard.current = false;
+      setBusy(false);
+      setProgress("");
+    }
+  }
+  const act = (action: string, extra: Command = {}) =>
+    send({ action, ...extra });
+  async function save(
+    p: Profile,
+    mode: string,
+    email: string,
+    password: string,
+  ) {
+    if (mode === "edit") {
+      await json("profile", token, p, "PUT");
+      await boot(p, token, true);
+      setState((s) => ({ ...s, preview: undefined, candidates: [] }));
+      return;
+    }
+    const res = await json<{ token: string }>(mode, "", {
+      email,
+      password,
+      ...(mode === "signup" ? { profile: p } : {}),
+    });
+    await boot(await json<Profile>("profile", res.token), res.token, true);
+  }
+  const candidates = state.candidates;
+  const choices = (candidates ?? food).filter(
+    (x) =>
+      category === "All" ||
+      (category === "Spicy"
+        ? x.spice_level >= 3
+        : category === "Under ₹200"
+          ? x.price_paise < 20000
+          : x.eta_minutes <= 30),
+  );
+  const menu = choices.filter(
+    (x, i) => choices.findIndex((y) => y.name === x.name) === i,
+  );
+  const Speech = (
+    window as unknown as {
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        onresult: (e: { results: { transcript: string }[][] }) => void;
+        onerror: () => void;
+        start: () => void;
+      };
+    }
+  ).webkitSpeechRecognition;
+  function dictate() {
+    if (!Speech) return;
+    const rec = new Speech();
+    rec.lang = "en-IN";
+    rec.onresult = (e) => {
+      setMsg(e.results[0][0].transcript);
+      input.current?.focus();
+    };
+    rec.onerror = () => setError("Microphone unavailable. Type instead.");
+    rec.start();
+  }
+  const showCart = () => {
+    setView(true);
+    setTimeout(() => bag.current?.scrollIntoView({ block: "nearest" }), 30);
+  };
+  return (
+    <>
+      <header>
+        <nav>
+          <Logo />
+          <label className="location">
+            <MapPin size={17} />
+            {profile.city}
+            {!account && (
+              <>
+                <ChevronDown size={14} />
+                <select
+                  aria-label="Demo city"
+                  disabled={busy}
+                  value={profile.city}
+                  onChange={(e) =>
+                    void boot({ ...initial, city: e.target.value }).catch(() =>
+                      setError("Could not switch city."),
+                    )
+                  }
+                >
+                  {cities.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </>
+            )}
+          </label>
+          <div className="grow" />
+          <button
+            className="cartToggle"
+            onClick={showCart}
+            aria-label="Open cart"
+          >
+            <ShoppingBag />
+            {qty}
+          </button>
+          <button
+            className="login"
+            disabled={busy}
+            onClick={() => setLogin(true)}
+            aria-label={account ? "My profile" : "Sign in"}
+          >
+            <UserRound size={18} />
+            <span>{account ? "My profile" : "Sign in"}</span>
+          </button>
+        </nav>
+      </header>
+      <main>
+        <div className="left">
+          {!state.history.length ? (
+            <section className="hero">
+              <div className="intro">
+                <Sparkles size={16} fill="currentColor" />
+                Your food assistant
+              </div>
+              <h1>
+                What are you
+                <br /> <em>craving?</em>
+              </h1>
+              <div className="platter" style={art("r1-7")} />
+              <span className="star">✦</span>
+            </section>
+          ) : (
+            <section className="conversation">
+              <div className="row">
+                <h2>
+                  <Sparkles /> Genie
+                </h2>
+                <button disabled={busy} onClick={() => act("reset")}>
+                  <RefreshCw size={15} />
+                  Reset filters
+                </button>
+              </div>
+              <div className="messages" aria-live="polite">
+                {state.history.map(({ user, reply }, i) => (
+                  <div key={i}>
+                    <p className="user">{user}</p>
+                    <p className="reply">
+                      {reply}
+                      {"speechSynthesis" in window && (
+                        <button
+                          aria-label="Read reply"
+                          onClick={() => {
+                            speechSynthesis.cancel();
+                            speechSynthesis.speak(
+                              new SpeechSynthesisUtterance(reply),
+                            );
+                          }}
+                        >
+                          <Volume2 size={16} />
+                        </button>
+                      )}
+                    </p>
+                  </div>
+                ))}
+                <div ref={bottom} />
+              </div>
+              {!!trace.length && (
+                <details>
+                  <summary>
+                    {trace.length} MCP calls ·{" "}
+                    {trace.reduce((n, x) => n + x.ms, 0)} ms
+                  </summary>
+                  {trace.map((x, i) => (
+                    <div className="trace" key={i}>
+                      {x.ok ? <Check size={14} /> : <X size={14} />} {x.name} ·{" "}
+                      {x.ms} ms · {x.error || x.count + " items"}
+                      <small>{JSON.stringify(x.args)}</small>
+                    </div>
+                  ))}
+                </details>
+              )}
+            </section>
+          )}
+          <form
+            className="composer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (msg.trim()) void send({ text: msg });
+            }}
+          >
+            <Sparkles size={23} />
+            <input
+              ref={input}
+              aria-label="Message Genie"
+              maxLength={700}
+              placeholder={
+                state.online
+                  ? "Try “spicy veg under ₹300”"
+                  : "AI offline · browse the menu below"
+              }
+              value={msg}
+              onChange={(e) => setMsg(e.target.value)}
+            />
+            {Speech && (
+              <button
+                type="button"
+                aria-label="Dictate message"
+                onClick={dictate}
+              >
+                <Mic size={20} />
+              </button>
+            )}
+            <button
+              className="submit"
+              aria-label="Send"
+              disabled={busy || !token || !msg.trim()}
+            >
+              <ArrowUp />
+            </button>
+          </form>
+          {progress && <div role="status">{progress}</div>}
+          {error && (
+            <p role="alert">
+              {error} <button onClick={() => location.reload()}>Reload</button>
+            </p>
+          )}
+          <div className="prompts">
+            <button
+              disabled={busy}
+              onClick={() => send({ text: "Find something spicy under ₹300" })}
+            >
+              <Flame size={16} />
+              Spicy under ₹300
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => act("browse", { max_eta_minutes: 30 })}
+            >
+              <Clock3 size={16} />
+              Within 30 min
+            </button>
+            <button disabled={busy} onClick={() => act("usual")}>
+              <History size={16} />
+              My usual
+            </button>
+          </div>
+          <div className="row menuTitle">
+            <h2>{candidates ? "Your matches" : "On the menu"}</h2>
+            <button onClick={() => setFilters(!filters)}>
+              <SlidersHorizontal size={17} />
+              Filters
+            </button>
+          </div>
+          {filters && (
+            <form
+              className="filters"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const data = new FormData(e.currentTarget);
+                void act(
+                  "browse",
+                  Object.fromEntries(
+                    [...data]
+                      .filter(([, v]) => v)
+                      .map(([k, v]) => [
+                        k,
+                        k.startsWith("max") ? Number(v) : String(v),
+                      ]),
+                  ),
+                );
+              }}
+            >
+              <input
+                name="query"
+                placeholder="Dish or kitchen"
+                aria-label="Search dishes"
+              />
+              <select name="cuisine" aria-label="Cuisine">
+                <option value="">All cuisines</option>
+                {Array.from(
+                  new Set(
+                    food.map((x) => (x as Item & { cuisine: string }).cuisine),
+                  ),
+                ).map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <input
+                name="max_price"
+                aria-label="Maximum rupees"
+                type="number"
+                min="1"
+                placeholder="Max ₹"
+              />
+              <button className="primary">Search</button>
+            </form>
+          )}
+          <div className="categories">
+            {["All", "Spicy", "Under ₹200", "Quick bites"].map((x) => (
+              <button
+                key={x}
+                aria-pressed={category === x}
+                onClick={() => setCategory(x)}
+              >
+                {x}
+              </button>
+            ))}
+            {candidates && (
+              <button onClick={() => act("browse")}>Browse all</button>
+            )}
+          </div>
+          <div className="grid">
+            {menu.map((x) => (
+              <article key={x.dish_id}>
+                <div className="photo" style={art(x.dish_id)}>
+                  <span>
+                    <Star size={13} fill="#ffb936" stroke="#c47800" />
+                    {x.rating.toFixed(1)}
+                  </span>
+                </div>
+                <div className="desc">
+                  <div className="dish">
+                    <b className={x.kind} />
+                    {x.name}
+                  </div>
+                  <small>
+                    {x.restaurant.replace(profile.city, "")} · {x.eta_minutes}{" "}
+                    min
+                  </small>
+                  <small>
+                    {x.kind} · Spice {x.spice_level}/5
+                    {(x.allergens || []).length
+                      ? " · " + x.allergens.join(", ")
+                      : ""}
+                  </small>
+                  <div className="row">
+                    <strong>{money(x.price_paise)}</strong>
+                    <button
+                      aria-label={"Add " + x.name}
+                      disabled={busy}
+                      onClick={() => act("add", { dish_id: x.dish_id })}
+                    >
+                      <Plus size={17} />
+                      Add
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          {!menu.length && (
+            <p>{token ? "No dishes match these filters." : "Loading menu…"}</p>
+          )}
+        </div>
+        <aside ref={bag} className={view ? "open" : ""}>
+          <div className="row">
+            <h2>
+              <ShoppingBag size={22} />
+              Your cart
+            </h2>
+            <button
+              className="close"
+              onClick={() => setView(false)}
+              aria-label="Close cart"
+            >
+              <X />
+            </button>
+          </div>
+          {!qty && !order && (
+            <div className="blank">
+              <Bag />
+              <h3>Hungry yet?</h3>
+              <p>
+                Ask Genie or pick a dish
+                <br />
+                to start your cart.
+              </p>
+            </div>
+          )}
+          {lines.map((x) => (
+            <div className="item" key={x.dish_id}>
+              <div className="thumb" style={art(x.dish_id)} />
+              <div className="grow">
+                <strong>{x.name}</strong>
+                <small>{money(x.price_paise)} each</small>
+              </div>
+              <div className="counter">
+                <button
+                  aria-label={"Decrease " + x.name}
+                  disabled={busy}
+                  onClick={() =>
+                    act(x.quantity === 1 ? "remove" : "update", {
+                      dish_id: x.dish_id,
+                      quantity: Math.max(x.quantity - 1, 1),
+                    })
+                  }
+                >
+                  {x.quantity === 1 ? (
+                    <Trash2 size={14} />
+                  ) : (
+                    <Minus size={14} />
+                  )}
+                </button>
+                {x.quantity}
+                <button
+                  disabled={busy}
+                  aria-label={"Increase " + x.name}
+                  onClick={() =>
+                    act("update", {
+                      dish_id: x.dish_id,
+                      quantity: x.quantity + 1,
+                    })
+                  }
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            </div>
+          ))}
+          {cart?.error && <p role="alert">{label(cart.error)}</p>}
+          {qty > 0 && cart && (
+            <>
+              <div className="row total">
+                Total <strong>{money(cart.total_paise)}</strong>
+              </div>
+              <small>Includes all fees · {cart.eta_minutes} min</small>
+              {preview ? (
+                <section data-testid="preview" className="preview">
+                  <strong>Review simulated order</strong>
+                  {preview.items.map((x) => (
+                    <p key={x.dish_id}>
+                      {x.quantity} × {x.name} ·{" "}
+                      {money(x.quantity * x.price_paise)}
+                    </p>
+                  ))}
+                  <p>
+                    {preview.items[0].restaurant} · {preview.eta_minutes} min
+                  </p>
+                  <p>
+                    Confirm {money(preview.total_paise)} by{" "}
+                    {new Date(preview.expires_at!).toLocaleTimeString()}
+                  </p>
+                  {preview.approval_required && (
+                    <b>Above ₹2,000 · Extra approval required</b>
+                  )}
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    onClick={() =>
+                      act(state.stage === "extra" ? "extra" : "approve")
+                    }
+                  >
+                    {state.stage === "extra"
+                      ? "Confirm high total of " + money(preview.total_paise)
+                      : "Yes, place order"}
+                  </button>
+                  <button disabled={busy} onClick={() => act("decline")}>
+                    Not now
+                  </button>
+                </section>
+              ) : (
+                <button
+                  className="primary"
+                  disabled={busy || !!cart.error}
+                  onClick={() => act("preview")}
+                >
+                  Review order <ChevronRight size={18} />
+                </button>
+              )}
+              <button
+                className="sub"
+                disabled={busy}
+                onClick={() => act("clear")}
+              >
+                Clear cart
+              </button>
+            </>
+          )}
+          {order && (
+            <Tracking
+              order={order}
+              cancel={() => act("cancel", { order_id: order.order_id })}
+            />
+          )}
+          <div className="prefs">
+            <div className="row">
+              <strong>Food preferences</strong>
+              <button onClick={() => setLogin(true)}>
+                {account ? "Edit" : "Sign in to edit"}
+              </button>
+            </div>
+            <p>
+              <Leaf size={16} />
+              {profile.diet} · {money(profile.budget * 100)} budget
+            </p>
+            <small>
+              {profile.allergens.length
+                ? "Avoid " + profile.allergens.join(", ")
+                : "No allergens set"}
+            </small>
+            {Object.keys(state.limits || {}).map((k) => (
+              <small key={k}>
+                {label(k)} · {String(state.limits![k])}
+              </small>
+            ))}
+          </div>
+          <button className="sub" disabled={busy} onClick={() => act("track")}>
+            <History size={16} />
+            Track latest order
+          </button>
+        </aside>
+      </main>
+      <footer>
+        <Utensils size={15} />
+        Simulated ordering · Synthetic menu &amp; illustrative photos · No real
+        purchases
+      </footer>
+      {login && (
+        <Account
+          profile={profile}
+          account={account}
+          close={() => setLogin(false)}
+          logout={() => {
+            setLogin(false);
+            void boot(initial);
+          }}
+          save={save}
+        />
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

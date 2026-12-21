@@ -1,0 +1,16 @@
+[Unit]
+Description=Local language model for food plans
+After=network.target
+[Service]
+User=genie
+WorkingDirectory=/srv/genie
+ExecStart=/srv/genie/llama-b13559/llama-server -m qwen.gguf -c 4096 -t 2 --parallel 1 --alias qwen2.5-1.5b --no-webui --host 127.0.0.1 --port 8087 --log-disable
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+Restart=always
+RestartSec=10
+OOMScoreAdjust=500
+[Install]
+WantedBy=multi-user.target

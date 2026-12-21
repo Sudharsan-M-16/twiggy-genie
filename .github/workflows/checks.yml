@@ -16,3 +16,14 @@ jobs:
           python-version: "3.12"
       - run: make verify
       - run: bash scripts/container-smoke.sh
+      - name: Browser checks
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          cd ..
+          uv run --locked python scripts/local.py &
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8000/ready
+          cd frontend
+          npm test

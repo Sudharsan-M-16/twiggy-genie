@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.staticfiles import StaticFiles
 
 from .auth import engine, identify, router
 from .chat import router as chat_router
@@ -108,7 +109,10 @@ async def invalid(request, exc):
 def ready():
     with engine.connect() as conn:
         ok = bool(conn.scalar(select(dishes.c.id).limit(1)))
-        return JSONResponse({"ready": ok, "simulated": True}, 200 if ok else 503)
+        return JSONResponse(
+            {"ready": ok, "simulated": True, "release": os.getenv("RELEASE", "local")},
+            200 if ok else 503,
+        )
 
 
 @app.post("/api/tools/{name}")
@@ -184,3 +188,7 @@ app.add_middleware(Boundary)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", host.split(":")[0]]
 )
+
+# The production image and local Vite build both serve from the same origin.
+if os.path.isdir("frontend/dist"):
+    app.mount("/", StaticFiles(directory="frontend/dist", html=True), name="ui")

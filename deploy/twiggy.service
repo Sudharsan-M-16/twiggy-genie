@@ -1,0 +1,18 @@
+[Unit]
+Description=Twiggy Genie simulated commerce
+After=network-online.target postgresql.service
+Requires=postgresql.service
+[Service]
+User=twiggy
+WorkingDirectory=/srv/twiggy/current
+Environment=PYTHONPATH=backend DATABASE_URL=postgresql+psycopg:///twiggy GENIE_MODEL=qwen2.5-1.5b GENIE_MODEL_URL=http://127.0.0.1:8087/v1
+EnvironmentFile=/etc/twiggy-env
+ExecStart=/srv/twiggy/current/.venv/bin/uvicorn twiggy.app:app --host 127.0.0.1 --port 8000 --no-access-log --timeout-keep-alive 10
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=true
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
