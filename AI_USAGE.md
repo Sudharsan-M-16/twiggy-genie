@@ -12,3 +12,4 @@ Added IST suggestions after the lunch-query miss, group contribution snapshots w
 - 2026-12-21 Codex recovered the workspace, mapped organizer data, added import checks and extended the real chat oracle.
 - 2026-12-21 Codex deployed organizer v1 on the authorized host, evaluated all 40 intents, repaired retrieval, allergen and UI readiness issues, exercised Inspector, MCP and browser clients, and prepared walkthrough notes.
 - 2026-12-21 Codex used ImageGen for the illustrated cuisine grid and encoded it as WebP. Added independent catalogue comparisons, mixed-language tests, browser checks and a temporary host restore drill.
+- 2026-12-21 Codex reverified all official samples with independent raw-field checks, recorded no-match causes, added high-value browser and guest boundary tests, and ran real-time SSE checks.

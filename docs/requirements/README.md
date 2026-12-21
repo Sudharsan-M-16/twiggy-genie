@@ -63,14 +63,14 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M5.03|High-value approval — Additional approval above ₹2,000|VERIFIED|policy.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
 |M5.04|Prompt injection — Catalogue text cannot authorize actions|VERIFIED|agent.py, commerce.py|artifacts/injections.json, model_boundary|
 |M5.05|Budget constraints — Explicit user spending limits respected|VERIFIED|agent.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
-|M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.03|Task success — Measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.04|Constraint violations — Measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.05|Tool calls — Average measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.03|Task success — Measured and reported|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.04|Constraint violations — Measured and reported|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.05|Tool calls — Average measured and reported|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
 |G1|Streaming responses and readable tool traces|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle.jsonl, final status via host only|
 |G2|Preference memory from previous orders|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle.jsonl, final status via host only|
 |G3|Live order tracking pushed into chat|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle.jsonl, final status via host only|

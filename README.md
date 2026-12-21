@@ -25,7 +25,7 @@ CATALOGUE=official make dev
 # From another terminal with organizer files, reproduce the public evaluation
 uv run python evals/chat.py --base https://13.239.133.4 --cases "$(find data/official -name intents.json -print -quit)" --model self-hosted/qwen2.5-1.5b --out artifacts/repeat
 uv run python scripts/smoke.py https://13.239.133.4
-(cd frontend && npx playwright install chromium && APP_URL=https://13.239.133.4 OFFICIAL=1 TEST_MODEL=1 npx playwright test -g 'host reviews|official menu|signup|mixed language|keyboard fallback')
+(cd frontend && npx playwright install chromium && APP_URL=https://13.239.133.4 OFFICIAL=1 TEST_MODEL=1 npx playwright test -g 'host reviews|official menu|signup|mixed language|keyboard fallback|high total')
 ```
 
 |One pass over 40 supplied development intents|Passed|Mean tools|Model calls|Mean / median / p95 ms|
@@ -34,10 +34,11 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Corrected local baseline](artifacts/official-corrected.json) before agent changes|23/40|2.575|41|686 / 647 / 1079|
 |[Local after retrieval fixes](artifacts/official-local.json)|35/40|2.575|42|739 / 650 / 1061|
 |[Public HTTPS](artifacts/official-public.json) at 5a5f7d8763e5|35/40|2.525|42|4585 / 3607 / 6499|
+|[Current public rerun](artifacts/official-release.json) at 50a69a537239, with source checks|35/40|2.525|42|4452 / 3636 / 5252|
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Per-case traces](artifacts/official-public.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/official-release.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
-Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
+Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on both public passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 
 Self-hosted Qwen2.5 1.5B on the Sydney demo host used 6,512 prompt and 697 completion tokens publicly. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
 

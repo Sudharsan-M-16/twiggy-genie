@@ -10,3 +10,6 @@
   ✓  1 [desktop] › tests/official.spec.ts:100:3 › keyboard fallback without speech APIs never submits a draft (3.3s)
   ✓  2 [mobile] › tests/official.spec.ts:100:3 › keyboard fallback without speech APIs never submits a draft (2.8s)
   2 passed (6.9s)
+  ✓  1 [desktop] › tests/official.spec.ts:133:3 › a high total needs a separate exact-amount decision (9.8s)
+  ✓  2 [mobile] › tests/official.spec.ts:133:3 › a high total needs a separate exact-amount decision (11.3s)
+  2 passed (21.8s)

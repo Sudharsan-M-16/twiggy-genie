@@ -128,3 +128,61 @@ if (process.env.OFFICIAL === "1") {
     expect(posts).toHaveLength(1);
   });
 }
+
+if (process.env.OFFICIAL === "1") {
+  test("a high total needs a separate exact-amount decision", async ({
+    page,
+  }) => {
+    test.setTimeout(120000);
+    await page.goto("/");
+    await expect(page.locator("article").first()).toBeVisible({
+      timeout: 12000,
+    });
+    await page.getByRole("button", { name: "Sign in" }).first().click();
+    const form = page.getByRole("dialog");
+    await form.getByText("Create account").first().click();
+    await form
+      .getByLabel("Email")
+      .fill("high-demo-" + Date.now() + "@example.org");
+    await form.getByLabel("Password").fill("test-only-" + crypto.randomUUID());
+    await form.getByLabel("Address").fill("Example road");
+    await form.getByLabel(/Default budget/).fill("8000");
+    await form.getByRole("button", { name: "Register" }).click();
+    await expect(page.getByRole("button", { name: "My profile" })).toBeVisible({
+      timeout: 12000,
+    });
+    const card = page.locator("article").first();
+    const price = Number(
+      (await card.locator("strong").innerText()).replace(/[^0-9.]/g, ""),
+    );
+    expect(price).toBeGreaterThan(100);
+    await card.locator('[aria-label^="Add "]').click();
+    const preview = page.getByTestId("preview");
+    const count = Math.floor(2000 / price) + 1;
+    for (let i = 1; i < count; i++) {
+      await expect(preview).toContainText(i + " ×", { timeout: 12000 });
+      await page
+        .getByRole("button", { name: /^Increase / })
+        .first()
+        .click();
+    }
+    await expect(preview).toContainText("Extra approval required", {
+      timeout: 12000,
+    });
+    await page.getByRole("button", { name: "Yes, place order" }).click();
+    const extra = page.getByRole("button", {
+      name: "Confirm high total of ₹" + (count * price).toLocaleString("en-IN"),
+    });
+    await expect(extra).toBeVisible({ timeout: 12000 });
+    await expect(page.getByTestId("tracking")).toHaveCount(0);
+    await extra.click();
+    await expect(page.getByTestId("tracking")).toContainText(
+      "₹" + (count * price).toLocaleString("en-IN"),
+      { timeout: 12000 },
+    );
+    await page.getByRole("button", { name: "Cancel order" }).click();
+    await expect(page.getByTestId("tracking")).toContainText("Cancelled", {
+      timeout: 12000,
+    });
+  });
+}
