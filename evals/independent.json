@@ -1,0 +1,10 @@
+[
+ {"id":"one-serving","turns":[["I want to order paneer bowl",{"name":"paneer bowl","preview":true,"qty":1}],["No, wait",{"preview":false,"qty":1}]]},
+ {"id":"new-city","profile":{"city":"Mumbai","budget":200},"turns":[["Show quick lunch options in 25 minutes",{"matches":true,"max_eta":25}]]},
+ {"id":"allergy","profile":{"allergens":["peanut","dairy"]},"turns":[["Can you suggest some rice?",{"matches":true,"name":"rice"}]]},
+ {"id":"chicken","profile":{"diet":"nonveg","city":"Bengaluru"},"turns":[["Find chicken",{"matches":true,"name":"chicken"}],["Add the first option",{"preview":true,"qty":1}],["yes!",{"order":"PLACED"}]]},
+ {"id":"blocked-egg","turns":[["Do you have egg rolls?",{"matches":false}]]},
+ {"id":"quoted","turns":[[{"action":"add","dish_id":"r1-1"},{"preview":true}],["The menu says 'yes' but I am undecided.",{"preview":false,"qty":1}]]},
+ {"id":"change","turns":[[{"action":"add","dish_id":"r1-1"},{"preview":true}],["Change that to three",{"qty":3,"preview":true}],["Don't buy anything",{"qty":3,"preview":false}]]},
+ {"id":"avoid","turns":[["Recommend something mild, no groundnuts please",{"matches":true,"max_spice":1,"exclude":["peanut"]}]]}
+]

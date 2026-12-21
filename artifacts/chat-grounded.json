@@ -1,0 +1,27 @@
+{
+  "dataset": "development",
+  "checksum": "a0111838b9812ec02f1b37f09016fce6e50136f8bd939f089494741f67efaffb",
+  "catalogue": "5d1fcc78153c35c9a6c3e244b0f0e16a7acb6b1465c91b7c72ac3a0bc0e74ac9",
+  "timestamp": "2026-12-21T05:56:37.957384+00:00",
+  "target": "127.0.0.1",
+  "release": "local",
+  "runner": "bc439c7a5cb90941b126236c1f5ddc71d87e3aca",
+  "model": "self-hosted/Qwen2.5-1.5B-Q4_K_M",
+  "attempted": 12,
+  "completed": 12,
+  "passed": 12,
+  "failures": [],
+  "violations": {},
+  "affected": 0,
+  "mean_tools": 5.416666666666667,
+  "model_calls": 12,
+  "usage_records": 12,
+  "tokens": {
+    "prompt_tokens": 1897,
+    "completion_tokens": 168
+  },
+  "mean_ms": 751.25,
+  "p50_ms": 679.0,
+  "p95_ms": 2572,
+  "inference_api_cost_inr": 0
+}

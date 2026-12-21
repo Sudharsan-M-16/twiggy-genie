@@ -16,6 +16,7 @@ nginx -t
 ln -sfn "$PWD" /srv/twiggy/current
 systemctl daemon-reload
 systemctl enable --now genie.service
+curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:8087/health
 systemctl enable twiggy.service
 systemctl restart twiggy.service
 for attempt in {1..30}; do

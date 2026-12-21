@@ -993,7 +993,18 @@ function App() {
           close={() => setLogin(false)}
           logout={() => {
             setLogin(false);
-            void boot(initial);
+            void request("logout", token, {}).catch(() => undefined);
+            setState(empty);
+            setAccount(false);
+            setToken("");
+            setMsg("");
+            setFood([]);
+            setTrace([]);
+            setProfile(initial);
+            setView(false);
+            void boot(initial).catch(() =>
+              setError("Refresh to start a new demo."),
+            );
           }}
           save={save}
         />

@@ -5,7 +5,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field
-from sqlalchemy import insert, select, update
+from sqlalchemy import delete, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from . import db as d
@@ -127,4 +127,34 @@ def revise(request: Request, body: Account):
         )
         result = public(conn.execute(stmt).one())
         result["cart"] = execute(conn, request.state.uid, "view_cart", {}).model_dump()
+        table = d.conversations
+        row = conn.execute(
+            select(table).where(table.c.user_id == request.state.uid).with_for_update()
+        ).one_or_none()
+        if row:
+            if row.lease and row.lease > now():
+                raise HTTPException(409, "TURN_IN_PROGRESS")
+            state = {
+                k: v
+                for k, v in row.state.items()
+                if k not in ("pending", "stage", "candidates")
+            }
+            state["cart"] = result["cart"]
+            conn.execute(
+                update(table)
+                .where(table.c.user_id == request.state.uid)
+                .values(state=state, version=row.version + 1)
+            )
         return result
+
+
+@router.post("/logout")
+def logout(request: Request):
+    with engine.begin() as conn:
+        conn.execute(
+            delete(d.tokens).where(
+                d.tokens.c.user_id == request.state.uid,
+                d.tokens.c.id == digest(request.headers["authorization"].split(" ")[1]),
+            )
+        )
+    return {"ok": True}

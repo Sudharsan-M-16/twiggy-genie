@@ -4,6 +4,7 @@ from collections import Counter
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
+import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -22,6 +23,7 @@ from .chat import router as chat_router
 from .commerce import Refusal, execute
 from .contracts import TOOLS, Result
 from .db import dishes
+from .planner import configured
 
 origin = os.getenv("PUBLIC_ORIGIN", "http://localhost:8000")
 host = urlsplit(origin).netloc
@@ -107,10 +109,27 @@ async def invalid(request, exc):
 
 @app.get("/ready")
 def ready():
+    model = "offline"
+    if configured():
+        url = urlsplit(os.environ["GENIE_MODEL_URL"])
+        model = "configured"
+        if url.hostname in ("localhost", "127.0.0.1"):
+            try:
+                health = httpx.get(
+                    f"{url.scheme}://{url.netloc}/health", timeout=2, trust_env=False
+                )
+                model = "available" if health.is_success else "unavailable"
+            except httpx.HTTPError:
+                model = "unavailable"
     with engine.connect() as conn:
         ok = bool(conn.scalar(select(dishes.c.id).limit(1)))
         return JSONResponse(
-            {"ready": ok, "simulated": True, "release": os.getenv("RELEASE", "local")},
+            {
+                "model": model,
+                "ready": ok,
+                "simulated": True,
+                "release": os.getenv("RELEASE", "local"),
+            },
             200 if ok else 503,
         )
 

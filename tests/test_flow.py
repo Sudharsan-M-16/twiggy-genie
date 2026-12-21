@@ -623,3 +623,20 @@ def test_no_model(service):
     s, _ = turn(c, h, text="need food under ₹200")
     assert not s["online"] and "offline" in s["history"][-1]["reply"]
     assert s["cart"]["budget_paise"] == 19999
+
+
+def test_model_health_and_session(service):
+    c, _ = service
+    h = user(c)
+    assert c.get("/ready").json()["model"] == "offline"
+    assert c.post("/api/logout", headers=h).status_code == 200
+    assert c.get("/api/chat", headers=h).status_code == 401
+
+
+def test_profile_clears_pending(service):
+    c, _ = service
+    h = user(c)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    c.put("/api/profile", headers=h, json=profile | {"address": "New street"})
+    latest = c.get("/api/chat", headers=h).json()
+    assert not latest.get("preview") and latest["version"] > s["version"]
