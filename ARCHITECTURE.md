@@ -1,0 +1,50 @@
+# Ordering path
+
+```mermaid
+flowchart LR
+  Client[Python MCP client] -->|Bearer POST /mcp| Boundary
+  HTTP[API client] -->|Bearer POST /api/tools/name| Boundary
+  Boundary -->|request.state.uid| SDK[Stateless MCP SDK]
+  SDK --> perform
+  Boundary --> perform
+  perform --> execute[commerce.execute]
+  execute --> policy
+  execute --> PG[(PostgreSQL)]
+  Signup[Signup, login or eval] --> auth --> PG
+  Browser[Future web chat] -.-> Agent[Future controlled MCP client]
+  Agent -.-> Boundary
+```
+
+One Uvicorn service. app.py authenticates before transport dispatch. The official SDK manages protocol negotiation and lifecycle at the exact path. contracts.py supplies discovery and Pydantic input validation. Each synchronous transaction runs in a worker thread. Both adapters call perform. No model is connected yet.
+
+## Data and placement
+
+db.py declares users with unique normalized emails, tokens keyed by digest and foreign keys to users, one profile and one cart per user, cart items unique by user and dish, restaurants and related dishes with source metadata. A confirmation belongs to one user. Orders uniquely reference confirmations. Order items snapshot names, metadata, prices and quantities as JSON, independent of later catalogue edits. Orders preserve city, address, total and ETA. Application routes never edit snapshots. Events are unique by order and status. See backend/migrations/versions for the initial schema.
+
+```mermaid
+sequenceDiagram
+  participant C as External client
+  participant S as Commerce
+  participant D as PostgreSQL
+  C->>S: preview_order
+  S->>D: Lock profile and read cart with shared catalogue locks
+  S->>D: Validate and store digest, fingerprint, expiry
+  S-->>C: Exact preview and random ID
+  Note over C: Client must ask the human
+  opt Above 200000 paise
+    C->>S: approve_high_value with ID and total
+    S->>D: Revalidate and mark approval
+  end
+  C->>S: place_order with ID
+  S->>D: Lock profile, recalculate and lock confirmation
+  S->>D: Check owner, time, unused, fingerprint, safety and approval
+  S->>D: Consume, insert order, snapshots and PLACED, clear cart
+  D-->>S: Single commit or rollback
+  S-->>C: Order or typed refusal
+```
+
+Profile row locking serializes operations for one owner, including independent requests with the same bearer. The profile revision, cart revision, limits, line details, total and source versions enter the fingerprint. A second caller sees a used confirmation. A failed insert rolls back consumption. Profile edits immediately return cart eligibility. Catalogue edits are detected at checkout. This approach trades per-user parallelism for understandable invariants.
+
+ETA uses fixed city coordinates, Haversine distance with radius 6371 km at 20 km/h rounded up to minutes, plus maximum prep. All items cook in parallel in this simulation. PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED start at 0, 25, 50, 75 and 100 percent of ETA. track materializes due events on read from persisted UTC creation time. Cancellation before dispatch is terminal. No background worker or push yet.
+
+Future Genie should search on clear intent, ask which dish for an ambiguous edit, and reserve placement and high-value approval for human-controlled code. Use typed results and server-owned state, with an actual HTTP MCP client. The user must see the transaction they authorize.

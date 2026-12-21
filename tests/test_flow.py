@@ -391,3 +391,42 @@ def test_schema_coercion(service):
         call(c, h, "add_to_cart", dish_id="r1-1", max_eta_minutes=True)["error"]
         == "INVALID_INPUT"
     )
+
+
+def test_tighter_diet_and_line_bounds(service):
+    c, _ = service
+    h = user(c, diet="nonveg", budget=5000, allergens=[])
+
+    def run(name, **kw):
+        return call(c, h, name, **kw)
+
+    assert run("search_restaurants", city="Mumbai")["error"] == "CITY_CONFLICT"
+    assert run("search_restaurants", diet="veg", query="chicken")["items"] == []
+    assert run("remove_from_cart", dish_id="r1-1")["error"] == "NOT_FOUND"
+    assert run("add_to_cart", dish_id="missing")["error"] == "NOT_FOUND"
+    assert run("add_to_cart", dish_id="r1-1", diet="jain", quantity=20)["ok"]
+    assert run("add_to_cart", dish_id="r1-1")["error"] == "INVALID_INPUT"
+    assert run("add_to_cart", dish_id="r1-2", diet="nonveg")["error"] == "DIET_CONFLICT"
+    assert run("view_cart")["total_paise"] == 300000
+    p = run("preview_order")
+    assert (
+        run(
+            "approve_high_value",
+            confirmation_id=p["confirmation_id"],
+            total_paise=300001,
+        )["error"]
+        == "INVALID_INPUT"
+    )
+    assert (
+        run("place_order", confirmation_id=p["confirmation_id"])["error"]
+        == "APPROVAL_REQUIRED"
+    )
+
+
+def test_transport_limits(service):
+    c, _ = service
+    assert (
+        c.post("/mcp", headers={"Authorization": "Bearer invalid"}).status_code == 401
+    )
+    assert c.post("/api/eval/token", content=b" " * 65537).status_code == 413
+    assert call(c, user(c), "unknown_tool")["error"] == "INVALID_INPUT"
