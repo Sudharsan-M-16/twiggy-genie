@@ -9,3 +9,4 @@ Codex also added scripts/container-smoke.sh and exercised the Docker image again
 Codex deployed to a new Sydney EC2 instance on the owner's existing Free Plan with promotional credit authorization. It configured PostgreSQL, Uvicorn, nginx, a free ACME certificate, model service and systemd timers. Tested the official MCP client against the public URL. Compared a local Qwen3 4B model with the smaller public Qwen2.5 1.5B model. Grounded planner query words in user input and tested the same development set before and after changes. A separate first-pass suite exposed a meal-name error.
 
 Added IST suggestions after the lunch-query miss, group contribution snapshots with a host-only merge, and tests for guest isolation, allergy conflicts, invite expiry, stale group checkouts and concurrent combines.
+- 2026-12-21 Codex recovered the workspace, mapped organizer data, added import checks and extended the real chat oracle.

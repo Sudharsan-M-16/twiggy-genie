@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pgserver
 
-root = Path(".pg-local").resolve()
+official = os.getenv("CATALOGUE") == "official"
+root = Path(".pg-official" if official else ".pg-local").resolve()
 root.mkdir(mode=0o700, exist_ok=True)
 server = pgserver.get_server(root)
 env = dict(
@@ -17,7 +18,9 @@ env = dict(
 try:
     for args in [
         ["alembic", "upgrade", "head"],
-        ["python", "-m", "twiggy.seed"],
+        ["python", "-m", "twiggy.official", "--install"]
+        if official
+        else ["python", "-m", "twiggy.seed"],
         ["uvicorn", "twiggy.app:app", "--no-access-log"],
     ]:
         subprocess.run(args, env=env, check=True)

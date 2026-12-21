@@ -102,7 +102,7 @@ app.include_router(group_router)
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
     message = (
-        "Unsupported city. Choose Chennai, Bengaluru or Mumbai"
+        "Unsupported city. Choose Chennai, Bengaluru, Mumbai, Delhi, Hyderabad or Pune"
         if any("Unsupported city" in x["msg"] for x in exc.errors())
         else "INVALID_INPUT"
     )

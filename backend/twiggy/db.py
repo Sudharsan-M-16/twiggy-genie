@@ -53,6 +53,8 @@ restaurants = table(
     field("rating", sa.Float),
     field("is_open", B),
     field("description", S),
+    C("open_hours", S),
+    C("price_band", I),
     field("source", S),
 )
 dishes = table(
@@ -62,6 +64,7 @@ dishes = table(
     field("name", S),
     field("price", I),
     field("prep", I),
+    C("dish_rating", sa.Float),
     field("kind", S),
     field("allergens", JSON),
     field("spice", I),

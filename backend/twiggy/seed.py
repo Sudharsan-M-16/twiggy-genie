@@ -64,7 +64,7 @@ def generate():
     rs, ds = [], []
     for i in range(12):
         j = i % 4
-        name = list(ORIGINS)[i // 4]
+        name = ["Chennai", "Bengaluru", "Mumbai"][i // 4]
         lat, lon = ORIGINS[name]
         rid = f"r{i + 1}"
         rs.append(

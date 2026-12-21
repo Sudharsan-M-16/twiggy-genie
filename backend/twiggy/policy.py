@@ -6,11 +6,17 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ORIGINS = {
+    "Delhi": (28.6139, 77.209),
+    "Hyderabad": (17.385, 78.4867),
+    "Pune": (18.5204, 73.8567),
     "Chennai": (13.08, 80.27),
     "Bengaluru": (12.97, 77.59),
     "Mumbai": (19.08, 72.88),
 }
 ALIASES = {
+    "new delhi": "Delhi",
+    "blr": "Bengaluru",
+    "hyd": "Hyderabad",
     "madras": "Chennai",
     "bangalore": "Bengaluru",
     "bombay": "Mumbai",
@@ -33,7 +39,9 @@ def paise(value: Decimal) -> int:
 
 def city(value: str) -> str:
     if value.strip().lower() not in ALIASES:
-        raise ValueError("Unsupported city. Choose Chennai, Bengaluru or Mumbai")
+        raise ValueError(
+            "Unsupported city. Choose Chennai, Bengaluru, Mumbai, Delhi, Hyderabad or Pune"
+        )
     return ALIASES[value.strip().lower()]
 
 
