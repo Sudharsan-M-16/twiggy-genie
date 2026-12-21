@@ -1,0 +1,9 @@
+[Unit]
+Description=Local PostgreSQL recovery copy for Twiggy
+After=postgresql.service
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/twiggy-backup
+Nice=15
+TimeoutStartSec=300

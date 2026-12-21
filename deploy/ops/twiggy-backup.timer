@@ -1,0 +1,7 @@
+[Unit]
+Description=Nightly Twiggy snapshot
+[Timer]
+OnCalendar=*-*-* 20:00:00 UTC
+Persistent=true
+[Install]
+WantedBy=timers.target

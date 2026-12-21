@@ -1,0 +1,6 @@
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...
+Mon Dec 21 08:40:09 UTC 2026
