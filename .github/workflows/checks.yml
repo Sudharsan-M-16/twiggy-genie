@@ -15,3 +15,4 @@ jobs:
           version: "0.13.17"
           python-version: "3.12"
       - run: make verify
+      - run: bash scripts/container-smoke.sh
