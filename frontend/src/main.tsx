@@ -677,6 +677,7 @@ function App() {
             {Speech && (
               <button
                 type="button"
+                title="Your browser may send audio to its speech service. Review the transcript before sending."
                 aria-label="Dictate message"
                 onClick={dictate}
               >
@@ -741,7 +742,9 @@ function App() {
                       .filter(([, v]) => v)
                       .map(([k, v]) => [
                         k,
-                        k.startsWith("max") ? Number(v) : String(v),
+                        k.startsWith("max") || k === "min_rating"
+                          ? Number(v)
+                          : String(v),
                       ]),
                   ),
                 );
@@ -768,6 +771,31 @@ function App() {
                 type="number"
                 min="1"
                 placeholder="Max ₹"
+              />
+              <input
+                name="max_eta_minutes"
+                type="number"
+                aria-label="Maximum minutes"
+                placeholder="Max minutes"
+                min="1"
+                max="1440"
+              />
+              <input
+                name="min_rating"
+                type="number"
+                aria-label="Minimum rating"
+                placeholder="Min rating"
+                min="0"
+                max="5"
+                step="0.1"
+              />
+              <input
+                name="max_spice"
+                type="number"
+                aria-label="Max spice"
+                placeholder="Max spice"
+                min="0"
+                max="5"
               />
               <button className="primary">Search</button>
             </form>
@@ -801,8 +829,17 @@ function App() {
                     {x.name}
                   </div>
                   <small>
-                    {x.restaurant.replace(profile.city, "")} · {x.eta_minutes}{" "}
-                    min
+                    <button
+                      className="kitchen"
+                      aria-label={"Menu for " + x.restaurant}
+                      disabled={busy}
+                      onClick={() =>
+                        act("browse", { restaurant_id: x.restaurant_id })
+                      }
+                    >
+                      {x.restaurant.replace(profile.city, "")}
+                    </button>{" "}
+                    · {x.eta_minutes} min
                   </small>
                   <small>
                     {x.kind} · Spice {x.spice_level}/5
@@ -969,7 +1006,7 @@ function App() {
           <div className="prefs">
             <div className="row">
               <strong>Food preferences</strong>
-              <button onClick={() => setLogin(true)}>
+              <button disabled={busy} onClick={() => setLogin(true)}>
                 {account ? "Edit" : "Sign in to edit"}
               </button>
             </div>

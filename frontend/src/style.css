@@ -851,3 +851,9 @@ dialog select {
 .groupBody p {
   padding: 5px 0;
 }
+.kitchen {
+  font: inherit;
+  min-height: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

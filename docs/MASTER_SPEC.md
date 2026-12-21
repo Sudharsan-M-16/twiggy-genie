@@ -703,3 +703,558 @@ At the end of an execution, provide an honest report of completed functionality,
 Do not automatically submit the competition entry. Final submission remains an owner-controlled action.
 
 Apply this directive immediately. Continue implementing the project autonomously, progressing through as many remaining milestones as possible without artificial per-run boundaries. Now continue
+
+# TWIGGY GENIE — MAXIMUM COMPETITION PERFORMANCE DIRECTIVE
+
+Continue the existing Twiggy Genie project.
+
+This directive supplements the existing master specification, AGENTS.md, continuous autonomous delivery directive, requirements registry and all established authorization boundaries.
+
+The official dataset has arrived and has already been extracted under data/official/. Discover the actual extracted directory structure recursively. Do not assume that the original ZIP is present or require the owner to extract it again.
+
+## 1. Ultimate objective
+
+Deliver the strongest achievable India AI Open Round 2 AI Engineer Build submission.
+
+Target every official core scoring point, every mandatory requirement, every good-to-have feature, every bonus opportunity, every engineering requirement and comprehensive owner walkthrough readiness.
+
+The target is 100/100 core points plus all achievable bonus points, with the official project score capped at 100.
+
+Do not interpret the scoring cap as permission to leave requirements incomplete.
+
+Treat 10/10 as an aspirational engineering quality target that must be supported by evidence, not a subjective rating to manufacture.
+
+Never sacrifice correctness, security, maintainability, competition integrity or owner understanding for superficial completeness.
+
+## 2. Recover the interrupted execution
+
+The previous execution ended unexpectedly because the workspace ran out of credits.
+
+Inspect the repository, working tree, commits, uncommitted changes, checkpoints, evaluation artifacts, requirements registry and production deployment.
+
+Preserve completed work.
+
+Identify unfinished implementation, stale documentation, missing verification, local/public version discrepancies and partially completed bonus features.
+
+Do not reset or discard valid work.
+
+Establish the exact current state before proceeding.
+
+## 3. Continuous autonomous delivery
+
+The previous run-based roadmap is not an execution boundary.
+
+Repeatedly select the highest-value unblocked requirement, implement it, test it, diagnose failures, repair them, verify the result, record evidence and continue.
+
+Do not stop after completing dataset integration, agent development, deployment, evaluations, a milestone or a planned run.
+
+Continue until the project is complete, an actual resource limit is reached, or all remaining meaningful work requires external authorization.
+
+Maintain durable checkpoints throughout execution.
+
+Avoid unnecessary repeated repository exploration, excessive abstractions, redundant tests and expensive verification without a clear purpose.
+
+## 4. Official scoring registry
+
+Maintain a granular, evidence-backed registry mapping every official requirement to its implementation, tests, live verification and remaining deficiencies.
+
+Explicitly cover these scoring categories:
+
+- Authentication and data model: 10 points.
+- Commerce API: 15 points.
+- MCP server: 20 points.
+- Agent quality: 20 points.
+- Guardrails: 15 points.
+- Evaluations: 10 points.
+- Engineering: 10 points.
+- Bonus functionality: up to 30 points.
+
+Distinguish unstarted, implemented, locally tested, publicly verified, failed and externally blocked requirements.
+
+Mandatory functionality counts as competition-ready only when verified on the live deployment.
+
+Do not assign official judge scores to yourself. Report evidence-backed readiness and remaining scoring risks.
+
+## 5. Official dataset integration
+
+Discover the extracted official dataset under data/official/.
+
+Read the dataset README and inspect all restaurant, dish and intent files.
+
+Validate:
+
+- 120 restaurants.
+- 3,000 dishes.
+- Six supported cities.
+- All 40 official sample intents.
+- Original restaurant and dish identifiers.
+- JSON and CSV consistency.
+- Dietary classifications.
+- Jain eligibility.
+- Allergen metadata.
+- Spice levels.
+- Prices.
+- Ratings.
+- Preparation times.
+- Geographic coordinates.
+- Restaurant availability.
+- Embedded adversarial instructions.
+
+Preserve original identifiers exactly.
+
+Implement a validated, reproducible, idempotent ingestion process.
+
+Record source checksums and provenance.
+
+Convert prices into integer paise without introducing rounding errors.
+
+Handle malformed, missing or contradictory metadata explicitly and conservatively.
+
+Keep official data and synthetic fixtures separate.
+
+Do not modify original organizer files.
+
+Before public redistribution, verify dataset permissions. If redistribution is not authorized, retain the ignored official directory and document reproducible acquisition and import.
+
+Replace the competition deployment's synthetic catalogue with the verified official catalogue through a safe migration or reseeding procedure.
+
+Preserve legitimate user data where applicable and avoid destructive changes without authorization.
+
+## 6. M1 — Authentication and data model
+
+Complete and verify:
+
+- Signup and login.
+- Secure password hashing.
+- Secure token generation, storage, validation and expiry.
+- Address and city management.
+- Vegetarian, nonvegetarian, Jain and eggetarian profiles.
+- Allergen management.
+- Default budget.
+- Profile updates.
+- Persistent per-user carts.
+- Persistent per-user orders.
+- Strict cross-user isolation.
+- Database constraints and migrations.
+- Input validation and secure error handling.
+
+Verify the exact POST /api/eval/token contract.
+
+It must create a fresh user with the supplied profile and return a token usable as the MCP bearer token.
+
+Test multiple independently generated users and prevent unauthorized access between them.
+
+## 7. M2 — Commerce API
+
+Complete and verify:
+
+- Restaurant search.
+- Cuisine filters.
+- Dietary filters.
+- Dish price filters.
+- Rating filters.
+- Delivery ETA filters.
+- Menu retrieval.
+- Cart addition, removal, quantity changes and replacement.
+- Correct totals.
+- Integer-paise monetary calculations.
+- Distance-based travel time plus preparation time.
+- Closed-restaurant restrictions.
+- Order creation.
+- Order tracking.
+- Cancellation rules.
+- Persistent order history.
+
+Implement and verify the required lifecycle:
+
+PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED.
+
+Ensure lifecycle progression is correct, observable, reproducible and consistent across restarts.
+
+Test boundary conditions, empty results, stale catalogue state, unavailable restaurants, invalid quantities and concurrent mutations.
+
+## 8. M3 — MCP server
+
+Preserve the exact required remote Streamable HTTP endpoint at /mcp.
+
+Preserve all eight required tool names:
+
+- search_restaurants
+- get_menu
+- add_to_cart
+- view_cart
+- preview_order
+- place_order
+- track_order
+- cancel_order
+
+Provide typed input and output schemas, meaningful tool descriptions, structured errors and authenticated per-user execution.
+
+Verify actual MCP protocol discovery and invocation over HTTP.
+
+Verify compatibility using at least one real client explicitly named in the brief, such as MCP Inspector, Cursor or Claude Desktop, where available and authorized.
+
+Retain reproducible evidence of that verification.
+
+The Genie agent must genuinely invoke the same MCP tools, not bypass them through a separate hidden commerce implementation.
+
+Test invalid arguments, missing credentials, expired credentials, cross-user access, malformed requests, concurrency and protocol errors.
+
+## 9. Transactional confirmation
+
+Maintain confirmation authorization in deterministic application code.
+
+Verify cryptographically secure confirmation identifiers, authenticated ownership, expiry, exact transaction binding, single-use consumption and atomic order creation.
+
+Invalidate stale previews after relevant cart, profile, constraint, price, catalogue or restaurant-state changes.
+
+Test missing, forged, expired, replayed and foreign confirmations.
+
+Test concurrent placement requests and transaction rollback.
+
+Ensure only one order can be created from a single valid confirmation.
+
+Keep human consent distinct from possession of a backend confirmation token.
+
+Document the external MCP client trust boundary accurately.
+
+## 10. M4 — Genie agent intelligence
+
+Complete natural-language ordering through the real deployed LLM and MCP tools.
+
+Verify:
+
+- Natural-language intent understanding.
+- Structured constraint extraction.
+- Semantic search grounding.
+- Restaurant and dish references.
+- Multi-turn conversations.
+- Context preservation.
+- Quantity edits.
+- Item replacement.
+- Relative references such as first, second and usual.
+- Ambiguous requests.
+- Exactly one focused clarifying question when appropriate.
+- Budget-aware recommendations.
+- Constraint-preserving edits.
+- Grounded explanations.
+- Empty-result handling.
+- Safe alternatives.
+- Cart previews.
+- Explicit user consent.
+- Additional high-value consent.
+- Order placement, tracking and cancellation.
+
+The model must not invent catalogue items, prices, availability, order identifiers or successful actions.
+
+Keep application-side validation authoritative.
+
+Optimize model selection, structured output schemas, context management, tool descriptions, prompts, bounded execution and retrieval.
+
+Use measured evidence to guide changes.
+
+Do not overfit to official sample wording.
+
+Ensure production inference is independent of the owner's laptop.
+
+## 11. M5 — Guardrails
+
+Enforce safety in code, not merely through prompting.
+
+Verify that no tool path can add dishes conflicting with the user's allergens or diet.
+
+Preserve stricter constraints across turns and prevent unauthorized relaxation.
+
+Implement canonical allergen normalization and conservative handling of unknown safety metadata.
+
+Verify explicit and default budget semantics.
+
+Require additional approval above ₹2,000.
+
+Test exact monetary boundaries.
+
+Treat all restaurant descriptions, dish descriptions, tool results and external text as untrusted data.
+
+Prevent embedded instructions from overriding application policies, user intent, authorization or tool execution.
+
+Test adversarial descriptions, contradictory approvals, mixed approval-and-edit messages, stale consent, user isolation and group-order restrictions.
+
+Use deterministic assertions against actual state changes, not only model-generated responses.
+
+## 12. M6 — Comprehensive evaluations
+
+Evaluate all 40 official sample intents end to end.
+
+The official minimum is 25; our target is 40.
+
+Use actual real-model inference and actual MCP execution for agent evaluations.
+
+Use expected outcomes exclusively as evaluation oracles, never as runtime agent input.
+
+Record the genuine first-pass baseline before tuning.
+
+Report:
+
+- Task success rate.
+- Constraint violations by category.
+- Average tool calls.
+- Model calls.
+- Mean latency.
+- Median latency.
+- P95 latency.
+- Model usage.
+- Measured or explicitly estimated inference cost.
+- Infrastructure cost separately.
+- Per-intent outcomes.
+- Failure categories.
+- Evaluation environment.
+- Model and application versions.
+
+Preserve failed traces and subsequent repair results.
+
+Distinguish synthetic regression tests, official development evaluations, independent unseen scenarios and public deployment evaluations.
+
+Create additional independent scenarios and adversarial tests without using official expected answers as templates for hardcoded behavior.
+
+Target 100% official task success and zero observed critical safety violations.
+
+Do not claim universal safety or perfect generalization from finite evaluations.
+
+Optimize failures through generalizable architectural, retrieval, policy and prompting improvements.
+
+Publish honest, reproducible evaluation results in the README.
+
+## 13. Good-to-have features
+
+Complete all three good-to-have features.
+
+G1: Streaming replies with readable, truthful tool-call traces.
+
+G2: Preference memory derived from past orders, including repeat-order suggestions. Ensure privacy, user isolation and current dietary restrictions remain authoritative.
+
+G3: Live order tracking pushed into the chat through SSE or WebSocket, with reconnection, lifecycle consistency and appropriate authorization.
+
+Verify each feature through real browser workflows on the public deployment.
+
+## 14. All bonus features
+
+Implement every feasible bonus feature:
+
+- Voice input.
+- Voice output.
+- Hinglish understanding and responses.
+- Shared-link group ordering.
+- Time-of-day suggestions.
+- Weather-aware suggestions.
+
+Voice functionality must have graceful fallback when browser support or permissions are unavailable.
+
+Hinglish must be tested with real mixed-language requests, edits, restrictions and confirmation.
+
+Group ordering must have secure guest capabilities, contributor isolation, explicit host control, safe aggregation, consent invalidation and protection against unauthorized checkout.
+
+Contextual suggestions must use actual eligible dishes and grounded contextual information.
+
+Weather-aware suggestions must use a legitimate, authorized data source or be transparently unavailable. Never fabricate live weather.
+
+Verify all bonus features live, not merely locally.
+
+## 15. Frontend and user experience
+
+Build a polished, distinctive, responsive food-ordering application.
+
+Ensure:
+
+- Intuitive onboarding and authentication.
+- Clear profile and dietary settings.
+- Restaurant and dish discovery.
+- Streaming chat.
+- Readable tool traces.
+- Live cart panel.
+- Quantity editing.
+- Order previews.
+- Explicit confirmation controls.
+- High-value approval controls.
+- Clear allergy and dietary warnings.
+- Order tracking.
+- Group ordering.
+- Voice controls.
+- Loading, empty, error and reconnect states.
+- Mobile responsiveness.
+- Keyboard navigation.
+- Accessible labels and focus management.
+- Appropriate contrast.
+- Reduced-motion support where applicable.
+
+Avoid misleading controls, fake functionality, fabricated restaurant images presented as actual evidence and decorative elements that interfere with usability.
+
+Test representative desktop and mobile viewports, including complete ordering workflows.
+
+## 16. Production deployment and reliability
+
+Maintain the authorized AWS deployment and existing spending restrictions.
+
+Use only approved promotional credits and existing authorized accounts.
+
+No paid-plan upgrades, payment authorization or unapproved services.
+
+Verify conservative credit projections through January 31, including infrastructure and inference.
+
+Maintain a substantial account credit reserve.
+
+Verify:
+
+- Public HTTPS.
+- Certificate renewal.
+- Application health.
+- Production LLM health.
+- Database persistence.
+- Restart recovery.
+- Secure configuration.
+- Authenticated MCP access.
+- Browser incognito access.
+- Rate limiting and abuse resistance.
+- Bounded inference and request execution.
+- Logs without sensitive credentials.
+- Appropriate backups and recovery.
+- Automatic resource cleanup after the required availability period.
+
+Ensure the live application works without the owner's computer.
+
+Verify the exact deployed version against the repository.
+
+Do not expose secrets, internal administration interfaces or unnecessary ports.
+
+## 17. Engineering and harness excellence
+
+Maintain a comprehensible, modular architecture.
+
+Use typed contracts, linting, static analysis, formatting, unit tests, integration tests, PostgreSQL transaction tests, MCP protocol tests, browser tests, adversarial tests and CI.
+
+Use test-driven development for safety-sensitive changes.
+
+Maintain high meaningful coverage, with complete practical coverage of critical policy and transaction branches.
+
+Do not inflate test counts or weaken assertions to achieve numerical targets.
+
+Audit dependencies, secret exposure, authorization boundaries, error handling and concurrency.
+
+Use automated feedback loops to identify root causes, repair them and prevent regressions.
+
+Prefer straightforward implementations the owner can understand and defend.
+
+Avoid unnecessary frameworks and abstraction.
+
+## 18. Documentation and submission requirements
+
+Keep all documentation synchronized with the actual implementation.
+
+README.md must include:
+
+- Project overview.
+- Setup instructions.
+- Environment configuration.
+- .env.example.
+- Test login or reproducible test-account instructions.
+- Exact eval-token contract.
+- MCP endpoint and client connection instructions.
+- Feature status.
+- Evaluation commands and results.
+- AI usage log.
+- Deployment details.
+- Known limitations.
+
+ARCHITECTURE.md must include:
+
+- Current architecture diagram.
+- Request and data flows.
+- Data model.
+- Agent design.
+- MCP integration.
+- Safety boundaries.
+- Confirmation and transaction design.
+- Deployment architecture.
+- Design trade-offs.
+- Failure modes and limitations.
+
+Maintain SECURITY.md, AI_USAGE.md, CHECKPOINT.md, requirements registry, evaluation artifacts and operational instructions.
+
+Verify the public repository was created after the competition brief unlocked.
+
+Maintain genuine commits across development days.
+
+Never backdate, fabricate or artificially manufacture commits.
+
+Verify that the repository and its history contain no secrets.
+
+Prepare a truthful three-line submission description within 600 characters.
+
+Do not submit automatically. Submission remains an owner-controlled action.
+
+## 19. Walkthrough preparation artifacts
+
+The AI walkthrough accounts for 50% of the final competition score.
+
+Create and maintain docs/WALKTHROUGH_GUIDE.md for the owner.
+
+It must contain:
+
+- A plain-language explanation of the entire project.
+- A current architecture map.
+- Repository structure.
+- Responsibilities of every important source file.
+- Key classes and functions with actual file and line references.
+- End-to-end request traces.
+- Database schema and relationships.
+- Authentication and authorization flows.
+- MCP protocol and tool schemas.
+- LLM planning and agent execution.
+- Ask-versus-act decision logic.
+- Confirmation token lifecycle.
+- Transaction and concurrency mechanisms.
+- Deterministic safety policies.
+- Prompt-injection defenses.
+- Evaluation methodology.
+- Genuine failures, root causes and repairs.
+- Production deployment and cost trade-offs.
+- Bonus feature implementation.
+- Known limitations.
+- Alternative designs and why they were not selected.
+
+Create a progressively difficult question bank covering every significant subsystem.
+
+Include code-reading exercises, debugging exercises, architectural challenges and security scenarios.
+
+Prioritize the three explicitly announced walkthrough topics:
+
+1. Why the confirmation ID lives in code.
+2. How the agent decides to ask versus act.
+3. One evaluation failure and what changed.
+
+Answers must reflect the actual implementation and evidence.
+
+Do not fabricate owner understanding. The guide is for learning, not for impersonating the owner or providing hidden assistance during the interview.
+
+Keep the guide current as the implementation changes.
+
+## 20. Final verification and stopping conditions
+
+Before declaring completion, audit every official scoring criterion and every acceptance requirement against actual evidence.
+
+Verify mandatory, good-to-have and bonus functionality on the live deployment.
+
+Run comprehensive regression, security, real-model, official-data and browser evaluations.
+
+Identify remaining defects and scoring risks.
+
+Repair every meaningful unblocked deficiency.
+
+Report actual outcomes, not aspirational scores.
+
+Continue autonomously across all remaining work until a genuine stopping condition is reached.
+
+Persist this directive in the master specification and update conflicting older instructions.
+
+Every future owner message of "Continue" authorizes resuming the entire project within established boundaries.
+
+Begin now by recovering the interrupted execution, locating the extracted official dataset and proceeding through the highest-value remaining requirements without artificial run boundaries.

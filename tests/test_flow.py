@@ -723,3 +723,54 @@ def test_group_conflicts(service):
     with db.begin() as tx:
         tx.execute(text("update invitations set expires=now()"))
     assert group(c, g, "contribute", invite=link)["error"] == "NOT_FOUND"
+
+
+def test_mixed_consent(service):
+    c, _ = service
+    h = user(c)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    r = c.post(
+        "/api/chat",
+        headers=h,
+        json={"action": "approve", "version": s["version"], "text": "no"},
+    )
+    assert r.status_code == 422
+    assert call(c, h, "view_cart")["items"]
+
+
+def test_menu_limits(service):
+    c, _ = service
+    h = user(c, budget=600)
+    state, names = turn(
+        c,
+        h,
+        action="browse",
+        restaurant_id="r1",
+        min_rating=4.7,
+        max_price=200,
+        max_spice=4,
+    )
+    assert "get_menu" in names and all(
+        x["restaurant_id"] == "r1" for x in state["candidates"]
+    )
+    state, _ = turn(c, h, state["version"], action="add", dish_id="r1-1", quantity=2)
+    assert not state.get("preview") and not state["cart"]["items"]
+
+
+def test_approval_race(service):
+    c, _ = service
+    h = user(c)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    with ThreadPoolExecutor(2) as pool:
+        attempts = list(
+            pool.map(
+                lambda _: c.post(
+                    "/api/chat",
+                    headers=h,
+                    json={"version": s["version"], "text": "yes"},
+                ),
+                range(2),
+            )
+        )
+    assert sorted(x.status_code for x in attempts) == [200, 409]
+    assert call(c, h, "recent_order")["total_paise"] == 15000

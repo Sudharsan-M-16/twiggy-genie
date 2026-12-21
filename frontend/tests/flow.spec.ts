@@ -91,3 +91,50 @@ test("host reviews a guest contribution but only host combines and checks out", 
   await expect(guest.getByTestId("tracking")).toHaveCount(0);
   await guest.close();
 });
+
+test("open restaurant menu and see the real tool trace", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Menu for Copper Leaf Chennai" })
+    .first()
+    .click();
+  await page.locator("summary").click();
+  await expect(page.getByText(/get_menu/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Add Lemon Rice" }),
+  ).toHaveCount(0);
+});
+
+if (process.env.TEST_MODEL === "1") {
+  test("natural-language order waits for approval and supports changes", async ({
+    page,
+  }, info) => {
+    test.setTimeout(155000);
+    await page.goto("/");
+    const type = async (t: string) => {
+      const box = page.getByLabel("Message Genie");
+      await box.fill(t);
+      await box.press("Enter");
+      await expect(box).toHaveValue("", { timeout: 55000 });
+    };
+    await expect(
+      page.getByRole("button", { name: "Add Pepper Idli" }),
+    ).toBeVisible();
+    await type(
+      "Find spicy vegetarian food under ₹350 with no peanuts in 30 minutes",
+    );
+    await expect(page.getByText("Your matches")).toBeVisible();
+    await type("Add the first one");
+    await expect(page.getByTestId("preview")).toContainText("₹150");
+    if (info.project.name === "mobile")
+      await page.getByLabel("Close cart").click();
+    await type("make it two");
+    await expect(page.getByTestId("preview")).toContainText("₹300");
+    await expect(page.getByTestId("tracking")).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath("preview.png") });
+    await page.getByRole("button", { name: "Yes, place order" }).click();
+    await expect(page.getByTestId("tracking")).toContainText("₹300", {
+      timeout: 12000,
+    });
+  });
+}

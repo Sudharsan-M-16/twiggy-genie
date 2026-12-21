@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from mcp import ClientSession
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .contracts import TOOLS, Result
 from .planner import (
@@ -58,11 +58,40 @@ class Turn(Input):
     ] = "message"
     dish_id: Label | None = None
     order_id: Label | None = None
+    restaurant_id: Label | None = None
+    min_rating: float = Field(0, ge=0, le=5, strict=True)
+    max_spice: int | None = Field(None, ge=0, le=5, strict=True)
     quantity: int = Field(1, ge=1, le=20, strict=True)
     query: str = Field("", max_length=64)
     cuisine: str = Field("", max_length=64)
     max_price: int | None = Field(None, gt=0, le=1000000)
     max_eta_minutes: int | None = Field(None, gt=0, le=1440)
+
+    @model_validator(mode="after")
+    def single_intent(self):
+        allowed = {
+            "message": {"text"},
+            "add": {"dish_id", "quantity"},
+            "update": {"dish_id", "quantity"},
+            "remove": {"dish_id"},
+            "cancel": {"order_id"},
+            "browse": {
+                "restaurant_id",
+                "min_rating",
+                "max_spice",
+                "cuisine",
+                "query",
+                "max_price",
+                "max_eta_minutes",
+            },
+        }
+        if (
+            self.model_fields_set
+            - {"version", "action"}
+            - allowed.get(self.action, set())
+        ):
+            raise ValueError("Send one action per turn")
+        return self
 
 
 class StopTurn(Exception):
@@ -159,7 +188,8 @@ class Agent:
             if str(e).startswith("Confirmation expired"):
                 return "That preview expired. " + await self.preview()
             raise
-        self.s.update(order=order, limits={}, candidates=[])
+        self.s.update(order=order, limits={})
+        self.s.pop("candidates", None)
         await self.call("view_cart")
         return "Simulated order placed. Follow its progress below."
 
@@ -176,7 +206,11 @@ class Agent:
         for key in ("max_price", "max_eta_minutes", "max_spice"):
             if key in params and key in limits:
                 args[key] = min(params[key], limits[key])
-        res = await self.call("search_restaurants", **args, limit=40)
+        res = await self.call(
+            "get_menu" if args.get("restaurant_id") else "search_restaurants",
+            **args,
+            limit=40,
+        )
         rows = res["items"]
         if spice == "spicy":
             rows = [x for x in rows if x["spice_level"] >= 3]
@@ -233,8 +267,17 @@ class Agent:
             self.s["candidates"] = rows[:3]
             return f"India · {period} picks, sorted by {reason}."
         if action == "browse":
+            await self.restrict(
+                dict(
+                    max_price=t.max_price,
+                    max_eta_minutes=t.max_eta_minutes,
+                    max_spice=t.max_spice,
+                )
+            )
             rows = await self.search(
                 dict(
+                    restaurant_id=t.restaurant_id,
+                    min_rating=t.min_rating,
                     query=t.query,
                     cuisine=t.cuisine,
                     max_price=t.max_price,
