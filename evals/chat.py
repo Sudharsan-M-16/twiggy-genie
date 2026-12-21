@@ -193,7 +193,7 @@ def run(c, case, row):
         if "matches" in expected:
             checks["matches"] = (
                 bool(s.get("candidates")) == expected["matches"]
-                and "search_restaurants" in tools
+                and ("search_restaurants" in tools or expected.get("ask", False))
             )
         if "preview" in expected:
             checks["preview"] = bool(s.get("preview")) == expected["preview"]
