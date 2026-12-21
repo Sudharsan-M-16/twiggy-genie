@@ -1,0 +1,878 @@
+{
+  "protocol": "2025-11-25",
+  "inputs": {
+    "search_restaurants": {
+      "additionalProperties": false,
+      "properties": {
+        "max_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive INR cap for the complete cart",
+          "title": "Max Price"
+        },
+        "diet": {
+          "anyOf": [
+            {
+              "enum": [
+                "veg",
+                "jain",
+                "eggetarian",
+                "nonveg"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diet"
+        },
+        "veg": {
+          "default": false,
+          "title": "Veg",
+          "type": "boolean"
+        },
+        "allergens_to_exclude": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Allergens To Exclude",
+          "type": "array"
+        },
+        "max_eta_minutes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1440,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Eta Minutes"
+        },
+        "max_spice": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Spice"
+        },
+        "cuisine": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cuisine"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "min_rating": {
+          "default": 0,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Min Rating",
+          "type": "number"
+        },
+        "spice_level": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spice Level"
+        },
+        "offset": {
+          "default": 0,
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 12,
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "Search",
+      "type": "object"
+    },
+    "get_menu": {
+      "additionalProperties": false,
+      "properties": {
+        "max_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive INR cap for the complete cart",
+          "title": "Max Price"
+        },
+        "diet": {
+          "anyOf": [
+            {
+              "enum": [
+                "veg",
+                "jain",
+                "eggetarian",
+                "nonveg"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diet"
+        },
+        "veg": {
+          "default": false,
+          "title": "Veg",
+          "type": "boolean"
+        },
+        "allergens_to_exclude": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Allergens To Exclude",
+          "type": "array"
+        },
+        "max_eta_minutes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1440,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Eta Minutes"
+        },
+        "max_spice": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Spice"
+        },
+        "cuisine": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cuisine"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "min_rating": {
+          "default": 0,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Min Rating",
+          "type": "number"
+        },
+        "spice_level": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spice Level"
+        },
+        "offset": {
+          "default": 0,
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 12,
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "restaurant_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Restaurant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "restaurant_id"
+      ],
+      "title": "Menu",
+      "type": "object"
+    },
+    "add_to_cart": {
+      "additionalProperties": false,
+      "properties": {
+        "max_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive INR cap for the complete cart",
+          "title": "Max Price"
+        },
+        "diet": {
+          "anyOf": [
+            {
+              "enum": [
+                "veg",
+                "jain",
+                "eggetarian",
+                "nonveg"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diet"
+        },
+        "veg": {
+          "default": false,
+          "title": "Veg",
+          "type": "boolean"
+        },
+        "allergens_to_exclude": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Allergens To Exclude",
+          "type": "array"
+        },
+        "max_eta_minutes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1440,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Eta Minutes"
+        },
+        "max_spice": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Spice"
+        },
+        "dish_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Dish Id",
+          "type": "string"
+        },
+        "quantity": {
+          "default": 1,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dish_id"
+      ],
+      "title": "Add",
+      "type": "object"
+    },
+    "view_cart": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Input",
+      "type": "object"
+    },
+    "update_cart_item": {
+      "additionalProperties": false,
+      "properties": {
+        "dish_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Dish Id",
+          "type": "string"
+        },
+        "quantity": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dish_id",
+        "quantity"
+      ],
+      "title": "Update",
+      "type": "object"
+    },
+    "remove_from_cart": {
+      "additionalProperties": false,
+      "properties": {
+        "dish_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Dish Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dish_id"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "replace_cart_item": {
+      "additionalProperties": false,
+      "properties": {
+        "dish_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Dish Id",
+          "type": "string"
+        },
+        "new_dish_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "New Dish Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dish_id",
+        "new_dish_id"
+      ],
+      "title": "Swap",
+      "type": "object"
+    },
+    "clear_cart": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Input",
+      "type": "object"
+    },
+    "preview_order": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Input",
+      "type": "object"
+    },
+    "approve_high_value": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmation_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Confirmation Id",
+          "type": "string"
+        },
+        "total_paise": {
+          "exclusiveMinimum": 200000,
+          "title": "Total Paise",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "confirmation_id",
+        "total_paise"
+      ],
+      "title": "Approve",
+      "type": "object"
+    },
+    "place_order": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmation_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Confirmation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "confirmation_id"
+      ],
+      "title": "Confirm",
+      "type": "object"
+    },
+    "track_order": {
+      "additionalProperties": false,
+      "properties": {
+        "order_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Order Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "title": "Track",
+      "type": "object"
+    },
+    "cancel_order": {
+      "additionalProperties": false,
+      "properties": {
+        "order_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Order Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "title": "Track",
+      "type": "object"
+    }
+  },
+  "shared_output": {
+    "$defs": {
+      "Event": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "at"
+        ],
+        "title": "Event",
+        "type": "object"
+      },
+      "Line": {
+        "additionalProperties": false,
+        "properties": {
+          "dish_id": {
+            "title": "Dish Id",
+            "type": "string"
+          },
+          "restaurant_id": {
+            "title": "Restaurant Id",
+            "type": "string"
+          },
+          "restaurant": {
+            "title": "Restaurant",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "cuisine": {
+            "title": "Cuisine",
+            "type": "string"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "allergens": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allergens"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "prep_minutes": {
+            "title": "Prep Minutes",
+            "type": "integer"
+          },
+          "eta_minutes": {
+            "title": "Eta Minutes",
+            "type": "integer"
+          },
+          "spice_level": {
+            "title": "Spice Level",
+            "type": "integer"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dish_id",
+          "restaurant_id",
+          "restaurant",
+          "name",
+          "cuisine",
+          "city",
+          "rating",
+          "kind",
+          "allergens",
+          "price_paise",
+          "quantity",
+          "prep_minutes",
+          "eta_minutes",
+          "spice_level",
+          "available"
+        ],
+        "title": "Line",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "ok": {
+        "default": true,
+        "title": "Ok",
+        "type": "boolean"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Error"
+      },
+      "currency": {
+        "const": "INR",
+        "default": "INR",
+        "title": "Currency",
+        "type": "string"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/$defs/Line"
+        },
+        "title": "Items",
+        "type": "array"
+      },
+      "total_paise": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Total Paise"
+      },
+      "eta_minutes": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Eta Minutes"
+      },
+      "revision": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Revision"
+      },
+      "budget_paise": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Budget Paise"
+      },
+      "confirmation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Confirmation Id"
+      },
+      "expires_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expires At"
+      },
+      "approval_required": {
+        "default": false,
+        "title": "Approval Required",
+        "type": "boolean"
+      },
+      "order_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Order Id"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Status"
+      },
+      "timeline": {
+        "items": {
+          "$ref": "#/$defs/Event"
+        },
+        "title": "Timeline",
+        "type": "array"
+      },
+      "next_offset": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next Offset"
+      },
+      "message": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Message"
+      }
+    },
+    "title": "Result",
+    "type": "object"
+  }
+}

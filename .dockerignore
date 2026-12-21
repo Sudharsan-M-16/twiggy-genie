@@ -1,0 +1,11 @@
+*
+!backend/
+!backend/**
+!alembic.ini
+!data/
+data/*
+!data/synthetic/
+!data/synthetic/**
+!pyproject.toml
+!uv.lock
+**/__pycache__

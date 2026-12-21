@@ -1,10 +1,12 @@
 import asyncio
+import json
 import os
 import socket
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import httpx
 import pgserver
@@ -194,9 +196,12 @@ def test_mcp(service):
             streamable_http_client(url, http_client=http) as (read, write, _),
             ClientSession(read, write) as session,
         ):
-            await session.initialize()
+            info = await session.initialize()
             tools = (await session.list_tools()).tools
-            assert all(t.inputSchema and t.outputSchema for t in tools)
+            snapshot = json.loads(Path("artifacts/tools.json").read_text())
+            assert info.protocolVersion == snapshot["protocol"]
+            assert {t.name: t.inputSchema for t in tools} == snapshot["inputs"]
+            assert all(t.outputSchema == snapshot["shared_output"] for t in tools)
 
             async def run(name, **kwargs):
                 res = await session.call_tool(name, kwargs)
