@@ -52,4 +52,39 @@ Next verify public injection and expiry, improve multilingual inference and no-r
 
 ## Canonical handoff · 21 December 2026 09:09 UTC
 This supersedes every earlier pending item on official integration, deployment, model evaluation and SSE monitoring. Public https://13.239.133.4 release 50a69a537239 verified by /ready and 45 matching files. Later commits change only tests, docs and evidence. CI green at 83ee0c1. 74 local backend checks, 92.34% branch coverage, policy 100%, 12 public browser checks, direct SDK workflow and Inspector. Official public retest 35/40, 0 detected violations, 2.525 calls, 4451.875 ms mean. All five misses had zero city matches for the requested name or type. Keep failures counted. Eight injection checks passed again. External 15-minute retry scripts/lifecycle.py exited 0 after five real SSE stages, eight connections, expiry and cancellation refusal. Earlier interrupted run retained separately.
-Continue by checking git status, release and CI. Start with curl -fsS https://13.239.133.4/ready and uv run python scripts/smoke.py https://13.239.133.4. Reproduction instructions and current receipts in README, artifacts/host-check.md and deploy/ops. Remaining priorities are owner rehearsal, physical audio validation in a supported browser, review of real language edge cases and monitoring renewal, backups, credits and Jan 31 continuity. Do not add a weather feed without authorized data or expose raw files. Before submission recheck links, Git history and release. Owner submits. Shutdown retains the encrypted disk. Ask before deletion.
+
+## Latest handoff · checkpoint-only pause, 21 December 2026
+
+Next “Continue” resumes full autonomous implementation without a new prompt or fixed run boundary. This queue supersedes earlier startup lists. No external checks or release changes during the pause. Last recorded public release **50a69a537239** at https://13.239.133.4 with bearer MCP at /mcp. Last pushed evidence commit **e081ecd** passed CI. This documentation checkpoint is local only. Preserve the deployment, user data and ignored organizer originals.
+
+### Prioritized queue
+
+1. Reopen failures **5, 15, 20, 29, 34** independently. Validate the previous zero-city-match finding against raw names, variants, categories, availability and constraints. Examine case 5’s ₹400 cap and high-value expectation separately. Trace planner → MCP arguments → eligible results → reply → oracle. Add failing general regression cases before improving semantic retrieval, clarification and safe alternatives. Keep 35/40 as the recorded baseline.
+2. Freeze a larger independent multilingual, multi-turn, ambiguous and adversarial suite. Separate tuning cases from holdouts. Measure real-model tool behavior, violations, state, latency and cost.
+3. Resolve owner-reported visual repetition. Audit restaurant and dish art, design diverse rights-cleared or original dish-specific assets, improve mapping, fallback and loading, then review responsive design and accessibility on actual devices or representative viewports.
+4. Audit authentication, signup/login, password handling, token lifecycle, sessions and isolation. Keep the current stack unless a reproducible problem justifies migration. No default move to Supabase.
+5. Harden reliability early. Check renewal, public IP stability, resources, credits and Jan 31 continuity. Test bounded load and abuse protections safely. Evaluate encrypted off-host recovery options.
+6. Verify physical microphone and audible speech with the owner when needed. Investigate legitimate free weather data within authorization. Keep these independent of core work.
+7. Reconcile every mandatory, good-to-have, bonus and engineering row with the same final official release. Correct stale ARCHITECTURE.md and refresh docs/WALKTHROUGH_GUIDE.md against source lines, decisions and measured failures. Continue through all achievable criteria.
+
+### Exact resume steps
+
+From the project root read AGENTS.md, docs/MASTER_SPEC.md including its final owner priorities, this handoff, docs/requirements/README.md, SECURITY.md, relevant docs/decisions and latest artifacts. On the next implementation turn run
+
+```sh
+git status -sb
+git log -5 --oneline
+git diff
+git diff --cached
+git diff 50a69a537239 HEAD -- backend frontend/src frontend/public deploy
+cat artifacts/official-release.json artifacts/retrieval-review.json
+uv run python evals/diagnose.py artifacts/official-release.json
+curl -fsS https://13.239.133.4/ready
+gh run list --limit 2
+```
+
+Inspect artifacts/official-release.jsonl, evals/chat.py, evals/diagnose.py and backend/twiggy/{planner,agent,commerce,policy}.py. Start with an independent feasibility check and targeted tests. Use README for local official startup and release checks. Save new results separately. Run make verify at integration points. A live smoke creates simulated orders, so reserve it for meaningful verification.
+
+### Blockers and boundaries
+
+Physical audio and owner rehearsal require participation. Weather and off-host storage lack approved sources. Same-host recovery was tested. Future renewal, uptime, credit usage and genuine development across days require later evidence. Existing AWS Free Plan promotional credits and approved free ACME only. No paid charges, upgrades, new accounts or services, destructive operations, official redistribution, or submission without applicable owner authorization. Retain the Feb 1 shutdown and obtain approval before deleting retained storage. Continue unblocked work without waiting on these items.

@@ -1258,3 +1258,18 @@ Persist this directive in the master specification and update conflicting older 
 Every future owner message of "Continue" authorizes resuming the entire project within established boundaries.
 
 Begin now by recovering the interrupted execution, locating the extracted official dataset and proceeding through the highest-value remaining requirements without artificial run boundaries.
+
+## Owner priorities for the next Continue · 21 December 2026
+
+The usage-conservation pause applies only to the checkpoint turn. The next “Continue” resumes full autonomous delivery under AGENTS.md and all existing authorization, spending, privacy and submission restrictions. Preserve the working official release while developing. The dataset is already integrated. Use the latest CHECKPOINT.md queue in place of earlier startup instructions.
+
+1. Independently investigate official failures 5, 15, 20, 29 and 34. Compare raw catalogue feasibility, parsed constraints, retrieval, response and oracle separately. Improve semantic matching, focused clarification and safe alternatives. Keep the original outcomes, count failures honestly and never widen limits, leak expected answers or tune to case IDs.
+2. Expand independent real-model evaluation with multilingual requests, complex multi-turn edits, ambiguous references and adversarial inputs. Reserve fresh holdouts before tuning. Check actual MCP actions and persisted state.
+3. Polish the complete responsive frontend and visual identity. The owner reports repetitive restaurant and dish imagery. Use diverse, dish-specific original or legally usable assets with documented rights, accurate mapping, clear illustrative fallbacks, optimized loading and professional mobile and desktop layouts.
+4. Audit signup, login, password protection, token issuance, storage, expiry and revocation, sessions and cross-user isolation. Retain the current architecture unless a demonstrated defect warrants migration. Avoid unnecessary Supabase adoption.
+5. Verify real microphone input and audible output with owner participation where required. Record device, permission, failure and consent behavior separately from fallback tests.
+6. Investigate legitimate zero-cost weather recommendations within existing permissions. Check terms, privacy, quotas, freshness and outages. Keep weather unavailable without an authorized source.
+7. Harden reliability through bounded load tests, abuse controls, encrypted off-host backup and restore options, HTTPS renewal, stable public addressing, resource and credit monitoring and continuity through 31 January 2027. Protect the working service and credit reserve.
+8. Consolidate evidence for every mandatory, good-to-have, bonus and engineering criterion on the final official-catalogue release. Distinguish historical, local and public results and unresolved gaps.
+9. Correct stale architecture documentation and keep walkthrough explanations, source references, exercises and genuine failure evidence aligned with shipped code.
+10. Pursue every achievable judging criterion continuously. Reprioritize when evidence warrants, continue independent work around blockers and impose no artificial run boundaries. The owner retains final submission.
