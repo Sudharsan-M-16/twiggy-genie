@@ -5,3 +5,5 @@
 Codex also added scripts/container-smoke.sh and exercised the Docker image against PostgreSQL 16 on a GitHub-hosted runner. Added regression checks for cross-city discovery, tighter diet, quantity overflow, forged approval amounts and transport limits.
 
 2026-12-21 UTC · Continuous delivery. Codex persisted the superseding directive, implemented the chat turn and streaming transport with server-owned consent, and prepared a local llama.cpp model and generated synthetic menu artwork. Owner authorized only zero-charge Free Plan credit use and ACME registration for the demo. No organizer files available.
+
+Codex deployed to a new Sydney EC2 instance on the owner's existing Free Plan with promotional credit authorization. It configured PostgreSQL, Uvicorn, nginx, a free ACME certificate, model service and systemd timers. Tested the official MCP client against the public URL. Compared a local Qwen3 4B model with the smaller public Qwen2.5 1.5B model. Grounded planner query words in user input and tested the same development set before and after changes. A separate first-pass suite exposed a meal-name error.

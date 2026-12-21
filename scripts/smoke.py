@@ -1,0 +1,112 @@
+"""External bearer, cross-owner, protocol, race and cancellation receipt. Demo only."""
+
+import asyncio
+import json
+import sys
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+import httpx
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+
+@asynccontextmanager
+async def client(base):
+    async with httpx.AsyncClient(timeout=20) as http:
+        response = await http.post(
+            base + "/api/eval/token",
+            json={
+                "city": "Chennai",
+                "diet": "veg",
+                "budget": 300,
+                "allergens": ["peanuts"],
+            },
+        )
+        http.headers["authorization"] = (
+            "Bearer " + response.raise_for_status().json()["token"]
+        )
+        async with (
+            streamable_http_client(base + "/mcp", http_client=http) as (rx, tx, _),
+            ClientSession(rx, tx) as s,
+        ):
+            yield s
+
+
+async def smoke(base):
+    receipt = {
+        "utc": datetime.now(UTC).isoformat(),
+        "host": httpx.URL(base).host,
+        "checks": [],
+    }
+    async with httpx.AsyncClient() as http:
+        health = (await http.get(base + "/ready")).raise_for_status().json()
+        assert health["simulated"] and health["ready"]
+        receipt.update(health)
+        assert (await http.post(base + "/mcp")).status_code == 401
+        assert (
+            await http.post(
+                base + "/mcp", headers={"origin": "https://foreign.invalid"}
+            )
+        ).status_code == 403
+        receipt["checks"].extend(["missing bearer 401", "foreign origin 403"])
+    async with client(base) as a, client(base) as b:
+        negotiated = await asyncio.gather(a.initialize(), b.initialize())
+        snapshot = json.loads(Path("artifacts/tools.json").read_text())
+        assert all(i.protocolVersion == snapshot["protocol"] for i in negotiated)
+        receipt["protocol"] = snapshot["protocol"]
+        tools = (await a.list_tools()).tools
+        assert {t.name: t.inputSchema for t in tools} == snapshot["inputs"]
+        assert all(t.outputSchema == snapshot["shared_output"] for t in tools)
+        receipt["tools"] = len(tools)
+
+        async def call(session, name, expected=None, **args):
+            res = await session.call_tool(name, args)
+            data = res.structuredContent
+            assert (
+                data and data.get("error") == expected and res.isError == bool(expected)
+            ), name
+            receipt["checks"].append(name + " " + (expected or "ok"))
+            return data
+
+        results = await call(
+            a, "search_restaurants", veg=True, max_price=150, max_eta_minutes=30
+        )
+        dish = results["items"][0]["dish_id"]
+        menu = await call(a, "get_menu", restaurant_id="r1")
+        assert dish == "r1-1" and all(
+            "peanut" not in x["allergens"] for x in menu["items"]
+        )
+        for key, error in [
+            ("r1-2", "ALLERGEN_CONFLICT"),
+            ("r1-4", "DIET_CONFLICT"),
+            ("r4-1", "RESTAURANT_CLOSED"),
+        ]:
+            await call(a, "add_to_cart", error, dish_id=key)
+        assert (await call(a, "add_to_cart", dish_id=dish, quantity=2))[
+            "total_paise"
+        ] == 30000
+        await call(a, "add_to_cart", "BUDGET_EXCEEDED", dish_id=dish)
+        assert not (await call(b, "view_cart"))["items"]
+        code = (await call(a, "preview_order"))["confirmation_id"]
+        await call(b, "place_order", "CONFIRMATION_REQUIRED", confirmation_id=code)
+        pair = await asyncio.gather(
+            *(a.call_tool("place_order", {"confirmation_id": code}) for _ in range(2))
+        )
+        assert sum(not x.isError for x in pair) == 1
+        assert (
+            next(x for x in pair if x.isError).structuredContent["error"]
+            == "CONFIRMATION_REQUIRED"
+        )
+        receipt["checks"].append("place_order two concurrent requests one success")
+        oid = next(x for x in pair if not x.isError).structuredContent["order_id"]
+        await call(b, "track_order", "NOT_FOUND", order_id=oid)
+        await call(b, "cancel_order", "NOT_FOUND", order_id=oid)
+        assert (await call(a, "track_order", order_id=oid))["status"] == "PLACED"
+        assert (await call(a, "cancel_order", order_id=oid))["status"] == "CANCELLED"
+    print(json.dumps(receipt, indent=2))
+
+
+if __name__ == "__main__":
+    asyncio.run(smoke(sys.argv[1].rstrip("/")))
