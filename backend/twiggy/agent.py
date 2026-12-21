@@ -8,7 +8,7 @@ from mcp import ClientSession
 from pydantic import Field
 
 from .contracts import TOOLS, Result
-from .planner import Planner, configured, extract, merge
+from .planner import Planner, amount, configured, extract, keywords, merge, position
 from .policy import Input, Label
 
 
@@ -157,6 +157,12 @@ class Agent:
             rows = [x for x in rows if x["spice_level"] >= 3]
         if spice == "mild":
             rows = [x for x in rows if x["spice_level"] <= 1]
+        # Keep spoken indices identical to the cards, choosing the best ranked duplicate.
+        rows = [
+            x
+            for i, x in enumerate(rows)
+            if all(y["name"] != x["name"] for y in rows[:i])
+        ]
         self.s["candidates"] = rows[:12]
         return rows
 
@@ -182,7 +188,8 @@ class Agent:
             if action == "reset" and self.s["cart"]["items"]:
                 return "Empty your cart before starting a new request."
             await self.call("clear_cart")
-            self.s.update(limits={}, candidates=[])
+            self.s.update(limits={})
+            self.s.pop("candidates", None)
             return "Cart and request filters cleared. Your profile still applies."
         if action == "browse":
             rows = await self.search(
@@ -248,12 +255,23 @@ class Agent:
         )
         if re.search(r"\b(no order|do not|don't|never|cancel|nahi karo)\b", msg):
             return "I won’t change your cart. Use the order controls for cancellation."
+        ordinal = position(msg)
+        serving = amount(msg)
+        editing = bool(
+            re.search(r"\b(make|change|quantity|double|kar do|update)\b", msg)
+        )
+        if (
+            editing
+            and len(cart) > 1
+            and not any(x["name"].casefold() in msg for x in cart)
+        ):
+            return "Which cart item do you mean?"
         for step in range(2):
             candidates = self.s.get("candidates", [])
             context = {
                 "cart": simple(cart),
                 "candidates": simple(candidates),
-                "previous": self.s.get("history", [])[-4:],
+                "previous": [x["user"][:100] for x in self.s.get("history", [])[-2:]],
                 "step": step + 1,
             }
             await self.emit({"type": "planning"})
@@ -267,9 +285,28 @@ class Agent:
                 )
             )
             action = plan.action
+            # Explicit edit verbs and ordinal references take precedence over a planner guessing search.
+            if editing and cart and serving is not None:
+                action = "change"
+            elif (
+                buy
+                and candidates
+                and (
+                    ordinal
+                    or step
+                    or any(x["name"].casefold() in msg for x in candidates)
+                )
+            ):
+                action = "add"
+            elif re.search(r"\b(usual|last meal|repeat my)\b", msg):
+                action = "usual"
+            elif re.search(r"\b(where|track|status)\b", msg) and "order" in msg:
+                action = "track"
+            elif re.search(r"\b(swap|replace|badal)\b", msg) and cart:
+                action = "swap"
             if action in ("track", "usual"):
                 return await self.recent(action)
-            if action == "preview" and cart:
+            if action == "preview" and cart and not buy:
                 return await self.preview()
             if action in ("change", "swap", "remove"):
                 if not cart:
@@ -302,6 +339,16 @@ class Agent:
                             or x["restaurant_id"] == line["restaurant_id"]
                         )
                     ]
+                    remaining = (
+                        self.s["cart"]["budget_paise"]
+                        - self.s["cart"]["total_paise"]
+                        + line["quantity"] * line["price_paise"]
+                    )
+                    choices = [
+                        x
+                        for x in choices
+                        if x["price_paise"] * line["quantity"] <= remaining
+                    ]
                     if not choices:
                         return "No eligible swap. I kept your original dish."
                     return await self.edit(
@@ -312,7 +359,11 @@ class Agent:
                 if action == "change" and re.search(
                     r"\b(make|quantity|change|two|double|kar do|[0-9]+)\b", msg
                 ):
-                    return await self.mutate("update", line["dish_id"], plan.quantity)
+                    return await self.mutate(
+                        "update",
+                        line["dish_id"],
+                        serving if serving is not None else plan.quantity,
+                    )
                 if action == "remove" and re.search(r"\b(remove|delete|hatao)\b", msg):
                     return await self.mutate("remove", line["dish_id"], 1)
                 return "What change should I make?"
@@ -320,6 +371,12 @@ class Agent:
                 named = [x for x in candidates if x["name"].casefold() in msg]
                 if len(named) == 1:
                     chosen = named[0]
+                elif ordinal and ordinal <= len(candidates):
+                    chosen = candidates[ordinal - 1]
+                elif len(candidates) == 1 and set(
+                    candidates[0]["name"].casefold().split()
+                ).intersection(msg.split()):
+                    chosen = candidates[0]
                 elif 0 < plan.index <= len(candidates) and (
                     len(candidates) == 1
                     or re.search(r"\b(first|second|third|option|one|pehla|\d+)\b", msg)
@@ -327,20 +384,26 @@ class Agent:
                     chosen = candidates[plan.index - 1]
                 else:
                     return "Which dish would you like to add?"
-                return await self.mutate("add", chosen["dish_id"], plan.quantity)
+                return await self.mutate(
+                    "add",
+                    chosen["dish_id"],
+                    serving if serving is not None else plan.quantity,
+                )
             if action == "clarify":
                 return "Which dish do you mean?"
             if step or (action == "show" and candidates):
                 return "Choose a dish below to add it."
-            query = re.sub(
-                r"\b(something|food|spicy|dish(?:es)?|vegetarian|veg|mild|options?|meal|any|nonveg|jain)\b",
-                "",
-                plan.query,
-                flags=re.I,
-            ).strip()
-            rows = await self.search(
-                dict(query=query, cuisine=plan.cuisine), plan.spice
-            )
+            limits = self.s.get("limits", {})
+            query = keywords(plan.query, limits)
+            if not query and buy and not ordinal:
+                query = keywords(msg, limits)
+            spice = plan.spice
+            if (
+                re.search(r"\b(spicy|teekha|tikha)\b", msg)
+                and "max_spice" not in limits
+            ):
+                spice = "spicy"
+            rows = await self.search(dict(query=query, cuisine=plan.cuisine), spice)
             if not rows:
                 return "No eligible matches. Would you like to change the search?"
             if not buy:

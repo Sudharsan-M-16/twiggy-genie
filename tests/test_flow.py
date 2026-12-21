@@ -514,3 +514,112 @@ def test_chat_stale(service):
     call(c, h, "add_to_cart", dish_id="r1-1")
     stale, _ = turn(c, h, state["version"], text="yes")
     assert not stale.get("order") and stale["cart"]["total_paise"] == 30000
+
+
+def test_model_boundary(service, monkeypatch):
+    """Only the model is replaced. All actions still use remote authenticated tools."""
+    from twiggy.agent import Agent, StopTurn, Turn
+    from twiggy.planner import Plan
+
+    monkeypatch.setenv("GENIE_MODEL_URL", "http://localhost:8087/v1")
+    monkeypatch.setenv("GENIE_MODEL", "fixture")
+    c, _ = service
+
+    async def scenario():
+        h = user(c, budget=700, allergens=[])
+        events = []
+        state = {}
+
+        class Model:
+            plan = {}
+
+            async def propose(self, text, context):
+                assert "confirmation_id" not in str(context)
+                return Plan.model_validate(self.plan)
+
+        async def emit(e):
+            events.append(e)
+
+        stub = Model()
+        async with (
+            httpx.AsyncClient(headers=h) as http,
+            streamable_http_client(
+                str(c.base_url).rstrip("/") + "/mcp", http_client=http
+            ) as (r, w, _),
+            ClientSession(r, w) as session,
+        ):
+            await session.initialize()
+
+            async def say(text, action, **params):
+                events.clear()
+                stub.plan = {"action": action, **params}
+                return await Agent(session, stub, state, emit).turn(
+                    Turn(text=text, version=0)
+                )
+
+            await say(
+                "find vegetarian food below ₹450 without peanuts in 50 minutes",
+                "search",
+                query="vegetarian food below ₹450 without peanuts in 50 minutes",
+            )
+            assert state["candidates"] and all(
+                "peanut" not in x["allergens"] for x in state["candidates"]
+            )
+            await say("add first", "add", index=1)
+            assert state["pending"] and "confirmation_id" not in str(events)
+            await say("make it two", "change", quantity=2)
+            assert state["cart"]["total_paise"] == 30000
+            with pytest.raises(StopTurn, match="Budget exceeded"):
+                await say("change quantity to 4", "change", quantity=4)
+            await say("yes", "add")
+            assert not state.get("order")
+            with pytest.raises(ValueError):
+                await say("please help", "place_order")
+            await say("find other options", "add", index=1)
+            assert not any(x.get("name") == "add_to_cart" for x in events)
+            await say("swap for a milder option", "swap")
+            assert (
+                state["cart"]["items"][0]["spice_level"] < 4
+                and state["cart"]["items"][0]["quantity"] == 2
+            )
+            await say("remove this", "remove")
+            assert not state["cart"]["items"]
+            assert "?" in await say("what about that", "clarify")
+            await say("find sushi", "search", query="sushi")
+            assert not state["candidates"]
+            await say("get me idli", "search", query="idli")
+            assert state["pending"]
+            await say("preview", "preview")
+            await say("do not order", "add")
+            assert not state.get("pending")
+
+    asyncio.run(scenario())
+
+
+def test_agent_expiry_and_memory(service):
+    c, db = service
+    h = user(c)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    with db.begin() as tx:
+        tx.execute(text("update confirmations set expires=now()"))
+    s, names = turn(c, h, s["version"], text="yes")
+    assert s["preview"] and "preview_order" in names and not s.get("order")
+    s, _ = turn(c, h, s["version"], action="approve")
+    oid = s["order"]["order_id"]
+    for action in ("track", "usual"):
+        s, _ = turn(c, h, s["version"], action=action)
+    assert s["candidates"][0]["dish_id"] == "r1-1"
+    s, _ = turn(c, h, s["version"], action="cancel", order_id=oid)
+    assert s["order"]["status"] == "CANCELLED"
+    s, _ = turn(c, h, s["version"], action="browse", max_price=100)
+    assert all(x["price_paise"] <= 10000 for x in s["candidates"])
+    s, _ = turn(c, h, s["version"], action="clear")
+    assert not s.get("preview")
+
+
+def test_no_model(service):
+    c, _ = service
+    h = user(c)
+    s, _ = turn(c, h, text="need food under ₹200")
+    assert not s["online"] and "offline" in s["history"][-1]["reply"]
+    assert s["cart"]["budget_paise"] == 19999
