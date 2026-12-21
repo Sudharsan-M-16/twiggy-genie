@@ -21,5 +21,7 @@ try:
         ["uvicorn", "twiggy.app:app", "--no-access-log"],
     ]:
         subprocess.run(args, env=env, check=True)
+except KeyboardInterrupt:
+    pass
 finally:
     server.cleanup()

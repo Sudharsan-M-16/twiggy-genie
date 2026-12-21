@@ -9,7 +9,7 @@ from sqlalchemy import insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from . import db as d
-from .commerce import digest, now
+from .commerce import digest, execute, now
 from .policy import Account, Input, Profile
 
 router = APIRouter(prefix="/api")
@@ -125,4 +125,6 @@ def revise(request: Request, body: Account):
             .values(**body.stored(), revision=d.profiles.c.revision + 1)
             .returning(d.profiles)
         )
-        return public(conn.execute(stmt).one())
+        result = public(conn.execute(stmt).one())
+        result["cart"] = execute(conn, request.state.uid, "view_cart", {}).model_dump()
+        return result

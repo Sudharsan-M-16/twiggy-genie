@@ -64,3 +64,25 @@ def test_related_allergens():
         )
     with pytest.raises(ValueError):
         allergens(["123"])
+
+
+@pytest.mark.parametrize("label", ["", " ", "()"])
+def test_empty_labels(label):
+    with pytest.raises(ValueError):
+        allergens([label])
+
+
+def test_csv(tmp_path):
+    import csv
+
+    for key, rows in generate().items():
+        with (tmp_path / (key + ".csv")).open("w") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+            writer.writeheader()
+            for row in rows:
+                if "allergens" in row:
+                    row["allergens"] = json.dumps(row["allergens"])
+                writer.writerow(row)
+    data, _ = load(tmp_path)
+    assert len(data["dishes"]) == 102
+    assert data["dishes"][1]["allergens"] == ["peanut"]

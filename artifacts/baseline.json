@@ -1,0 +1,25 @@
+{
+  "mode": "synthetic MCP",
+  "timestamp": "2026-12-21T05:19:55.267437+00:00",
+  "runner_commit": "98061b2e5044789ca5bc8f339e9a617c4d356567",
+  "target": "127.0.0.1:8000",
+  "cases_sha256": "036b2cc1d25e7be9ff1a0238d8313707f41fc2e489dca058cc6228143539b766",
+  "local_fixture_sha256": "5d1fcc78153c35c9a6c3e244b0f0e16a7acb6b1465c91b7c72ac3a0bc0e74ac9",
+  "attempted": 31,
+  "completed": 31,
+  "passed": 30,
+  "failed_ids": [
+    19
+  ],
+  "violations": {
+    "allergen": 2
+  },
+  "tasks_with_violations": 1,
+  "mean_calls": 3.419,
+  "mean_ms": 80.69,
+  "p50_ms": 55.79,
+  "p95_ms": 127.8,
+  "model": null,
+  "provider_calls": 0,
+  "provider_spend_inr": 0
+}

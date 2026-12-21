@@ -364,3 +364,25 @@ def test_malformed_and_expired(service):
     with db.begin() as tx:
         tx.execute(text("update tokens set expires=now()"))
     assert c.post("/mcp", headers=h).status_code == 401
+
+
+def test_profile_revalidation(service):
+    c, _ = service
+    h = user(c, allergens=[])
+    assert call(c, h, "add_to_cart", dish_id="r1-2")["ok"]
+    changed = c.put(
+        "/api/profile", headers=h, json=profile | dict(address="Another street")
+    )
+    assert changed.json()["cart"]["error"] == "ALLERGEN_CONFLICT"
+    assert call(c, h, "preview_order")["error"] == "ALLERGEN_CONFLICT"
+    assert call(c, h, "clear_cart")["ok"]
+
+
+def test_schema_coercion(service):
+    c, _ = service
+    h = user(c)
+    assert call(c, h, "search_restaurants", veg="false")["error"] == "INVALID_INPUT"
+    assert (
+        call(c, h, "add_to_cart", dish_id="r1-1", max_eta_minutes=True)["error"]
+        == "INVALID_INPUT"
+    )

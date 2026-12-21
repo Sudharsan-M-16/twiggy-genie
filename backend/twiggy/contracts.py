@@ -14,9 +14,9 @@ class Limits(Input):
         None, description="Inclusive INR cap for the complete cart"
     )
     diet: Diet | None = None
-    veg: bool = False
+    veg: bool = Field(False, strict=True)
     allergens_to_exclude: list[Label] = Field(default_factory=list, max_length=32)
-    max_eta_minutes: int | None = Field(None, gt=0, le=1440)
+    max_eta_minutes: int | None = Field(None, strict=True, gt=0, le=1440)
     max_spice: Spice | None = None
 
 
@@ -24,10 +24,10 @@ class Search(Limits):
     cuisine: Label | None = None
     city: Label | None = None
     query: Label | None = None
-    min_rating: float = Field(0, ge=0, le=5)
+    min_rating: float = Field(0, strict=True, ge=0, le=5)
     spice_level: Spice | None = None
-    offset: int = Field(0, ge=0, le=100000)
-    limit: int = Field(12, ge=1, le=40)
+    offset: int = Field(0, strict=True, ge=0, le=100000)
+    limit: int = Field(12, strict=True, ge=1, le=40)
 
 
 class Menu(Search):

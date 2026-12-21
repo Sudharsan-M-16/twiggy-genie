@@ -40,6 +40,16 @@ def city(value: str) -> str:
 def allergens(values: list[str]) -> list[str]:
     aliases = {
         "peanuts": "peanut",
+        "peanutoil": "peanut",
+        "groundnutoil": "peanut",
+        "peanutbutter": "peanut",
+        "dairyproducts": "dairy",
+        "milkproducts": "dairy",
+        "milkprotein": "dairy",
+        "whey": "dairy",
+        "casein": "dairy",
+        "eggwhite": "egg",
+        "eggyolk": "egg",
         "groundnut": "peanut",
         "groundnuts": "peanut",
         "moongphali": "peanut",
@@ -54,7 +64,8 @@ def allergens(values: list[str]) -> list[str]:
     }
     result = set()
     for value in values:
-        for part in re.split(r"[,;/|&]", value):
+        value = re.sub(r"[()]", ",", value).strip(" ,")
+        for part in re.split(r"[,;/|&]+", value):
             key = re.sub(r"[\s_-]+", "", part.casefold())
             if not key or not key.isalpha():
                 raise ValueError("Invalid allergen")
