@@ -575,6 +575,7 @@ function App() {
           <div className="grow" />
           <button
             className="cartToggle"
+            disabled={!token}
             onClick={showCart}
             aria-label="Open cart"
           >
@@ -594,6 +595,7 @@ function App() {
       </header>
       <main>
         <div className="left">
+          {!token && !error && <p role="status">Loading your menu…</p>}
           {!state.history.length ? (
             <section className="hero">
               <div className="intro">
@@ -705,24 +707,24 @@ function App() {
           )}
           <div className="prompts">
             <button
-              disabled={busy}
+              disabled={busy || !token}
               onClick={() => send({ text: "Find something spicy under ₹300" })}
             >
               <Flame size={16} />
               Spicy under ₹300
             </button>
             <button
-              disabled={busy}
+              disabled={busy || !token}
               onClick={() => act("browse", { max_eta_minutes: 30 })}
             >
               <Clock3 size={16} />
               Within 30 min
             </button>
-            <button disabled={busy} onClick={() => act("suggest")}>
+            <button disabled={busy || !token} onClick={() => act("suggest")}>
               <Sun size={16} />
               For right now
             </button>
-            <button disabled={busy} onClick={() => act("usual")}>
+            <button disabled={busy || !token} onClick={() => act("usual")}>
               <History size={16} />
               My usual
             </button>
