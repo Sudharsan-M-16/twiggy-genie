@@ -857,3 +857,33 @@ dialog select {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+article,
+.desc {
+  display: flex;
+  flex-direction: column;
+}
+.desc {
+  flex: 1;
+}
+.desc .row {
+  padding-top: 10px;
+  margin-top: auto;
+}
+.desc button.kitchen {
+  padding: 2px 4px;
+  text-align: left;
+}
+:focus-visible {
+  outline: 3px solid #077458;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

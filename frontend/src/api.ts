@@ -10,6 +10,7 @@ export type Item = {
   name: string;
   quantity: number;
   restaurant: string;
+  cuisine: string;
   restaurant_id: string;
   kind: string;
   allergens: string[];

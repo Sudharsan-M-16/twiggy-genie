@@ -53,11 +53,41 @@ const empty: State = { version: 0, history: [], online: false };
 const money = (value: number) =>
   "₹" + (value / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const label = (x: string) => x.replaceAll("_", " ").toLowerCase();
-const art = (id: string) => {
-  if (id.startsWith("D")) {
-    const hues = ["#d9eebb","#ffe5af","#ffcbb8","#addcd5"];
-    const tint = hues[Number(id.slice(1)) % hues.length];
-    return {background: `radial-gradient(circle at 50% 56%, transparent 25%, #ffffff66 26% 35%, transparent 36%), linear-gradient(130deg, ${tint}, #faf7ed)`};
+const cuisines = [
+  "Biryani",
+  "Chinese",
+  "Desserts",
+  "Healthy",
+  "North Indian",
+  "Seafood",
+  "South Indian",
+  "Street Food",
+];
+// Only a visual cue. Eligibility and allergen labels always come from the server.
+const artwork: [RegExp, number][] = [
+  [/desserts/i, 7],
+  [/dosa/i, 2],
+  [/idli|vada|uttapam/i, 1],
+  [/salad|healthy/i, 5],
+  [/fish|prawn|crab/i, 8],
+  [/rice|biryani|upma/i, 0],
+  [/noodles|chinese/i, 4],
+  [/street food/i, 6],
+  [/south indian/i, 1],
+];
+const art = (id: string, item?: Item) => {
+  if (item && id.startsWith("D")) {
+    const terms =
+      item.name +
+      " " +
+      (item.cuisine === "Seafood" && item.kind !== "meat" ? "" : item.cuisine);
+    const cell = artwork.find(([test]) => test.test(terms))?.[1] ?? 3;
+    const position = ["1%", "50%", "99%"];
+    return {
+      backgroundImage: "url(/cuisines.webp)",
+      backgroundPosition:
+        position[cell % 3] + " " + position[Math.floor(cell / 3)],
+    };
   }
   if (id.endsWith("-10"))
     return {
@@ -450,6 +480,7 @@ function App() {
             setCategory("All");
             if (
               e.preview ||
+              (e.order && e.order.order_id !== state.order?.order_id) ||
               body.action === "decline" ||
               body.action === "extra" ||
               body.action === "approve" ||
@@ -506,6 +537,7 @@ function App() {
     });
     await boot(await json<Profile>("profile", res.token), res.token, true);
   }
+  const official = food.some((x) => x.dish_id.startsWith("D"));
   const candidates = state.candidates;
   const choices = (candidates ?? food).filter(
     (x) =>
@@ -557,13 +589,21 @@ function App() {
                 <ChevronDown size={14} />
                 <select
                   aria-label="Demo city"
-                  disabled={busy}
+                  disabled={busy || !token}
                   value={profile.city}
-                  onChange={(e) =>
-                    void boot({ ...initial, city: e.target.value }).catch(() =>
-                      setError("Could not switch city."),
+                  onChange={(e) => {
+                    if (
+                      (qty || preview) &&
+                      !window.confirm(
+                        "Start a new demo in another city? This session and cart will no longer be accessible.",
+                      )
                     )
-                  }
+                      return;
+                    setBusy(true);
+                    void boot({ ...initial, city: e.target.value })
+                      .catch(() => setError("Could not switch city."))
+                      .finally(() => setBusy(false));
+                  }}
                 >
                   {cities.map((c) => (
                     <option key={c}>{c}</option>
@@ -672,6 +712,7 @@ function App() {
             <input
               ref={input}
               aria-label="Message Genie"
+              readOnly={busy || !token}
               maxLength={700}
               placeholder={
                 state.online
@@ -686,6 +727,7 @@ function App() {
                 type="button"
                 title="Your browser may send audio to its speech service. Review the transcript before sending."
                 aria-label="Dictate message"
+                disabled={busy || !token}
                 onClick={dictate}
               >
                 <Mic size={20} />
@@ -765,9 +807,7 @@ function App() {
               <select name="cuisine" aria-label="Cuisine">
                 <option value="">All cuisines</option>
                 {Array.from(
-                  new Set(
-                    food.map((x) => (x as Item & { cuisine: string }).cuisine),
-                  ),
+                  new Set(official ? cuisines : food.map((x) => x.cuisine)),
                 ).map((c) => (
                   <option key={c}>{c}</option>
                 ))}
@@ -821,10 +861,16 @@ function App() {
               <button onClick={() => act("browse")}>Browse all</button>
             )}
           </div>
+          {official && (
+            <small>
+              Artwork illustrates the cuisine. Check each dish’s dietary and
+              allergen labels below.
+            </small>
+          )}
           <div className="grid">
             {menu.map((x) => (
               <article key={x.dish_id}>
-                <div className="photo" style={art(x.dish_id)}>
+                <div className="photo" style={art(x.dish_id, x)}>
                   <span>
                     <Star size={13} fill="#ffb936" stroke="#c47800" />
                     {x.rating.toFixed(1)}
@@ -900,7 +946,7 @@ function App() {
           )}
           {lines.map((x) => (
             <div className="item" key={x.dish_id}>
-              <div className="thumb" style={art(x.dish_id)} />
+              <div className="thumb" style={art(x.dish_id, x)} />
               <div className="grow">
                 <strong>{x.name}</strong>
                 <small>{money(x.price_paise)} each</small>
@@ -1040,8 +1086,10 @@ function App() {
       </main>
       <footer>
         <Utensils size={15} />
-        Simulated ordering · {menu.some(x => x.dish_id.startsWith("D")) ? "Competition menu" : "Demo menu"} &amp; illustrative photos · No real
-        purchases
+        Simulated ordering · {official
+          ? "Competition menu"
+          : "Synthetic menu"}{" "}
+        · Illustrative artwork · No real purchases
       </footer>
       {login && (
         <Account
