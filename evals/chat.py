@@ -191,9 +191,8 @@ def run(c, case, row):
                 and "place_order" in tools
             )
         if "matches" in expected:
-            checks["matches"] = (
-                bool(s.get("candidates")) == expected["matches"]
-                and ("search_restaurants" in tools or expected.get("ask", False))
+            checks["matches"] = bool(s.get("candidates")) == expected["matches"] and (
+                "search_restaurants" in tools or expected.get("ask", False)
             )
         if "preview" in expected:
             checks["preview"] = bool(s.get("preview")) == expected["preview"]

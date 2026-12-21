@@ -129,6 +129,12 @@ def conflict(kind, labels, diet, excluded):
     blocked = set(excluded)
     if "nut" in blocked:
         blocked.update(["peanut", "treenut"])
+    if blocked.intersection(
+        {"cashew", "almond", "walnut", "pistachio", "hazelnut", "pecan", "macadamia"}
+    ):
+        blocked.add("treenut")
+    if "wheat" in blocked:
+        blocked.add("gluten")
     if "treenut" in blocked:
         blocked.update(["cashew", "almond", "walnut", "pistachio"])
     if "gluten" in blocked:

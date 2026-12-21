@@ -42,7 +42,7 @@ import {
 } from "./api";
 import "./style.css";
 
-const cities = ["Chennai", "Bengaluru", "Mumbai"];
+const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
 const initial: Profile = {
   city: "Chennai",
   budget: 500,
@@ -54,6 +54,11 @@ const money = (value: number) =>
   "₹" + (value / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const label = (x: string) => x.replaceAll("_", " ").toLowerCase();
 const art = (id: string) => {
+  if (id.startsWith("D")) {
+    const hues = ["#d9eebb","#ffe5af","#ffcbb8","#addcd5"];
+    const tint = hues[Number(id.slice(1)) % hues.length];
+    return {background: `radial-gradient(circle at 50% 56%, transparent 25%, #ffffff66 26% 35%, transparent 36%), linear-gradient(130deg, ${tint}, #faf7ed)`};
+  }
   if (id.endsWith("-10"))
     return {
       backgroundImage: "url(/curd.webp)",
@@ -1033,7 +1038,7 @@ function App() {
       </main>
       <footer>
         <Utensils size={15} />
-        Simulated ordering · Synthetic menu &amp; illustrative photos · No real
+        Simulated ordering · {menu.some(x => x.dish_id.startsWith("D")) ? "Competition menu" : "Demo menu"} &amp; illustrative photos · No real
         purchases
       </footer>
       {login && (

@@ -369,6 +369,9 @@ class Agent:
                 )
             )
             action = plan.action
+            if editing and not cart and serving:
+                return "Which dish should I add to start your cart?"
+
             # Explicit edit verbs and ordinal references take precedence over a planner guessing search.
             if editing and cart and serving is not None:
                 action = "change"
@@ -481,18 +484,38 @@ class Agent:
             if ordinal and buy and not candidates:
                 return "Which dish do you mean? Search first to pick by number."
             cuisine = plan.cuisine if plan.cuisine.casefold() in msg else ""
+            category = re.search(
+                r"\b(chinese|south indian|north indian|street food|healthy|seafood|desserts?)\b",
+                msg,
+            )
+            if category:
+                cuisine = category[1]
             query = grounded_query(
                 msg.replace(cuisine.casefold(), " ") if cuisine else msg,
                 plan.query,
                 limits,
             )
+            if cuisine == "dessert":
+                cuisine = "Desserts"
+            # A restaurant number is part of the name, never a quantity or a dish index.
+            venue = re.search(r"\bfrom ([a-z ]{2,48} \d+)\b", msg)
+            if venue:
+                query = venue[1]
             spice = plan.spice
             if (
                 re.search(r"\b(spicy|teekha|tikha)\b", msg)
                 and "max_spice" not in limits
             ):
                 spice = "spicy"
-            rows = await self.search(dict(query=query, cuisine=cuisine), spice)
+            params = dict(query=query, cuisine=cuisine)
+            if serving and serving > 1:
+                remaining = (
+                    self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
+                )
+                if remaining < serving:
+                    return "These servings exceed your remaining budget."
+                params["max_price"] = (remaining // serving) / 100
+            rows = await self.search(params, spice)
             if not rows:
                 return "No eligible matches. Would you like to change the search?"
             if not buy:

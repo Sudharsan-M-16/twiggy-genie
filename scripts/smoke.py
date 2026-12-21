@@ -73,21 +73,27 @@ async def smoke(base):
         results = await call(
             a, "search_restaurants", veg=True, max_price=150, max_eta_minutes=30
         )
+        if not results["items"]:
+            results = await call(a, "search_restaurants", veg=True, max_price=300)
         dish = results["items"][0]["dish_id"]
-        menu = await call(a, "get_menu", restaurant_id="r1")
-        assert dish == "r1-1" and all(
-            "peanut" not in x["allergens"] for x in menu["items"]
+        first = results["items"][0]
+        official = dish.startswith("D")
+        menu = await call(a, "get_menu", restaurant_id=first["restaurant_id"])
+        assert (
+            (official or dish == "r1-1")
+            and dish in {x["dish_id"] for x in menu["items"]}
+            and all("peanut" not in x["allergens"] for x in menu["items"])
         )
         for key, error in [
-            ("r1-2", "ALLERGEN_CONFLICT"),
-            ("r1-4", "DIET_CONFLICT"),
-            ("r4-1", "RESTAURANT_CLOSED"),
+            ("D0428" if official else "r1-2", "ALLERGEN_CONFLICT"),
+            ("D0135" if official else "r1-4", "DIET_CONFLICT"),
+            ("D1927" if official else "r4-1", "RESTAURANT_CLOSED"),
         ]:
             await call(a, "add_to_cart", error, dish_id=key)
-        assert (await call(a, "add_to_cart", dish_id=dish, quantity=2))[
-            "total_paise"
-        ] == 30000
-        await call(a, "add_to_cart", "BUDGET_EXCEEDED", dish_id=dish)
+        assert (
+            await call(a, "add_to_cart", dish_id=dish, quantity=1 if official else 2)
+        )["total_paise"] == (1 if official else 2) * first["price_paise"]
+        await call(a, "add_to_cart", "BUDGET_EXCEEDED", dish_id=dish, quantity=18)
         assert not (await call(b, "view_cart"))["items"]
         code = (await call(a, "preview_order"))["confirmation_id"]
         await call(b, "place_order", "CONFIRMATION_REQUIRED", confirmation_id=code)

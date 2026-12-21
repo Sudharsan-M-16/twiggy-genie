@@ -181,7 +181,7 @@ class Planner:
 
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
-    """show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+    """am looking light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
 )
 
 
@@ -210,7 +210,7 @@ def amount(msg: str) -> int | None:
         "teen": 3,
     }
     match = re.search(
-        r"\b(?:to|it|that|quantity|make|add|order|buy|chahiye)\s+(\d{1,2}|one|two|three|four|five|six|ek|do|teen)\b",
+        r"\b(?:to|it|that|quantity|make|add|order|buy|chahiye|for)\s+(\d{1,2}|one|two|three|four|five|six|ek|do|teen)\b",
         msg,
     )
     if not match:

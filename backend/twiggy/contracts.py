@@ -31,6 +31,7 @@ class Search(Limits):
 
 
 class Menu(Search):
+    limit: int = Field(40, strict=True, ge=1, le=40)
     restaurant_id: Label
 
 
