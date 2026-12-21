@@ -8,9 +8,9 @@ React streams actual tool activity and order events. Try “find spicy vegetaria
 
 ### Release 50a69a537239
 
-[CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50763401045) · [Live browser checks](artifacts/browser-50a69a.txt) · [Flagged menus](artifacts/injections.json) · [Backup drill](deploy/ops/README.md). The public repository was created at 05:22:36 UTC on 21 December 2026. The EC2 app serves the built frontend, PostgreSQL data and loopback model. Run the model and browser suites separately on this CPU-limited host.
+[CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50763401045) · [Live browser checks](artifacts/browser-50a69a.txt) · [Flagged menus](artifacts/release-injections.json) · [Backup drill](deploy/ops/README.md) · [Deployment, credits and release hashes](artifacts/host-check.md). The public repository was created at 05:22:36 UTC on 21 December 2026. The EC2 app serves the built frontend, PostgreSQL data and loopback model. Run the model and browser suites separately on this CPU-limited host.
 
-The [real-time monitor](artifacts/lifecycle.jsonl) saw four stages across six SSE connections and rejected an expired preview. It terminated before delivery. A [host simulator read](artifacts/lifecycle-recovery.json) on that one test order recorded all five events. The final SSE notification remains unverified. Repeat with `uv run python scripts/lifecycle.py https://13.239.133.4` and allow 16 minutes. The [repository guide](docs/WALKTHROUGH_GUIDE.md) explains why a preview cannot confer human consent on its own.
+The [real-time monitor](artifacts/lifecycle.jsonl) saw four stages across six SSE connections and rejected an expired preview. It terminated before delivery. A [host simulator read](artifacts/lifecycle-recovery.json) on that one test order recorded all five events. A [second independent monitor](artifacts/lifecycle-retry.jsonl) on release 50a69a537239 saw all five stages over eight authenticated streams, verified the timeline and confirmed that cancellation after delivery was refused. Repeat with `uv run python scripts/lifecycle.py https://13.239.133.4` and allow 16 minutes. The [repository guide](docs/WALKTHROUGH_GUIDE.md) explains why a preview cannot confer human consent on its own.
 
 ### Organizer v1 and measured results
 

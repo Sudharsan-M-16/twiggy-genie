@@ -1,0 +1,8 @@
+# 21 December 2026 · deployment observations
+
+Public origin https://13.239.133.4 and release 50a69a537239. At 08:59 UTC /ready and the on-host current symlink agreed. From /srv/twiggy/current, sha256sum --strict -c - accepted all 45 entries in [the release manifest](release.sha256). This covers backend, migrations, deploy files, built UI, synthetic fixtures shipped with the build, Alembic configuration, Python project and lockfile. Live catalogue data is delivered separately via private import. The manifest excludes secrets, model weights, virtualenv and database.
+
+- TLS validation succeeded with IP verification. The observed leaf expires 27 December 2026 20:45:29 UTC. The active renewal timer invokes certbot at 00, 06, 12 and 18 UTC with an nginx deploy hook. The current timer and last successful service return do not establish future renewals.
+- /ready returned 200 with no-store, nosniff, no-referrer and a self-only default content security policy. The policy permits inline styles. The model and app services were active. Renewal, shutdown and backup timers were active, and the latest backup service result was success. The backup directory was owner-only.
+- AWS Free Plan state checked via GetAccountPlanState around 08:36 UTC, ACTIVE with roughly US$160 in credits before billing lag and expiry 9 June 2027. See [cost assumptions](../docs/decisions/002-release.md). No invoice amount inferred from this snapshot.
+- [CI at 83ee0c1](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50764601777) completed successfully. npm audit reported zero known advisories and make audit found no known vulnerabilities. These scans have limited scope.

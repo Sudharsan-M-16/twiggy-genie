@@ -1,0 +1,7 @@
+{"release": "50a69a537239", "utc": "2026-12-21T08:54:03.997059+00:00", "status": "PLACED", "connections": 1}
+{"release": "50a69a537239", "utc": "2026-12-21T08:57:57.814545+00:00", "status": "ACCEPTED", "connections": 2}
+{"expired_preview_rejected": true}
+{"release": "50a69a537239", "utc": "2026-12-21T09:01:41.492073+00:00", "status": "PREPARING", "connections": 4}
+{"release": "50a69a537239", "utc": "2026-12-21T09:05:25.281713+00:00", "status": "OUT_FOR_DELIVERY", "connections": 6}
+{"release": "50a69a537239", "utc": "2026-12-21T09:09:08.724969+00:00", "status": "DELIVERED", "connections": 8}
+{"verified_timeline": true, "release_end": "50a69a537239"}

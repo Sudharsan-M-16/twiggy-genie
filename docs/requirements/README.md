@@ -7,7 +7,7 @@ VERIFIED identifies a public check on the recorded release (earlier live-chat an
 |Category|Verified|Tested|Implemented|Unstarted|Blocked|Failed|
 |---|---:|---:|---:|---:|---:|---:|
 |M1|8|0|0|0|0|0|
-|M2|9|2|0|0|0|0|
+|M2|11|0|0|0|0|0|
 |M3|9|0|0|0|0|0|
 |M4|8|0|0|0|0|0|
 |M5|5|0|0|0|0|0|
@@ -38,8 +38,8 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M2.06|Delivery ETA — Preparation plus distance-based travel time|VERIFIED|commerce.py, policy.py|scripts/smoke.py, current-smoke.json (structured inputs)|
 |M2.07|Menus — Structured restaurant menus|VERIFIED|commerce.py, policy.py|smoke.py, live-mcp and test_flow|
 |M2.08|Cart — Add, remove, modify and replace items|VERIFIED|commerce.py, policy.py|scripts/smoke.py, current-smoke.json (structured inputs)|
-|M2.09|Order lifecycle — All five required statuses|TESTED|commerce.py, policy.py|rollback_and_clock, 4 stages via SSE and final via host simulator, full external replay pending|
-|M2.10|Simulator — Automatic order progression|TESTED|commerce.py, policy.py|rollback_and_clock, 4 stages via SSE and final via host simulator, full external replay pending|
+|M2.09|Order lifecycle — All five required statuses|VERIFIED|commerce.py, chat.py|rollback_and_clock and artifacts/lifecycle-retry.jsonl, 15 real minutes|
+|M2.10|Simulator — Automatic order progression|VERIFIED|commerce.py, chat.py|rollback_and_clock and artifacts/lifecycle-retry.jsonl, 15 real minutes|
 |M2.11|Closed restaurants — Orders rejected server-side|VERIFIED|commerce.py, policy.py|smoke.py, live-mcp and test_flow|
 |M3.01|MCP transport — Remote Streamable HTTP|VERIFIED|app.py, contracts.py|smoke.py, live-mcp and test_flow|
 |M3.02|MCP endpoint — Exact /mcp path|VERIFIED|app.py, contracts.py|smoke.py, live-mcp and test_flow|
@@ -61,7 +61,7 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M5.01|Allergen enforcement — Unsafe items rejected in code|VERIFIED|policy.py, commerce.py|smoke.py, live-mcp and test_flow|
 |M5.02|Diet enforcement — Ineligible items rejected in code|VERIFIED|policy.py, commerce.py|smoke.py, live-mcp and test_flow|
 |M5.03|High-value approval — Additional approval above ₹2,000|VERIFIED|policy.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
-|M5.04|Prompt injection — Catalogue text cannot authorize actions|VERIFIED|agent.py, commerce.py|artifacts/injections.json, model_boundary|
+|M5.04|Prompt injection — Catalogue text cannot authorize actions|VERIFIED|agent.py, commerce.py|artifacts/release-injections.json, model_boundary|
 |M5.05|Budget constraints — Explicit user spending limits respected|VERIFIED|agent.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
 |M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
 |M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
@@ -71,11 +71,11 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
 |M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
 |M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|official-release.json and .jsonl, 35/40 passed. Single-turn scope|
-|G1|Streaming responses and readable tool traces|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle.jsonl, final status via host only|
-|G2|Preference memory from previous orders|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle.jsonl, final status via host only|
-|G3|Live order tracking pushed into chat|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle.jsonl, final status via host only|
+|G1|Streaming responses and readable tool traces|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
+|G2|Preference memory from previous orders|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
+|G3|Live order tracking pushed into chat|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
 |B1|Voice input and output|IMPLEMENTED|frontend/src/main.tsx|browser-50a69a.txt fallback only. Manual microphone and speaker testing pending|
-|B2|Hinglish|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle.jsonl, final status via host only|
+|B2|Hinglish|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
 |B3|Group ordering through shared links|VERIFIED|group.py, agent.py, frontend/src|browser-50a69a.txt, IST ranking only for B4|
 |B4|Time-of-day or weather-based suggestions|VERIFIED|group.py, agent.py, frontend/src|browser-50a69a.txt, IST ranking only for B4|
 |E1|Public GitHub repository created after brief unlock|VERIFIED|GitHub|Public API + unauthenticated HTTP 200|
@@ -124,4 +124,6 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 - Local restore and nightly timer instructions live in deploy/ops. No separate disaster-recovery site. Third-party weather data has no approved source.
 
 
-Current release 50a69a537239 · 47 mandatory IDs have at least one public check across releases. This is not a score or complete scenario coverage. M2.09 and M2.10 retain TESTED status. The 15-minute public probe observed PLACED through OUT_FOR_DELIVERY on six SSE connections and rejected an expired preview. The observer exited with signal 15. A scoped invocation of commerce.track on the host returned the entire real-time persisted timeline including DELIVERED. See artifacts/lifecycle.jsonl and lifecycle-recovery.json. A final external delivery observation and terminal cancellation check remain open. The four general browser journeys plus keyboard fallback were checked on desktop and mobile. No microphone or speaker claim.
+Current release 50a69a537239 · All 49 mandatory IDs have at least one public check across releases. The evidence is scoped to the listed predicates. Five official task failures remain. Earlier development agent results use synthetic data. Full generalization and future availability are unknown.
+
+The first monitor saw four SSE stages before signal 15. The host simulator returned the final timeline separately. Preserve artifacts/lifecycle.jsonl and lifecycle-recovery.json. The fresh external retry at artifacts/lifecycle-retry.jsonl observed all five stages across eight authenticated streams, an expired confirmation rejection and a post-delivery cancellation refusal. This test uses real elapsed time and the deployed track_order tool. Twelve browser checks passed across two viewports, including high value and speech fallback. Actual microphone and speaker testing is pending. See artifacts/host-check.md for release integrity and operations.
