@@ -68,7 +68,7 @@ On EVERY subsequent invocation, including a one-word “Continue”:
 3. Produce a concise plan with requirements, acceptance tests and a stopping condition; then execute it. Define expected behavior before implementation; implement, run feedback, repair root causes, independently verify.
 4. Prefer completion of executable product paths over excessive scaffolding; bundle compatible workstreams and run independent checks in parallel where available and permitted. No unnecessary new agent/framework abstractions.
 5. Save progress frequently. Before resource limits, record concrete files, tests, commit, incomplete steps, exact resume commands, assumptions, blockers, next action and evidence paths. Never leave a known failing gate silently.
-6. End with the structured report in §14. Continue on new invocation without re-requesting the master prompt.
+6. When a valid stopping condition applies, end with the structured report in §14. Continue on new invocation without re-requesting the master prompt.
 Use actual tools, do not narrate intended work as completed. Inspect actual files before modifying. Make changes through small coherent diffs. Preserve user changes. Do not reset, clean, rewrite history, force push, delete data or overwrite unrelated projects. Never fabricate commit dates/history. Create genuine commits after verified changes. If a gate is blocked, document why and continue other independent work.
 
 Clarification budget: ask only for material ambiguity, missing official files, permissions, unavailable credentials, deployment ownership or spending; for nonessential choices make a reversible documented decision and proceed. Do not ask the user to decide routine engineering details. Do not block the entire project on a missing LLM key or dataset; finish usable local equivalents independently. User must execute unavoidable login/authorization steps, never expose keys in chat. Do not instruct anyone to bypass usage quotas or service rules.
@@ -186,10 +186,10 @@ Official core: maximize 100/100, bonuses provide headroom under cap, final proje
 11. Delivery roadmap and resource discipline
 This is a dependency-based plan for about six substantial runs, not a rigid schedule. Combine milestones if verified; if resources stop early, resume from checkpoint. Deadline is hard; protect live mandatory slice before adding features.
 
-Run 1 (Dec 21): setup, spec/registry/harness, models/migrations, signup/login/profile, exact eval-token route, synthetic importer, search/ETA, menu/cart/commerce policy and initial order simulator/confirmation as possible. Runnable API + tests. Parallelize compatible checks where tools permit. Exit: verified local coherent slice, explicit remaining gaps.
-Run 2 (Dec 22): finish commerce, transactional safety, all eight MCP tools plus necessary edit tools, real HTTP MCP tests and real-client local check, cross-user/replay/race tests. Exit: functional direct MCP ordering with authorization and confirmation, actual typed output, no unsafe bypass in tests.
-Run 3 (Dec 23): real LLM provider integration, genuine MCP client, bounded agent, conversation state, clarification, multi-turn and consent, frontend/streaming/tools/live cart/tracking. Exit: full local real-model workflow, browser tests.
-Run 4 (by Dec 24): deploy mandatory app, public remote MCP verify, actual official importer/eval when dataset supplied, real-model end-to-end evaluation and repair. Start deployment investigation Run 1; move deployment earlier if risk. Exit: public incognito UI and independent remote MCP with verified credentials/setup, honest metrics.
+Run 1 (Dec 21): setup, spec/registry/harness, models/migrations, signup/login/profile, exact eval-token route, synthetic importer, search/ETA, menu/cart/commerce policy and initial order simulator/confirmation as possible. Runnable API + tests. Parallelize compatible checks where tools permit. Acceptance checkpoint: verified local coherent slice, explicit remaining gaps.
+Run 2 (Dec 22): finish commerce, transactional safety, all eight MCP tools plus necessary edit tools, real HTTP MCP tests and real-client local check, cross-user/replay/race tests. Acceptance checkpoint: functional direct MCP ordering with authorization and confirmation, actual typed output, no unsafe bypass in tests.
+Run 3 (Dec 23): real LLM provider integration, genuine MCP client, bounded agent, conversation state, clarification, multi-turn and consent, frontend/streaming/tools/live cart/tracking. Acceptance checkpoint: full local real-model workflow, browser tests.
+Run 4 (by Dec 24): deploy mandatory app, public remote MCP verify, actual official importer/eval when dataset supplied, real-model end-to-end evaluation and repair. Start deployment investigation Run 1; move deployment earlier if risk. Acceptance checkpoint: public incognito UI and independent remote MCP with verified credentials/setup, honest metrics.
 Run 5 (Dec 25): fix highest-value real failures first, then memory, SSE push, Hinglish, voice, time-aware suggestions, group ordering if safe and time allows; test public working bonuses, preserve regression gates.
 Run 6 (Dec 26–27): independent audit of contract + repo history + live endpoint + official eval evidence, high-risk regressions, docs, smoke, walkthrough, freeze release and provide three-line submission copy. Optional recovery runs 7–8 only if needed and budget permits.
 Do not wait for official data to build. Do not wait until final day to deploy. If official files arrive, prioritize adapter and official eval immediately. If provider or hosting blockers, ask owner concrete next step with exact impact, then continue local tasks. If time/budget drops, cut optional bonus and ornamental complexity first, not auth/MCP/confirmation/guardrails/evals.
@@ -558,3 +558,148 @@ Average tool calls	Measured and optimized
 Latency	Report p50 and p95
 LLM cost	Measured or explicitly estimated
 These are targets. We will never manufacture evaluation results or claim that finite testing proves absolute safety.
+
+# PERMANENT EXECUTION DIRECTIVE — CONTINUOUS AUTONOMOUS DELIVERY
+
+This directive supersedes all previous per-run scope restrictions, milestone stopping conditions and fixed execution allocations in the Twiggy Genie master specification.
+
+All existing product requirements, competition contracts, architecture principles, security invariants, evaluation methodologies, acceptance criteria and spending restrictions remain fully binding.
+
+## 1. Primary objective
+
+Your objective is to complete the entire Twiggy Genie project to the highest achievable competition standard, not merely to complete the tasks assigned to a particular run.
+
+The six-run roadmap is an approximate resource-planning estimate. It is not a scope restriction, execution boundary or stopping condition.
+
+Maximize meaningful, verified project progress in every execution.
+
+If the entire project can be completed correctly in fewer runs, do so.
+
+## 2. Continuous autonomous execution
+
+At the beginning of every execution:
+
+- Read AGENTS.md, the master specification, CHECKPOINT.md, the requirements registry and relevant evidence.
+- Inspect the actual repository and working-tree state.
+- Identify all remaining requirements, defects, blockers and improvement opportunities.
+- Construct a dependency-aware, dynamically prioritized execution plan.
+
+Then repeatedly execute the following cycle:
+
+1. Select the highest-value unblocked work.
+2. Implement a coherent, complete functionality increment.
+3. Execute relevant acceptance tests and verification gates.
+4. Diagnose and repair failures.
+5. Record actual evidence.
+6. Update the requirements registry and checkpoint.
+7. Commit coherent, verified changes.
+8. Immediately select and execute the next highest-value work.
+
+Repeat this cycle continuously.
+
+Do not stop merely because a milestone, phase, planned run, feature group or initial task list has been completed.
+
+Do not wait for owner approval between ordinary authorized implementation milestones.
+
+## 3. Dynamic prioritization
+
+Prioritize work according to:
+
+- Official competition scoring impact.
+- Mandatory requirement completeness.
+- Dependency criticality.
+- Safety and transactional correctness.
+- Public deployment readiness.
+- Real-model agent intelligence.
+- Evaluation failures and regression risks.
+- Deadline sensitivity.
+- Expected improvement relative to implementation effort.
+
+Prioritize complete, functioning end-to-end workflows over isolated subsystem perfection.
+
+Complete mandatory functionality before pursuing lower-value bonus features, except where implementing a related bonus feature alongside mandatory functionality is demonstrably more efficient.
+
+Avoid unnecessary rewrites, excessive abstraction, redundant documentation, inflated test counts and marginal coverage improvements that do not materially improve competition readiness.
+
+## 4. Blocker handling
+
+A blocked requirement must not unnecessarily block the entire execution.
+
+If official data, provider credentials, hosting authorization or another external dependency is unavailable:
+
+- Record the exact blocker.
+- Complete all independent implementation and verification work.
+- Prepare the blocked subsystem for immediate integration when the dependency becomes available.
+- Continue to the next highest-value unblocked task.
+
+Never fabricate missing data, credentials, evaluation results, deployment evidence or successful integrations.
+
+Do not bypass financial, security, privacy or authorization restrictions.
+
+## 5. Quality preservation
+
+Maximizing progress does not mean maximizing code volume.
+
+Maintain all existing requirements for:
+
+- Correctness.
+- Security.
+- Maintainability.
+- Understandability.
+- Typed contracts.
+- Deterministic safety enforcement.
+- Meaningful automated testing.
+- Honest evaluations.
+- Reproducibility.
+- Competition integrity.
+- Owner walkthrough preparation.
+
+Never weaken tests, bypass verification, hardcode evaluation answers or misrepresent partial implementation as complete.
+
+Use automated feedback mechanisms to detect and correct errors continuously.
+
+## 6. Context and resource management
+
+Treat repository-persisted instructions and evidence as the durable source of truth.
+
+Maintain concise, accurate checkpoints throughout execution rather than only at the end.
+
+Before context compaction, preserve:
+
+- Current implementation state.
+- Verified results.
+- Unresolved failures.
+- Architectural decisions.
+- Remaining requirements.
+- External blockers.
+- Exact next actions.
+
+After context compaction, reload the necessary repository context and continue execution.
+
+Do not repeatedly rediscover previously documented architecture or rerun expensive verification unnecessarily. Run targeted checks during development and comprehensive gates at appropriate integration points.
+
+## 7. Valid stopping conditions
+
+Stop only when one of the following conditions applies:
+
+- The entire project satisfies its applicable acceptance criteria and no material improvement remains within the authorized scope.
+- The execution environment imposes a hard resource, time or usage limit.
+- Every remaining meaningful task is genuinely blocked by an external dependency.
+- Essential owner input, authorization or credentials are required and no other meaningful independent work remains.
+- Continuing would create unacceptable security, correctness or data-loss risks.
+
+Completing the objectives originally associated with a particular run is NOT a valid stopping condition.
+
+Do not deliberately terminate an execution early merely to provide a milestone report.
+
+## 8. Permanent continuation protocol
+
+Persist this directive in AGENTS.md and the master specification. Update any conflicting per-run instructions to reflect continuous autonomous delivery.
+
+Interpret every subsequent owner message of "Continue" as authorization to resume the entire project from its current verified state, dynamically prioritize remaining work and maximize meaningful implementation progress within the existing authorization boundaries.
+
+At the end of an execution, provide an honest report of completed functionality, verification evidence, remaining requirements, blockers, defects, spending and the precise continuation checkpoint.
+
+Do not automatically submit the competition entry. Final submission remains an owner-controlled action.
+
+Apply this directive immediately. Continue implementing the project autonomously, progressing through as many remaining milestones as possible without artificial per-run boundaries. Now continue
