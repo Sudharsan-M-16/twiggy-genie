@@ -317,7 +317,7 @@
           "type": "integer"
         },
         "limit": {
-          "default": 12,
+          "default": 40,
           "maximum": 40,
           "minimum": 1,
           "title": "Limit",
