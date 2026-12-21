@@ -1,0 +1,12 @@
+[project]
+name="twiggy-genie"
+version="0.1.0"
+requires-python=">=3.12,<3.13"
+dependencies=["fastapi","uvicorn","sqlalchemy>=2,<2.1","alembic","psycopg[binary]","argon2-cffi","mcp>=1.25,<2","pydantic>=2","httpx"]
+[dependency-groups]
+dev=["pytest","pytest-cov","hypothesis","ruff","pyright","pgserver"]
+[tool.pytest.ini_options]
+pythonpath=["backend"]
+[tool.pyright]
+extraPaths=["backend"]
+include=["backend/twiggy"]

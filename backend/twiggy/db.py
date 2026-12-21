@@ -1,0 +1,124 @@
+import os
+import sqlalchemy as sa
+from sqlalchemy import (
+    Column as C,
+    String as S,
+    Integer as I,
+    Boolean as B,
+    ForeignKey as FK,
+    JSON,
+    CheckConstraint as Check,
+)
+
+meta = sa.MetaData()
+
+
+def table(name, *columns):
+    return sa.Table(name, meta, *columns)
+
+
+def key():
+    return C("id", S, primary_key=True)
+
+
+def owner():
+    return C("user_id", FK("users.id"), nullable=False, index=True)
+
+
+def field(name, kind):
+    return C(name, kind, nullable=False)
+
+
+utc = sa.DateTime(timezone=True)
+users = table("users", key(), C("email", S, unique=True), C("password_hash", S))
+tokens = table("tokens", key(), owner(), field("expires", utc))
+profiles = table(
+    "profiles",
+    C("user_id", FK("users.id"), primary_key=True),
+    field("revision", I),
+    field("city", S),
+    field("diet", S),
+    field("allergens", JSON),
+    field("budget_paise", I),
+    C("address", S),
+    Check("budget_paise>0"),
+)
+restaurants = table(
+    "restaurants",
+    key(),
+    field("name", S),
+    field("city", S),
+    field("cuisine", S),
+    field("lat", sa.Float),
+    field("lon", sa.Float),
+    field("rating", sa.Float),
+    field("is_open", B),
+    field("description", S),
+    field("source", S),
+)
+dishes = table(
+    "dishes",
+    key(),
+    C("restaurant_id", FK("restaurants.id"), nullable=False, index=True),
+    field("name", S),
+    field("price", I),
+    field("prep", I),
+    field("kind", S),
+    field("allergens", JSON),
+    field("spice", I),
+    field("available", B),
+    field("source", S),
+    Check("price>0 AND prep>0"),
+)
+carts = table(
+    "carts",
+    C("user_id", FK("users.id"), primary_key=True),
+    field("revision", I),
+    field("limits", JSON),
+)
+items = table(
+    "cart_items",
+    C("user_id", FK("carts.user_id"), primary_key=True),
+    C("dish_id", FK("dishes.id"), primary_key=True),
+    field("quantity", I),
+    Check("quantity BETWEEN 1 AND 20"),
+)
+confirmations = table(
+    "confirmations",
+    key(),
+    owner(),
+    field("fingerprint", S),
+    field("expires", utc),
+    field("approved", B),
+    field("used", B),
+)
+orders = table(
+    "orders",
+    key(),
+    owner(),
+    C("confirmation", FK("confirmations.id"), unique=True, nullable=False),
+    field("created", utc),
+    field("city", S),
+    C("address", S),
+    field("total_paise", I),
+    field("eta", I),
+    Check("total_paise>0"),
+)
+order_items = table(
+    "order_items",
+    C("order_id", FK("orders.id"), primary_key=True),
+    C("dish_id", S, primary_key=True),
+    field("snapshot", JSON),
+)
+events = table(
+    "order_events",
+    C("order_id", FK("orders.id"), primary_key=True),
+    C("status", S, primary_key=True),
+    field("at", utc),
+)
+
+
+def database():
+    return sa.create_engine(
+        os.environ["DATABASE_URL"], pool_pre_ping=True, hide_parameters=True
+    )

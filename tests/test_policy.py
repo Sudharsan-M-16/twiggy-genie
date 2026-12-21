@@ -1,0 +1,48 @@
+import json
+import pytest
+from hypothesis import given, strategies as st
+from twiggy.policy import conflict, allergens, travel, Profile, paise
+from twiggy.seed import load, generate
+from pathlib import Path
+
+
+def test_seed(tmp_path):
+    data = generate()
+    assert data == json.loads(Path("data/synthetic/demo.json").read_text())
+    for key, value in [
+        ("id", "r1-2"),
+        ("restaurant_id", "missing"),
+        ("kind", "plantish"),
+        ("allergens", [""]),
+    ]:
+        bad = generate()
+        bad["dishes"][0][key] = value
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            load(path)
+
+
+@given(st.integers(1, 100000000))
+def test_money(n):
+    p = Profile.model_validate(
+        dict(city="Bangalore", allergens=[], diet="jain", budget=n / 100)
+    )
+    assert paise(p.budget) == n
+
+
+@pytest.mark.parametrize(
+    "diet,accepted", [("veg", 2), ("jain", 1), ("nonveg", 4), ("eggetarian", 3)]
+)
+def test_diet(diet, accepted):
+    for i, k in enumerate(["jain", "veg", "egg", "meat"]):
+        assert (conflict(k, [], diet, []) is None) == (i < accepted)
+    assert conflict("veg", None, diet, [])
+
+
+def test_policy():
+    assert travel("Chennai", 13.09, 80.27) == 4
+    assert (
+        conflict("veg", ["peanut"], "veg", allergens(["milk, Ground-Nuts"]))
+        == "ALLERGEN_CONFLICT"
+    )
