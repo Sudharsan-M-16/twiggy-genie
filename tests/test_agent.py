@@ -71,3 +71,15 @@ def test_name_grounding():
     assert grounded_query("find an egg roll", "", {}) == "egg roll"
     assert grounded_query("bring sushi", "pizza", {}) == "sushi"
     assert grounded_query("kuch teekha dikhao", "made up name", {}) == ""
+
+
+@pytest.mark.parametrize(
+    "hour,period",
+    [(2, "breakfast"), (7, "lunch"), (11, "snack"), (15, "dinner"), (20, "late")],
+)
+def test_time_zone(hour, period):
+    from datetime import UTC, datetime
+
+    from twiggy.agent import daypart
+
+    assert daypart(datetime(2026, 12, 23, hour, tzinfo=UTC)).startswith(period)

@@ -640,3 +640,86 @@ def test_profile_clears_pending(service):
     c.put("/api/profile", headers=h, json=profile | {"address": "New street"})
     latest = c.get("/api/chat", headers=h).json()
     assert not latest.get("preview") and latest["version"] > s["version"]
+
+
+def test_daypart(service):
+    c, _ = service
+    h = user(c)
+    s, tools = turn(c, h, action="suggest")
+    assert "search_restaurants" in tools
+    assert s["candidates"] and all(
+        x["price_paise"] <= 30000 and x["available"] for x in s["candidates"]
+    )
+    assert not s["cart"]["items"]
+
+
+def group(c, h, action, **args):
+    r = c.post("/api/group", headers=h, json={"action": action, **args})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_group(service):
+    c, db = service
+    h = user(c, budget=600)
+    g = user(c)
+    outsider = user(c)
+    call(c, h, "add_to_cart", dish_id="r1-1")
+    call(c, g, "add_to_cart", dish_id="r1-1")
+    link = group(c, h, "create")["invite"]
+    assert not group(c, outsider, "status").get("active")
+    assert group(c, g, "combine", invite=link)["error"] == "NOT_FOUND"
+    assert group(c, g, "contribute", invite="forged")["error"] == "NOT_FOUND"
+    assert group(c, g, "contribute", invite=link)["ok"]
+    assert group(c, g, "contribute", invite=link)["ok"]
+    assert call(c, h, "view_cart")["total_paise"] == 15000
+    assert group(c, h, "status")["contributions"][0]["items"][0]["dish_id"] == "r1-1"
+    assert group(c, h, "combine")["ok"]
+    assert group(c, g, "contribute", invite=link)["error"] == "NOT_FOUND"
+    assert call(c, h, "view_cart")["total_paise"] == 30000
+    assert (
+        call(c, h, "update_cart_item", dish_id="r1-1", quantity=1)["error"]
+        == "GROUP_LOCKED"
+    )
+    preview = call(c, h, "preview_order")
+    assert (
+        call(c, g, "place_order", confirmation_id=preview["confirmation_id"])["error"]
+        == "CONFIRMATION_REQUIRED"
+    )
+    c.put("/api/profile", headers=g, json=profile | {"address": "Updated street"})
+    assert (
+        call(c, h, "place_order", confirmation_id=preview["confirmation_id"])["error"]
+        == "GROUP_CHANGED"
+    )
+    assert call(c, h, "clear_cart")["ok"]
+    link = group(c, h, "create")["invite"]
+    assert group(c, g, "contribute", invite=link)["ok"]
+    with ThreadPoolExecutor(2) as pool:
+        outcomes = list(pool.map(lambda _: group(c, h, "combine"), range(2)))
+    assert sum(x["ok"] for x in outcomes) == 1
+    code = call(c, h, "preview_order")["confirmation_id"]
+    assert call(c, h, "place_order", confirmation_id=code)["total_paise"] == 15000
+    assert call(c, g, "view_cart")["total_paise"] == 15000
+
+
+def test_group_conflicts(service):
+    c, db = service
+    h = user(c, allergens=[], budget=250)
+    g = user(c)
+    other = user(c, city="Mumbai")
+    call(c, h, "add_to_cart", dish_id="r1-2")
+    call(c, g, "add_to_cart", dish_id="r1-1")
+    call(c, other, "add_to_cart", dish_id="r9-1")
+    link = group(c, h, "create")["invite"]
+    assert group(c, other, "contribute", invite=link)["error"] == "CITY_CONFLICT"
+    assert group(c, g, "contribute", invite=link)["ok"]
+    assert group(c, h, "combine")["error"] == "ALLERGEN_CONFLICT"
+    assert call(c, h, "view_cart")["total_paise"] == 12000
+    call(c, h, "replace_cart_item", dish_id="r1-2", new_dish_id="r1-1")
+    assert group(c, h, "combine")["error"] == "BUDGET_EXCEEDED"
+    assert group(c, h, "revoke")["ok"]
+    assert group(c, g, "contribute", invite=link)["error"] == "NOT_FOUND"
+    link = group(c, h, "create")["invite"]
+    with db.begin() as tx:
+        tx.execute(text("update invitations set expires=now()"))
+    assert group(c, g, "contribute", invite=link)["error"] == "NOT_FOUND"

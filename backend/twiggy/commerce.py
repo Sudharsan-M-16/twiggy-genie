@@ -155,6 +155,22 @@ def summary(conn, p, quantities, limits, revision):
         error = error or check(row, line, p, limits)
     if len({x.restaurant_id for x in lines}) > 1:
         error = error or "CART_CONFLICT"
+    # A combined cart freezes guest quantities and prices. Every participant's
+    # restrictions apply to every line. A changed profile requires regrouping.
+    members = limits.get("members", {})
+    if members and lines:
+        profiles = conn.execute(
+            select(d.profiles.c.user_id, d.profiles.c.revision)
+            .where(d.profiles.c.user_id.in_(members.keys()))
+            .with_for_update(read=True, nowait=True)
+        )
+        revisions = {k: v for k, v in profiles}
+        prices = {x.dish_id: x.price_paise for x in lines}
+        for uid, member in members.items():
+            if revisions.get(uid) != member["revision"] or any(
+                prices.get(k) != v for k, v in member["prices"].items()
+            ):
+                error = error or "GROUP_CHANGED"
     if total > cap:
         error = error or "BUDGET_EXCEEDED"
     result = Result(
@@ -292,6 +308,8 @@ def execute(conn: Connection, uid: str, name: str, args: dict) -> Result:
         )
         return summary(conn, p, quantities, limits, cart.revision + 1)[0]
     if name not in ("view_cart", "preview_order", "approve_high_value", "place_order"):
+        if limits.get("members") and name != "clear_cart":
+            raise Refusal("GROUP_LOCKED")
         edit(name, a, quantities)
         result, _ = summary(conn, p, quantities, limits, cart.revision + 1)
         if not result.ok:

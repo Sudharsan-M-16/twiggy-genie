@@ -130,3 +130,11 @@ conversations = table(
     field("state", JSON),
     C("lease", utc),
 )
+
+invitations = table(
+    "invitations",
+    C("user_id", FK("users.id"), primary_key=True),
+    C("digest", S, nullable=False, unique=True),
+    field("expires", utc),
+    field("proposals", JSON),
+)

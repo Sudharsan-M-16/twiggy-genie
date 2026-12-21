@@ -829,3 +829,25 @@ dialog select {
     font-size: 16px;
   }
 }
+.groupBody {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 14px;
+  background: #f7faef;
+  font-size: 13px;
+}
+.groupBody input {
+  border: 1px solid #abb9a4;
+  background: #fff;
+  padding: 8px;
+  width: 100%;
+  border-radius: 9px;
+}
+.groupBody button {
+  font-size: 13px;
+  width: 100%;
+}
+.groupBody p {
+  padding: 5px 0;
+}

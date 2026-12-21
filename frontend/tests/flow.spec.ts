@@ -59,3 +59,35 @@ test("signup, change profile, sign out and login", async ({ page }) => {
   await form.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("button", { name: "My profile" })).toBeVisible();
 });
+
+test("host reviews a guest contribution but only host combines and checks out", async ({
+  page,
+  browser,
+}, info) => {
+  if (info.project.name === "mobile")
+    await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first();
+  if (info.project.name === "mobile") await button("Open cart").click();
+  await button("Group order").click();
+  await button("Create invite").click();
+  const link = await page.getByLabel("Invite link").inputValue();
+  const guest = await browser.newPage();
+  await guest.goto(link);
+  await guest
+    .getByRole("button", { name: "Add Pepper Idli", exact: true })
+    .first()
+    .click();
+  await guest.getByRole("button", { name: "Not now" }).click();
+  await guest.getByRole("button", { name: "Share cart with host" }).click();
+  await expect(guest.getByText(/Shared with host/)).toBeVisible();
+  await button("Refresh guests").click();
+  await expect(page.getByText(/Guest 1/)).toBeVisible();
+  await button("Combine carts").click();
+  await expect(page.getByTestId("preview")).toContainText("₹150");
+  await button("Yes, place order").click();
+  await expect(page.getByTestId("tracking")).toContainText(/placed/i);
+  await expect(guest.getByTestId("tracking")).toHaveCount(0);
+  await guest.close();
+});

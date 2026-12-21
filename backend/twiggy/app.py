@@ -23,6 +23,7 @@ from .chat import router as chat_router
 from .commerce import Refusal, execute
 from .contracts import TOOLS, Result
 from .db import dishes
+from .group import router as group_router
 from .planner import configured
 
 origin = os.getenv("PUBLIC_ORIGIN", "http://localhost:8000")
@@ -95,6 +96,7 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan)
 app.include_router(router)
 app.include_router(chat_router)
+app.include_router(group_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -170,7 +172,7 @@ class Boundary:
             self.window = minute
             self.hits.clear()
         rates = {"/api/login": 30, "/api/signup": 30, "/api/eval/token": 120}
-        buckets = rates | {"/api/chat": 60}
+        buckets = rates | {"/api/chat": 60, "/api/group": 60}
         key = (r.client.host if r.client else "", path if path in buckets else "*")
         self.hits[key] += 1
         if self.hits[key] > buckets.get(path, 1200):

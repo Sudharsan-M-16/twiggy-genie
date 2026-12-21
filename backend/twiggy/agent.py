@@ -2,6 +2,7 @@
 
 import re
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from mcp import ClientSession
@@ -18,6 +19,21 @@ from .planner import (
     position,
 )
 from .policy import Input, Label
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def daypart(instant: datetime) -> str:
+    hour = instant.astimezone(IST).hour
+    if 5 <= hour < 11:
+        return "breakfast"
+    if 11 <= hour < 15:
+        return "lunch"
+    if 15 <= hour < 18:
+        return "snack"
+    if 18 <= hour < 23:
+        return "dinner"
+    return "late night"
 
 
 class Turn(Input):
@@ -38,6 +54,7 @@ class Turn(Input):
         "track",
         "usual",
         "browse",
+        "suggest",
     ] = "message"
     dish_id: Label | None = None
     order_id: Label | None = None
@@ -199,6 +216,22 @@ class Agent:
             self.s.update(limits={})
             self.s.pop("candidates", None)
             return "Cart and request filters cleared. Your profile still applies."
+        if action == "suggest":
+            period = daypart(datetime.now(IST))
+            rows = await self.search({})
+            if not rows:
+                return "No matching dishes are open for this request."
+            if period in ("breakfast", "late night"):
+                rows.sort(key=lambda x: x["eta_minutes"])
+                reason = "quickest arrival"
+            elif period == "snack":
+                rows.sort(key=lambda x: x["price_paise"])
+                reason = "lowest price"
+            else:
+                rows.sort(key=lambda x: (-x["rating"], x["eta_minutes"]))
+                reason = "top-rated kitchens"
+            self.s["candidates"] = rows[:3]
+            return f"India · {period} picks, sorted by {reason}."
         if action == "browse":
             rows = await self.search(
                 dict(

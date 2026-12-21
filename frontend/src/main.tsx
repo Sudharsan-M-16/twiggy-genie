@@ -1,3 +1,4 @@
+import { Group } from "./Group";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -5,6 +6,7 @@ import {
   ChevronDown,
   ChevronRight,
   Clock3,
+  Sun,
   MapPin,
   Minus,
   Plus,
@@ -710,6 +712,10 @@ function App() {
               <Clock3 size={16} />
               Within 30 min
             </button>
+            <button disabled={busy} onClick={() => act("suggest")}>
+              <Sun size={16} />
+              For right now
+            </button>
             <button disabled={busy} onClick={() => act("usual")}>
               <History size={16} />
               My usual
@@ -953,6 +959,13 @@ function App() {
               cancel={() => act("cancel", { order_id: order.order_id })}
             />
           )}
+          <Group
+            key={token}
+            token={token}
+            busy={busy}
+            qty={qty}
+            review={() => act("preview")}
+          />
           <div className="prefs">
             <div className="row">
               <strong>Food preferences</strong>
