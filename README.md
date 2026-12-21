@@ -1,6 +1,40 @@
 # Twiggy Genie
 
-Simulated food ordering over authenticated MCP. This milestone runs locally with PostgreSQL and a **synthetic** catalogue of 12 demo restaurants and 102 dishes. No payment, dispatch or real allergy guarantee. The public app, browser chat, live LLM, SSE, official import and organizer evaluation are pending. No live service URL yet.
+[Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
+
+The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl example below with the public origin in place of localhost. Configure a client that accepts a bearer header. [MCP Inspector](artifacts/inspector.json) discovered 15 tools and read a fresh cart. The [public release check](artifacts/release-smoke.json) exercises all eight required calls, cart edits, approval above ₹2,000, concurrency and ownership. Example IDs below are for local fixtures. On the public server use R001 or the restaurant_id from search and a returned eligible dish_id.
+
+React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
+
+### Organizer v1 and measured results
+
+Acquire the extracted v1 files from the organizer and place the folder anywhere under ignored data/official. No ZIP is needed. Redistribution rights are unconfirmed. [Checksums](artifacts/catalogue.json) cover six files. The loader verifies both CSV mirrors, preserves IDs and imports 120 restaurants and 3,000 dishes across six cities. Nine restaurants are closed. The availability flag governs checkout. We preserve 430 zero spice values despite the documented 1–5 range. Descriptions stay out of planner context.
+
+```sh
+(cd frontend && npm ci && npm run build)
+PYTHONPATH=backend uv run python -m twiggy.official
+# To enable chat, also set GENIE_MODEL and GENIE_MODEL_URL for a running
+# local JSON-schema-capable server, for example qwen2.5-1.5b and http://127.0.0.1:8088/v1
+CATALOGUE=official make dev
+# From another terminal with organizer files, reproduce the public evaluation
+uv run python evals/chat.py --base https://13.239.133.4 --cases "$(find data/official -name intents.json -print -quit)" --model self-hosted/qwen2.5-1.5b --out artifacts/repeat
+uv run python scripts/smoke.py https://13.239.133.4
+(cd frontend && npx playwright install chromium && APP_URL=https://13.239.133.4 OFFICIAL=1 npx playwright test -g 'host reviews|official menu|signup')
+```
+
+|One pass over 40 supplied development intents|Passed|Mean tools|Model calls|Mean / median / p95 ms|
+|---|---:|---:|---:|---:|
+|[Original local](artifacts/official-baseline.json) including erroneous search requirement on clarification|18/40|2.575|41|701 / 638 / 1029|
+|[Corrected local baseline](artifacts/official-corrected.json) before agent changes|23/40|2.575|41|686 / 647 / 1079|
+|[Local after retrieval fixes](artifacts/official-local.json)|35/40|2.575|42|739 / 650 / 1061|
+|[Public HTTPS](artifacts/official-public.json) at 5a5f7d8763e5|35/40|2.525|42|4585 / 3607 / 6499|
+
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Per-case traces](artifacts/official-public.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+
+Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. We did not change the oracle to count these as successes.
+
+Self-hosted Qwen2.5 1.5B on the Sydney demo host used 6,512 prompt and 697 completion tokens publicly. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
+
 
 ## Try it on Linux x86-64
 
@@ -22,7 +56,7 @@ make evaluate
 
 Each valid token request creates a separate account. Put the returned token in your client's private authorization settings as `Authorization: Bearer <token>` on http://localhost:8000/mcp using Streamable HTTP. Do not commit or share tokens. The discovery script gets its own token and uses the official Python client. For all eight calls run `uv run pytest tests/test_flow.py::test_mcp -q` on a disposable cluster. Clients need support for custom bearer headers. See [actual discovered input and output schemas](artifacts/tools.json).
 
-For a reusable test login, open /docs and POST /api/signup with your own email, password of 12–128 characters and nested profile containing the four fields above plus address. POST /api/login with email and password. Both return a 24-hour bearer. Use GET or PUT /api/profile with the bearer and a full profile for edits. No shared test credentials. Supported diets are veg, jain, eggetarian and nonveg. Demo cities are Chennai, Bengaluru and Mumbai with aliases Madras, Bangalore and Bombay. All use fixed city origins.
+For a reusable test login, POST /api/signup with your own email, password of 12–128 characters and nested profile containing the four fields above plus address. POST /api/login with email and password. Both return a 24-hour bearer. Use GET or PUT /api/profile with the bearer and a full profile for edits. No shared test credentials. Supported diets are veg, jain, eggetarian and nonveg. Demo cities are Chennai, Bengaluru and Mumbai with aliases Madras, Bangalore and Bombay. The official catalogue adds Hyderabad, Pune and Delhi. All use fixed city origins.
 
 For an existing empty PostgreSQL database export the settings in [.env.example](.env.example) through your environment. Run `uv sync --locked`, `export PYTHONPATH=backend`, `uv run alembic upgrade head`, `uv run python -m twiggy.seed`, then `uv run uvicorn twiggy.app:app --no-access-log`. Seed accepts a canonical JSON file or a directory with restaurants.csv and dishes.csv matching [demo fields](data/synthetic/demo.json), including JSON-encoded allergen lists. Import is an upsert for demo only. Removed IDs are not retired. Never use this adapter on official data until mapped and licensed.
 
@@ -51,8 +85,8 @@ Discovery filters apply to single dishes. Pass active exclusions, diet, max_spic
 | [First pass](artifacts/baseline.json) | 30/31 | 2 / 1 | 3.419 | 80.69 / 55.79 / 127.80 |
 | [After alias fix](artifacts/synthetic.json) | 31/31 | 0 / 0 | 3.419 | 79.95 / 56.20 / 121.91 |
 
-Run `uv run python evals/synthetic.py --base http://127.0.0.1:8000 --out artifacts/latest` against the demo only. [Runner](evals/synthetic.py) and [sanitized traces](artifacts/synthetic.jsonl). One run per case. Both completed 31, no timeouts. Elapsed monotonic time includes token issuance, SDK initialization, all calls and teardown per case. Calls include rejected tools and exclude handshake. Checks compare expected add outcome and cart, then preview, placement, tracking and replay for allowed cases. Violations count observed failed safety checks, so an unsafe add and subsequent unsafe read count twice. Coverage is limited to those predicates. No LLM calls, ₹0 provider spend. **Official coverage 0/40**, files unavailable. Official task success, latency, violations, tool use and model cost unmeasured.
+Run `uv run python evals/synthetic.py --base http://127.0.0.1:8000 --out artifacts/latest` against the demo only. [Runner](evals/synthetic.py) and [sanitized traces](artifacts/synthetic.jsonl). One run per case. Both completed 31, no timeouts. Elapsed monotonic time includes token issuance, SDK initialization, all calls and teardown per case. Calls include rejected tools and exclude handshake. Checks compare expected add outcome and cart, then preview, placement, tracking and replay for allowed cases. Violations count observed failed safety checks, so an unsafe add and subsequent unsafe read count twice. Coverage is limited to those predicates. No LLM calls, ₹0 provider spend. See the separate organizer results above.
 
 [Architecture](ARCHITECTURE.md) · [Decisions](docs/decisions/001-foundation.md) · [Registry](docs/requirements/README.md) · [Walkthrough](docs/walkthrough/README.md) · [AI usage](AI_USAGE.md) · [Checkpoint](CHECKPOINT.md)
 
-[Container CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50735065466) built the non-root image, migrated PostgreSQL 16, seeded, checked readiness and matched the real MCP schema before and after an app restart. [Container receipt](artifacts/container.txt) shows 31/31 synthetic tasks after restart. This runs on a disposable loopback network. Public hosting remains pending.
+[Container CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50735065466) built the non-root image, migrated PostgreSQL 16, seeded, checked readiness and matched the real MCP schema before and after an app restart. [Container receipt](artifacts/container.txt) shows 31/31 synthetic tasks after restart. This runs on a disposable loopback network. The public host uses systemd and nginx.

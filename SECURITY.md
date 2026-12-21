@@ -12,3 +12,9 @@
 | Secrets and supply chain | Ignore environment files, no request body logging, make secrets, locked dependencies and make audit | Recheck logs, TLS, proxy headers, transitive dependencies and credentials at release. No public service approved yet. |
 
 Never put credentials in prompts, traces, screenshots, URLs or source. Use a secret manager for deployment. External clients must prompt before placement, then seek additional approval above ₹2,000. The server enforces an additional transaction step, while the client controls human consent. Do not give the future language model unrestricted credentials, profile edits or checkout access.
+
+## Organizer release
+
+Only the validated local import travels over SSH. Public tools omit all restaurant descriptions. Administrators must control the import pipe and backup access. Confirmations bind source hashes and revisions. Ambiguous broad allergen labels are rejected for specific related exclusions such as almond and tree_nut. Labels cannot cover all synonyms, errors or cross-contact. Speech recognition is browser-dependent and must never be used for autonomous checkout. Group invites are bearer capabilities carried in a fragment and removed from the URL on load. A guest can propose a cart, while only the host combines and approves it. Recheck privileges and guest revisions after changes.
+
+The public server is a simulation. Use invented addresses and avoid sharing private text. The database and pre-import dump reside on one host. Independent recovery, long-term retention limits and continuous uptime are unproven.

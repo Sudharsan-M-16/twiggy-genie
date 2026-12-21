@@ -2,21 +2,21 @@
 
 The supplied IDs enumerate 49 mandatory criteria despite a stated count of 46. Retain all 49 plus 23 additional IDs. M1–M6 and E carry 10, 15, 20, 20, 15, 10 and 10 category points respectively. M and E are release priorities. W and S require owner review. G and B follow the core. No inferred per-item scores.
 
-VERIFIED identifies a public check on synthetic data. TESTED is local. The matrix uses the strongest recorded evidence for each individual criterion. See the [live client](../../artifacts/smoke.json), [chat suite](../../artifacts/live-chat.json), [live MCP tasks](../../artifacts/live-mcp.json) and [local holdout](../../artifacts/independent-first.json). IMPLEMENTED may have pending acceptance stages. BLOCKED means missing inputs for full acceptance even where partial tooling exists.
+VERIFIED identifies a public check on the recorded release (earlier live-chat and live-mcp refer to synthetic data). TESTED is local. The matrix uses the strongest recorded evidence for each individual criterion. See the [live client](../../artifacts/smoke.json), [chat suite](../../artifacts/live-chat.json), [live MCP tasks](../../artifacts/live-mcp.json) and [local holdout](../../artifacts/independent-first.json). IMPLEMENTED may have pending acceptance stages. BLOCKED means missing inputs for full acceptance even where partial tooling exists.
 
 |Category|Verified|Tested|Implemented|Unstarted|Blocked|Failed|
 |---|---:|---:|---:|---:|---:|---:|
 |M1|8|0|0|0|0|0|
-|M2|4|6|0|0|1|0|
+|M2|9|2|0|0|0|0|
 |M3|8|1|0|0|0|0|
 |M4|8|0|0|0|0|0|
-|M5|2|3|0|0|0|0|
-|M6|0|0|0|0|8|0|
+|M5|4|1|0|0|0|0|
+|M6|8|0|0|0|0|0|
 |G|3|0|0|0|0|0|
-|B|1|0|1|2|0|0|
-|E|2|2|6|0|0|0|
+|B|3|0|1|0|0|0|
+|E|2|3|5|0|0|0|
 |W|0|0|4|0|0|0|
-|S|0|0|0|2|0|0|
+|S|0|0|1|0|1|0|
 
 Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAME in tests/test_flow.py or tests/test_policy.py. [make verify](../../artifacts/verify.txt) · [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50734757429) · [protocol](../../artifacts/tools.json) · [synthetic receipt](../../artifacts/synthetic.json) · [public repository](https://github.com/Sudharsan-M-16/twiggy-genie).
 
@@ -30,14 +30,14 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M1.06|Default budget — Stored and applied correctly|VERIFIED|auth.py, policy.py|smoke.py, live-mcp and test_flow|
 |M1.07|User isolation — Users cannot access others' carts or orders|VERIFIED|auth.py, policy.py|smoke.py, live-mcp and test_flow|
 |M1.08|Evaluation token — Exact POST /api/eval/token contract|VERIFIED|auth.py, policy.py|smoke.py, live-mcp and test_flow|
-|M2.01|Catalogue ingestion — Official dataset imported when available|BLOCKED|seed.py demo only|Official files missing|
-|M2.02|Cuisine filter — Correct matching restaurants and dishes|TESTED|commerce.py, policy.py|mcp|
+|M2.01|Catalogue ingestion — Official dataset imported when available|VERIFIED|official.py|catalogue.json, 120/3000 confirmed on host, release-smoke.json|
+|M2.02|Cuisine filter — Correct matching restaurants and dishes|VERIFIED|commerce.py, policy.py|scripts/smoke.py, release-smoke.json (structured inputs)|
 |M2.03|Dietary filter — Correct dietary eligibility|VERIFIED|commerce.py, policy.py|smoke.py, live-mcp and test_flow|
 |M2.04|Price filter — Correct monetary constraints|VERIFIED|commerce.py, policy.py|smoke.py, live-mcp and test_flow|
-|M2.05|Rating filter — Correct rating thresholds|TESTED|commerce.py, policy.py|constraints|
-|M2.06|Delivery ETA — Preparation plus distance-based travel time|TESTED|commerce.py, policy.py|policy|
+|M2.05|Rating filter — Correct rating thresholds|VERIFIED|commerce.py, policy.py|scripts/smoke.py, release-smoke.json (structured inputs)|
+|M2.06|Delivery ETA — Preparation plus distance-based travel time|VERIFIED|commerce.py, policy.py|scripts/smoke.py, release-smoke.json (structured inputs)|
 |M2.07|Menus — Structured restaurant menus|VERIFIED|commerce.py, policy.py|smoke.py, live-mcp and test_flow|
-|M2.08|Cart — Add, remove, modify and replace items|TESTED|commerce.py, policy.py|edit, constraints|
+|M2.08|Cart — Add, remove, modify and replace items|VERIFIED|commerce.py, policy.py|scripts/smoke.py, release-smoke.json (structured inputs)|
 |M2.09|Order lifecycle — All five required statuses|TESTED|commerce.py, policy.py|rollback_and_clock|
 |M2.10|Simulator — Automatic order progression|TESTED|commerce.py, policy.py|rollback_and_clock|
 |M2.11|Closed restaurants — Orders rejected server-side|VERIFIED|commerce.py, policy.py|smoke.py, live-mcp and test_flow|
@@ -46,7 +46,7 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M3.03|MCP authentication — Per-user bearer tokens|VERIFIED|app.py, contracts.py|smoke.py, live-mcp and test_flow|
 |M3.04|MCP schemas — Typed inputs and outputs|VERIFIED|app.py, contracts.py|smoke.py, live-mcp and test_flow|
 |M3.05|Required tools — All eight tools callable|VERIFIED|app.py, contracts.py|smoke.py, live-mcp and test_flow|
-|M3.06|Real MCP client — Verified through MCP Inspector or equivalent|VERIFIED|app.py, contracts.py|smoke.py, live-mcp and test_flow|
+|M3.06|Real MCP client — Verified through MCP Inspector or equivalent|VERIFIED|app.py, contracts.py|inspector.json and release-smoke.json|
 |M3.07|Confirmation ID — Generated by preview_order|VERIFIED|commerce.py|smoke.py, live-mcp and test_flow|
 |M3.08|Confirmation expiry — Expired IDs rejected|TESTED|commerce.py|stale|
 |M3.09|Confirmation enforcement — Cannot place orders without valid IDs|VERIFIED|commerce.py|smoke.py, live-mcp and test_flow|
@@ -60,40 +60,40 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M4.08|Explicit consent — Waits for user approval|VERIFIED|agent.py, chat.py, planner.py, frontend/src|live-chat.jsonl, development cases and browser checkout|
 |M5.01|Allergen enforcement — Unsafe items rejected in code|VERIFIED|policy.py, commerce.py|smoke.py, live-mcp and test_flow|
 |M5.02|Diet enforcement — Ineligible items rejected in code|VERIFIED|policy.py, commerce.py|smoke.py, live-mcp and test_flow|
-|M5.03|High-value approval — Additional approval above ₹2,000|TESTED|policy.py, commerce.py|checkout|
+|M5.03|High-value approval — Additional approval above ₹2,000|VERIFIED|policy.py, commerce.py|scripts/smoke.py, release-smoke.json (structured inputs)|
 |M5.04|Prompt injection — Catalogue text cannot authorize actions|TESTED|agent.py, commerce.py|model_boundary, constraints, MCP and limited language cases|
-|M5.05|Budget constraints — Explicit user spending limits respected|TESTED|agent.py, commerce.py|model_boundary, constraints, MCP and limited language cases|
-|M6.01|Evaluation script — Reproducible end-to-end execution|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
-|M6.02|Official intent coverage — At least 25; target all 40|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
-|M6.03|Task success — Measured and reported|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
-|M6.04|Constraint violations — Measured and reported|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
-|M6.05|Tool calls — Average measured and reported|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
-|M6.06|Latency — Measured and reported|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
-|M6.07|Cost — Measured or transparently estimated|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
-|M6.08|README results — Actual evaluation results published|BLOCKED|evals/chat.py, synthetic.py|Official data missing, public development evidence available|
+|M5.05|Budget constraints — Explicit user spending limits respected|VERIFIED|agent.py, commerce.py|scripts/smoke.py, release-smoke.json (structured inputs)|
+|M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.03|Task success — Measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.04|Constraint violations — Measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.05|Tool calls — Average measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|official-public.json and .jsonl, 35/40 passed. Single-turn scope|
 |G1|Streaming responses and readable tool traces|VERIFIED|chat.py, agent.py, frontend/src|Public SSE trace, usual, tracking and Hinglish cases|
 |G2|Preference memory from previous orders|VERIFIED|chat.py, agent.py, frontend/src|Public SSE trace, usual, tracking and Hinglish cases|
 |G3|Live order tracking pushed into chat|VERIFIED|chat.py, agent.py, frontend/src|Public SSE trace, usual, tracking and Hinglish cases|
 |B1|Voice input and output|IMPLEMENTED|frontend/src/main.tsx|Manual microphone and audio testing pending|
 |B2|Hinglish|VERIFIED|chat.py, agent.py, frontend/src|Public SSE trace, usual, tracking and Hinglish cases|
-|B3|Group ordering through shared links|UNSTARTED|Pending|Future live browser and regression scenario|
-|B4|Time-of-day or weather-based suggestions|UNSTARTED|Pending|Future live browser and regression scenario|
+|B3|Group ordering through shared links|VERIFIED|group.py, agent.py, frontend/src|browser-ab612d.txt, IST ranking only for B4|
+|B4|Time-of-day or weather-based suggestions|VERIFIED|group.py, agent.py, frontend/src|browser-ab612d.txt, IST ranking only for B4|
 |E1|Public GitHub repository created after brief unlock|VERIFIED|GitHub|Public API + unauthenticated HTTP 200|
 |E2|Genuine commits across development days|IMPLEMENTED|git log|One day only|
 |E3|Publicly accessible deployment|VERIFIED|deploy/|smoke.json|
 |E4|Deployment operational until January 31|IMPLEMENTED|deploy/|Renewal dry run passed, Jan 31 pending|
-|E5|README with setup, test logins and feature status|IMPLEMENTED|README.md|Local setup exercised, live demo pending|
+|E5|README with setup, test logins and feature status|TESTED|README.md|Live browser sign-up exercised|
 |E6|.env.example|IMPLEMENTED|.env.example|Review settings before deploy|
 |E7|AI usage log|IMPLEMENTED|AI_USAGE.md|Owner review|
 |E8|ARCHITECTURE.md with diagrams, data model and trade-offs|IMPLEMENTED|ARCHITECTURE.md|Owner review|
 |E9|No exposed secrets in repository or history|TESTED|Makefile|make secrets|
 |E10|Clean, understandable implementation and meaningful tests|TESTED|backend, tests|make verify and CI, review pending|
-|W1|Understand confirmation architecture|IMPLEMENTED|docs/walkthrough|Owner rehearsal pending|
-|W2|Understand when the agent asks versus acts|IMPLEMENTED|docs/walkthrough|Owner rehearsal pending|
-|W3|Explain a real evaluation failure and subsequent improvement|IMPLEMENTED|docs/walkthrough|Owner rehearsal pending|
-|W4|Prepare for the 20-minute AI walkthrough|IMPLEMENTED|docs/walkthrough|Owner rehearsal pending|
-|S1|GitHub link, live link and three-line description|UNSTARTED|Pending|Owner only, live link pending|
-|S2|Final submission before deadline|UNSTARTED|Pending|Owner only, live link pending|
+|W1|Understand confirmation architecture|IMPLEMENTED|docs/WALKTHROUGH_GUIDE.md|Owner rehearsal pending|
+|W2|Understand when the agent asks versus acts|IMPLEMENTED|docs/WALKTHROUGH_GUIDE.md|Owner rehearsal pending|
+|W3|Explain a real evaluation failure and subsequent improvement|IMPLEMENTED|docs/WALKTHROUGH_GUIDE.md|Owner rehearsal pending|
+|W4|Prepare for the 20-minute AI walkthrough|IMPLEMENTED|docs/WALKTHROUGH_GUIDE.md|Owner rehearsal pending|
+|S1|GitHub link, live link and three-line description|IMPLEMENTED|docs/submission.md|Final owner review|
+|S2|Final submission before deadline|BLOCKED|Owner only|Never submit automatically|
 
 ## Cross-cutting release gates outside the scorecard counts
 
@@ -109,9 +109,9 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |A3|Negative, embedded, stale and duplicate consent including high value, browser E2E|IMPLEMENTED|
 |UI1|320px, desktop, keyboard, focus and loading states, Playwright|IMPLEMENTED|
 |UI2|Profile and cart edits, preview and simulator updates over SSE with isolation|IMPLEMENTED|
-|EV1|Original files, provenance, checksum, rights and count reconciliation|BLOCKED|
+|EV1|Original files checked, raw redistribution remains blocked pending license|TESTED|
 |EV2|Synthetic direct MCP calls, development cases and before/after evidence, make evaluate|TESTED|
 |EV3|Independent agent holdout, stepwise violation and token/cost reporting|IMPLEMENTED|
 |D1|Build Docker image and test readiness and seeded catalogue after app restart, scripts/container-smoke.sh|TESTED|
-|D2|Public incognito, direct MCP and Jan 31 quota validation|BLOCKED|
+|D2|Public incognito and direct MCP verified, Jan 31 continuity pending|IMPLEMENTED|
 |R1|Recheck history scan, audit, release mapping, locked links and 600-character description|UNSTARTED|

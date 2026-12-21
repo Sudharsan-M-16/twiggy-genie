@@ -1,0 +1,7 @@
+  ✓  1 [desktop] › tests/flow.spec.ts:35:1 › signup, change profile, sign out and login (3.5s)
+  ✓  2 [desktop] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (7.6s)
+  ✓  3 [desktop] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (5.1s)
+  ✓  4 [mobile] › tests/flow.spec.ts:35:1 › signup, change profile, sign out and login (3.5s)
+  ✓  5 [mobile] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (8.2s)
+  ✓  6 [mobile] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (5.2s)
+  6 passed (33.7s)

@@ -11,8 +11,10 @@ flowchart LR
   execute --> policy
   execute --> PG[(PostgreSQL)]
   Signup[Signup, login or eval] --> auth --> PG
-  Browser[Future web chat] -.-> Agent[Future controlled MCP client]
-  Agent -.-> Boundary
+  Browser[React] -->|HTTPS via nginx| Agent[Genie chat and MCP client]
+  Agent -->|typed JSON plan| Qwen[loopback llama.cpp]
+  Agent -->|SSE| Browser
+  Agent -->|Bearer POST /mcp| Boundary
 ```
 
 One Uvicorn service. app.py authenticates before transport dispatch. The official SDK manages protocol negotiation and lifecycle at the exact path. contracts.py supplies discovery and Pydantic input validation. Each synchronous transaction runs in a worker thread. Both adapters call perform. No model is connected yet.
@@ -47,4 +49,10 @@ Profile row locking serializes operations for one owner, including independent r
 
 ETA uses fixed city coordinates, Haversine distance with radius 6371 km at 20 km/h rounded up to minutes, plus maximum prep. All items cook in parallel in this simulation. PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED start at 0, 25, 50, 75 and 100 percent of ETA. track materializes due events on read from persisted UTC creation time. Cancellation before dispatch is terminal. No background worker or push yet.
 
-Future Genie should search on clear intent, ask which dish for an ambiguous edit, and reserve placement and high-value approval for human-controlled code. Use typed results and server-owned state, with an actual HTTP MCP client. The user must see the transaction they authorize.
+## Agent and operations
+
+A versioned per-user conversation holds bounded history, candidates, tighter filters and pending approval. A 65-second lease prevents overlapping turns without holding a database lock during a self-HTTP request. The server removes pending consent from durable state when claiming a turn. Planner JSON is validated against a restricted action set. Clear requests trigger search, an unresolved reference prompts a question, and a deterministic path handles a separate affirmative response. The browser receives a redacted preview. Provider failure leaves manual browsing available.
+
+The host can merge guest proposals through an expiring invite. Group restrictions apply across the merged cart. Guest revisions and prices participate in checkout checks. Tracking streams reconnect and derive current milestones from saved times. This avoids a separate worker but progression is materialized on reads.
+
+One Sydney EC2 instance runs nginx, systemd services for Uvicorn and llama.cpp, and PostgreSQL on the encrypted volume. No external model bill or laptop dependency. Memory pressure, CPU saturation and host failure can interrupt the demo. See deploy/release.sh for migrations, service switch and readiness. Back up first. On the prepared host a private operator can pipe validated output of PYTHONPATH=backend uv run python -m twiggy.official --export over authenticated SSH into python -m twiggy.official --stdin under the service environment. This trusted admin pipe is never an HTTP endpoint. The transaction closes old synthetic restaurants while retaining customer records. Do not run the synthetic seed on this database.

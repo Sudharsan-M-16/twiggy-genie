@@ -13,14 +13,14 @@ from mcp.client.streamable_http import streamable_http_client
 
 
 @asynccontextmanager
-async def client(base):
+async def client(base, budget=300):
     async with httpx.AsyncClient(timeout=20) as http:
         response = await http.post(
             base + "/api/eval/token",
             json={
                 "city": "Chennai",
                 "diet": "veg",
-                "budget": 300,
+                "budget": budget,
                 "allergens": ["peanuts"],
             },
         )
@@ -111,6 +111,70 @@ async def smoke(base):
         await call(b, "cancel_order", "NOT_FOUND", order_id=oid)
         assert (await call(a, "track_order", order_id=oid))["status"] == "PLACED"
         assert (await call(a, "cancel_order", order_id=oid))["status"] == "CANCELLED"
+        if official:
+            async with client(base, 10000) as host:
+                await host.initialize()
+                choices = await call(
+                    host,
+                    "search_restaurants",
+                    cuisine=first["cuisine"],
+                    min_rating=first["rating"],
+                    max_eta_minutes=first["eta_minutes"],
+                )
+                assert choices["items"] and all(
+                    x["cuisine"] == first["cuisine"]
+                    and x["rating"] >= first["rating"]
+                    and x["eta_minutes"] <= first["eta_minutes"]
+                    for x in choices["items"]
+                )
+                other = next(
+                    x["dish_id"] for x in menu["items"] if x["dish_id"] != dish
+                )
+                await call(host, "add_to_cart", dish_id=other)
+                await call(host, "replace_cart_item", dish_id=other, new_dish_id=dish)
+                stale = (await call(host, "preview_order"))["confirmation_id"]
+                await call(host, "update_cart_item", dish_id=dish, quantity=2)
+                await call(host, "place_order", "CART_CHANGED", confirmation_id=stale)
+                await call(host, "remove_from_cart", dish_id=dish)
+                await call(
+                    host,
+                    "add_to_cart",
+                    "BUDGET_EXCEEDED",
+                    dish_id=dish,
+                    quantity=2,
+                    max_price=first["price_paise"] / 100,
+                )
+                await call(
+                    host,
+                    "add_to_cart",
+                    dish_id=dish,
+                    quantity=200000 // first["price_paise"] + 1,
+                )
+                high = await call(host, "preview_order")
+                assert high["approval_required"] and high["total_paise"] > 200000
+                ref = high["confirmation_id"]
+                await call(
+                    host, "place_order", "APPROVAL_REQUIRED", confirmation_id=ref
+                )
+                await call(
+                    host,
+                    "approve_high_value",
+                    "INVALID_INPUT",
+                    confirmation_id=ref,
+                    total_paise=high["total_paise"] + 1,
+                )
+                await call(
+                    host,
+                    "approve_high_value",
+                    confirmation_id=ref,
+                    total_paise=high["total_paise"],
+                )
+                placed = await call(host, "place_order", confirmation_id=ref)
+                assert placed["total_paise"] == high["total_paise"]
+                await call(
+                    host, "place_order", "CONFIRMATION_REQUIRED", confirmation_id=ref
+                )
+                await call(host, "cancel_order", order_id=placed["order_id"])
     print(json.dumps(receipt, indent=2))
 
 

@@ -10,3 +10,4 @@ Codex deployed to a new Sydney EC2 instance on the owner's existing Free Plan wi
 
 Added IST suggestions after the lunch-query miss, group contribution snapshots with a host-only merge, and tests for guest isolation, allergy conflicts, invite expiry, stale group checkouts and concurrent combines.
 - 2026-12-21 Codex recovered the workspace, mapped organizer data, added import checks and extended the real chat oracle.
+- 2026-12-21 Codex deployed organizer v1 on the authorized host, evaluated all 40 intents, repaired retrieval, allergen and UI readiness issues, exercised Inspector, MCP and browser clients, and prepared walkthrough notes.
