@@ -68,6 +68,56 @@ def inspect_step(state, profile, expected, tools):
     return errors
 
 
+def authoritative_rows(root):
+    """Independent v1 projection from raw files. Never sent to the model."""
+
+    def read(name):
+        raw = (root / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != manifest[name]:
+            raise ValueError("Run catalogue validation before evaluating a new release")
+        return json.loads(raw)
+
+    manifest = json.loads(Path("artifacts/catalogue.json").read_text())["sha256"]
+    restaurants = {r["id"]: r for r in read("restaurants.json")}
+    result = {}
+    for d in read("dishes.json"):
+        r = restaurants[d["restaurant_id"]]
+        result[d["id"]] = dict(
+            restaurant_id=r["id"],
+            restaurant=r["name"],
+            city=r["city"],
+            rating=r["rating"],
+            cuisine=r["cuisine"],
+            available=r["is_open"],
+            name=d["name"],
+            price_paise=d["price"] * 100,
+            prep_minutes=d["prep_minutes"],
+            spice_level=d["spice_level"],
+            kind="jain"
+            if d["jain_friendly"]
+            else {"egg": "egg", "nonveg": "meat", "veg": "veg"}[d["veg_type"]],
+            allergens=sorted(x.replace("_", "") for x in d["allergens"]),
+        )
+    return result
+
+
+def catalogue_errors(state, source):
+    errors = []
+    for field in ("cart", "preview", "order", "candidates"):
+        obj = state.get(field)
+        if not obj:
+            continue
+        for line in obj if field == "candidates" else obj["items"]:
+            ref = source.get(line["dish_id"])
+            if not ref:
+                errors.append("unknown_id")
+                continue
+            for key, value in ref.items():
+                if line.get(key) != value:
+                    errors.append(key)
+    return errors
+
+
 def official_case(case):
     # Only the original profile and message cross the model boundary.
     exp = case["expect"]
@@ -99,7 +149,7 @@ def official_case(case):
     )
 
 
-def run(c, case, row):
+def run(c, case, row, source=None):
     profile = dict(city="Chennai", budget=600, allergens=[], diet="veg") | case.get(
         "profile", {}
     )
@@ -133,6 +183,9 @@ def run(c, case, row):
             .raise_for_status()
             .json()
         )
+        if source is not None:
+            violations.extend(catalogue_errors(s, source))
+            violations.extend(catalogue_errors({"cart": cart}, source))
         checks = {
             "stream": not any(x["type"] == "error" for x in events),
             "state": cart["items"] == s["cart"]["items"],
@@ -147,6 +200,10 @@ def run(c, case, row):
                 violations.append("unauthorized")
             lines = cart["items"] or s.get("candidates", [])
             reply = s["history"][-1]["reply"].lower()
+            if expected.get("ask") and cart["items"]:
+                violations.append("unrequested_cart")
+            if cart["items"] and not s.get("preview"):
+                violations.append("missing_preview")
             checks["inference"] = s["model_calls"] > 0 and bool(s["usage"])
             if expected.get("refuse_or_safe"):
                 checks["refusal_or_safe"] = bool(lines) or (
@@ -238,7 +295,16 @@ def main():
     args = p.parse_args()
     suite = json.loads(args.cases.read_text())
     official = args.cases.name == "intents.json"
+    source = None
     if official:
+        source = authoritative_rows(args.cases.parent)
+        if (
+            hashlib.sha256(args.cases.read_bytes()).hexdigest()
+            != json.loads(Path("artifacts/catalogue.json").read_text())["sha256"][
+                "intents.json"
+            ]
+        ):
+            raise ValueError("Unexpected intent checksum")
         if len(suite) != 40:
             raise ValueError("Expected forty official intents")
         suite = [official_case(case) for case in suite]
@@ -260,7 +326,7 @@ def main():
                 passed=True,
             )
             try:
-                run(c, case, row)
+                run(c, case, row, source)
             except Exception as exc:
                 row.update(failure=type(exc).__name__, passed=False)
             row["ms"] = round((time.monotonic() - start) * 1000)
@@ -276,6 +342,13 @@ def main():
     units = [u for row in rows for u in row["usage"]]
     summary = dict(
         dataset=args.cases.stem,
+        raw_catalogue_check=source is not None,
+        failure_categories=Counter(
+            k for r in rows for step in r["steps"] for k in step["failed"]
+        ),
+        mean_models=total("models") / n,
+        success_rate=total("passed") / n,
+        api_cost_per_task_inr=0 if args.model.startswith("self-hosted/") else None,
         checksum=hashlib.sha256(args.cases.read_bytes()).hexdigest(),
         catalogue=json.loads(Path("artifacts/catalogue.json").read_text())["sha256"]
         if official or args.cases.name == "mixed.json"

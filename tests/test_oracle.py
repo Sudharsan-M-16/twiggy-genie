@@ -33,3 +33,24 @@ def test_oracle_mutations():
         "spice",
         "unauthorized",
     } <= set(errors)
+
+
+def test_authoritative_oracle():
+    from evals.chat import catalogue_errors
+
+    source = {
+        "D1": dict(
+            restaurant_id="R1",
+            price_paise=15000,
+            kind="jain",
+            allergens=["treenut"],
+            city="Delhi",
+            available=True,
+        )
+    }
+    good = {"dish_id": "D1", **source["D1"]}
+    assert not catalogue_errors({"cart": {"items": [good]}}, source)
+    forged = good | dict(price_paise=1, allergens=[], kind="meat", city="Pune")
+    assert set(
+        catalogue_errors({"candidates": [forged, {"dish_id": "missing"}]}, source)
+    ) == {"price_paise", "allergens", "kind", "city", "unknown_id"}
