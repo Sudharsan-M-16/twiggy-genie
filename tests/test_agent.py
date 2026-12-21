@@ -55,3 +55,19 @@ def test_model_contract():
             assert planner.calls == 2 and planner.usage[0]["prompt_tokens"] == 210
 
     asyncio.run(run())
+
+
+def test_name_grounding():
+    from twiggy.planner import grounded_query
+
+    assert (
+        grounded_query(
+            "any rice without milk",
+            "rice copied hint",
+            {"allergens_to_exclude": ["dairy"]},
+        )
+        == "rice"
+    )
+    assert grounded_query("find an egg roll", "", {}) == "egg roll"
+    assert grounded_query("bring sushi", "pizza", {}) == "sushi"
+    assert grounded_query("kuch teekha dikhao", "made up name", {}) == ""

@@ -8,7 +8,15 @@ from mcp import ClientSession
 from pydantic import Field
 
 from .contracts import TOOLS, Result
-from .planner import Planner, amount, configured, extract, keywords, merge, position
+from .planner import (
+    Planner,
+    amount,
+    configured,
+    extract,
+    grounded_query,
+    merge,
+    position,
+)
 from .policy import Input, Label
 
 
@@ -394,16 +402,21 @@ class Agent:
             if step or (action == "show" and candidates):
                 return "Choose a dish below to add it."
             limits = self.s.get("limits", {})
-            query = keywords(plan.query, limits)
-            if not query and buy and not ordinal:
-                query = keywords(msg, limits)
+            if ordinal and buy and not candidates:
+                return "Which dish do you mean? Search first to pick by number."
+            cuisine = plan.cuisine if plan.cuisine.casefold() in msg else ""
+            query = grounded_query(
+                msg.replace(cuisine.casefold(), " ") if cuisine else msg,
+                plan.query,
+                limits,
+            )
             spice = plan.spice
             if (
                 re.search(r"\b(spicy|teekha|tikha)\b", msg)
                 and "max_spice" not in limits
             ):
                 spice = "spicy"
-            rows = await self.search(dict(query=query, cuisine=plan.cuisine), spice)
+            rows = await self.search(dict(query=query, cuisine=cuisine), spice)
             if not rows:
                 return "No eligible matches. Would you like to change the search?"
             if not buy:
