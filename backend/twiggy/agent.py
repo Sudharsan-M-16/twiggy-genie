@@ -163,6 +163,12 @@ class Agent:
     async def preview(self):
         p = await self.call("preview_order")
         self.s.update(pending=p, stage="confirm")
+        if self.s.get("hinglish"):
+            return "Items aur total check karein. Simulated order place karun?" + (
+                " ₹2,000 se zyada ke liye extra approval chahiye."
+                if p["approval_required"]
+                else ""
+            )
         return "Check the items and total below. Place this simulated order?" + (
             " This exceeds ₹2,000 and requires an extra approval."
             if p["approval_required"]
@@ -191,6 +197,8 @@ class Agent:
         self.s.update(order=order, limits={})
         self.s.pop("candidates", None)
         await self.call("view_cart")
+        if self.s.get("hinglish"):
+            return "Simulated order place ho gaya. Status neeche dekhein."
         return "Simulated order placed. Follow its progress below."
 
     async def restrict(self, extra):
@@ -237,6 +245,11 @@ class Agent:
         action = t.action
         msg = t.text.strip().casefold()
         await self.call("view_cart")
+        if action == "message" and re.search(
+            r"\b(mujhe|dikhao|chahiye|teekha|tikha|bina|andar|pehla|doosra|kar do|mangao|haan|doodh)\b",
+            msg,
+        ):
+            self.s["hinglish"] = True
         if action == "message" and msg in ("yes", "yes!", "haan", "han", "हाँ"):
             action = "approve"
         if action in ("approve", "extra"):
@@ -247,7 +260,7 @@ class Agent:
             if action == "reset" and self.s["cart"]["items"]:
                 return "Empty your cart before starting a new request."
             await self.call("clear_cart")
-            self.s.update(limits={})
+            self.s.update(limits={}, hinglish=False)
             self.s.pop("candidates", None)
             return "Cart and request filters cleared. Your profile still applies."
         if action == "suggest":
@@ -349,7 +362,11 @@ class Agent:
             and len(cart) > 1
             and not any(x["name"].casefold() in msg for x in cart)
         ):
-            return "Which cart item do you mean?"
+            return (
+                "Kaunsi cart item?"
+                if self.s.get("hinglish")
+                else "Which cart item do you mean?"
+            )
         for step in range(2):
             candidates = self.s.get("candidates", [])
             context = {
@@ -369,6 +386,8 @@ class Agent:
                 )
             )
             action = plan.action
+            if ordinal is not None and buy and not 1 <= ordinal <= len(candidates):
+                return "Which displayed dish would you like to add?"
             if editing and not cart and serving:
                 return "Which dish should I add to start your cart?"
 
@@ -404,7 +423,11 @@ class Agent:
                     if any(word in msg.split() for word in x["name"].casefold().split())
                 ]
                 if len(cart) > 1 and len(matches) != 1:
-                    return "Which cart item do you mean?"
+                    return (
+                        "Kaunsi cart item?"
+                        if self.s.get("hinglish")
+                        else "Which cart item do you mean?"
+                    )
                 line = cart[0] if len(cart) == 1 else matches[0]
                 if action == "swap" and re.search(
                     r"\b(swap|replace|instead|badal|milder|less spicy)\b", msg
@@ -416,7 +439,20 @@ class Agent:
                     )
                     if ceiling < 0:
                         return "This dish is already at the lowest spice level."
-                    rows = await self.search({"max_spice": ceiling})
+                    target = re.split(r"\b(?:for|with|to)\b", msg, maxsplit=1)
+                    query = ""
+                    if len(target) == 2:
+                        target_words = re.sub(
+                            r"\b(milder|less spicy|less hot|another|different|instead)\b",
+                            "",
+                            target[1],
+                        )
+                        query = grounded_query(
+                            target_words, "", self.s.get("limits", {})
+                        )
+                    if not query and ceiling == 5:
+                        return "What would you like instead?"
+                    rows = await self.search({"max_spice": ceiling, "query": query})
                     choices = [
                         x
                         for x in rows
@@ -437,20 +473,18 @@ class Agent:
                         if x["price_paise"] * line["quantity"] <= remaining
                     ]
                     if not choices:
-                        return "No eligible swap. I kept your original dish."
+                        return "No eligible swap. I kept your original dish. What else would you like?"
                     return await self.edit(
                         "replace_cart_item",
                         dish_id=line["dish_id"],
                         new_dish_id=choices[0]["dish_id"],
                     )
-                if action == "change" and re.search(
-                    r"\b(make|quantity|change|two|double|kar do|[0-9]+)\b", msg
-                ):
-                    return await self.mutate(
-                        "update",
-                        line["dish_id"],
-                        serving if serving is not None else plan.quantity,
-                    )
+                if action == "change" and editing:
+                    if "double" in msg.split():
+                        serving = 2 * line["quantity"]
+                    if not serving or serving > 20:
+                        return "How many servings would you like (1–20)?"
+                    return await self.mutate("update", line["dish_id"], serving)
                 if action == "remove" and re.search(r"\b(remove|delete|hatao)\b", msg):
                     return await self.mutate("remove", line["dish_id"], 1)
                 return "What change should I make?"
@@ -464,17 +498,12 @@ class Agent:
                     candidates[0]["name"].casefold().split()
                 ).intersection(msg.split()):
                     chosen = candidates[0]
-                elif 0 < plan.index <= len(candidates) and (
-                    len(candidates) == 1
-                    or re.search(r"\b(first|second|third|option|one|pehla|\d+)\b", msg)
-                ):
-                    chosen = candidates[plan.index - 1]
                 else:
                     return "Which dish would you like to add?"
                 return await self.mutate(
                     "add",
                     chosen["dish_id"],
-                    serving if serving is not None else plan.quantity,
+                    serving if serving is not None else 1,
                 )
             if action == "clarify":
                 return "Which dish do you mean?"
@@ -517,7 +546,13 @@ class Agent:
                 params["max_price"] = (remaining // serving) / 100
             rows = await self.search(params, spice)
             if not rows:
+                if serving and serving > 1:
+                    return f"No eligible matches for {serving} servings under your current limits. Would you like a different dish?"
+                if self.s.get("hinglish"):
+                    return "In filters mein kuch nahi mila. Koi aur dish dekhein?"
                 return "No eligible matches. Would you like to change the search?"
             if not buy:
+                if self.s.get("hinglish"):
+                    return "Ye options aapke filters se match karte hain."
                 return "Here are dishes that match your request."
         return "Which option do you prefer?"

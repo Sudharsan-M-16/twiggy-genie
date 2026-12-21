@@ -67,12 +67,14 @@ def extract(text: str) -> dict:
         )
     for m in re.finditer(r"\b(\d+)\s*(?:rupees|rs\b|ke andar)", s):
         prices.append(Decimal(m[1]))
+    for match in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:rs\.?\s*)?se kam\b", s):
+        prices.append(Decimal(match[1]) - Decimal(".01"))
     if prices:
         out["max_price"] = float(min(prices))
     eta = re.findall(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b", s)
     if eta:
         out["max_eta_minutes"] = min(map(int, eta))
-    known = r"peanuts?|ground[ -]?nuts?|moongphali|nuts?|tree nuts?|cashews?|almonds?|dairy|milk|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
+    known = r"peanuts?|ground[ -]?nuts?|moongphali|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|cashews?|almonds?|dairy|milk|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
     labels = []
     for phrase in re.split(r"[.;\n]", s):
         if re.search(
@@ -181,7 +183,7 @@ class Planner:
 
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
-    """am looking light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+    """chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
 )
 
 
@@ -209,8 +211,11 @@ def amount(msg: str) -> int | None:
         "do": 2,
         "teen": 3,
     }
+    hindi = re.search(r"\b(ek|do|teen|\d{1,2})\s+(?:kar do|chahiye|laga do)\b", msg)
+    if hindi:
+        return int(hindi[1]) if hindi[1].isdigit() else words[hindi[1]]
     match = re.search(
-        r"\b(?:to|it|that|quantity|make|add|order|buy|chahiye|for)\s+(\d{1,2}|one|two|three|four|five|six|ek|do|teen)\b",
+        r"\b(?:to|it|that|quantity|make|add|order|buy|chahiye|for)\s+(\d{1,2}|one|two|three|four|five|six|ek|do|teen)\b(?!\s*(?:rupees|rs\b|minutes|mins))",
         msg,
     )
     if not match:

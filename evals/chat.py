@@ -205,6 +205,8 @@ def run(c, case, row):
             )
         if "tool" in expected:
             checks["tool"] = expected["tool"] in tools
+        if "reply_contains" in expected:
+            checks["language"] = expected["reply_contains"] in s["history"][-1]["reply"]
         if "ask" in expected:
             checks["ask"] = (
                 s["history"][-1]["reply"].count("?") == 1
@@ -276,7 +278,7 @@ def main():
         dataset=args.cases.stem,
         checksum=hashlib.sha256(args.cases.read_bytes()).hexdigest(),
         catalogue=json.loads(Path("artifacts/catalogue.json").read_text())["sha256"]
-        if official
+        if official or args.cases.name == "mixed.json"
         else hashlib.sha256(
             json.dumps(
                 json.loads(Path("data/synthetic/demo.json").read_text()), sort_keys=True

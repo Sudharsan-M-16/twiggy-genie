@@ -565,9 +565,16 @@ def test_model_boundary(service, monkeypatch):
             assert state["candidates"] and all(
                 "peanut" not in x["allergens"] for x in state["candidates"]
             )
-            await say("add first", "add", index=1)
+            assert "?" in await say("add option 99", "add", index=1)
+            assert not state["cart"]["items"]
+            await say("add first", "add", index=1, quantity=10)
+            assert state["cart"]["items"][0]["quantity"] == 1
             assert state["pending"] and "confirmation_id" not in str(events)
             await say("make it two", "change", quantity=2)
+            assert "?" in await say("change the quantity", "change", quantity=19)
+            assert state["cart"]["items"][0]["quantity"] == 2
+            assert "?" in await say("swap it for sushi", "swap", query="sushi")
+            assert state["cart"]["items"][0]["dish_id"] == "r1-1"
             assert state["cart"]["total_paise"] == 30000
             with pytest.raises(StopTurn, match="Budget exceeded"):
                 await say("change quantity to 4", "change", quantity=4)

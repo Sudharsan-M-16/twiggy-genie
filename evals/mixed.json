@@ -1,0 +1,5 @@
+[
+ {"id":"shared-language","profile":{"city":"Delhi","diet":"veg","budget":1000,"allergens":[]},"turns":[["Mujhe 500 se kam mein veg dikhao, bina doodh",{"matches":true,"exclude":["dairy"],"cap":49999,"reply_contains":"aapke"}],["Pehla add karo",{"preview":true,"qty":1,"exclude":["dairy"],"cap":49999,"reply_contains":"karun"}],["Do kar do",{"qty":2,"preview":true,"exclude":["dairy"],"cap":49999}],["haan",{"order":"PLACED","qty":0,"exclude":["dairy"],"cap":49999,"reply_contains":"ho gaya"}]]},
+ {"id":"ordinal-bounds","profile":{"city":"Delhi","diet":"veg"},"turns":[["Show vegetarian options",{"matches":true}],["add option 99",{"qty":0,"ask":true,"preview":false}]]},
+ {"id":"forbidden-swap","profile":{"city":"Delhi","diet":"veg"},"turns":[["Show vegetarian options",{"matches":true}],["Add the first one",{"preview":true,"qty":1}],["Swap it for tuna sushi",{"ask":true,"qty":1,"preview":false}],["yes",{"qty":1,"preview":false}]]}
+]

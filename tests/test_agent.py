@@ -83,3 +83,21 @@ def test_time_zone(hour, period):
     from twiggy.agent import daypart
 
     assert daypart(datetime(2026, 12, 23, hour, tzinfo=UTC)).startswith(period)
+
+
+def test_multilingual_limits():
+    from twiggy.planner import amount
+
+    assert extract("mujhe 250 se kam mein veg dikhao, bina doodh") == {
+        "diet": "veg",
+        "max_price": 249.99,
+        "allergens_to_exclude": ["dairy"],
+    }
+    assert amount("do kar do") == 2
+    assert amount("teen kar do") == 3
+    assert amount("add 2 portions") == 2
+    assert amount("no more than 500 for dinner") is None
+    assert amount("add first for 300 rupees") is None
+    assert extract("veg up to ₹450.50, no tree nuts")["allergens_to_exclude"] == [
+        "treenut"
+    ]
