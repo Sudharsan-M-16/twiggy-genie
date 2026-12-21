@@ -260,6 +260,16 @@ def execute(conn: Connection, uid: str, name: str, args: dict) -> Result:
     p = conn.execute(
         select(d.profiles).where(d.profiles.c.user_id == uid).with_for_update()
     ).one()
+    if name == "recent_order":
+        oid = conn.scalar(
+            select(d.orders.c.id)
+            .where(d.orders.c.user_id == uid)
+            .order_by(d.orders.c.created.desc())
+            .limit(1)
+        )
+        if not oid:
+            raise Refusal("NOT_FOUND")
+        return track(conn, uid, oid)
     if name in ("track_order", "cancel_order"):
         return track(conn, uid, a["order_id"], name == "cancel_order")
     if name in ("search_restaurants", "get_menu"):
@@ -274,6 +284,13 @@ def execute(conn: Connection, uid: str, name: str, args: dict) -> Result:
         ).all()
     }
     limits = tighten(cart.limits, a)
+    if name == "restrict_cart":
+        conn.execute(
+            update(d.carts)
+            .where(d.carts.c.user_id == uid)
+            .values(limits=limits, revision=cart.revision + 1)
+        )
+        return summary(conn, p, quantities, limits, cart.revision + 1)[0]
     if name not in ("view_cart", "preview_order", "approve_high_value", "place_order"):
         edit(name, a, quantities)
         result, _ = summary(conn, p, quantities, limits, cart.revision + 1)

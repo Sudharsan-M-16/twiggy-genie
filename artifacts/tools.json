@@ -438,6 +438,98 @@
       "title": "Add",
       "type": "object"
     },
+    "recent_order": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Input",
+      "type": "object"
+    },
+    "restrict_cart": {
+      "additionalProperties": false,
+      "properties": {
+        "max_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive INR cap for the complete cart",
+          "title": "Max Price"
+        },
+        "diet": {
+          "anyOf": [
+            {
+              "enum": [
+                "veg",
+                "jain",
+                "eggetarian",
+                "nonveg"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diet"
+        },
+        "veg": {
+          "default": false,
+          "title": "Veg",
+          "type": "boolean"
+        },
+        "allergens_to_exclude": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Allergens To Exclude",
+          "type": "array"
+        },
+        "max_eta_minutes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1440,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Eta Minutes"
+        },
+        "max_spice": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Spice"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
     "view_cart": {
       "additionalProperties": false,
       "properties": {},

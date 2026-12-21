@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .auth import engine, identify, router
+from .chat import router as chat_router
 from .commerce import Refusal, execute
 from .contracts import TOOLS, Result
 from .db import dishes
@@ -90,6 +91,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(router)
+app.include_router(chat_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -145,9 +147,10 @@ class Boundary:
             self.window = minute
             self.hits.clear()
         rates = {"/api/login": 30, "/api/signup": 30, "/api/eval/token": 120}
-        key = (r.client.host if r.client else "", path if path in rates else "*")
+        buckets = rates | {"/api/chat": 60}
+        key = (r.client.host if r.client else "", path if path in buckets else "*")
         self.hits[key] += 1
-        if self.hits[key] > rates.get(path, 1200):
+        if self.hits[key] > buckets.get(path, 1200):
             return await reject(429, "RATE_LIMIT")
         mcp = path in ("/mcp", "/mcp/")
         if mcp or (path.startswith("/api/") and path not in rates):

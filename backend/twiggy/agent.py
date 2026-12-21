@@ -1,0 +1,348 @@
+"""A bounded turn. The planner is deliberately absent from the consent path."""
+
+import re
+import time
+from typing import Literal
+
+from mcp import ClientSession
+from pydantic import Field
+
+from .contracts import TOOLS, Result
+from .planner import Planner, configured, extract, merge
+from .policy import Input, Label
+
+
+class Turn(Input):
+    version: int = Field(ge=0, strict=True)
+    text: str = Field("", max_length=700)
+    action: Literal[
+        "message",
+        "add",
+        "update",
+        "remove",
+        "preview",
+        "decline",
+        "approve",
+        "extra",
+        "clear",
+        "cancel",
+        "reset",
+        "track",
+        "usual",
+        "browse",
+    ] = "message"
+    dish_id: Label | None = None
+    order_id: Label | None = None
+    quantity: int = Field(1, ge=1, le=20, strict=True)
+    query: str = Field("", max_length=64)
+    cuisine: str = Field("", max_length=64)
+    max_price: int | None = Field(None, gt=0, le=1000000)
+    max_eta_minutes: int | None = Field(None, gt=0, le=1440)
+
+
+class StopTurn(Exception):
+    pass
+
+
+def safe(result: dict):
+    return {k: v for k, v in result.items() if k != "confirmation_id"}
+
+
+def simple(items):
+    return [
+        dict(name=x["name"][:64], quantity=x["quantity"], spice=x["spice_level"])
+        for x in items[:12]
+    ]
+
+
+class Agent:
+    def __init__(self, session: ClientSession, planner: Planner, state: dict, emit):
+        self.session = session
+        self.planner = planner
+        self.s = state
+        self.emit = emit
+        self.count = 0
+
+    async def call(self, name, **args):
+        self.count += 1
+        if self.count > 12:
+            raise StopTurn(
+                "I reached the tool limit. Check your cart before continuing."
+            )
+        validated = (
+            TOOLS[name][0]
+            .model_validate(args)
+            .model_dump(mode="json", exclude_none=True, exclude_unset=True)
+        )
+        start = time.monotonic()
+        await self.emit(dict(type="start", name=name))
+        reply = await self.session.call_tool(name, validated)
+        out = Result.model_validate(reply.structuredContent).model_dump(
+            mode="json", exclude_none=True
+        )
+        await self.emit(
+            dict(
+                type="tool",
+                name=name,
+                args=safe(validated),
+                ms=round((time.monotonic() - start) * 1000),
+                ok=out["ok"],
+                error=out.get("error"),
+                count=len(out["items"]),
+                total=out.get("total_paise"),
+            )
+        )
+        if (
+            name in ("view_cart", "restrict_cart")
+            or (name.endswith("_cart") or name.endswith("_item"))
+            and out["ok"]
+        ):
+            if "revision" in out:
+                self.s["cart"] = out
+        if not out["ok"] and name != "view_cart":
+            raise StopTurn(
+                out["error"].replace("_", " ").capitalize()
+                + ". Please review your cart or filters."
+            )
+        return out
+
+    async def preview(self):
+        p = await self.call("preview_order")
+        self.s.update(pending=p, stage="confirm")
+        return "Check the items and total below. Place this simulated order?" + (
+            " This exceeds ₹2,000 and requires an extra approval."
+            if p["approval_required"]
+            else ""
+        )
+
+    async def consent(self, p, stage, action):
+        if not p or (action == "extra") != (stage == "extra"):
+            return "Review a fresh preview before confirming."
+        key = p["confirmation_id"]
+        if p["approval_required"] and stage == "confirm":
+            self.s.update(pending=p, stage="extra")
+            return f"Above ₹2,000. Approve ₹{p['total_paise'] / 100:,.2f} separately to place this order."
+        try:
+            if stage == "extra":
+                await self.call(
+                    "approve_high_value",
+                    confirmation_id=key,
+                    total_paise=p["total_paise"],
+                )
+            order = await self.call("place_order", confirmation_id=key)
+        except StopTurn as e:
+            if str(e).startswith("Confirmation expired"):
+                return "That preview expired. " + await self.preview()
+            raise
+        self.s.update(order=order, limits={}, candidates=[])
+        await self.call("view_cart")
+        return "Simulated order placed. Follow its progress below."
+
+    async def restrict(self, extra):
+        limits = merge(self.s.get("limits", {}), extra)
+        if limits != self.s.get("limits", {}):
+            self.s.update(limits=limits, candidates=[])
+            await self.call("restrict_cart", **limits)
+
+    async def search(self, params, spice="any"):
+        limits = self.s.get("limits", {})
+        params = {k: v for k, v in params.items() if v is not None and v != ""}
+        args = params | limits
+        for key in ("max_price", "max_eta_minutes", "max_spice"):
+            if key in params and key in limits:
+                args[key] = min(params[key], limits[key])
+        res = await self.call("search_restaurants", **args, limit=40)
+        rows = res["items"]
+        if spice == "spicy":
+            rows = [x for x in rows if x["spice_level"] >= 3]
+        if spice == "mild":
+            rows = [x for x in rows if x["spice_level"] <= 1]
+        self.s["candidates"] = rows[:12]
+        return rows
+
+    async def edit(self, name, **args):
+        result = await self.call(name, **args)
+        if not result["items"]:
+            return "Your cart is empty."
+        return await self.preview()
+
+    async def turn(self, t: Turn):
+        p = self.s.pop("pending", None)
+        stage = self.s.pop("stage", None)
+        action = t.action
+        msg = t.text.strip().casefold()
+        await self.call("view_cart")
+        if action == "message" and msg in ("yes", "yes!", "haan", "han", "हाँ"):
+            action = "approve"
+        if action in ("approve", "extra"):
+            return await self.consent(p, stage, action)
+        if action == "decline" or msg in ("no", "nope", "nahi", "stop"):
+            return "No order placed. Your cart is still here."
+        if action == "reset" or action == "clear":
+            if action == "reset" and self.s["cart"]["items"]:
+                return "Empty your cart before starting a new request."
+            await self.call("clear_cart")
+            self.s.update(limits={}, candidates=[])
+            return "Cart and request filters cleared. Your profile still applies."
+        if action == "browse":
+            rows = await self.search(
+                dict(
+                    query=t.query,
+                    cuisine=t.cuisine,
+                    max_price=t.max_price,
+                    max_eta_minutes=t.max_eta_minutes,
+                )
+            )
+            return (
+                "Here are the matching dishes."
+                if rows
+                else "No eligible matches with those filters."
+            )
+        if action == "preview":
+            return await self.preview()
+        if action == "cancel":
+            if not t.order_id or t.order_id != self.s.get("order", {}).get("order_id"):
+                return "Select your order to cancel it."
+            self.s["order"] = await self.call("cancel_order", order_id=t.order_id)
+            return "Order cancelled."
+        if action in ("add", "update", "remove"):
+            if not t.dish_id:
+                raise StopTurn("Select a dish first.")
+            return await self.mutate(action, t.dish_id, t.quantity)
+        if action in ("track", "usual"):
+            return await self.recent(action)
+        if not msg:
+            return "What would you like to eat?"
+        await self.restrict(extract(msg))
+        if not configured():
+            return "AI chat is offline. Browse dishes or edit your cart here. Profile and request limits still apply."
+        return await self.reason(msg)
+
+    async def recent(self, action):
+        order = await self.call("recent_order")
+        self.s["order"] = order
+        if action == "track":
+            return "Latest order · " + order["status"].replace("_", " ").lower()
+        old = order["items"][0]
+        rows = await self.search(dict(query=old["name"]))
+        self.s["candidates"] = [x for x in rows if x["dish_id"] == old["dish_id"]]
+        return (
+            "From your last order. Add it again?"
+            if self.s["candidates"]
+            else "Your previous dish is unavailable with these filters."
+        )
+
+    async def mutate(self, action, key, q):
+        if action == "add":
+            return await self.edit(
+                "add_to_cart", dish_id=key, quantity=q, **self.s.get("limits", {})
+            )
+        if action == "remove":
+            return await self.edit("remove_from_cart", dish_id=key)
+        return await self.edit("update_cart_item", dish_id=key, quantity=q)
+
+    async def reason(self, msg):
+        cart = self.s["cart"]["items"]
+        buy = bool(
+            re.search(r"\b(add|order|buy|get me|cart mein|mangao|laga do)\b", msg)
+        )
+        if re.search(r"\b(no order|do not|don't|never|cancel|nahi karo)\b", msg):
+            return "I won’t change your cart. Use the order controls for cancellation."
+        for step in range(2):
+            candidates = self.s.get("candidates", [])
+            context = {
+                "cart": simple(cart),
+                "candidates": simple(candidates),
+                "previous": self.s.get("history", [])[-4:],
+                "step": step + 1,
+            }
+            await self.emit({"type": "planning"})
+            plan = await self.planner.propose(msg, context)
+            await self.restrict(
+                dict(
+                    diet=plan.diet,
+                    allergens_to_exclude=plan.exclude or None,
+                    max_price=plan.max_price,
+                    max_eta_minutes=plan.max_eta_minutes,
+                )
+            )
+            action = plan.action
+            if action in ("track", "usual"):
+                return await self.recent(action)
+            if action == "preview" and cart:
+                return await self.preview()
+            if action in ("change", "swap", "remove"):
+                if not cart:
+                    return "Which dish should I find?"
+                matches = [
+                    x
+                    for x in cart
+                    if any(word in msg.split() for word in x["name"].casefold().split())
+                ]
+                if len(cart) > 1 and len(matches) != 1:
+                    return "Which cart item do you mean?"
+                line = cart[0] if len(cart) == 1 else matches[0]
+                if action == "swap" and re.search(
+                    r"\b(swap|replace|instead|badal|milder|less spicy)\b", msg
+                ):
+                    ceiling = (
+                        line["spice_level"] - 1
+                        if re.search("mild|less spicy|kam teekh", msg)
+                        else 5
+                    )
+                    if ceiling < 0:
+                        return "This dish is already at the lowest spice level."
+                    rows = await self.search({"max_spice": ceiling})
+                    choices = [
+                        x
+                        for x in rows
+                        if x["dish_id"] != line["dish_id"]
+                        and (
+                            len(cart) == 1
+                            or x["restaurant_id"] == line["restaurant_id"]
+                        )
+                    ]
+                    if not choices:
+                        return "No eligible swap. I kept your original dish."
+                    return await self.edit(
+                        "replace_cart_item",
+                        dish_id=line["dish_id"],
+                        new_dish_id=choices[0]["dish_id"],
+                    )
+                if action == "change" and re.search(
+                    r"\b(make|quantity|change|two|double|kar do|[0-9]+)\b", msg
+                ):
+                    return await self.mutate("update", line["dish_id"], plan.quantity)
+                if action == "remove" and re.search(r"\b(remove|delete|hatao)\b", msg):
+                    return await self.mutate("remove", line["dish_id"], 1)
+                return "What change should I make?"
+            if action == "add" and buy and candidates:
+                named = [x for x in candidates if x["name"].casefold() in msg]
+                if len(named) == 1:
+                    chosen = named[0]
+                elif 0 < plan.index <= len(candidates) and (
+                    len(candidates) == 1
+                    or re.search(r"\b(first|second|third|option|one|pehla|\d+)\b", msg)
+                ):
+                    chosen = candidates[plan.index - 1]
+                else:
+                    return "Which dish would you like to add?"
+                return await self.mutate("add", chosen["dish_id"], plan.quantity)
+            if action == "clarify":
+                return "Which dish do you mean?"
+            if step or (action == "show" and candidates):
+                return "Choose a dish below to add it."
+            query = re.sub(
+                r"\b(something|food|spicy|dish(?:es)?|vegetarian|veg|mild|options?|meal|any|nonveg|jain)\b",
+                "",
+                plan.query,
+                flags=re.I,
+            ).strip()
+            rows = await self.search(
+                dict(query=query, cuisine=plan.cuisine), plan.spice
+            )
+            if not rows:
+                return "No eligible matches. Would you like to change the search?"
+            if not buy:
+                return "Here are dishes that match your request."
+        return "Which option do you prefer?"

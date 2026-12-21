@@ -115,6 +115,14 @@ TOOLS: dict[str, tuple[type[Input], str]] = {
         Add,
         "Add quantity. Include active limits to bind them to this cart through checkout.",
     ),
+    "recent_order": (
+        Input,
+        "Most recent owned simulated order, for tracking or rechecking a usual dish.",
+    ),
+    "restrict_cart": (
+        Limits,
+        "Tighten constraints, even for an empty cart. Existing incompatible items stay blocked until removed.",
+    ),
     "view_cart": (Input, "Read current cart and eligibility."),
     "update_cart_item": (Update, "Set absolute quantity."),
     "remove_from_cart": (Item, "Remove one line."),

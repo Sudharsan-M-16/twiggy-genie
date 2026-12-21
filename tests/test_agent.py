@@ -1,0 +1,57 @@
+import asyncio
+import json
+
+import httpx
+import pytest
+from twiggy.planner import Plan, Planner, extract, merge
+
+
+def test_limits():
+    a = extract("vegetarian under ₹300, no peanuts within 30 minutes")
+    assert a == {
+        "diet": "veg",
+        "max_price": 299.99,
+        "allergens_to_exclude": ["peanut"],
+        "max_eta_minutes": 30,
+    }
+    b = merge(a, extract("actually no dairy, budget 500"))
+    assert b["max_price"] == 299.99 and b["allergens_to_exclude"] == ["dairy", "peanut"]
+    assert extract("₹300 ke andar, bina moongphali")["allergens_to_exclude"] == [
+        "peanut"
+    ]
+
+
+def test_model_contract():
+    with pytest.raises(ValueError):
+        Plan.model_validate({"action": "place_order"})
+    with pytest.raises(ValueError):
+        Plan.model_validate({"action": "add", "price": 1})
+    count = 0
+
+    def provider(request):
+        nonlocal count
+        count += 1
+        if count == 1:
+            return httpx.Response(429)
+        assert "confirmation_id" not in str(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps({"action": "search", "query": "rice"})
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 210, "completion_tokens": 11},
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(provider)) as http:
+            planner = Planner(http, "http://localhost:8087/v1", "test")
+            assert (await planner.propose("rice", {})).query == "rice"
+            assert planner.calls == 2 and planner.usage[0]["prompt_tokens"] == 210
+
+    asyncio.run(run())

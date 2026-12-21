@@ -121,3 +121,12 @@ def database():
     return sa.create_engine(
         os.environ["DATABASE_URL"], pool_pre_ping=True, hide_parameters=True
     )
+
+
+conversations = table(
+    "conversations",
+    C("user_id", FK("users.id"), primary_key=True),
+    field("version", I),
+    field("state", JSON),
+    C("lease", utc),
+)

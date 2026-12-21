@@ -430,3 +430,87 @@ def test_transport_limits(service):
     )
     assert c.post("/api/eval/token", content=b" " * 65537).status_code == 413
     assert call(c, user(c), "unknown_tool")["error"] == "INVALID_INPUT"
+
+
+def turn(c, h, version=0, **body):
+    response = c.post(
+        "/api/chat", headers=h, json=dict(version=version) | body, timeout=20
+    )
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = [
+        json.loads(line[6:])
+        for line in response.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    assert events[-1]["type"] == "done", events
+    return events[-1], [x["name"] for x in events if x["type"] == "tool"]
+
+
+def test_chat_consent(service):
+    c, _ = service
+    h = user(c)
+    other = user(c)
+    state, tools = turn(c, h, action="add", dish_id="r1-1")
+    assert "add_to_cart" in tools and "preview_order" in tools
+    assert state["preview"]["total_paise"] == 15000 and "confirmation_id" not in str(
+        state
+    )
+    assert not c.get("/api/chat", headers=other).json()["history"]
+    assert (
+        c.post("/api/chat", headers=h, json=dict(version=0, text="yes")).status_code
+        == 409
+    )
+    for msg in ["no", "yes but wait", '"yes"', "yes"]:
+        state, tools = turn(c, h, state["version"], text=msg)
+        assert "place_order" not in tools
+    state, _ = turn(c, h, state["version"], action="preview")
+    placed, tools = turn(c, h, state["version"], text="yes")
+    assert tools.count("place_order") == 1 and placed["order"]["status"] == "PLACED"
+    oid = placed["order"]["order_id"]
+    assert c.get(f"/api/orders/{oid}/events", headers=other).status_code == 404
+    with c.stream("GET", f"/api/orders/{oid}/events", headers=h) as r:
+        assert "PLACED" in next(
+            line for line in r.iter_lines() if line.startswith("data:")
+        )
+    assert call(c, h, "recent_order")["order_id"] == oid
+
+
+def test_chat_high_value(service):
+    c, _ = service
+    h = user(c, budget=4000)
+    state, _ = turn(c, h, action="add", dish_id="r1-8")
+    warning, tools = turn(c, h, state["version"], text="yes")
+    assert warning["stage"] == "extra" and "place_order" not in tools
+    placed, tools = turn(c, h, warning["version"], action="extra")
+    assert tools == ["view_cart", "approve_high_value", "place_order", "view_cart"]
+    assert placed["order"]["total_paise"] == 200001
+
+
+def test_restrictions(service):
+    c, _ = service
+    h = user(c, allergens=[], budget=800)
+    call(c, h, "add_to_cart", dish_id="r1-6")
+    cid = call(c, h, "preview_order")["confirmation_id"]
+    assert (
+        call(c, h, "restrict_cart", allergens_to_exclude=["milk"])["error"]
+        == "ALLERGEN_CONFLICT"
+    )
+    assert (
+        call(c, h, "place_order", confirmation_id=cid)["error"] == "ALLERGEN_CONFLICT"
+    )
+    assert call(c, h, "clear_cart")["ok"]
+    assert call(c, h, "restrict_cart", max_price=200)["ok"]
+    assert (
+        call(c, h, "add_to_cart", dish_id="r1-1", quantity=2)["error"]
+        == "BUDGET_EXCEEDED"
+    )
+
+
+def test_chat_stale(service):
+    c, _ = service
+    h = user(c)
+    state, _ = turn(c, h, action="add", dish_id="r1-1")
+    call(c, h, "add_to_cart", dish_id="r1-1")
+    stale, _ = turn(c, h, state["version"], text="yes")
+    assert not stale.get("order") and stale["cart"]["total_paise"] == 30000
