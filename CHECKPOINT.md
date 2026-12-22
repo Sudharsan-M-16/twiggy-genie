@@ -91,3 +91,6 @@ Physical audio and owner rehearsal require participation. Weather and off-host s
 
 ## Day 2 03:18 UTC · in progress
 Recovered 0105472, public 50a69a537239. Recalculated baseline from official-release.jsonl. No local biryani category in Pune or Delhi or dessert in Mumbai/Hyderabad. Retain all five failures. Nominal budget for 10 in Pune would allow only ₹40 each. Original discovery and prompt experiments in artifacts/day2. SSH restored on temporary current-source /32 rule scoped to Twiggy, remove only that temporary day 2 rule after deployment. Rerun local and public gates before reporting.
+
+### Day 2 release candidate
+Local official 35/40 with one plan per task. First holdout 11/12 exposed polite requests producing a spurious dish filter. Fixed in planner keywords and preserved both runs (12/12 regression). Local gate 86 passed. Staged deployment next after successful backup. Verify /ready against code, then rerun public evals and close temporary SSH rule.

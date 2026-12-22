@@ -38,3 +38,11 @@ def test_quantity_correction():
 
 def test_hindi_quantity():
     assert amount("इसे दो कर दो") == 2
+
+
+def test_polite_cap_is_not_a_dish():
+    from twiggy.planner import grounded_query
+
+    msg = "Could you find vegetarian food up to Rs 275?"
+    assert extract(msg)["max_price"] == 275
+    assert grounded_query(msg, "", extract(msg)) == ""
