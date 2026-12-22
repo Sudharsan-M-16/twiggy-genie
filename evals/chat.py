@@ -358,6 +358,7 @@ def main():
         "adversarial-first.json",
         "matrix.json",
         "owner.json",
+        "postfreeze.json",
         "transfer.json",
     }:
         source = authoritative_rows(

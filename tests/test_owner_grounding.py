@@ -61,3 +61,12 @@ def test_visible_order_is_a_subset_not_a_new_catalogue():
     assert visible_candidates(rows, ["b", "c"]) == rows[1:]
     for ids in ([], ["a", "a"], ["a", "foreign"], ["c", "b"]):
         assert visible_candidates(rows, ids) == []
+
+
+def test_discourse_marker_does_not_replace_a_named_food():
+    msg = "Now show me some veg options without soy"
+    assert grounded_query(msg, "vegetarian", extract(msg)) == ""
+    assert (
+        grounded_query("now find pumpkin masala dosa", "dosa", {})
+        == "pumpkin masala dosa"
+    )

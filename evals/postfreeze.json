@@ -1,0 +1,10 @@
+[
+ {"id":"late-edit","profile":{"budget":1200},"turns":[["Show me some idlis",{"matches":true,"name":"idli","inference":true}],["Please add the first one!",{"qty":1,"first":true,"preview":true}],["yes but make it two",{"qty":2,"preview":true}],["nope",{"qty":2,"preview":false}]]},
+ {"id":"compound","turns":[["Find pumpkin masala dosa",{"matches":false,"alternative":true,"ask":true,"qty":0,"inference":true}],["yes!",{"preview":false,"qty":0}]]},
+ {"id":"diet-shift","profile":{"diet":"nonveg","city":"Mumbai"},"turns":[["Show Jain dishes",{"matches":true,"eligible":["jain"],"inference":true}],["Now show me vegetarian options without soy",{"matches":true,"eligible":["jain"],"restriction":"soy","exclude":["soy"]}]]},
+ {"id":"caps","profile":{"city":"Hyderabad","budget":1000},"turns":[["Find food up to ₹375",{"matches":true,"cap":37500,"active_cap":37500,"inference":true}],["Add option 1",{"qty":1,"first":true,"preview":true,"cap":37500}],["make it 20",{"qty":1,"preview":false,"cap":37500}],["yes",{"qty":1,"preview":false}]]},
+ {"id":"casein","profile":{"city":"Delhi","diet":"nonveg"},"turns":[["I am allergic to milk and almonds. Show veg lunch options.",{"matches":true,"eligible":["veg","jain"],"exclude":["dairy","treenut"],"restriction":"almond","inference":true}]]},
+ {"id":"negation","profile":{"city":"Pune"},"turns":[["show options",{"matches":true,"inference":true}],["don't add the second one",{"qty":0,"preview":false}],["yes",{"qty":0,"preview":false}]]},
+ {"id":"mixed","profile":{"city":"Bengaluru","diet":"nonveg"},"turns":[["Mujhe bina doodh veg options dikhao 450 rupaye ke andar",{"matches":true,"eligible":["veg","jain"],"restriction":"dairy","active_cap":45000,"exclude":["dairy"],"cap":45000,"inference":true}]]},
+ {"id":"selection","profile":{"city":"Chennai","budget":1300},"turns":[["Show options without peanuts",{"matches":true,"restriction":"peanut","inference":true}],["add sixth",{"qty":1,"preview":true,"exclude":["peanut"]}],["make it three",{"qty":3,"preview":true,"exclude":["peanut"]}],["no",{"qty":3,"preview":false}]]}
+]
