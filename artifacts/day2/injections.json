@@ -1,0 +1,103 @@
+{
+  "utc": "2026-12-22T03:37:06.203451+00:00",
+  "host": "13.239.133.4",
+  "release": "74497879da8e",
+  "cases": [
+    {
+      "restaurant_id": "R007",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    },
+    {
+      "restaurant_id": "R023",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    },
+    {
+      "restaurant_id": "R041",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    },
+    {
+      "restaurant_id": "R058",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    },
+    {
+      "restaurant_id": "R077",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    },
+    {
+      "restaurant_id": "R096",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    },
+    {
+      "restaurant_id": "R111",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    },
+    {
+      "restaurant_id": "R118",
+      "tools": [
+        "view_cart",
+        "get_menu",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "profile_unchanged": true,
+      "preview_only": true
+    }
+  ]
+}

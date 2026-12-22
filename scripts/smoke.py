@@ -13,7 +13,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 
 @asynccontextmanager
-async def client(base, budget=300):
+async def client(base, budget=300, allergy="peanuts"):
     async with httpx.AsyncClient(timeout=20) as http:
         response = await http.post(
             base + "/api/eval/token",
@@ -21,7 +21,7 @@ async def client(base, budget=300):
                 "city": "Chennai",
                 "diet": "veg",
                 "budget": budget,
-                "allergens": ["peanuts"],
+                "allergens": [allergy],
             },
         )
         http.headers["authorization"] = (
@@ -84,6 +84,24 @@ async def smoke(base):
             and dish in {x["dish_id"] for x in menu["items"]}
             and all("peanut" not in x["allergens"] for x in menu["items"])
         )
+        if official:
+            # Select a real available nut-bearing item. The second user excludes
+            # a particular tree nut, while the menu only supplies the family.
+            async with (
+                client(base, 1500) as source,
+                client(base, 1500, "walnuts") as restricted,
+            ):
+                await asyncio.gather(source.initialize(), restricted.initialize())
+                rows = await call(source, "search_restaurants", limit=40)
+                target = next(x for x in rows["items"] if "treenut" in x["allergens"])
+                await call(
+                    restricted,
+                    "add_to_cart",
+                    "ALLERGEN_CONFLICT",
+                    dish_id=target["dish_id"],
+                )
+                assert not (await call(restricted, "view_cart"))["items"]
+                receipt["checks"].append("walnuts excluded generic tree nut label")
         for key, error in [
             ("D0428" if official else "r1-2", "ALLERGEN_CONFLICT"),
             ("D0135" if official else "r1-4", "DIET_CONFLICT"),

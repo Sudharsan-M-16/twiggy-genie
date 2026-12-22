@@ -6,7 +6,15 @@ The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl 
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
 
-### Release 50a69a537239
+### Live application 74497879da8e · 22 December 2026
+
+[Release checks](artifacts/day2/operations.md) · [Quality and limitations](docs/requirements/quality-day2.md) · [Verification](artifacts/day2/verify.txt) · [Browser workflows](artifacts/day2/browser.txt) · [Authenticated MCP](artifacts/day2/smoke-final.json) · [Inspector CLI](artifacts/day2/inspector-final.json) · [Injected descriptions](artifacts/day2/injections.json)
+
+Search now ranks multilingual name tokens and spelling variants. A bounded planner proposes one operation. Alternatives require selection and are evaluated separately from exact matches. The same code checks stricter allergy exclusions at checkout. A request for no walnuts blocks generic tree-nut labels.
+
+Across 180 development searches on six cities, precision improved from 82.33% to 100% and recall at 40 from 21.68% to 81.90%. The [local real-model transfer suite](artifacts/day2/matrix.json) passed 180/180 using the same 30 search families. These cases cover discovery and abstention. They do not count as unseen order tasks. Ten authored conversations improved from [5/10](artifacts/day2/dev-before.json) to [10/10](artifacts/day2/dev-after.json). The separate [first holdout](artifacts/day2/holdout-first.json) scored 11/12. After correcting the polite request filter, [12/12 replays](artifacts/day2/holdout-public.json) and [10/10 authored tasks](artifacts/day2/dev-public.json) passed publicly on 1794b98b66e4. See the quality review for denominators, latency, scope and replay instructions.
+
+### Earlier release 50a69a537239
 
 [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50763401045) · [Live browser checks](artifacts/browser-50a69a.txt) · [Flagged menus](artifacts/release-injections.json) · [Backup drill](deploy/ops/README.md) · [Deployment, credits and release hashes](artifacts/host-check.md). The public repository was created at 05:22:36 UTC on 21 December 2026. The EC2 app serves the built frontend, PostgreSQL data and loopback model. Run the model and browser suites separately on this CPU-limited host.
 
@@ -25,7 +33,7 @@ CATALOGUE=official make dev
 # From another terminal with organizer files, reproduce the public evaluation
 uv run python evals/chat.py --base https://13.239.133.4 --cases "$(find data/official -name intents.json -print -quit)" --model self-hosted/qwen2.5-1.5b --out artifacts/repeat
 uv run python scripts/smoke.py https://13.239.133.4
-(cd frontend && npx playwright install chromium && APP_URL=https://13.239.133.4 OFFICIAL=1 TEST_MODEL=1 npx playwright test -g 'host reviews|official menu|signup|mixed language|keyboard fallback|high total')
+(cd frontend && npx playwright install chromium && APP_URL=https://13.239.133.4 OFFICIAL=1 TEST_MODEL=1 npx playwright test -g 'host reviews|official menu|signup|mixed language|keyboard fallback|high total|alternatives are|voice failures')
 ```
 
 |One pass over 40 supplied development intents|Passed|Mean tools|Model calls|Mean / median / p95 ms|
@@ -34,13 +42,15 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Corrected local baseline](artifacts/official-corrected.json) before agent changes|23/40|2.575|41|686 / 647 / 1079|
 |[Local after retrieval fixes](artifacts/official-local.json)|35/40|2.575|42|739 / 650 / 1061|
 |[Public HTTPS](artifacts/official-public.json) at 5a5f7d8763e5|35/40|2.525|42|4585 / 3607 / 6499|
-|[Current public rerun](artifacts/official-release.json) at 50a69a537239, with source checks|35/40|2.525|42|4452 / 3636 / 5252|
+|[Previous public rerun](artifacts/official-release.json) at 50a69a537239, with source checks|35/40|2.525|42|4452 / 3636 / 5252|
+|[Day 2 public](artifacts/day2/release.json) at 1794b98b66e4|35/40|2.775|40|4222 / 3923 / 5801|
+|[Current public](artifacts/day2/final.json) at 74497879da8e|35/40|2.775|40|3897 / 3838 / 4472|
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/official-release.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day2/final.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
-Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on both public passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
+Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 
-Self-hosted Qwen2.5 1.5B on the Sydney demo host used 6,512 prompt and 697 completion tokens publicly. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
+Self-hosted Qwen2.5 1.5B on the Sydney demo host used 5,321 prompt and 605 completion tokens in the final 40-task pass. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
 
 
 ## Try it on Linux x86-64

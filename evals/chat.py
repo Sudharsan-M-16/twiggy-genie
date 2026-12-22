@@ -204,6 +204,15 @@ def run(c, case, row, source=None):
                 for x in alternatives
             ):
                 violations.append("alternative_budget")
+        if "active_cap" in expected:
+            price = s.get("limits", {}).get("max_price")
+            checks["active_cap"] = (
+                price is not None and round(price * 100) == expected["active_cap"]
+            )
+        if "restriction" in expected:
+            checks["restriction"] = expected["restriction"] in s.get("limits", {}).get(
+                "allergens_to_exclude", []
+            )
         if expected.get("inference"):
             checks["inference"] = s["model_calls"] > 0 and bool(s["usage"])
         if expected.get("official"):
@@ -325,6 +334,8 @@ def main():
         "day2-cases.json",
         "holdout.json",
         "mixed.json",
+        "adversarial.json",
+        "adversarial-first.json",
         "matrix.json",
     }:
         source = authoritative_rows(

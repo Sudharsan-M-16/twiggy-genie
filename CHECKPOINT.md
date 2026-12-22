@@ -94,3 +94,7 @@ Recovered 0105472, public 50a69a537239. Recalculated baseline from official-rele
 
 ### Day 2 release candidate
 Local official 35/40 with one plan per task. First holdout 11/12 exposed polite requests producing a spurious dish filter. Fixed in planner keywords and preserved both runs (12/12 regression). Local gate 86 passed. Staged deployment next after successful backup. Verify /ready against code, then rerun public evals and close temporary SSH rule.
+
+### Day 2 · 03:40 UTC · live 74497879da8e
+
+Supersedes the release candidate and prior deployment status above. Both code releases pushed. CI passed on 74497879da8e. Temporary SSH rule removed successfully, backup and timers verified, 46/46 checksums matched. See artifacts/day2/operations.md and docs/requirements/quality-day2.md. Public official 35/40, mean 3897 ms, p95 4472 ms. All five mismatches retained. Public smoke, Inspector, eight injection checks and 16 Chromium passes. Physical audio remains unverified. Local real-model discovery 180/180. First holdout 11/12 became 12/12 on regression. Local challenge oracle corrected with initial failure retained. Final public challenge running.

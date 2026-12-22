@@ -2,7 +2,7 @@
 
 | Threat | Current control and check | Residual risk |
 |---|---|---|
-| Spoofing and cross-account access | Argon2id passwords, 256-bit random 24-hour tokens stored by SHA-256 digest, request-scoped principal, owner queries. test_identity, test_checkout and test_malformed_and_expired | Bearers can be stolen. No logout, email verification or account recovery yet. |
+| Spoofing and cross-account access | Argon2id passwords, 256-bit random 24-hour tokens stored by SHA-256 digest, request-scoped principal, owner queries. test_identity, test_checkout and test_malformed_and_expired | Bearers can be stolen. POST /api/logout revokes the current digest. Browser sign-out is best effort during network failure. No email verification or account recovery yet. |
 | Resource exhaustion | 64 KiB bodies, per-process fixed minute windows per peer IP, 30 login, 30 signup, 120 eval, 1200 other combined. Oversized chunk test | No distributed quota, cleanup of abandoned eval accounts, trusted proxy configuration or model cost limits yet. |
 | Injection and forged fields | Strict field allowlist, catalogue descriptions excluded from model-facing outputs, price and availability loaded in transaction. test_mcp and test_schema_coercion | Names remain untrusted text. No model or browser adversarial validation yet. |
 | Unsafe data, diet, budget or availability | Unknown classification and missing allergens fail closed. Exclusions and diet intersect. Integer paise and cart limits. test_refusals, test_constraints, test_profile_revalidation and test_stale | Limited alias vocabulary. Only structured demo metadata is checked. No guarantee for arbitrary ingredient terms or cross-contact. Availability is a flag. |
