@@ -120,3 +120,9 @@ python3 evals/receipts.py artifacts/official-release.json artifacts/day2/{final,
 
 ### Owner scenarios · 22 Dec 04:11 UTC
 Local owner prompts 5/8 → 8/8, 101 backend tests and 22 browser checks across desktop/mobile passed. Corrected Hindi danda, Hinglish currency, preview intent, ambiguous quantities and allergy spelling. Six-card feed with original plates and kitchen diversity. Verify public release after backup. Git is authoritative for any interrupted deployment. Preserve the official baseline.
+
+### Owner acceptance · 22 Dec 04:17 UTC
+
+Public 6a0a085c748b, HTTPS /ready and model available, CI passed. Temporary SSH rule revoked. 60/60 hashes matched, latest archive restored into a disposable cluster, five probes passed, no ongoing external alert service. Public owner 8/8, independent local transfer 8/8. Browser initial 6/8 and both desktop network failures passed on retry. Local 22/22 browser and 107 backend tests, 92.43% branch. New official 35/40, mean 4.097 s, p95 4.787 s. Preserve failures and denominator. No paid service, new plan or submission. See artifacts/owner/README.md. Ten current local screenshots at ~/twiggy-check-fgvgnU/index.html, excluded from Git.
+
+Continue with git status -sb, git log -5 --oneline, git diff 6a0a085c748b HEAD -- backend frontend/src frontend/public deploy, python3 evals/receipts.py artifacts/owner/{before,after,live,transfer,official}.json and uv run python scripts/probe.py https://13.239.133.4 6a0a085c748b. Follow AGENTS.md. Prioritize intent-preserving latency work and explicit ordinal disambiguation on filtered or paged lists. Maintain the recall@40 denominator. Broaden food artwork beyond the initial 13 distinct plates observed, continue independent grounding and branch checks, and obtain real device audio evidence. Off-host recovery and future continuity still open. Avoid repeated full runs just for numerical targets.

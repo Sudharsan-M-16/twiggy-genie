@@ -358,6 +358,7 @@ def main():
         "adversarial-first.json",
         "matrix.json",
         "owner.json",
+        "transfer.json",
     }:
         source = authoritative_rows(
             next(Path("data/official").rglob("intents.json")).parent

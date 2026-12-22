@@ -6,7 +6,13 @@ The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl 
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
 
-### Live application 74497879da8e · 22 December 2026
+### Live application 6a0a085c748b · 22 December 2026
+
+[Owner acceptance and reproduction](artifacts/owner/README.md) · [Public chat](artifacts/owner/live.json) · [Browser checks](artifacts/owner/browser-live.txt) · [MCP](artifacts/owner/smoke.json) · [Backend verification](artifacts/owner/verify-final.txt)
+
+The eight owner chat scenarios improved from 5/8 to 8/8 locally and passed 8/8 publicly. The new local first-pass transfer suite passed 8/8. Discovery shows six choices at a time and prioritizes variety across kitchens. Portion variants can share artwork. Physical audio needs device testing. [Retrieval audit](artifacts/day2/pages.json) measured 100% precision and 81.90% recall at 40, the maximum on these labels. Across all fetched pages recall was 100%. The official rerun was slower than the previous one. Both the 3 s mean and 4 s p95 targets remain open.
+
+### Previous application 74497879da8e · 22 December 2026
 
 [Release checks](artifacts/day2/operations.md) · [Quality and limitations](docs/requirements/quality-day2.md) · [Verification](artifacts/day2/verify.txt) · [Browser workflows](artifacts/day2/browser.txt) · [Authenticated MCP](artifacts/day2/smoke-final.json) · [Inspector CLI](artifacts/day2/inspector-final.json) · [Injected descriptions](artifacts/day2/injections.json)
 
@@ -14,7 +20,7 @@ Search now ranks multilingual name tokens and spelling variants. A bounded plann
 
 Across 180 development searches on six cities, precision improved from 82.33% to 100% and recall at 40 from 21.68% to 81.90%. The [local real-model transfer suite](artifacts/day2/matrix.json) passed 180/180 using the same 30 search families. These cases cover discovery and abstention. They do not count as unseen order tasks. Ten authored conversations improved from [5/10](artifacts/day2/dev-before.json) to [10/10](artifacts/day2/dev-after.json). The separate [first holdout](artifacts/day2/holdout-first.json) scored 11/12. After correcting the polite request filter, [12/12 replays](artifacts/day2/holdout-public.json) and [10/10 authored tasks](artifacts/day2/dev-public.json) passed publicly on 1794b98b66e4. See the quality review for denominators, latency, scope and replay instructions.
 
-The [public adversarial replay](artifacts/day2/challenge-public.json) passed 10/10 tasks on the current release with no detected violations across 29 turns. An earlier local challenge run scored 8/9 with an incorrect affordability expectation. Both versions are retained and explained in the quality review.
+The [public adversarial replay](artifacts/day2/challenge-public.json) passed 10/10 tasks on 74497879da8e with no detected violations across 29 turns. An earlier local challenge run scored 8/9 with an incorrect affordability expectation. Both versions are retained and explained in the quality review.
 
 ### Earlier release 50a69a537239
 
@@ -46,9 +52,10 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Public HTTPS](artifacts/official-public.json) at 5a5f7d8763e5|35/40|2.525|42|4585 / 3607 / 6499|
 |[Previous public rerun](artifacts/official-release.json) at 50a69a537239, with source checks|35/40|2.525|42|4452 / 3636 / 5252|
 |[Day 2 public](artifacts/day2/release.json) at 1794b98b66e4|35/40|2.775|40|4222 / 3923 / 5801|
-|[Current public](artifacts/day2/final.json) at 74497879da8e|35/40|2.775|40|3897 / 3838 / 4472|
+|[Earlier public](artifacts/day2/final.json) at 74497879da8e|35/40|2.775|40|3897 / 3838 / 4472|
+|[Current public](artifacts/owner/official.json) at 6a0a085c748b|35/40|2.775|40|4097 / 3970 / 4787|
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day2/final.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/owner/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 

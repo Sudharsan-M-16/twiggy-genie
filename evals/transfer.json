@@ -1,0 +1,10 @@
+[
+{"id":"family","profile":{"city":"Delhi","diet":"nonveg","budget":1000},"turns":[["Please show vegetarian options without casein",{"matches":true,"restriction":"dairy","eligible":["veg","jain"],"exclude":["dairy"]}],["Add option 2",{"qty":1,"preview":true,"exclude":["dairy"]}],["nope",{"preview":false,"qty":1}]]},
+{"id":"allergy-mix","profile":{"city":"Mumbai"},"turns":[["Bina moongfali ke khana dikhao",{"matches":true,"exclude":["peanut"],"restriction":"peanut"}],["Add pehla",{"qty":1,"preview":true,"exclude":["peanut"]}]]},
+{"id":"spice","profile":{"city":"Hyderabad","diet":"nonveg"},"turns":[["Show me vegetarian options within 40 min and under ₹350",{"matches":true,"cap":34999,"active_cap":34999,"max_eta":40,"eligible":["jain","veg"]}]]},
+{"id":"dish-count","profile":{"city":"Chennai","budget":1300},"turns":[["Get me a masala dosa",{"qty":1,"preview":true,"name":"masala dosa"}],["make it two or three",{"qty":1,"preview":false,"ask":true}],["yes",{"qty":1,"preview":false}]]},
+{"id":"sugar","profile":{"city":"Bengaluru","diet":"veg"},"turns":[["Show food for two under 100 rupees",{"matches":false,"cap":9999,"active_cap":9999,"qty":0}]]},
+{"id":"repeat","profile":{"city":"Pune"},"turns":[["My usual please",{"tool":"recent_order","qty":0}],["please preview the order",{"preview":false,"qty":0}]]},
+{"id":"consent","profile":{"city":"Delhi"},"turns":[["Show vegetarian food without eggs",{"restriction":"egg","matches":true}],["add the second one",{"qty":1,"preview":true}],["yes only if it is free",{"qty":1,"preview":false}],["yes",{"qty":1,"preview":false}]]},
+{"id":"bilingual","profile":{"city":"Chennai","diet":"nonveg"},"turns":[["मुझे 350 रुपये के अंदर शाकाहारी खाना दिखाओ।",{"matches":true,"active_cap":35000,"cap":35000,"eligible":["veg","jain"]}]]}
+]

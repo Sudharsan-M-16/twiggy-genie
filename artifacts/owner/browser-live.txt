@@ -1,0 +1,16 @@
+Public 6a0a085c748b · first pass
+  ✘  1 [desktop] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (1.5s)
+  ✓  2 [desktop] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (7.7s)
+  ✓  3 [desktop] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (3.6s)
+  ✘  4 [desktop] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (7.4s)
+  ✓  5 [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (4.4s)
+  ✓  6 [mobile] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (6.1s)
+  ✓  7 [mobile] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (3.6s)
+  ✓  8 [mobile] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (12.1s)
+  2 failed
+  6 passed (47.4s)
+Desktop navigation ERR_NETWORK_CHANGED and signup Failed to fetch. Individual reruns
+  ✓  1 [desktop] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (4.4s)
+  1 passed (4.7s)
+  ✓  1 [desktop] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (11.9s)
+  1 passed (12.3s)

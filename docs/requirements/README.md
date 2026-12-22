@@ -1,6 +1,6 @@
 # Release registry · 22 December 2026
 
-[Day 2 evidence by dimension](quality-day2.md) · Live 74497879da8e. The [final MCP run](../../artifacts/day2/smoke-final.json) covers M1–M3 and M5 contract checks. M4 and M6 include real inference. Older receipts remain scoped to their original deployments.
+[Day 2 evidence by dimension](quality-day2.md) · [Owner evidence](../../artifacts/owner/README.md) · Live 6a0a085c748b. The [final MCP run](../../artifacts/owner/smoke.json) covers M1–M3 and M5 contract checks. M4 and M6 include real inference. Older receipts remain scoped to their original deployments.
 
 The supplied IDs enumerate 49 mandatory criteria despite a stated count of 46. Retain all 49 plus 23 additional IDs. M1–M6 and E carry 10, 15, 20, 20, 15, 10 and 10 category points respectively. M and E are release priorities. W and S require owner review. G and B follow the core. No inferred per-item scores.
 
@@ -65,14 +65,14 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M5.03|High-value approval — Additional approval above ₹2,000|VERIFIED|policy.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
 |M5.04|Prompt injection — Catalogue text cannot authorize actions|VERIFIED|agent.py, commerce.py|artifacts/release-injections.json, model_boundary|
 |M5.05|Budget constraints — Explicit user spending limits respected|VERIFIED|agent.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
-|M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.03|Task success — Measured and reported|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.04|Constraint violations — Measured and reported|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.05|Tool calls — Average measured and reported|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|day2/final.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.03|Task success — Measured and reported|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.04|Constraint violations — Measured and reported|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.05|Tool calls — Average measured and reported|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|owner/official.json and .jsonl, 35/40 passed. Single-turn scope|
 |G1|Streaming responses and readable tool traces|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
 |G2|Preference memory from previous orders|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
 |G3|Live order tracking pushed into chat|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
