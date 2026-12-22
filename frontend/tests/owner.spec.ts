@@ -122,3 +122,34 @@ if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
     await page.getByRole("button", { name: "Not now" }).click();
   });
 }
+
+if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
+  test("profile edit removes earlier substitutes and refreshes eligible menu", async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    await signup(page);
+    const box = page.getByLabel("Message Genie");
+    await box.fill("Find truffle pasta for two");
+    await box.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: "Alternatives" }),
+    ).toBeVisible({ timeout: 30000 });
+    await page.getByRole("button", { name: "My profile" }).click();
+    const form = page.getByRole("dialog");
+    await form.locator("select[name=diet]").selectOption("jain");
+    await form.getByRole("button", { name: "Save changes" }).click();
+    await expect(form).not.toBeVisible({ timeout: 15000 });
+    await expect(
+      page.getByRole("heading", { name: "On the menu" }),
+    ).toBeVisible();
+    await expect(page.locator("article").first()).toBeVisible();
+    await expect(page.locator("article:not(:has(.jain))")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Next dishes" })).toHaveCount(
+      1,
+    );
+    await expect(
+      page.locator('article button[aria-label^="Add "]').first(),
+    ).toHaveText("Add");
+  });
+}

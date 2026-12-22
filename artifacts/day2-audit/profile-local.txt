@@ -1,0 +1,7 @@
+  ✓  1 [desktop] › tests/flow.spec.ts:35:1 › signup, change profile, sign out and login (893ms)
+  ✓  2 [desktop] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (1.3s)
+  ✓  3 [desktop] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (1.4s)
+  ✓  4 [mobile] › tests/flow.spec.ts:35:1 › signup, change profile, sign out and login (650ms)
+  ✓  5 [mobile] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (1.3s)
+  ✓  6 [mobile] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (1.3s)
+  6 passed (7.6s)

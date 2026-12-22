@@ -137,7 +137,8 @@ def revise(request: Request, body: Account):
             state = {
                 k: v
                 for k, v in row.state.items()
-                if k not in ("pending", "stage", "candidates")
+                if k
+                not in ("pending", "stage", "candidates", "alternatives", "servings")
             }
             state["cart"] = result["cart"]
             conn.execute(

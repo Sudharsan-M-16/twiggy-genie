@@ -1003,3 +1003,60 @@ def test_ordinal_requires_visible_recommendation_and_separate_approval(service):
     )
     assert "place_order" not in tools and "add_to_cart" not in tools
     assert not changed["preview"]
+
+
+def test_profile_revision_clears_substitute_cards_and_serving_hint(service):
+    c, db = service
+    h = user(c)
+    state, _ = turn(c, h, action="browse")
+    # Simulate the persisted result of an earlier fallback before a profile edit.
+    from twiggy.commerce import digest
+
+    with db.begin() as conn:
+        conn.execute(
+            text("""update conversations set state=cast(:s as jsonb)
+        where user_id=(select user_id from tokens where id=:t)"""),
+            dict(
+                s=json.dumps(dict(alternatives=state["candidates"], servings=3)),
+                t=digest(h["Authorization"].split()[1]),
+            ),
+        )
+    assert c.get("/api/chat", headers=h).json()["alternatives"]
+    assert c.put(
+        "/api/profile",
+        headers=h,
+        json=profile | dict(address="Alternate street", diet="jain"),
+    ).is_success
+    updated = c.get("/api/chat", headers=h).json()
+    assert not updated.get("alternatives") and not updated.get("servings")
+
+
+def test_account_collision_and_active_turn_rollback(service):
+    from twiggy.commerce import digest
+
+    c, db = service
+    creds = dict(email="case-check@example.org", password="only-a-fixture-321")
+    body = creds | dict(profile=profile | dict(address="Demo lane"))
+    token = c.post("/api/signup", json=body).raise_for_status().json()["token"]
+    assert (
+        c.post(
+            "/api/signup", json=body | dict(email=creds["email"].upper())
+        ).status_code
+        == 409
+    )
+    h = {"Authorization": "Bearer " + token}
+    before = c.get("/api/profile", headers=h).json()
+    turn(c, h, action="browse")
+    with db.begin() as conn:
+        conn.execute(
+            text("""update conversations set lease=now()+interval '1 minute'
+        where user_id=(select user_id from tokens where id=:token)"""),
+            dict(token=digest(token)),
+        )
+    r = c.put(
+        "/api/profile",
+        headers=h,
+        json=profile | dict(address="Second lane", diet="jain"),
+    )
+    assert r.status_code == 409 and r.json()["detail"] == "TURN_IN_PROGRESS"
+    assert c.get("/api/profile", headers=h).json() == before

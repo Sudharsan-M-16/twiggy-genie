@@ -461,11 +461,18 @@ function App() {
       auth ||
       (await json<{ token: string }>("eval/token", "", p, "POST", signal))
         .token;
-    const [s, c, menu] = await Promise.all([
+    const [s, c, initialMenu] = await Promise.all([
       json<State>("chat", key, undefined, "GET", signal),
       json<Cart>("tools/view_cart", key, {}),
       json<Cart>("tools/search_restaurants", key, { limit: 40 }),
     ]);
+    const menu =
+      s.limits && Object.keys(s.limits).length
+        ? await json<Cart>("tools/search_restaurants", key, {
+            ...s.limits,
+            limit: 40,
+          })
+        : initialMenu;
     if (signal?.aborted) return;
     setToken(key);
     setProfile(p);
@@ -601,7 +608,6 @@ function App() {
     if (mode === "edit") {
       await json("profile", token, p, "PUT");
       await boot(p, token, true);
-      setState((s) => ({ ...s, preview: undefined, candidates: [] }));
       return;
     }
     const res = await json<{ token: string }>(mode, "", {
