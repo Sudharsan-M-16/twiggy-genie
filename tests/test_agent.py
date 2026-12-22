@@ -131,3 +131,23 @@ def test_restrictive_language():
     assert merge({"diet": "jain"}, {"diet": "veg", "max_price": None}) == {
         "diet": "jain"
     }
+
+
+def test_planning_and_tool_limits_stop_before_io():
+    from twiggy.agent import Agent, StopTurn
+
+    async def run():
+        async with httpx.AsyncClient() as http:
+            planner = Planner(http, "http://127.0.0.1:1/v1", "test")
+            with pytest.raises(ValueError, match="context limit"):
+                await planner.propose("rice", {"history": "x" * 10001})
+            assert planner.calls == 0
+            planner.calls = 3
+            with pytest.raises(ValueError, match="call limit"):
+                await planner.propose("rice", {})
+            bot = Agent(None, planner, {}, None)
+            bot.count = 12
+            with pytest.raises(StopTurn, match="tool limit"):
+                await bot.call("place_order")
+
+    asyncio.run(run())

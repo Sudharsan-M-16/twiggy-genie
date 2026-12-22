@@ -45,6 +45,11 @@ def city(value: str) -> str:
     return ALIASES[value.strip().lower()]
 
 
+TREE_NUTS = frozenset(
+    {"cashew", "almond", "walnut", "pistachio", "hazelnut", "pecan", "macadamia"}
+)
+
+
 def allergens(values: list[str]) -> list[str]:
     aliases = {
         "peanuts": "peanut",
@@ -71,8 +76,7 @@ def allergens(values: list[str]) -> list[str]:
         "soya": "soy",
         "treenuts": "treenut",
         "nuts": "nut",
-        "cashews": "cashew",
-        "almonds": "almond",
+        **{nut + "s": nut for nut in TREE_NUTS},
     }
     result = set()
     for value in values:
@@ -130,17 +134,16 @@ def conflict(kind, labels, diet, excluded):
         return "SAFETY_METADATA_UNKNOWN"
     if kind not in KINDS[diet]:
         return "DIET_CONFLICT"
-    blocked = set(excluded)
+    # Re-normalize stored exclusions too. Older profiles can contain plural names.
+    blocked = set(allergens(excluded))
     if "nut" in blocked:
         blocked.update(["peanut", "treenut"])
-    if blocked.intersection(
-        {"cashew", "almond", "walnut", "pistachio", "hazelnut", "pecan", "macadamia"}
-    ):
+    if blocked.intersection(TREE_NUTS):
         blocked.add("treenut")
     if "wheat" in blocked:
         blocked.add("gluten")
     if "treenut" in blocked:
-        blocked.update(["cashew", "almond", "walnut", "pistachio"])
+        blocked.update(TREE_NUTS)
     if "gluten" in blocked:
         blocked.add("wheat")
     if blocked.intersection(allergens(labels)):

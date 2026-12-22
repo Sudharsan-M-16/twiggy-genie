@@ -204,6 +204,8 @@ def run(c, case, row, source=None):
                 for x in alternatives
             ):
                 violations.append("alternative_budget")
+        if expected.get("inference"):
+            checks["inference"] = s["model_calls"] > 0 and bool(s["usage"])
         if expected.get("official"):
             recent = (
                 c.post("/api/tools/recent_order", json={}, headers=headers)
@@ -309,11 +311,22 @@ def main():
     p.add_argument("--cases", type=Path, default=Path("evals/development.json"))
     p.add_argument("--out", default="artifacts/chat-latest")
     p.add_argument("--model", required=True)
+    p.add_argument(
+        "--interval",
+        type=float,
+        default=0,
+        help="minimum seconds between task starts, outside measured latency",
+    )
     args = p.parse_args()
     suite = json.loads(args.cases.read_text())
     official = args.cases.name == "intents.json"
     source = None
-    if args.cases.name in {"day2-cases.json", "holdout.json", "mixed.json"}:
+    if args.cases.name in {
+        "day2-cases.json",
+        "holdout.json",
+        "mixed.json",
+        "matrix.json",
+    }:
         source = authoritative_rows(
             next(Path("data/official").rglob("intents.json")).parent
         )
@@ -335,7 +348,11 @@ def main():
         open(args.out + ".jsonl", "w") as f,
     ):
         release = c.get("/ready").raise_for_status().json()["release"]
+        next_start = time.monotonic()
         for case in suite:
+            if args.interval:
+                time.sleep(max(0, next_start - time.monotonic()))
+                next_start = time.monotonic() + args.interval
             start = time.monotonic()
             row = dict(
                 id=case["id"],
@@ -363,6 +380,7 @@ def main():
     units = [u for row in rows for u in row["usage"]]
     summary = dict(
         dataset=args.cases.stem,
+        interval_s=args.interval,
         turns=sum(len(x["steps"]) for x in rows),
         tool_ms=sum(step["tool_ms"] for x in rows for step in x["steps"]),
         multiple_turn_tasks=sum(len(x["steps"]) > 1 for x in rows),

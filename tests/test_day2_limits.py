@@ -46,3 +46,27 @@ def test_polite_cap_is_not_a_dish():
     msg = "Could you find vegetarian food up to Rs 275?"
     assert extract(msg)["max_price"] == 275
     assert grounded_query(msg, "", extract(msg)) == ""
+
+
+@pytest.mark.parametrize(
+    "label", ["walnuts", "pecans", "pistachios", "hazelnuts", "macadamias"]
+)
+def test_specific_nut_exclusions_block_generic_labels(label):
+    from twiggy.policy import allergens
+
+    limits = extract(f"rice without {label}")
+    assert (
+        conflict("veg", ["tree_nut"], "veg", limits["allergens_to_exclude"])
+        == "ALLERGEN_CONFLICT"
+    )
+    assert (
+        conflict("veg", [label], "veg", allergens(["tree nuts"])) == "ALLERGEN_CONFLICT"
+    )
+    assert conflict("veg", ["tree_nut"], "veg", [label]) == "ALLERGEN_CONFLICT"
+
+
+def test_plural_and_compound_allergens():
+    assert "peanut" in extract("no peanut butter")["allergens_to_exclude"]
+    assert "treenut" in extract("no tree nuts")["allergens_to_exclude"]
+    assert "gluten" in extract("gluten-free")["allergens_to_exclude"]
+    assert "dairy" in extract("no whey")["allergens_to_exclude"]

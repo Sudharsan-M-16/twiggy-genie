@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
@@ -34,6 +35,17 @@ def service(tmp_path_factory):
         subprocess.run(
             [sys.executable, *args] if args[0] == "-m" else args, env=env, check=True
         )
+    db = create_engine(url)
+    try:
+        with running_api(env) as client:
+            yield client, db
+    finally:
+        db.dispose()
+        server.cleanup()
+
+
+@contextmanager
+def running_api(env):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -50,7 +62,6 @@ def service(tmp_path_factory):
         ],
         env=env,
     )
-    db = create_engine(url)
     try:
         with httpx.Client(base_url=base, timeout=8) as client:
             for _ in range(100):
@@ -63,12 +74,10 @@ def service(tmp_path_factory):
                 time.sleep(0.05)
             else:
                 pytest.fail("not ready")
-            yield client, db
+            yield client
     finally:
         proc.terminate()
         proc.wait(10)
-        db.dispose()
-        server.cleanup()
 
 
 def user(client, **kw):
@@ -918,3 +927,57 @@ def test_cancelled_order_is_terminal(service):
     assert call(c, h, "cancel_order", order_id=key)["error"] == "INVALID_ORDER_STATE"
     assert call(c, h, "track_order", order_id=key)["timeline"] == cancelled["timeline"]
     assert call(c, h, "recent_order")["timeline"] == cancelled["timeline"]
+
+
+def test_provider_outage_invalidates_pending_and_keeps_manual_cart(service):
+    _, db = service
+    # Bind without listening to guarantee local connection refusal.
+    with socket.socket() as offline:
+        offline.bind(("127.0.0.1", 0))
+        env = dict(
+            os.environ,
+            DATABASE_URL=db.url.render_as_string(hide_password=False),
+            PYTHONPATH="backend",
+            GENIE_MODEL_URL=f"http://127.0.0.1:{offline.getsockname()[1]}/v1",
+            GENIE_MODEL="offline-test",
+            GENIE_MODEL_KEY="",
+        )
+        with running_api(env) as c:
+            assert c.get("/ready").json()["model"] == "unavailable"
+            h = user(c)
+            state, _ = turn(c, h, action="add", dish_id="r1-1")
+            assert state["preview"]
+            result, tools = turn(c, h, state["version"], text="make it two")
+            assert result["model_calls"] == 2 and tools == ["view_cart"]
+            assert "could not complete" in result["history"][-1]["reply"]
+            assert not result["preview"]
+            declined, tools = turn(c, h, result["version"], text="yes")
+            assert "place_order" not in tools
+            assert declined["cart"]["items"][0]["quantity"] == 1
+            quote, _ = turn(c, h, declined["version"], action="preview")
+            assert quote["preview"]["total_paise"] == 15000
+
+
+def test_daypart_uses_only_current_eligible_matches(service):
+    c, _ = service
+    state, tools = turn(c, user(c, budget=1), action="suggest")
+    assert "search_restaurants" in tools and not state["candidates"]
+    state, tools = turn(c, user(c), action="suggest")
+    assert state["candidates"] and "preview_order" not in tools
+    assert all(x["price_paise"] <= 30000 for x in state["candidates"])
+
+
+def test_agent_multiple_referents_preserve_both_lines(service, monkeypatch):
+    from twiggy.agent import Agent
+
+    monkeypatch.setenv("GENIE_MODEL", "fixture")
+    c, _ = service
+    h = user(c, budget=2000, allergens=[])
+    menu = call(c, h, "get_menu", restaurant_id="r1")["items"]
+    assert len(menu) >= 2
+    for row in menu[:2]:
+        assert call(c, h, "add_to_cart", dish_id=row["dish_id"])["ok"]
+    cart = call(c, h, "view_cart")
+    bot = Agent(None, None, {"cart": cart}, None)
+    assert "Which cart item" in asyncio.run(bot.reason("make it two"))
+    assert cart["items"] == call(c, h, "view_cart")["items"]

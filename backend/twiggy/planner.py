@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import Field
 
-from .policy import KINDS, Diet, Input, allergens
+from .policy import KINDS, TREE_NUTS, Diet, Input, allergens
 from .retrieval import normalize, transliterate
 
 
@@ -71,7 +71,8 @@ def extract(text: str) -> dict:
     eta = re.findall(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b", s)
     if eta:
         out["max_eta_minutes"] = min(map(int, eta))
-    known = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|cashews?|almonds?|dairy|milk|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
+    known = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|dairy|milk|whey|casein|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
+    known += "|" + "|".join(nut + "s?" for nut in sorted(TREE_NUTS))
     labels = []
     for phrase in re.split(r"[.;\n]", s):
         if re.search(
