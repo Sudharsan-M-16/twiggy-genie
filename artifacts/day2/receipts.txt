@@ -12,3 +12,4 @@ holdout-public 12 tasks, 23 turns, 12 passed
 matrix 180 tasks, 180 turns, 180 passed
 challenge-local 9 tasks, 26 turns, 8 passed
 challenge-checked 10 tasks, 29 turns, 10 passed
+challenge-public 10 tasks, 29 turns, 10 passed

@@ -98,3 +98,22 @@ Local official 35/40 with one plan per task. First holdout 11/12 exposed polite 
 ### Day 2 · 03:40 UTC · live 74497879da8e
 
 Supersedes the release candidate and prior deployment status above. Both code releases pushed. CI passed on 74497879da8e. Temporary SSH rule removed successfully, backup and timers verified, 46/46 checksums matched. See artifacts/day2/operations.md and docs/requirements/quality-day2.md. Public official 35/40, mean 3897 ms, p95 4472 ms. All five mismatches retained. Public smoke, Inspector, eight injection checks and 16 Chromium passes. Physical audio remains unverified. Local real-model discovery 180/180. First holdout 11/12 became 12/12 on regression. Local challenge oracle corrected with initial failure retained. Final public challenge running.
+
+### Day 2 final · 22 December 2026
+
+Latest serving commit 74497879da8e, public https://13.239.133.4 and /mcp. Later commits change tests, reports and documentation only. The final public adversarial run passed 10/10 across 29 turns. All 13 public frontend responses matched the build. Nine local review screenshots and a report are outside Git at ~/twiggy-day2-pqQSqF/index.html and ~/twiggy-day2-pqQSqF.zip. See artifacts/day2/layout.json for sanitized measurements. The profile controls in the 320px cart require scrolling. Same-venue alternatives reused one illustration. No authorization to publish raw catalogue files or submit.
+
+Next Continue resumes autonomous implementation. Start in the existing repo with these commands.
+
+```sh
+git status -sb
+git log -7 --oneline
+git diff 74497879da8e HEAD -- backend frontend/src frontend/public deploy
+cat AGENTS.md docs/MASTER_SPEC.md CHECKPOINT.md SECURITY.md docs/requirements/*.md docs/decisions/*.md
+curl -fsS https://13.239.133.4/ready
+python3 evals/receipts.py artifacts/official-release.json artifacts/day2/{final,matrix,holdout-first,challenge-public}.json
+```
+
+1. Address the measured frontend issues first. In frontend/src/main.tsx inspect art, choices and meal cards. Only five sprite positions for 30 cards at 390 px. Use original or licensed dish-specific artwork, progressive discovery, visible deadline, keyboard focus, representative screenshots. Retest desktop and mobile against the official stack.
+2. Continue improving meaningful alternative variety and generic request parsing with fresh multi-turn scenarios. A proposal can omit a meaningful query token. Evaluate strict token preservation and venue diversity before changing ranking. Keep fallback distinct. Profile actual inference and wire overhead. Current mean still exceeds 3 s and backend branch coverage remains below the 95% stretch.
+3. Audit identity/session controls and group limits, confirm physical speech with the owner, evaluate weather data permissions, address reliability and rehearse the walkthrough. Recheck availability, remaining credits, renewal, backups and shutdown schedule. No new paid services or credentials. Preserve automatic shutdown, original authorization and owner-only final submission.

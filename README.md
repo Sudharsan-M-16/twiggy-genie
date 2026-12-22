@@ -14,6 +14,8 @@ Search now ranks multilingual name tokens and spelling variants. A bounded plann
 
 Across 180 development searches on six cities, precision improved from 82.33% to 100% and recall at 40 from 21.68% to 81.90%. The [local real-model transfer suite](artifacts/day2/matrix.json) passed 180/180 using the same 30 search families. These cases cover discovery and abstention. They do not count as unseen order tasks. Ten authored conversations improved from [5/10](artifacts/day2/dev-before.json) to [10/10](artifacts/day2/dev-after.json). The separate [first holdout](artifacts/day2/holdout-first.json) scored 11/12. After correcting the polite request filter, [12/12 replays](artifacts/day2/holdout-public.json) and [10/10 authored tasks](artifacts/day2/dev-public.json) passed publicly on 1794b98b66e4. See the quality review for denominators, latency, scope and replay instructions.
 
+The [public adversarial replay](artifacts/day2/challenge-public.json) passed 10/10 tasks on the current release with no detected violations across 29 turns. An earlier local challenge run scored 8/9 with an incorrect affordability expectation. Both versions are retained and explained in the quality review.
+
 ### Earlier release 50a69a537239
 
 [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/50763401045) · [Live browser checks](artifacts/browser-50a69a.txt) · [Flagged menus](artifacts/release-injections.json) · [Backup drill](deploy/ops/README.md) · [Deployment, credits and release hashes](artifacts/host-check.md). The public repository was created at 05:22:36 UTC on 21 December 2026. The EC2 app serves the built frontend, PostgreSQL data and loopback model. Run the model and browser suites separately on this CPU-limited host.

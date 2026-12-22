@@ -1,0 +1,62 @@
+{
+  "home390": {
+    "cards": 30,
+    "distinct_sprite_positions": 5
+  },
+  "captures": [
+    {
+      "width": 1440,
+      "label": "home",
+      "scrollWidth": 1440,
+      "captureHeight": 4238
+    },
+    {
+      "width": 1440,
+      "label": "alternatives",
+      "scrollWidth": 1440,
+      "captureHeight": 1059
+    },
+    {
+      "width": 1440,
+      "label": "preview",
+      "scrollWidth": 1440,
+      "captureHeight": 1018
+    },
+    {
+      "width": 390,
+      "label": "home",
+      "scrollWidth": 390,
+      "captureHeight": 5194
+    },
+    {
+      "width": 390,
+      "label": "alternatives",
+      "scrollWidth": 390,
+      "captureHeight": 1380
+    },
+    {
+      "width": 390,
+      "label": "preview",
+      "scrollWidth": 390,
+      "captureHeight": 913
+    },
+    {
+      "width": 320,
+      "label": "home",
+      "scrollWidth": 320,
+      "captureHeight": 9888
+    },
+    {
+      "width": 320,
+      "label": "alternatives",
+      "scrollWidth": 320,
+      "captureHeight": 1754
+    },
+    {
+      "width": 320,
+      "label": "preview",
+      "scrollWidth": 320,
+      "captureHeight": 971
+    }
+  ]
+}

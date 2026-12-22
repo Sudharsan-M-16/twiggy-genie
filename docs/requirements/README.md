@@ -16,7 +16,7 @@ VERIFIED identifies a public check on the recorded release (earlier live-chat an
 |M6|8|0|0|0|0|0|
 |G|3|0|0|0|0|0|
 |B|3|0|1|0|0|0|
-|E|2|3|5|0|0|0|
+|E|3|3|4|0|0|0|
 |W|0|0|4|0|0|0|
 |S|0|0|1|0|1|0|
 
@@ -81,8 +81,8 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |B3|Group ordering through shared links|VERIFIED|group.py, agent.py, frontend/src|browser-50a69a.txt, IST ranking only for B4|
 |B4|Time-of-day or weather-based suggestions|VERIFIED|group.py, agent.py, frontend/src|browser-50a69a.txt, IST ranking only for B4|
 |E1|Public GitHub repository created after brief unlock|VERIFIED|GitHub|Public API + unauthenticated HTTP 200|
-|E2|Genuine commits across development days|IMPLEMENTED|git log|One day only|
-|E3|Publicly accessible deployment|VERIFIED|deploy/|smoke.json|
+|E2|Genuine commits across development days|VERIFIED|git log origin/main|Public history includes 21 and 22 December 2026|
+|E3|Publicly accessible deployment|VERIFIED|deploy/|day2/smoke-final.json|
 |E4|Deployment operational until January 31|IMPLEMENTED|deploy/|Renewal dry run passed, Jan 31 pending|
 |E5|README with setup, test logins and feature status|TESTED|README.md|Live browser sign-up exercised|
 |E6|.env.example|IMPLEMENTED|.env.example|Review settings before deploy|
