@@ -49,11 +49,29 @@ def audit(path):
         model_calls=sum(t["models"] for t in tasks),
         usage_records=len(usage),
         tokens={
-            k: sum(u[k] for u in usage) for k in ("prompt_tokens", "completion_tokens")
+            k: sum(u[k] for u in usage)
+            if usage and all(u.get(k) is not None for u in usage)
+            else None
+            for k in ("prompt_tokens", "completion_tokens")
         },
     )
     if "turns" in summary:
         fields.update(turns=len(steps), tool_ms=sum(s["tool_ms"] for s in steps))
+    if "multiple_turn_tasks" in summary:
+        multi = [task for task in tasks if len(task["steps"]) > 1]
+        fields.update(
+            multiple_turn_tasks=len(multi),
+            multiple_turn_passed=sum(t["passed"] for t in multi),
+            mean_models=fields["model_calls"] / n,
+            success_rate=fields["passed"] / n,
+            failure_categories=Counter(reason for s in steps for reason in s["failed"]),
+            predicates={
+                key: Counter(
+                    json.dumps(s["checks"][key]) for s in steps if key in s["checks"]
+                )
+                for key in ("ask", "alternative", "state", "matches")
+            },
+        )
     for key, value in fields.items():
         if summary[key] != value:
             raise ValueError(f"{path}: inconsistent {key}")

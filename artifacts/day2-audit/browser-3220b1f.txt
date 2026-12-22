@@ -1,0 +1,7 @@
+  ✓  1 [desktop] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (8.6s)
+  ✓  2 [desktop] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (9.0s)
+  ✓  3 [desktop] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (7.9s)
+  ✓  4 [mobile] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (9.7s)
+  ✓  5 [mobile] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (9.5s)
+  ✓  6 [mobile] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (7.1s)
+  6 passed (52.8s)

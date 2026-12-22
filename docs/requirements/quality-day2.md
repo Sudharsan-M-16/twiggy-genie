@@ -67,3 +67,7 @@ The 13 built frontend files matched direct public HTTPS responses byte for byte.
 ### Later release 6a0a085c748b
 
 [Owner evidence](../../artifacts/owner/README.md) supersedes earlier current-state claims. M6 remains 35/40 with the same five misses and no observed violations. Mean 4097 ms, median 3970 ms and p95 4787 ms miss the revised mean and tail targets. Some public checks overlapped the measurement. No causal conclusion about server speed. Branch coverage 92.43% across 568 branches with 24/24 in policy.py. Critical behavior also spans other modules. The first-page retrieval ceiling is 81.90%, all-page recall reached 100% on the same labels. B1 physical verification remains blocked.
+
+### Release 8f21351d396f
+
+[Current evidence for all seven dimensions](../../artifacts/day2-audit/README.md) supersedes the earlier deployment. M4 page-relative selection and profile refresh passed on public desktop and mobile. M6 35/40 public, zero detected violations, 3.956 s mean and 4.390 s p95 both above goal. Local follow-up 7/8 first pass, 8/8 regression. 118 local tests passed, 533/576 branches (92.53%), policy.py 24/24. The receipt checker validates multi-turn counts, model means, predicates, failure categories and missing usage. Fourteen aggregate records reproduced. Performance and generalization remain open.

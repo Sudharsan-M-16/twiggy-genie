@@ -54,3 +54,45 @@ def test_authoritative_oracle():
     assert set(
         catalogue_errors({"candidates": [forged, {"dish_id": "missing"}]}, source)
     ) == {"price_paise", "allergens", "kind", "city", "unknown_id"}
+
+
+def test_failed_evaluation_preserves_unknown_usage(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pytest
+
+    from evals.receipts import audit
+
+    original = Path("artifacts/day2-audit/transfer.json")
+    audit(original)
+    summary = json.loads(original.read_text())
+    summary["tokens"]["prompt_tokens"] = 0
+    altered = tmp_path / "altered.json"
+    altered.write_text(json.dumps(summary))
+    altered.with_suffix(".jsonl").write_bytes(
+        original.with_suffix(".jsonl").read_bytes()
+    )
+    with pytest.raises(ValueError, match="inconsistent tokens"):
+        audit(altered)
+
+
+def test_receipt_rejects_inflated_multiturn_success(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pytest
+
+    from evals.receipts import audit
+
+    original = Path("artifacts/day2-audit/postfreeze.json")
+    audit(original)
+    summary = json.loads(original.read_text())
+    summary["multiple_turn_passed"] += 1
+    altered = tmp_path / "altered.json"
+    altered.write_text(json.dumps(summary))
+    altered.with_suffix(".jsonl").write_bytes(
+        original.with_suffix(".jsonl").read_bytes()
+    )
+    with pytest.raises(ValueError, match="multiple_turn_passed"):
+        audit(altered)

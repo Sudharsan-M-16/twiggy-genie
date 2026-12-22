@@ -1279,3 +1279,7 @@ Owner requests continuous evidence-driven official failure diagnosis, controlled
 ### Day 2 continuation and acceptance criteria
 
 Retain official denominators and failures, independently recompute metrics, and preserve first-pass traces. Measure precision, recall, ranking, abstention, alternative quality and prompt variants. Separate 150+ development scenarios from unseen tasks and from transaction, browser and live tests. Aim for mean below 3 seconds and p95 below 5 seconds without weakening restrictions or raising costs. Prefer meaningful behavioral coverage toward 95–98% branches. Check deployed hashes, backups, resource constraints, owner training and every rubric category. Continue autonomously across priorities. The owner's indicative sequence is design on Dec 23, security and bonus on Dec 24, production engineering on Dec 25, final verification on Dec 26 and owner-controlled submission by Dec 27. Do not defer critical corrections to fit this schedule.
+
+### Day 2 evidence standard · 22 December 2026
+
+The owner's seven estimated percentages prioritize work. Report intelligence, retrieval, evaluation engineering, conversational grounding, performance, automated acceptance and deployment using measurable tests and limitations. Preserve first passes, empty usage records, latency misses and all 40 official cases. Recompute aggregates from traces. See artifacts/day2-audit/README.md. Future work should distinguish the fixed recall@40 ceiling from relevance on fresh queries.

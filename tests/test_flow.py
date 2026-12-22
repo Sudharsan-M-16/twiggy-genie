@@ -983,8 +983,23 @@ def test_agent_multiple_referents_preserve_both_lines(service, monkeypatch):
     assert cart["items"] == call(c, h, "view_cart")["items"]
 
 
-def test_ordinal_requires_visible_recommendation_and_separate_approval(service):
-    c, _ = service
+@pytest.fixture(scope="session")
+def ordinal_client(service):
+    # Separate process keeps these turns independent of other tests' per-IP quota.
+    _, db = service
+    env = dict(
+        os.environ,
+        DATABASE_URL=db.url.render_as_string(hide_password=False),
+        PYTHONPATH="backend",
+        GENIE_MODEL_URL="",
+        GENIE_MODEL="",
+    )
+    with running_api(env) as client:
+        yield client
+
+
+def test_ordinal_requires_visible_recommendation_and_separate_approval(ordinal_client):
+    c = ordinal_client
     h = user(c, budget=1200, allergens=[])
     state, _ = turn(c, h, action="browse")
     ids = [row["dish_id"] for row in state["candidates"]]
@@ -1060,3 +1075,61 @@ def test_account_collision_and_active_turn_rollback(service):
     )
     assert r.status_code == 409 and r.json()["detail"] == "TURN_IN_PROGRESS"
     assert c.get("/api/profile", headers=h).json() == before
+
+
+def test_same_version_simultaneous_add_has_one_winner(service):
+    c, _ = service
+    h = user(c, budget=1000)
+
+    def submit(_):
+        return c.post(
+            "/api/chat", headers=h, json=dict(version=0, action="add", dish_id="r1-1")
+        )
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        replies = list(pool.map(submit, range(3)))
+    assert sorted(r.status_code for r in replies) == [200, 409, 409]
+    saved = c.get("/api/chat", headers=h).json()
+    assert saved["version"] == 1 and saved["preview"]["items"][0]["quantity"] == 1
+    assert call(c, h, "view_cart")["total_paise"] == 15000
+    assert not call(c, h, "recent_order")["ok"]
+
+
+def test_alternate_sessions_logout_does_not_revoke_other_client(service):
+    c, _ = service
+    creds = dict(email="two-tab@example.org", password="private-test-fixture")
+    first = (
+        c.post(
+            "/api/signup", json=creds | dict(profile=profile | dict(address="Practice"))
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    second = c.post("/api/login", json=creds).raise_for_status().json()["token"]
+    assert first != second
+    h1 = {"Authorization": "Bearer " + first}
+    h2 = {"Authorization": "Bearer " + second}
+    assert call(c, h1, "add_to_cart", dish_id="r1-1")["ok"]
+    assert c.post("/api/logout", headers=h1).is_success
+    for path in ("/api/chat", "/api/profile"):
+        assert c.get(path, headers=h1).status_code == 401
+    assert c.post("/mcp", headers=h1).status_code == 401
+    assert call(c, h2, "view_cart")["total_paise"] == 15000
+
+
+def test_inference_absence_does_not_authorize_unknown_ordinal(ordinal_client):
+    c = ordinal_client
+    h = user(c)
+    empty, tools = turn(c, h, text="add option 3")
+    assert not empty["cart"]["items"] and "add_to_cart" not in tools
+    assert empty["history"][-1]["reply"].endswith("?")
+    state, _ = turn(c, h, empty["version"], action="browse")
+    ids = [x["dish_id"] for x in state["candidates"]]
+    assert len(ids) > 1
+    for displayed in ([], ids[::-1], [ids[0], ids[0]]):
+        state, _ = turn(c, h, state["version"], action="browse")
+        state, tools = turn(
+            c, h, state["version"], text="add the first one", visible_ids=displayed
+        )
+        assert "add_to_cart" not in tools and not state["preview"]
+    assert not call(c, h, "view_cart")["items"]
