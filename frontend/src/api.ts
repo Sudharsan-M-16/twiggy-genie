@@ -41,6 +41,8 @@ export type State = {
   preview?: Cart;
   stage?: string;
   candidates?: Item[];
+  alternatives?: Item[];
+  servings?: number;
   order?: Order;
   limits?: Record<string, unknown>;
 };

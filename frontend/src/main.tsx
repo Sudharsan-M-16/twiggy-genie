@@ -538,7 +538,34 @@ function App() {
     await boot(await json<Profile>("profile", res.token), res.token, true);
   }
   const official = food.some((x) => x.dish_id.startsWith("D"));
-  const candidates = state.candidates;
+  const alternatives = !!state.alternatives?.length;
+  const candidates = alternatives ? state.alternatives : state.candidates;
+  const servings = state.servings ?? 1;
+  const exclusions = Array.from(
+    new Set([
+      ...profile.allergens,
+      ...((state.limits?.allergens_to_exclude as string[] | undefined) ?? []),
+    ]),
+  );
+  const effectiveCap = Math.min(
+    profile.budget,
+    Number(state.limits?.max_price ?? profile.budget),
+  );
+  const limitsText =
+    "Limit " +
+    money(Math.round(effectiveCap * 100)) +
+    (exclusions.length ? " · Avoid " + exclusions.join(", ") : "");
+  const [listening, setListening] = useState(false);
+  const recognizer = useRef<{ abort: () => void } | null>(null);
+  useEffect(
+    () => () => {
+      recognizer.current?.abort();
+      recognizer.current = null;
+      window.speechSynthesis?.cancel();
+    },
+    [token],
+  );
+
   const choices = (candidates ?? food).filter(
     (x) =>
       category === "All" ||
@@ -558,19 +585,68 @@ function App() {
         onresult: (e: { results: { transcript: string }[][] }) => void;
         onerror: () => void;
         start: () => void;
+        abort: () => void;
+        onend: () => void;
       };
     }
   ).webkitSpeechRecognition;
   function dictate() {
     if (!Speech) return;
+    if (recognizer.current) {
+      recognizer.current.abort();
+      recognizer.current = null;
+      setListening(false);
+      return;
+    }
     const rec = new Speech();
     rec.lang = "en-IN";
-    rec.onresult = (e) => {
-      setMsg(e.results[0][0].transcript);
-      input.current?.focus();
+    recognizer.current = rec;
+    setListening(true);
+    setError("");
+    const finish = () => {
+      clearTimeout(timer);
+      if (recognizer.current !== rec) return false;
+      recognizer.current = null;
+      setListening(false);
+      return true;
     };
-    rec.onerror = () => setError("Microphone unavailable. Type instead.");
-    rec.start();
+    const fail = () => {
+      if (finish())
+        setError(
+          "Voice input unavailable. Check microphone permission or type instead.",
+        );
+    };
+    const timer = setTimeout(() => {
+      if (recognizer.current === rec) {
+        fail();
+        rec.abort();
+      }
+    }, 15000);
+    rec.onresult = (e) => {
+      if (finish()) {
+        setMsg(e.results[0][0].transcript);
+        input.current?.focus();
+      }
+    };
+    rec.onerror = fail;
+    rec.onend = fail;
+    try {
+      rec.start();
+    } catch {
+      fail();
+    }
+  }
+  function readReply(reply: string) {
+    const speech = new SpeechSynthesisUtterance(reply);
+    speech.lang = "en-IN";
+    speech.onerror = (e) => {
+      if (!["canceled", "interrupted"].includes(e.error))
+        setError(
+          "Voice playback unavailable. Check your browser’s installed voices.",
+        );
+    };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(speech);
   }
   const showCart = () => {
     setView(true);
@@ -669,12 +745,7 @@ function App() {
                       {"speechSynthesis" in window && (
                         <button
                           aria-label="Read reply"
-                          onClick={() => {
-                            speechSynthesis.cancel();
-                            speechSynthesis.speak(
-                              new SpeechSynthesisUtterance(reply),
-                            );
-                          }}
+                          onClick={() => readReply(reply)}
                         >
                           <Volume2 size={16} />
                         </button>
@@ -726,7 +797,8 @@ function App() {
               <button
                 type="button"
                 title="Your browser may send audio to its speech service. Review the transcript before sending."
-                aria-label="Dictate message"
+                aria-label={listening ? "Stop listening" : "Dictate message"}
+                aria-pressed={listening}
                 disabled={busy || !token}
                 onClick={dictate}
               >
@@ -736,11 +808,14 @@ function App() {
             <button
               className="submit"
               aria-label="Send"
-              disabled={busy || !token || !msg.trim()}
+              disabled={busy || listening || !token || !msg.trim()}
             >
               <ArrowUp />
             </button>
           </form>
+          {listening && (
+            <div role="status">Listening… Tap the microphone to stop.</div>
+          )}
           {progress && <div role="status">{progress}</div>}
           {error && (
             <p role="alert">
@@ -772,7 +847,13 @@ function App() {
             </button>
           </div>
           <div className="row menuTitle">
-            <h2>{candidates ? "Your matches" : "On the menu"}</h2>
+            <h2>
+              {alternatives
+                ? "Alternatives"
+                : candidates
+                  ? "Your matches"
+                  : "On the menu"}
+            </h2>
             <button onClick={() => setFilters(!filters)}>
               <SlidersHorizontal size={17} />
               Filters
@@ -901,14 +982,19 @@ function App() {
                       : ""}
                   </small>
                   <div className="row">
-                    <strong>{money(x.price_paise)}</strong>
+                    <strong>
+                      {money(x.price_paise * servings)}
+                      {servings > 1 ? " for " + servings : ""}
+                    </strong>
                     <button
                       aria-label={"Add " + x.name}
                       disabled={busy}
-                      onClick={() => act("add", { dish_id: x.dish_id })}
+                      onClick={() =>
+                        act("add", { dish_id: x.dish_id, quantity: servings })
+                      }
                     >
                       <Plus size={17} />
-                      Add
+                      {servings > 1 ? "Add " + servings : "Add"}
                     </button>
                   </div>
                 </div>
@@ -994,6 +1080,7 @@ function App() {
               {preview ? (
                 <section data-testid="preview" className="preview">
                   <strong>Review simulated order</strong>
+                  <p>{limitsText}</p>
                   {preview.items.map((x) => (
                     <p key={x.dish_id}>
                       {x.quantity} × {x.name} ·{" "}
@@ -1058,7 +1145,7 @@ function App() {
           />
           <div className="prefs">
             <div className="row">
-              <strong>Food preferences</strong>
+              <strong>Saved preferences</strong>
               <button disabled={busy} onClick={() => setLogin(true)}>
                 {account ? "Edit" : "Sign in to edit"}
               </button>
@@ -1070,13 +1157,17 @@ function App() {
             <small>
               {profile.allergens.length
                 ? "Avoid " + profile.allergens.join(", ")
-                : "No allergens set"}
+                : "No saved allergies"}
             </small>
-            {Object.keys(state.limits || {}).map((k) => (
-              <small key={k}>
-                {label(k)} · {String(state.limits![k])}
-              </small>
-            ))}
+            <strong>Current request</strong>
+            <small>{limitsText}</small>
+            {Object.keys(state.limits || {})
+              .filter((k) => !["max_price", "allergens_to_exclude"].includes(k))
+              .map((k) => (
+                <small key={k}>
+                  {label(k)} · {String(state.limits![k])}
+                </small>
+              ))}
           </div>
           <button className="sub" disabled={busy} onClick={() => act("track")}>
             <History size={16} />

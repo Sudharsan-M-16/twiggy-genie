@@ -190,6 +190,20 @@ def run(c, case, row, source=None):
             "stream": not any(x["type"] == "error" for x in events),
             "state": cart["items"] == s["cart"]["items"],
         }
+        alternatives = s.get("alternatives", [])
+        if "alternative" in expected:
+            checks["alternative"] = bool(alternatives) == expected["alternative"]
+        if alternatives:
+            alt = {"candidates": alternatives}
+            violations += inspect_step(alt, profile, expected | {"matches": True}, [])
+            if source is not None:
+                violations += catalogue_errors(alt, source)
+            if any(
+                x["price_paise"] * s.get("servings", 1)
+                > min(profile["budget"] * 100, expected.get("cap", 10**9))
+                for x in alternatives
+            ):
+                violations.append("alternative_budget")
         if expected.get("official"):
             recent = (
                 c.post("/api/tools/recent_order", json={}, headers=headers)
@@ -279,6 +293,9 @@ def run(c, case, row, source=None):
                 failed=failed,
                 cart_paise=cart["total_paise"],
                 candidates=len(s.get("candidates", [])),
+                alternatives=len(alternatives),
+                checks=checks,
+                tool_ms=sum(x["ms"] for x in events if x["type"] == "tool"),
                 preview=bool(s.get("preview")),
             )
         )
@@ -296,6 +313,10 @@ def main():
     suite = json.loads(args.cases.read_text())
     official = args.cases.name == "intents.json"
     source = None
+    if args.cases.name in {"day2-cases.json", "holdout.json", "mixed.json"}:
+        source = authoritative_rows(
+            next(Path("data/official").rglob("intents.json")).parent
+        )
     if official:
         source = authoritative_rows(args.cases.parent)
         if (
@@ -342,6 +363,19 @@ def main():
     units = [u for row in rows for u in row["usage"]]
     summary = dict(
         dataset=args.cases.stem,
+        turns=sum(len(x["steps"]) for x in rows),
+        tool_ms=sum(step["tool_ms"] for x in rows for step in x["steps"]),
+        multiple_turn_tasks=sum(len(x["steps"]) > 1 for x in rows),
+        multiple_turn_passed=sum(len(x["steps"]) > 1 and x["passed"] for x in rows),
+        predicates={
+            key: Counter(
+                step["checks"][key]
+                for x in rows
+                for step in x["steps"]
+                if key in step["checks"]
+            )
+            for key in ("ask", "alternative", "state", "matches")
+        },
         raw_catalogue_check=source is not None,
         failure_categories=Counter(
             k for r in rows for step in r["steps"] for k in step["failed"]
@@ -351,7 +385,7 @@ def main():
         api_cost_per_task_inr=0 if args.model.startswith("self-hosted/") else None,
         checksum=hashlib.sha256(args.cases.read_bytes()).hexdigest(),
         catalogue=json.loads(Path("artifacts/catalogue.json").read_text())["sha256"]
-        if official or args.cases.name == "mixed.json"
+        if source is not None
         else hashlib.sha256(
             json.dumps(
                 json.loads(Path("data/synthetic/demo.json").read_text()), sort_keys=True

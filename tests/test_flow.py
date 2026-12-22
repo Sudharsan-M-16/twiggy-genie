@@ -569,6 +569,14 @@ def test_model_boundary(service, monkeypatch):
             )
             await say("show desserts from Market Street 88", "search")
             assert not state["candidates"]
+            assert not state.get("alternatives")
+            reply = await say("find truffle pasta for two", "search")
+            assert "alternative" in reply.lower()
+            assert not state["candidates"] and state["alternatives"]
+            assert all(2 * x["price_paise"] <= 70000 for x in state["alternatives"])
+            await say("yes", "add")
+            assert not state["cart"]["items"]
+            assert "?" in await say("find something", "search")
             await say("show spicy dishes", "search")
             assert state["candidates"] and all(
                 x["spice_level"] >= 3 for x in state["candidates"]

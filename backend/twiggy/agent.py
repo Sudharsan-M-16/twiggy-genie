@@ -19,6 +19,7 @@ from .planner import (
     position,
 )
 from .policy import Input, Label
+from .retrieval import normalize, transliterate
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -243,7 +244,9 @@ class Agent:
         p = self.s.pop("pending", None)
         stage = self.s.pop("stage", None)
         action = t.action
-        msg = t.text.strip().casefold()
+        msg = transliterate(t.text.strip()).casefold()
+        self.s.pop("alternatives", None)
+        previous_servings = self.s.pop("servings", 1)
         await self.call("view_cart")
         if action == "message" and re.search(
             r"\b(mujhe|dikhao|chahiye|teekha|tikha|bina|andar|pehla|doosra|kar do|mangao|haan|doodh)\b",
@@ -320,7 +323,7 @@ class Agent:
         await self.restrict(extract(msg))
         if not configured():
             return "AI chat is offline. Browse dishes or edit your cart here. Profile and request limits still apply."
-        return await self.reason(msg)
+        return await self.reason(msg, previous_servings)
 
     async def recent(self, action):
         order = await self.call("recent_order")
@@ -345,7 +348,38 @@ class Agent:
             return await self.edit("remove_from_cart", dish_id=key)
         return await self.edit("update_cart_item", dish_id=key, quantity=q)
 
-    async def reason(self, msg):
+    async def alternatives(self, params, spice, count):
+        """Keep substitutes separate from matches. Never add or replace here."""
+        budget = self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
+        cap = budget / 100
+        suffix = f" for {count} servings" if count > 1 else ""
+        prefix = f"No eligible matches{suffix} with your current filters and ₹{cap:,.2f} remaining."
+        if not (params.get("query") or params.get("cuisine")) or count > 20:
+            return prefix + " Which other dish should I look for?"
+        alt_params = {"max_price": params.get("max_price")}
+        cart = self.s["cart"]["items"]
+        if cart:
+            alt_params["restaurant_id"] = cart[0]["restaurant_id"]
+        rows = await self.search(alt_params, spice)
+        self.s["candidates"] = []
+        words = set(normalize(params.get("query", "")).split())
+        rows = [x for x in rows if count * x["price_paise"] <= budget]
+        rows.sort(
+            key=lambda x: (
+                -len(words.intersection(normalize(x["name"]).split())),
+                x["price_paise"],
+                x["eta_minutes"],
+            )
+        )
+        if not rows:
+            return prefix + " Which other dish should I look for?"
+        self.s.update(alternatives=rows[:3], servings=count)
+        return (
+            prefix
+            + " Would you like to choose a different dish from these alternatives?"
+        )
+
+    async def reason(self, msg, previous_servings=1):
         cart = self.s["cart"]["items"]
         buy = bool(
             re.search(r"\b(add|order|buy|get me|cart mein|mangao|laga do)\b", msg)
@@ -367,24 +401,33 @@ class Agent:
                 if self.s.get("hinglish")
                 else "Which cart item do you mean?"
             )
+        # A proposal is needed once. A second pass can resolve a grounded name after discovery.
+        candidates = self.s.get("candidates", [])
+        context = dict(
+            cart=simple(cart),
+            candidates=simple(candidates[:3]),
+            previous=[x["user"][:80] for x in self.s.get("history", [])[-1:]],
+            step=1,
+        )
+        await self.emit({"type": "planning"})
+        plan = await self.planner.propose(msg, context)
+        await self.restrict(
+            dict(
+                diet=plan.diet,
+                allergens_to_exclude=plan.exclude or None,
+                max_price=plan.max_price,
+                max_eta_minutes=plan.max_eta_minutes,
+            )
+        )
+        if re.fullmatch(
+            r"(?:(?:find|show|get|order|suggest)(?: me)? )?(?:something|anything|kuch)(?: nice| good| tasty)?[.!?]*",
+            msg,
+        ):
+            return "What kind of food are you in the mood for?"
+        if re.search(r"\b(review|preview|show) (?:my |the )?cart\b", msg):
+            return await self.preview() if cart else "Your cart is empty."
         for step in range(2):
             candidates = self.s.get("candidates", [])
-            context = {
-                "cart": simple(cart),
-                "candidates": simple(candidates),
-                "previous": [x["user"][:100] for x in self.s.get("history", [])[-2:]],
-                "step": step + 1,
-            }
-            await self.emit({"type": "planning"})
-            plan = await self.planner.propose(msg, context)
-            await self.restrict(
-                dict(
-                    diet=plan.diet,
-                    allergens_to_exclude=plan.exclude or None,
-                    max_price=plan.max_price,
-                    max_eta_minutes=plan.max_eta_minutes,
-                )
-            )
             action = plan.action
             if ordinal is not None and buy and not 1 <= ordinal <= len(candidates):
                 return "Which displayed dish would you like to add?"
@@ -503,7 +546,11 @@ class Agent:
                 return await self.mutate(
                     "add",
                     chosen["dish_id"],
-                    serving if serving is not None else 1,
+                    serving
+                    if serving is not None
+                    else previous_servings
+                    if not step
+                    else 1,
                 )
             if action == "clarify":
                 return "Which dish do you mean?"
@@ -514,7 +561,7 @@ class Agent:
                 return "Which dish do you mean? Search first to pick by number."
             cuisine = plan.cuisine if plan.cuisine.casefold() in msg else ""
             category = re.search(
-                r"\b(chinese|south indian|north indian|street food|healthy|seafood|desserts?)\b",
+                r"\b(chinese|south indian|north indian|street food|healthy|seafood|desserts?|mithai|sweets)\b",
                 msg,
             )
             if category:
@@ -524,7 +571,7 @@ class Agent:
                 plan.query,
                 limits,
             )
-            if cuisine == "dessert":
+            if cuisine in ("dessert", "mithai", "sweets"):
                 cuisine = "Desserts"
             # A restaurant number is part of the name, never a quantity or a dish index.
             venue = re.search(r"\bfrom ([a-z ]{2,48} \d+)\b", msg)
@@ -537,20 +584,20 @@ class Agent:
             ):
                 spice = "spicy"
             params = dict(query=query, cuisine=cuisine)
-            if serving and serving > 1:
-                remaining = (
-                    self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
-                )
-                if remaining < serving:
-                    return "These servings exceed your remaining budget."
-                params["max_price"] = (remaining // serving) / 100
+            count = serving or 1
+            if count > 20 or serving == 0:
+                return "How many servings would you like (1–20)?"
+            remaining = self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
+            if remaining < count:
+                return "These servings exceed your remaining budget."
+            if count > 1 or cart:
+                params["max_price"] = (remaining // count) / 100
             rows = await self.search(params, spice)
             if not rows:
-                if serving and serving > 1:
-                    return f"No eligible matches for {serving} servings under your current limits. Would you like a different dish?"
-                if self.s.get("hinglish"):
-                    return "In filters mein kuch nahi mila. Koi aur dish dekhein?"
-                return "No eligible matches. Would you like to change the search?"
+                if venue:
+                    return "No eligible matches at that kitchen. Which other restaurant should I check?"
+                return await self.alternatives(params, spice, count)
+            self.s["servings"] = count
             if not buy:
                 if self.s.get("hinglish"):
                     return "Ye options aapke filters se match karte hain."

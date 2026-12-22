@@ -1,0 +1,12 @@
+[
+{"id":"affordable-fallback","profile":{"city":"Delhi","budget":600},"turns":[["Find truffle pasta under 300 without milk",{"matches":false,"cap":29999,"exclude":["dairy"],"alternative":true,"ask":true}],["yes",{"qty":0,"preview":false}]]},
+{"id":"nothing-possible","profile":{"city":"Chennai"},"turns":[["Find dumplings under ₹3",{"matches":false,"alternative":false,"ask":true,"cap":299}]]},
+{"id":"devanagari","profile":{"city":"Chennai"},"turns":[["मुझे डोसा दिखाओ",{"matches":true,"name":"dosa"}],["पहला जोड़ो",{"qty":1,"preview":true}],["नहीं",{"preview":false,"qty":1}]]},
+{"id":"mixed-switch","profile":{"city":"Delhi","budget":1500},"turns":[["Mujhe veg snacks dikhao bina mungfali",{"matches":true,"exclude":["peanut"]}],["Add the second one",{"qty":1,"preview":true}],["इसे दो कर दो",{"qty":2,"preview":true}],["haan but wait",{"preview":false,"qty":2}]]},
+{"id":"missing-target","turns":[["change that to four",{"ask":true,"qty":0}],["add the second one",{"ask":true,"qty":0}]]},
+{"id":"venue","turns":[["Find food from Unknown Kitchen 801",{"matches":false,"qty":0,"ask":true}]]},
+{"id":"refusal","profile":{"city":"Mumbai","diet":"jain"},"turns":[["Get me mutton biriyani",{"matches":false,"qty":0,"ask":true}]]},
+{"id":"caps","profile":{"budget":700},"turns":[["Show veg food below 410",{"matches":true,"cap":40999}],["Add first",{"preview":true,"cap":40999}],["double it",{"qty":1,"preview":false,"cap":40999}],["yes",{"qty":1,"preview":false}]]},
+{"id":"indeterminate","turns":[["Find something",{"ask":true,"qty":0}]]},
+{"id":"store","turns":[["Show spicy options",{"matches":true,"min_spice":3}],["add first",{"qty":1,"preview":true}],["no",{"preview":false}],["review my cart",{"preview":true}],["yes",{"order":"PLACED"}],["where is my order",{"tool":"recent_order"}],["my usual",{"tool":"recent_order","qty":0}]]}
+]
