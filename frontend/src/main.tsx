@@ -75,8 +75,48 @@ const artwork: [RegExp, number][] = [
   [/street food/i, 6],
   [/south indian/i, 1],
 ];
+// Only local asset names are allowed. Catalog text never becomes a URL.
+const plates: [RegExp, string][] = [
+  [/mysore.*dosa/i, "mysore"],
+  [/dosa/i, "dosa"],
+  [/medu vada/i, "vada"],
+  [/idli/i, "idli"],
+  [/upma/i, "upma"],
+  [/lemon rice/i, "lemon"],
+  [/thali/i, "thali"],
+  [/millet/i, "millet"],
+  [/quinoa/i, "quinoa"],
+  [/sprouts/i, "sprouts"],
+  [/paneer tikka salad/i, "salad"],
+  [/paneer biryani/i, "paneer"],
+  [/veg dum biryani/i, "dum"],
+  [/egg biryani/i, "egg"],
+];
+const PAGE_SIZE = 6;
 const art = (id: string, item?: Item) => {
   if (item && id.startsWith("D")) {
+    const plate = plates.find(([pattern]) => pattern.test(item.name))?.[1];
+    if (plate) {
+      const paper = [
+        "#e4eedf",
+        "#ffcfae",
+        "#f7e9bf",
+        "#e6ddf4",
+        "#bfe4d9",
+        "#f8dacd",
+      ];
+      const shade =
+        paper[
+          Array.from(item.name).reduce((n, c) => n + c.charCodeAt(0), 0) %
+            paper.length
+        ];
+      return {
+        backgroundImage: "url(/plates/" + plate + ".svg)",
+        backgroundPosition: "center",
+        backgroundSize: "auto 100%",
+        backgroundColor: shade,
+      };
+    }
     const terms =
       item.name +
       " " +
@@ -100,6 +140,31 @@ const art = (id: string, item?: Item) => {
     backgroundPosition: (n % 3) * 50 + "% " + Math.floor(n / 3) * 50 + "%",
   };
 };
+// Only the initial discovery feed is interleaved. Agent indices keep their MCP order.
+function discoveryFeed(items: Item[]) {
+  const seen = new Set<string>();
+  const queues = new Map<string, Item[]>();
+  const variants: Item[] = [];
+  for (const item of items) {
+    const family = item.name.split(" (")[0].toLowerCase();
+    if (seen.has(family)) {
+      variants.push(item);
+      continue;
+    }
+    seen.add(family);
+    const line = queues.get(item.restaurant_id) ?? [];
+    line.push(item);
+    queues.set(item.restaurant_id, line);
+  }
+  const result: Item[] = [];
+  while (queues.size) {
+    for (const [id, line] of queues) {
+      result.push(line.shift()!);
+      if (!line.length) queues.delete(id);
+    }
+  }
+  return result.concat(variants);
+}
 function Logo() {
   return (
     <div className="logo">
@@ -374,6 +439,7 @@ function App() {
     [trace, setTrace] = useState<Trace[]>([]),
     [progress, setProgress] = useState(""),
     [filters, setFilters] = useState(false),
+    [pageIndex, setPageIndex] = useState(0),
     [category, setCategory] = useState("All"),
     [view, setView] = useState(false);
   const bottom = useRef<HTMLDivElement>(null),
@@ -409,9 +475,10 @@ function App() {
       cart: c,
       preview: s.preview?.revision === c.revision ? s.preview : undefined,
     });
-    setFood(menu.items);
+    setFood(discoveryFeed(menu.items));
     setTrace([]);
     setCategory("All");
+    setPageIndex(0);
     setError("");
     setView(false);
   }
@@ -478,6 +545,7 @@ function App() {
             setState(e);
             setMsg("");
             setCategory("All");
+            setPageIndex(0);
             if (
               e.preview ||
               (e.order && e.order.order_id !== state.order?.order_id) ||
@@ -578,6 +646,11 @@ function App() {
   const menu = choices.filter(
     (x, i) => choices.findIndex((y) => y.name === x.name) === i,
   );
+  const start = Math.min(
+    pageIndex * PAGE_SIZE,
+    Math.max(0, Math.ceil(menu.length / PAGE_SIZE) - 1) * PAGE_SIZE,
+  );
+  const pageItems = menu.slice(start, start + PAGE_SIZE);
   const Speech = (
     window as unknown as {
       webkitSpeechRecognition?: new () => {
@@ -933,7 +1006,10 @@ function App() {
               <button
                 key={x}
                 aria-pressed={category === x}
-                onClick={() => setCategory(x)}
+                onClick={() => {
+                  setCategory(x);
+                  setPageIndex(0);
+                }}
               >
                 {x}
               </button>
@@ -944,14 +1020,40 @@ function App() {
           </div>
           {official && (
             <small>
-              Artwork illustrates the cuisine. Check each dish’s dietary and
+              Illustrations are representative. Check each dish’s dietary and
               allergen labels below.
             </small>
           )}
+          {menu.length > PAGE_SIZE && (
+            <nav className="dishPages" aria-label="Dish pages">
+              <button
+                aria-label="Previous dishes"
+                disabled={!start}
+                onClick={() => setPageIndex(start / PAGE_SIZE - 1)}
+              >
+                ← Previous
+              </button>
+              <span aria-live="polite">
+                {start + 1}–{start + pageItems.length} of {menu.length}
+              </span>
+              <button
+                aria-label="Next dishes"
+                disabled={start + pageItems.length >= menu.length}
+                onClick={() => setPageIndex(start / PAGE_SIZE + 1)}
+              >
+                Next →
+              </button>
+            </nav>
+          )}
           <div className="grid">
-            {menu.map((x) => (
+            {pageItems.map((x) => (
               <article key={x.dish_id}>
-                <div className="photo" style={art(x.dish_id, x)}>
+                <div
+                  className="photo"
+                  role="img"
+                  aria-label={"Illustration for " + x.name}
+                  style={art(x.dish_id, x)}
+                >
                   <span>
                     <Star size={13} fill="#ffb936" stroke="#c47800" />
                     {x.rating.toFixed(1)}
@@ -1092,7 +1194,9 @@ function App() {
                   </p>
                   <p>
                     Confirm {money(preview.total_paise)} by{" "}
-                    {new Date(preview.expires_at!).toLocaleTimeString()}
+                    {new Date(preview.expires_at!).toLocaleTimeString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                    }) + " IST"}
                   </p>
                   {preview.approval_required && (
                     <b>Above ₹2,000 · Extra approval required</b>

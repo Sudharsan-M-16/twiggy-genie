@@ -887,3 +887,54 @@ article,
     transition: none !important;
   }
 }
+
+.dishPages {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  margin: 14px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dishPages button {
+  padding: 7px 12px;
+  border: 1px solid #cfdece;
+  background: #fff;
+  color: var(--green);
+  border-radius: 24px;
+  font-size: 13px;
+  min-height: 40px;
+}
+.dishPages button:disabled {
+  opacity: 0.55;
+}
+.dishPages button:enabled:hover {
+  background: #edf6e4;
+}
+article:focus-within {
+  outline: 2px solid var(--green);
+}
+@media (max-width: 360px) {
+  .dishPages button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .dishPages {
+    font-size: 12px;
+  }
+  .photo {
+    aspect-ratio: 2.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,39 @@
+uv sync --locked
+Resolved 61 packages in 0.71ms
+Checked 57 packages in 0.25ms
+uv pip check
+Checked 57 packages in 0.50ms
+All installed packages are compatible
+uv run --locked ruff format --check .
+57 files already formatted
+uv run --locked ruff check .
+All checks passed!
+uv run --locked pyright
+0 errors, 0 warnings, 0 informations
+uv run --locked pytest -q --cov --cov-report=term-missing --cov-report=json:.coverage.json
+........................................................................ [ 71%]
+.............................                                            [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                          Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------
+backend/twiggy/agent.py         364     19    192     16    93%   174->176, 296-301, 377, 409, 457, 498, 513, 558, 562, 566, 587, 590, 604, 618, 621, 634
+backend/twiggy/app.py           135      4     34      5    95%   45, 76, 118->126, 123, 179, 214->exit
+backend/twiggy/auth.py           84      4      8      2    93%   69-70, 94, 136
+backend/twiggy/chat.py          110      5     16      5    92%   70, 186->exit, 188, 193, 195, 197
+backend/twiggy/commerce.py      218      1    124      1    99%   237
+backend/twiggy/contracts.py      76      0      0      0   100%
+backend/twiggy/db.py             34      0      0      0   100%
+backend/twiggy/group.py          95      2     38      0    98%   142-143
+backend/twiggy/official.py       82      9     24      1    85%   181-190
+backend/twiggy/planner.py       142      2     66      2    98%   160, 186
+backend/twiggy/policy.py         72      0     24      0   100%
+backend/twiggy/retrieval.py      39      2     16      2    93%   117, 124
+backend/twiggy/seed.py           83      1     26      1    98%   128
+-------------------------------------------------------------------------
+TOTAL                          1534     49    568     35    96%
+Coverage JSON written to file .coverage.json
+101 passed in 19.77s
+python3 -c "import json; print('Branch coverage', json.load(open('.coverage.json'))['totals']['percent_branches_covered'])"
+Branch coverage 92.42957746478874

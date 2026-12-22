@@ -48,6 +48,7 @@ WORDS = {
     "मुझे": "mujhe",
     "बिना": "bina",
     "चाहिए": "chahiye",
+    "वाला": "wala",
     "खाना": "khana",
     "और": "aur",
     "तीखा": "teekha",
@@ -76,6 +77,7 @@ WORDS = {
 
 def transliterate(text: str) -> str:
     text = unicodedata.normalize("NFKC", text)
+    text = text.replace("।", ".").replace("॥", ".")
     return re.sub(r"[\u0900-\u097f]+", lambda m: WORDS.get(m[0], m[0]), text)
 
 

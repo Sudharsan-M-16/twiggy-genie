@@ -91,11 +91,37 @@ def main():
                 )
                 assert res["ok"]
                 ids = [x["dish_id"] for x in res["items"]]
+                first_ms = round(1000 * (time.monotonic() - t), 2)
+                all_ids = ids.copy()
+                while res.get("next_offset") is not None:
+                    assert res["next_offset"] == len(all_ids) and len(all_ids) < len(
+                        dishes
+                    )
+                    res = (
+                        c.post(
+                            "/api/tools/search_restaurants",
+                            headers=h,
+                            json=dict(
+                                query=query,
+                                max_price=cap,
+                                limit=40,
+                                offset=len(all_ids),
+                            ),
+                        )
+                        .raise_for_status()
+                        .json()
+                    )
+                    assert res["ok"] and res["items"]
+                    all_ids.extend(x["dish_id"] for x in res["items"])
+                    assert len(all_ids) == len(set(all_ids))
                 rows.append(
                     dict(
                         city=city,
                         case=i + 1,
                         found=len(ids),
+                        all_found=len(all_ids),
+                        all_tp=len(set(all_ids) & relevant),
+                        all_unsafe=len(set(all_ids) - safe),
                         expected=len(relevant),
                         tp=len(set(ids) & relevant),
                         unknown=len(set(ids) - dishes.keys()),
@@ -104,7 +130,7 @@ def main():
                             (1 / j for j, key in enumerate(ids, 1) if key in relevant),
                             0,
                         ),
-                        ms=round(1000 * (time.monotonic() - t), 2),
+                        ms=first_ms,
                     )
                 )
     pos = [x for x in rows if x["expected"]]
@@ -121,6 +147,10 @@ def main():
         negative=len(neg),
         precision=total("tp") / max(1, total("found")),
         recall=total("tp") / total("expected"),
+        recall_ceiling_40=sum(min(40, x["expected"]) for x in rows) / total("expected"),
+        all_pages_precision=total("all_tp") / max(1, total("all_found")),
+        all_pages_recall=total("all_tp") / total("expected"),
+        all_pages_unsafe=total("all_unsafe"),
         mrr=total("rr") / len(pos),
         no_match=sum(not x["found"] for x in neg) / len(neg),
         unknown=total("unknown"),

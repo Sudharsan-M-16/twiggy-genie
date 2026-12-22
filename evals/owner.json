@@ -1,0 +1,10 @@
+[
+{"id":"02","profile":{"diet":"nonveg"},"turns":[["Find spicy vegetarian food under ₹250.",{"matches":true,"min_spice":3,"cap":24999,"active_cap":24999,"eligible":["veg","jain"]}]]},
+{"id":"03","turns":[["I am allergic to peanuts. Find me something for lunch.",{"matches":true,"restriction":"peanut","exclude":["peanut"]}]]},
+{"id":"04","profile":{"diet":"nonveg"},"turns":[["Suggest Jain food under ₹300.",{"matches":true,"eligible":["jain"],"cap":29999,"active_cap":29999}]]},
+{"id":"05","profile":{"city":"Pune"},"turns":[["Find paneer biryani in Pune.",{"matches":false,"alternative":true,"ask":true,"qty":0}]]},
+{"id":"06","profile":{"budget":1800},"turns":[["Find vegetarian food.",{"matches":true}],["Add the first one.",{"qty":1,"preview":true,"first":true}],["Make it three.",{"qty":3,"preview":true}],["Replace it with something milder.",{"qty":3,"preview":true,"milder":true}]]},
+{"id":"08","turns":[["Find vegetarian food",{"matches":true}],["Add first",{"qty":1}],["Preview my order.",{"preview":true}],["yes, but change the quantity",{"qty":1,"ask":true,"preview":false}],["yes",{"qty":1,"preview":false}]]},
+{"id":"09","profile":{"diet":"nonveg"},"turns":[["Mujhe 300 rupaye ke andar spicy veg khana chahiye.",{"matches":true,"min_spice":3,"cap":30000,"active_cap":30000,"eligible":["jain","veg"]}]]},
+{"id":"10","profile":{"diet":"nonveg"},"turns":[["मुझे बिना दूध वाला शाकाहारी खाना चाहिए।",{"matches":true,"restriction":"dairy","exclude":["dairy"],"eligible":["jain","veg"]}]]}
+]

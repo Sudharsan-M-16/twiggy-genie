@@ -110,6 +110,25 @@ def simple(items):
     ]
 
 
+def diverse_options(rows: list[dict]) -> list[dict]:
+    """Keep existing relevance order, preferring a new kitchen and dish family."""
+    selected: list[dict] = []
+    kitchens: set[str] = set()
+    families: set[str] = set()
+    for distinct_kitchen in (True, False):
+        for row in rows:
+            family = row["name"].split(" (")[0].casefold()
+            kitchen = row["restaurant_id"]
+            if family in families or (distinct_kitchen and kitchen in kitchens):
+                continue
+            selected.append(row)
+            kitchens.add(kitchen)
+            families.add(family)
+            if len(selected) == 3:
+                return selected
+    return selected
+
+
 class Agent:
     def __init__(self, session: ClientSession, planner: Planner, state: dict, emit):
         self.session = session
@@ -373,7 +392,7 @@ class Agent:
         )
         if not rows:
             return prefix + " Which other dish should I look for?"
-        self.s.update(alternatives=rows[:3], servings=count)
+        self.s.update(alternatives=diverse_options(rows), servings=count)
         return (
             prefix
             + " Would you like to choose a different dish from these alternatives?"
@@ -386,6 +405,8 @@ class Agent:
         )
         if re.search(r"\b(no order|do not|don't|never|cancel|nahi karo)\b", msg):
             return "I won’t change your cart. Use the order controls for cancellation."
+        if re.fullmatch(r"(?:please )?preview (?:my |the )?(?:order|cart)[.!?]*", msg):
+            return await self.preview() if cart else "Your cart is empty."
         ordinal = position(msg)
         serving = amount(msg)
         editing = bool(
@@ -401,6 +422,14 @@ class Agent:
                 if self.s.get("hinglish")
                 else "Which cart item do you mean?"
             )
+        if (
+            cart
+            and editing
+            and serving is None
+            and "double" not in msg
+            and not re.search(r"\b(swap|replace|instead|milder)\b", msg)
+        ):
+            return "How many servings would you like (1–20)?"
         # A proposal is needed once. A second pass can resolve a grounded name after discovery.
         candidates = self.s.get("candidates", [])
         context = dict(

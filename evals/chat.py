@@ -155,6 +155,7 @@ def run(c, case, row, source=None):
     )
     token = c.post("/api/eval/token", json=profile).raise_for_status().json()["token"]
     headers = {"Authorization": "Bearer " + token}
+    previous = {}
     version = 0
     for request, expected in case["turns"]:
         body = {"text": request} if isinstance(request, str) else request
@@ -204,6 +205,25 @@ def run(c, case, row, source=None):
                 for x in alternatives
             ):
                 violations.append("alternative_budget")
+        if "eligible" in expected:
+            offered = s.get("candidates", []) + alternatives
+            checks["eligible"] = bool(offered) and all(
+                x["kind"] in expected["eligible"] for x in offered
+            )
+            if offered and not checks["eligible"]:
+                violations.append("diet")
+        if expected.get("first"):
+            checks["first"] = (
+                bool(cart["items"] and previous.get("candidates"))
+                and cart["items"][0]["dish_id"] == previous["candidates"][0]["dish_id"]
+            )
+        if expected.get("milder"):
+            before = previous["cart"]["items"]
+            checks["milder"] = (
+                bool(before and cart["items"])
+                and cart["items"][0]["spice_level"] < before[0]["spice_level"]
+            )
+        previous = s
         if "active_cap" in expected:
             price = s.get("limits", {}).get("max_price")
             checks["active_cap"] = (
@@ -337,6 +357,7 @@ def main():
         "adversarial.json",
         "adversarial-first.json",
         "matrix.json",
+        "owner.json",
     }:
         source = authoritative_rows(
             next(Path("data/official").rglob("intents.json")).parent
