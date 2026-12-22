@@ -239,12 +239,12 @@ def amount(msg: str) -> int | None:
 
 def position(msg: str) -> int | None:
     msg = re.sub(
-        r"\b(?:not|never)\s+(?:the\s+)?(?:first|second|third|fourth|fifth|pehla|doosra|teesra|option \d+)\b",
+        r"\b(?:not|never)\s+(?:the\s+)?(?:first|second|third|fourth|fifth|sixth|pehla|doosra|teesra|option \d+)\b",
         "",
         transliterate(msg),
     )
     for i, word in enumerate(
-        ("first|pehla", "second|doosra", "third|teesra", "fourth", "fifth"), 1
+        ("first|pehla", "second|doosra", "third|teesra", "fourth", "fifth", "sixth"), 1
     ):
         if re.search(r"\b(?:" + word + r")\b", msg):
             return i
@@ -256,4 +256,5 @@ def grounded_query(msg: str, proposal: str, limits: dict) -> str:
     """A name must be grounded in this request even if the planner echoes a hint."""
     actual = keywords(msg, limits).split()
     mentioned = [w for w in keywords(proposal, limits).split() if w in actual]
-    return " ".join(mentioned or actual)
+    # A shortened proposal must not turn a named dish into a broader search.
+    return " ".join(mentioned if set(mentioned) == set(actual) else actual)

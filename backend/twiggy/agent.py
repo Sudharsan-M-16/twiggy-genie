@@ -40,6 +40,7 @@ def daypart(instant: datetime) -> str:
 class Turn(Input):
     version: int = Field(ge=0, strict=True)
     text: str = Field("", max_length=700)
+    visible_ids: list[Label] | None = Field(None, max_length=12)
     action: Literal[
         "message",
         "add",
@@ -71,7 +72,7 @@ class Turn(Input):
     @model_validator(mode="after")
     def single_intent(self):
         allowed = {
-            "message": {"text"},
+            "message": {"text", "visible_ids"},
             "add": {"dish_id", "quantity"},
             "update": {"dish_id", "quantity"},
             "remove": {"dish_id"},
@@ -108,6 +109,14 @@ def simple(items):
         dict(name=x["name"][:64], quantity=x["quantity"], spice=x["spice_level"])
         for x in items[:12]
     ]
+
+
+def visible_candidates(rows: list[dict], ids: list[str] | None) -> list[dict]:
+    """Accept only an ordered subset of this user's current recommendations."""
+    if ids is None:
+        return rows
+    subset = [row for row in rows if row["dish_id"] in ids]
+    return subset if [row["dish_id"] for row in subset] == ids else []
 
 
 def diverse_options(rows: list[dict]) -> list[dict]:
@@ -264,7 +273,7 @@ class Agent:
         stage = self.s.pop("stage", None)
         action = t.action
         msg = transliterate(t.text.strip()).casefold()
-        self.s.pop("alternatives", None)
+        alternatives = self.s.pop("alternatives", None)
         previous_servings = self.s.pop("servings", 1)
         await self.call("view_cart")
         if action == "message" and re.search(
@@ -339,7 +348,28 @@ class Agent:
             return await self.recent(action)
         if not msg:
             return "What would you like to eat?"
-        await self.restrict(extract(msg))
+        limits = extract(msg)
+        await self.restrict(limits)
+        # An ordinal is relative to the cards the user could actually see.
+        # A new restriction invalidates the old list. Never trust a supplied ID.
+        if t.visible_ids is not None and position(msg) is not None:
+            prior = (
+                alternatives
+                if alternatives and not limits
+                else self.s.get("candidates", [])
+            )
+            self.s["candidates"] = visible_candidates(prior, t.visible_ids)
+        if re.fullmatch(
+            r"(?:please )?add (?:the )?(?:first|second|third|fourth|fifth|sixth|option [0-9]{1,2})(?: one)?(?: please)?[.!?]*",
+            msg,
+        ):
+            index = position(msg)
+            choices = self.s.get("candidates", [])
+            if not index or index > len(choices):
+                return "Which displayed dish would you like to add?"
+            return await self.mutate(
+                "add", choices[index - 1]["dish_id"], previous_servings
+            )
         if not configured():
             return "AI chat is offline. Browse dishes or edit your cart here. Profile and request limits still apply."
         return await self.reason(msg, previous_servings)

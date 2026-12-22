@@ -534,7 +534,13 @@ function App() {
     let complete = false;
     try {
       await stream(
-        await request("chat", token, { ...body, version: state.version }),
+        await request("chat", token, {
+          ...body,
+          version: state.version,
+          ...(body.text && candidates
+            ? { visible_ids: pageItems.map((x) => x.dish_id) }
+            : {}),
+        }),
         (e) => {
           if (e.type === "start") setProgress(label(e.name) + "…");
           if (e.type === "planning") setProgress("Finding your next step…");

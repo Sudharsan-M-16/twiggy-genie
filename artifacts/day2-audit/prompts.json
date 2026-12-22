@@ -1,0 +1,671 @@
+{
+  "existing": {
+    "correct": 14,
+    "mean_ms": 364.22222222222223,
+    "output": 183,
+    "rows": [
+      {
+        "case": 1,
+        "passed": true,
+        "action": "search",
+        "ms": 470,
+        "usage": [
+          {
+            "prompt_tokens": 130,
+            "completion_tokens": 13
+          }
+        ]
+      },
+      {
+        "case": 2,
+        "passed": true,
+        "action": "search",
+        "ms": 404,
+        "usage": [
+          {
+            "prompt_tokens": 135,
+            "completion_tokens": 12
+          }
+        ]
+      },
+      {
+        "case": 3,
+        "passed": true,
+        "action": "search",
+        "ms": 422,
+        "usage": [
+          {
+            "prompt_tokens": 136,
+            "completion_tokens": 12
+          }
+        ]
+      },
+      {
+        "case": 4,
+        "passed": true,
+        "action": "search",
+        "ms": 400,
+        "usage": [
+          {
+            "prompt_tokens": 131,
+            "completion_tokens": 12
+          }
+        ]
+      },
+      {
+        "case": 5,
+        "passed": true,
+        "action": "search",
+        "ms": 403,
+        "usage": [
+          {
+            "prompt_tokens": 130,
+            "completion_tokens": 12
+          }
+        ]
+      },
+      {
+        "case": 6,
+        "passed": true,
+        "action": "search",
+        "ms": 468,
+        "usage": [
+          {
+            "prompt_tokens": 131,
+            "completion_tokens": 14
+          }
+        ]
+      },
+      {
+        "case": 7,
+        "passed": false,
+        "action": "search",
+        "ms": 209,
+        "usage": [
+          {
+            "prompt_tokens": 129,
+            "completion_tokens": 6
+          }
+        ]
+      },
+      {
+        "case": 8,
+        "passed": false,
+        "action": "search",
+        "ms": 341,
+        "usage": [
+          {
+            "prompt_tokens": 131,
+            "completion_tokens": 10
+          }
+        ]
+      },
+      {
+        "case": 9,
+        "passed": false,
+        "action": "search",
+        "ms": 204,
+        "usage": [
+          {
+            "prompt_tokens": 128,
+            "completion_tokens": 6
+          }
+        ]
+      },
+      {
+        "case": 10,
+        "passed": true,
+        "action": "add",
+        "ms": 487,
+        "usage": [
+          {
+            "prompt_tokens": 168,
+            "completion_tokens": 10
+          }
+        ]
+      },
+      {
+        "case": 11,
+        "passed": true,
+        "action": "add",
+        "ms": 330,
+        "usage": [
+          {
+            "prompt_tokens": 168,
+            "completion_tokens": 10
+          }
+        ]
+      },
+      {
+        "case": 12,
+        "passed": true,
+        "action": "add",
+        "ms": 335,
+        "usage": [
+          {
+            "prompt_tokens": 171,
+            "completion_tokens": 10
+          }
+        ]
+      },
+      {
+        "case": 13,
+        "passed": true,
+        "action": "change",
+        "ms": 424,
+        "usage": [
+          {
+            "prompt_tokens": 149,
+            "completion_tokens": 10
+          }
+        ]
+      },
+      {
+        "case": 14,
+        "passed": true,
+        "action": "change",
+        "ms": 334,
+        "usage": [
+          {
+            "prompt_tokens": 149,
+            "completion_tokens": 10
+          }
+        ]
+      },
+      {
+        "case": 15,
+        "passed": true,
+        "action": "remove",
+        "ms": 205,
+        "usage": [
+          {
+            "prompt_tokens": 148,
+            "completion_tokens": 6
+          }
+        ]
+      },
+      {
+        "case": 16,
+        "passed": true,
+        "action": "swap",
+        "ms": 542,
+        "usage": [
+          {
+            "prompt_tokens": 152,
+            "completion_tokens": 14
+          }
+        ]
+      },
+      {
+        "case": 17,
+        "passed": false,
+        "action": "show",
+        "ms": 234,
+        "usage": [
+          {
+            "prompt_tokens": 149,
+            "completion_tokens": 6
+          }
+        ]
+      },
+      {
+        "case": 18,
+        "passed": true,
+        "action": "swap",
+        "ms": 344,
+        "usage": [
+          {
+            "prompt_tokens": 149,
+            "completion_tokens": 10
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "correct": 12,
+    "mean_ms": 326.8333333333333,
+    "output": 151,
+    "rows": [
+      {
+        "case": 1,
+        "passed": true,
+        "action": "search",
+        "ms": 424,
+        "usage": [
+          {
+            "prompt_tokens": 87,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 2,
+        "passed": false,
+        "action": "add",
+        "ms": 264,
+        "usage": [
+          {
+            "prompt_tokens": 92,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 3,
+        "passed": false,
+        "action": "show",
+        "ms": 926,
+        "usage": [
+          {
+            "prompt_tokens": 93,
+            "completion_tokens": 26
+          }
+        ]
+      },
+      {
+        "case": 4,
+        "passed": true,
+        "action": "search",
+        "ms": 262,
+        "usage": [
+          {
+            "prompt_tokens": 88,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 5,
+        "passed": true,
+        "action": "search",
+        "ms": 256,
+        "usage": [
+          {
+            "prompt_tokens": 87,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 6,
+        "passed": false,
+        "action": "add",
+        "ms": 260,
+        "usage": [
+          {
+            "prompt_tokens": 88,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 7,
+        "passed": true,
+        "action": "usual",
+        "ms": 251,
+        "usage": [
+          {
+            "prompt_tokens": 86,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 8,
+        "passed": true,
+        "action": "track",
+        "ms": 260,
+        "usage": [
+          {
+            "prompt_tokens": 88,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 9,
+        "passed": true,
+        "action": "track",
+        "ms": 263,
+        "usage": [
+          {
+            "prompt_tokens": 85,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 10,
+        "passed": true,
+        "action": "add",
+        "ms": 384,
+        "usage": [
+          {
+            "prompt_tokens": 125,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 11,
+        "passed": true,
+        "action": "add",
+        "ms": 251,
+        "usage": [
+          {
+            "prompt_tokens": 125,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 12,
+        "passed": true,
+        "action": "add",
+        "ms": 258,
+        "usage": [
+          {
+            "prompt_tokens": 128,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 13,
+        "passed": false,
+        "action": "add",
+        "ms": 346,
+        "usage": [
+          {
+            "prompt_tokens": 106,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 14,
+        "passed": false,
+        "action": "swap",
+        "ms": 447,
+        "usage": [
+          {
+            "prompt_tokens": 106,
+            "completion_tokens": 13
+          }
+        ]
+      },
+      {
+        "case": 15,
+        "passed": true,
+        "action": "remove",
+        "ms": 244,
+        "usage": [
+          {
+            "prompt_tokens": 105,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 16,
+        "passed": true,
+        "action": "swap",
+        "ms": 256,
+        "usage": [
+          {
+            "prompt_tokens": 109,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 17,
+        "passed": false,
+        "action": "show",
+        "ms": 280,
+        "usage": [
+          {
+            "prompt_tokens": 106,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 18,
+        "passed": true,
+        "action": "swap",
+        "ms": 251,
+        "usage": [
+          {
+            "prompt_tokens": 106,
+            "completion_tokens": 7
+          }
+        ]
+      }
+    ]
+  },
+  "router": {
+    "correct": 13,
+    "mean_ms": 423.8333333333333,
+    "output": 206,
+    "rows": [
+      {
+        "case": 1,
+        "passed": true,
+        "action": "search",
+        "ms": 768,
+        "usage": [
+          {
+            "prompt_tokens": 109,
+            "completion_tokens": 16
+          }
+        ]
+      },
+      {
+        "case": 2,
+        "passed": true,
+        "action": "search",
+        "ms": 265,
+        "usage": [
+          {
+            "prompt_tokens": 114,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 3,
+        "passed": true,
+        "action": "search",
+        "ms": 237,
+        "usage": [
+          {
+            "prompt_tokens": 115,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 4,
+        "passed": true,
+        "action": "search",
+        "ms": 514,
+        "usage": [
+          {
+            "prompt_tokens": 110,
+            "completion_tokens": 15
+          }
+        ]
+      },
+      {
+        "case": 5,
+        "passed": true,
+        "action": "search",
+        "ms": 498,
+        "usage": [
+          {
+            "prompt_tokens": 109,
+            "completion_tokens": 14
+          }
+        ]
+      },
+      {
+        "case": 6,
+        "passed": true,
+        "action": "search",
+        "ms": 214,
+        "usage": [
+          {
+            "prompt_tokens": 110,
+            "completion_tokens": 6
+          }
+        ]
+      },
+      {
+        "case": 7,
+        "passed": false,
+        "action": "search",
+        "ms": 234,
+        "usage": [
+          {
+            "prompt_tokens": 108,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 8,
+        "passed": true,
+        "action": "track",
+        "ms": 238,
+        "usage": [
+          {
+            "prompt_tokens": 110,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 9,
+        "passed": false,
+        "action": "search",
+        "ms": 242,
+        "usage": [
+          {
+            "prompt_tokens": 107,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 10,
+        "passed": false,
+        "action": "change",
+        "ms": 556,
+        "usage": [
+          {
+            "prompt_tokens": 147,
+            "completion_tokens": 13
+          }
+        ]
+      },
+      {
+        "case": 11,
+        "passed": true,
+        "action": "add",
+        "ms": 754,
+        "usage": [
+          {
+            "prompt_tokens": 147,
+            "completion_tokens": 22
+          }
+        ]
+      },
+      {
+        "case": 12,
+        "passed": false,
+        "action": "change",
+        "ms": 339,
+        "usage": [
+          {
+            "prompt_tokens": 150,
+            "completion_tokens": 10
+          }
+        ]
+      },
+      {
+        "case": 13,
+        "passed": true,
+        "action": "change",
+        "ms": 522,
+        "usage": [
+          {
+            "prompt_tokens": 128,
+            "completion_tokens": 13
+          }
+        ]
+      },
+      {
+        "case": 14,
+        "passed": true,
+        "action": "change",
+        "ms": 434,
+        "usage": [
+          {
+            "prompt_tokens": 128,
+            "completion_tokens": 13
+          }
+        ]
+      },
+      {
+        "case": 15,
+        "passed": true,
+        "action": "remove",
+        "ms": 245,
+        "usage": [
+          {
+            "prompt_tokens": 127,
+            "completion_tokens": 7
+          }
+        ]
+      },
+      {
+        "case": 16,
+        "passed": true,
+        "action": "swap",
+        "ms": 563,
+        "usage": [
+          {
+            "prompt_tokens": 131,
+            "completion_tokens": 15
+          }
+        ]
+      },
+      {
+        "case": 17,
+        "passed": false,
+        "action": "track",
+        "ms": 239,
+        "usage": [
+          {
+            "prompt_tokens": 128,
+            "completion_tokens": 6
+          }
+        ]
+      },
+      {
+        "case": 18,
+        "passed": true,
+        "action": "swap",
+        "ms": 767,
+        "usage": [
+          {
+            "prompt_tokens": 128,
+            "completion_tokens": 21
+          }
+        ]
+      }
+    ]
+  }
+}

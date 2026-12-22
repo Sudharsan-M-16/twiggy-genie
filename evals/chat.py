@@ -398,6 +398,12 @@ def main():
             )
             try:
                 run(c, case, row, source)
+            except httpx.HTTPStatusError as exc:
+                row.update(
+                    failure="HTTPStatusError",
+                    status=exc.response.status_code,
+                    passed=False,
+                )
             except Exception as exc:
                 row.update(failure=type(exc).__name__, passed=False)
             row["ms"] = round((time.monotonic() - start) * 1000)

@@ -981,3 +981,25 @@ def test_agent_multiple_referents_preserve_both_lines(service, monkeypatch):
     bot = Agent(None, None, {"cart": cart}, None)
     assert "Which cart item" in asyncio.run(bot.reason("make it two"))
     assert cart["items"] == call(c, h, "view_cart")["items"]
+
+
+def test_ordinal_requires_visible_recommendation_and_separate_approval(service):
+    c, _ = service
+    h = user(c, budget=1200, allergens=[])
+    state, _ = turn(c, h, action="browse")
+    ids = [row["dish_id"] for row in state["candidates"]]
+    assert len(ids) >= 2
+    forged, tools = turn(
+        c, h, state["version"], text="add first", visible_ids=["unlisted"]
+    )
+    assert "add_to_cart" not in tools and not forged["cart"]["items"]
+    state, _ = turn(c, h, forged["version"], action="browse")
+    chosen, tools = turn(c, h, state["version"], text="add first", visible_ids=ids[1:])
+    assert chosen["model_calls"] == 0
+    assert chosen["preview"]["items"][0]["dish_id"] == ids[1]
+    assert "place_order" not in tools
+    changed, tools = turn(
+        c, h, chosen["version"], text="add first without milk", visible_ids=ids[1:]
+    )
+    assert "place_order" not in tools and "add_to_cart" not in tools
+    assert not changed["preview"]

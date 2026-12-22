@@ -95,3 +95,30 @@ if (process.env.OFFICIAL === "1") {
     await expect(page.getByTestId("tracking")).toHaveCount(0);
   });
 }
+
+if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
+  test("page two spoken ordinal selects the first visible recommendation", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const box = page.getByLabel("Message Genie");
+    await expect(box).toBeEditable({ timeout: 15000 });
+    await box.fill("Find vegetarian food");
+    await box.press("Enter");
+    await expect(page.getByText("Your matches", { exact: true })).toBeVisible({
+      timeout: 30000,
+    });
+    const first = page.locator("article .dish").first();
+    const initial = await first.innerText();
+    await page.getByRole("button", { name: "Next dishes" }).click();
+    const expected = await first.innerText();
+    expect(expected).not.toEqual(initial);
+    await box.fill("Add the first one.");
+    await box.press("Enter");
+    await expect(page.getByTestId("preview")).toContainText(
+      "1 × " + expected + " ·",
+      { timeout: 15000 },
+    );
+    await page.getByRole("button", { name: "Not now" }).click();
+  });
+}

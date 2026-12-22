@@ -44,3 +44,20 @@ def test_substitutes_prioritize_choice_over_portion_variants():
     ]
     assert [x["restaurant_id"] for x in diverse_options(rows)] == ["a", "b", "c"]
     assert len(diverse_options(rows[:2])) == 1
+
+
+def test_model_cannot_drop_food_modifiers():
+    assert (
+        grounded_query("find mushroom fried rice", "rice", {}) == "mushroom fried rice"
+    )
+    assert grounded_query("chicken biryani for two", "chicken", {}) == "chicken biryani"
+
+
+def test_visible_order_is_a_subset_not_a_new_catalogue():
+    from twiggy.agent import visible_candidates
+
+    rows = [{"dish_id": id} for id in ("a", "b", "c")]
+    assert visible_candidates(rows, None) == rows
+    assert visible_candidates(rows, ["b", "c"]) == rows[1:]
+    for ids in ([], ["a", "a"], ["a", "foreign"], ["c", "b"]):
+        assert visible_candidates(rows, ids) == []
