@@ -11,6 +11,7 @@ from sqlalchemy.engine import Connection
 from . import db as d
 from .contracts import TOOLS, Event, Line, Result
 from .policy import KINDS, allergens, city, conflict, paise
+from .retrieval import normalize, relevance
 
 
 def digest(value: str) -> str:
@@ -111,17 +112,21 @@ def discover(conn, p, a):
     if a["city"] and city(a["city"]) != p.city:
         raise Refusal("CITY_CONFLICT")
     found = []
+    category = normalize(a["cuisine"] or "")
     for row in catalogue(conn, location=p.city):
         if a.get("restaurant_id") and row.restaurant_id != a["restaurant_id"]:
             continue
-        if a["cuisine"] and a["cuisine"].strip().casefold() != row.cuisine.casefold():
-            continue
         if (
-            a["query"]
-            and a["query"].casefold()
-            not in (row.restaurant + " " + row.name).casefold()
+            category
+            and ("desserts" if category == "dessert" else category)
+            != row.cuisine.casefold()
         ):
             continue
+        score = 0
+        if a["query"]:
+            score = relevance(a["query"], row.name, row.restaurant)
+            if not score:
+                continue
         if row.rating < a["min_rating"] or row.price > min(
             p.budget_paise, limits.get("cap", p.budget_paise)
         ):
@@ -130,10 +135,18 @@ def discover(conn, p, a):
             continue
         line = describe(row, 1)
         if not check(row, line, p, limits):
-            found.append(line)
-    found.sort(key=lambda x: (-x.rating, x.eta_minutes, x.price_paise, x.dish_id))
+            found.append((score, line))
+    found.sort(
+        key=lambda pair: (
+            -pair[0],
+            -pair[1].rating,
+            pair[1].eta_minutes,
+            pair[1].price_paise,
+            pair[1].dish_id,
+        )
+    )
     end = a["offset"] + a["limit"]
-    page = found[a["offset"] : end]
+    page = [line for _, line in found[a["offset"] : end]]
     return Result(
         items=page,
         next_offset=end if end < len(found) else None,

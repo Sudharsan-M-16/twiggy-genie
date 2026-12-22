@@ -12,6 +12,7 @@ import httpx
 from pydantic import Field
 
 from .policy import KINDS, Diet, Input, allergens
+from .retrieval import normalize, transliterate
 
 
 class Plan(Input):
@@ -46,7 +47,7 @@ Use 1-based indices. No checkout. Leave out unmentioned fields. Understand Engli
 
 
 def extract(text: str) -> dict:
-    s = text.casefold()
+    s = transliterate(text).casefold()
     out = {}
     if re.search(r"\bjain\b", s):
         out["diet"] = "jain"
@@ -74,12 +75,19 @@ def extract(text: str) -> dict:
     eta = re.findall(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b", s)
     if eta:
         out["max_eta_minutes"] = min(map(int, eta))
-    known = r"peanuts?|ground[ -]?nuts?|moongphali|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|cashews?|almonds?|dairy|milk|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
+    known = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|cashews?|almonds?|dairy|milk|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
     labels = []
     for phrase in re.split(r"[.;\n]", s):
         if re.search(
-            r"\b(no|without|exclude|avoid|allerg\w*|bina|mat|nahi|free)\b", phrase
+            r"\b(no|skip|without|exclude|avoid|allerg\w*|bina|mat|nahi|free)\b", phrase
         ):
+            # A positively requested ingredient before "without" is not a prohibition.
+            # Retain preposed exclusions ("dairy free", "doodh nahi", "ke bina").
+            divider = re.search(r"\b(?:without|skip|exclude|avoid|no)\b", phrase)
+            if divider and not re.search(
+                r"\b(?:allerg\w*|free|bina|nahi|mat)\b", phrase[: divider.start()]
+            ):
+                phrase = phrase[divider.end() :]
             labels.extend(re.findall(r"\b(?:" + known + r")\b", phrase))
     if labels:
         out["allergens_to_exclude"] = allergens(labels)
@@ -183,14 +191,14 @@ class Planner:
 
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
-    """chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+    """please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
 )
 
 
 def keywords(raw: str, limits: dict) -> str:
     excluded = set(limits.get("allergens_to_exclude", []))
     words = []
-    for w in re.findall(r"[^\W\d_]+", raw.casefold()):
+    for w in re.findall(r"[^\W\d_]+", normalize(raw)):
         if w in DESCRIPTORS:
             continue
         if excluded.intersection(allergens([w])):
@@ -200,6 +208,10 @@ def keywords(raw: str, limits: dict) -> str:
 
 
 def amount(msg: str) -> int | None:
+    msg = transliterate(msg).casefold()
+    msg = re.split(r"\b(?:actually|instead make|actually make)\b", msg)[-1].strip()
+    if re.search(r"\b(?:never|not|don.t|nahi)\b", msg):
+        return None
     words = {
         "one": 1,
         "two": 2,
@@ -224,6 +236,11 @@ def amount(msg: str) -> int | None:
 
 
 def position(msg: str) -> int | None:
+    msg = re.sub(
+        r"\b(?:not|never)\s+(?:the\s+)?(?:first|second|third|fourth|fifth|pehla|doosra|teesra|option \d+)\b",
+        "",
+        transliterate(msg),
+    )
     for i, word in enumerate(
         ("first|pehla", "second|doosra", "third|teesra", "fourth", "fifth"), 1
     ):

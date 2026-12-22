@@ -60,6 +60,7 @@ def allergens(values: list[str]) -> list[str]:
         "eggyolk": "egg",
         "groundnut": "peanut",
         "groundnuts": "peanut",
+        "mungfali": "peanut",
         "moongphali": "peanut",
         "milk": "dairy",
         "doodh": "dairy",

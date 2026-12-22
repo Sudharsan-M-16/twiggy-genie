@@ -88,3 +88,6 @@ Inspect artifacts/official-release.jsonl, evals/chat.py, evals/diagnose.py and b
 ### Blockers and boundaries
 
 Physical audio and owner rehearsal require participation. Weather and off-host storage lack approved sources. Same-host recovery was tested. Future renewal, uptime, credit usage and genuine development across days require later evidence. Existing AWS Free Plan promotional credits and approved free ACME only. No paid charges, upgrades, new accounts or services, destructive operations, official redistribution, or submission without applicable owner authorization. Retain the Feb 1 shutdown and obtain approval before deleting retained storage. Continue unblocked work without waiting on these items.
+
+## Day 2 03:18 UTC · in progress
+Recovered 0105472, public 50a69a537239. Recalculated baseline from official-release.jsonl. No local biryani category in Pune or Delhi or dessert in Mumbai/Hyderabad. Retain all five failures. Nominal budget for 10 in Pune would allow only ₹40 each. Original discovery and prompt experiments in artifacts/day2. SSH restored on temporary current-source /32 rule scoped to Twiggy, remove only that temporary day 2 rule after deployment. Rerun local and public gates before reporting.
