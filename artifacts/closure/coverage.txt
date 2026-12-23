@@ -18,6 +18,6 @@ backend/twiggy/seed.py           83      1     26      1    98%   128
 -------------------------------------------------------------------------
 TOTAL                          1576     46    582     37    96%
 Coverage JSON written to file .coverage.json
-134 passed in 27.22s
+135 passed in 24.30s
 python3 -c "import json; print('Branch coverage', json.load(open('.coverage.json'))['totals']['percent_branches_covered'])"
 Branch coverage 92.61168384879726

@@ -147,3 +147,25 @@ def test_oracle_respects_organizer_spelling():
     assert inspect_step({"candidates": [item]}, profile, {"matches": True}, []) == [
         "allergen"
     ]
+
+
+def test_release_receipts_reconcile_phase_timings(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pytest
+
+    from evals.receipts import audit
+
+    root = Path("artifacts/closure")
+    for name in ("first", "replay", "local", "official", "public-replay"):
+        audit(root / f"{name}.json")
+    report = tmp_path / "invalid.json"
+    report.write_bytes((root / "official.json").read_bytes())
+    rows = (root / "official.jsonl").read_text().splitlines()
+    first = json.loads(rows[0])
+    first["steps"][0]["timing"]["model_ms"] = first["ms"] + 10
+    rows[0] = json.dumps(first)
+    report.with_suffix(".jsonl").write_text("\n".join(rows))
+    with pytest.raises(ValueError, match="phase timing"):
+        audit(report)

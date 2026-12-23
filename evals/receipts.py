@@ -41,6 +41,20 @@ def audit(path):
             if not checks or sorted(rejected) != sorted(step["failed"]):
                 raise ValueError(f"{path}: inconsistent predicate evidence")
     for task in tasks:
+        server = 0
+        for step in task["steps"]:
+            if "timing" not in step:  # Historical traces predate phase instrumentation.
+                continue
+            timing = step["timing"]
+            phases = [timing.get(k) for k in ("connect_ms", "model_ms", "server_ms")]
+            # Each phase and the enclosing interval are rounded independently.
+            if any(type(v) is not int or v < 0 for v in phases) or (
+                phases[0] + phases[1] > phases[2] + 2
+            ):
+                raise ValueError(f"{path}: inconsistent phase timing")
+            server += phases[2]
+        if server > task["ms"] + len(task["steps"]):
+            raise ValueError(f"{path}: phase timing exceeds task duration")
         failed = (
             task.get("failure")
             or task["violations"]
