@@ -18,13 +18,20 @@ ROUTER = """Route food requests. Return only action, plus any necessary restrict
 "exchange it" -> {"action":"swap"}"""
 
 
-async def run():
+async def run(port=8088, output_path="artifacts/day2-audit/prompts.json"):
     results = {}
     async with httpx.AsyncClient(trust_env=False) as client:
         for name, prompt in [
             ("existing", EXAMPLES),
             ("brief", BRIEF),
             ("router", ROUTER),
+            (
+                "concise_examples",
+                EXAMPLES.replace(
+                    "Leave optional fields out unless essential.",
+                    "Emit compact JSON. Omit defaults and empty fields.",
+                ),
+            ),
         ]:
             planner.PROMPT = prompt
             rows = []
@@ -41,7 +48,9 @@ async def run():
                     previous=[],
                     step=1,
                 )
-                p = planner.Planner(client, "http://127.0.0.1:8088/v1", "qwen2.5-1.5b")
+                p = planner.Planner(
+                    client, f"http://127.0.0.1:{port}/v1", "qwen2.5-1.5b"
+                )
                 start = time.monotonic()
                 action = (await p.propose(text, context)).action
                 rows.append(
@@ -66,10 +75,16 @@ async def run():
                 results[name]["output"],
                 flush=True,
             )
-    Path("artifacts/day2-audit/prompts.json").write_text(
-        json.dumps(results, indent=2) + "\n"
-    )
+    Path(output_path).write_text(json.dumps(results, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8088)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    if Path(args.out).exists():
+        parser.error("Choose a fresh output path")
+    asyncio.run(run(args.port, args.out))

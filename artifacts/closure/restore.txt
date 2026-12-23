@@ -1,0 +1,15 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        17G  6.0G   11G  37% /
+active
+active
+active
+active
+active
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...
+Wed 2026-12-23 18:00:00 UTC       1h 11min Wed 2026-12-23 12:00:07 UTC 4h 48min ago twiggy-renew.timer             twiggy-renew.service
+Wed 2026-12-23 20:00:00 UTC       3h 11min Tue 2026-12-22 20:00:07 UTC      20h ago twiggy-backup.timer            twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 8 days -                                      - twiggy-stop.timer              poweroff.target

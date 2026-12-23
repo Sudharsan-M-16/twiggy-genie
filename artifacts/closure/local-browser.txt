@@ -1,0 +1,17 @@
+
+Running 4 tests using 1 worker
+
+(node:16458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+menu []
+login []
+  ✓  1 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (616ms)
+  ✓  2 [desktop] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (1.5s)
+(node:16576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+menu []
+login []
+  ✓  3 [mobile] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (495ms)
+  ✓  4 [mobile] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (1.5s)
+
+  4 passed (5.1s)
