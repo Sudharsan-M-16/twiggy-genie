@@ -494,7 +494,16 @@ class Agent:
                 return "Which dish should I add to start your cart?"
 
             # Explicit edit verbs and ordinal references take precedence over a planner guessing search.
-            if editing and cart and serving is not None:
+            if (
+                editing
+                and cart
+                and (
+                    serving is not None
+                    or re.fullmatch(
+                        r"(?:please )?double (?:it|that)(?: please)?[.!?]*", msg
+                    )
+                )
+            ):
                 action = "change"
             elif (
                 buy

@@ -638,6 +638,10 @@ def test_model_boundary(service, monkeypatch):
             assert not state.get("pending")
             await say("double it", "change")
             assert state["cart"]["items"][0]["quantity"] == 2
+            await say("make it one", "change")
+            assert state["cart"]["items"][0]["quantity"] == 1
+            await say("please double that", "search")
+            assert state["cart"]["items"][0]["quantity"] == 2
             assert "?" in await say("replace it", "swap")
             await say("preview", "preview")
             await say("haan", "search")

@@ -70,3 +70,8 @@ def test_discourse_marker_does_not_replace_a_named_food():
         grounded_query("now find pumpkin masala dosa", "dosa", {})
         == "pumpkin masala dosa"
     )
+
+
+def test_plural_request_nouns_do_not_hide_modifiers():
+    assert grounded_query("Show mild meals", "meals", {}) == ""
+    assert grounded_query("Show mild paneer meals", "meals", {}) == "paneer"
