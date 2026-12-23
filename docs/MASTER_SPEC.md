@@ -1283,3 +1283,7 @@ Retain official denominators and failures, independently recompute metrics, and 
 ### Day 2 evidence standard · 22 December 2026
 
 The owner's seven estimated percentages prioritize work. Report intelligence, retrieval, evaluation engineering, conversational grounding, performance, automated acceptance and deployment using measurable tests and limitations. Preserve first passes, empty usage records, latency misses and all 40 official cases. Recompute aggregates from traces. See artifacts/day2-audit/README.md. Future work should distinguish the fixed recall@40 ceiling from relevance on fresh queries.
+
+### Day 3 · product experience · 23 December 2026
+
+Use the [Day 3 report](../artifacts/day3/README.md) and [design decisions](DESIGN.md) for subsequent releases. Require mobile and desktop, image coverage, focus, real-model, public MCP and authenticated checkout checks while preserving official denominators. Product and Day 2 maximum targets remain active. Record physical voice separately and retain the release distinction until live verification. Keep the authorized Sydney host, existing credit restrictions, owner-only submission and remaining security, reliability and final verification priorities.

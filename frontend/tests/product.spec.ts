@@ -46,3 +46,57 @@ test("product journey with keyboard, contrast and reflow checks", async ({
   await page.keyboard.press("Escape");
   await expect(signIn).toBeFocused();
 });
+
+if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
+  test("page two second dish, preview and return to keyboard", async ({
+    page,
+  }, info) => {
+    await page.goto("/");
+    const composer = page.getByLabel("Message Genie");
+    await expect(composer).toBeEditable();
+    await composer.fill("Find vegetarian food");
+    await composer.press("Enter");
+    await expect(page.getByText("Your matches", { exact: true })).toBeVisible({
+      timeout: 25000,
+    });
+    await page.getByLabel("Next dishes").click();
+    const name = await page.locator("article .dish").nth(1).innerText();
+    await composer.fill("Add the second one");
+    await composer.press("Enter");
+    const preview = page.getByTestId("preview");
+    await expect(preview).toContainText("1 × " + name + " ·", {
+      timeout: 15000,
+    });
+    await expect(page.getByTestId("tracking")).toHaveCount(0);
+    await page.addScriptTag({ content: axe.source });
+    const failures = await page.evaluate(async () =>
+      (
+        await window.axe.run(document, {
+          runOnly: {
+            type: "tag",
+            values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+          },
+        })
+      ).violations.map((v) => [
+        v.id,
+        v.nodes[0].target,
+        v.nodes[0].failureSummary,
+      ]),
+    );
+    expect.soft(failures).toEqual([]);
+    if (process.env.CAPTURE_DIR)
+      await page.screenshot({
+        path:
+          process.env.CAPTURE_DIR + "/" + info.project.name + "-preview.jpg",
+      });
+    if (info.project.name === "mobile") {
+      await expect(page.getByLabel("Close cart")).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(composer).toBeFocused();
+      await page.getByLabel(/Open cart/).click();
+    }
+    await page.getByRole("button", { name: "Not now" }).click();
+    await expect(preview).toHaveCount(0);
+    await expect(page.getByTestId("tracking")).toHaveCount(0);
+  });
+}

@@ -1,5 +1,7 @@
 # Twiggy Genie
 
+[Day 3 local product report](artifacts/day3/README.md) · [Screenshots](artifacts/day3/after) · [Design system](docs/DESIGN.md). Candidate 8fe35df includes 92 generated dish illustrations. AWS integration authorization blocked promotion. Public links still serve 8f21351d396f.
+
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
 The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl example below with the public origin in place of localhost. Configure a client that accepts a bearer header. [MCP Inspector](artifacts/inspector.json) discovered 15 tools and read a fresh cart. The [public release check](artifacts/current-smoke.json) exercises all eight required calls, cart edits, approval above ₹2,000, concurrency and ownership. Example IDs below are for local fixtures. On the public server use R001 or the restaurant_id from search and a returned eligible dish_id.

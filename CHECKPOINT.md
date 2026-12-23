@@ -1,4 +1,12 @@
-# Current checkpoint · 22 December 2026
+# Current checkpoint · 23 December 2026
+
+Local serving candidate 8fe35dfe4b839aa1e070f4e61f70535f944f787c. Day 3 evidence commit adds tests and documentation only. Live https://13.239.133.4 remains 8f21351d396f with a passing [baseline smoke](artifacts/day3/public-baseline-smoke.json). AWS MCP failed authorization twice on read-only EC2 DescribeInstances. No cloud changes. Owner asked to reconnect. No paid services, account creation or submission. Sydney promotional-credit scope remains unchanged.
+
+[Product report](artifacts/day3/README.md) includes screenshots, 92 assets, 3,000 mappings, 13/15 local checks and two physical audio blockers. 118 local backend tests, 26/26 targeted browser tests split by project to avoid rate collisions. Official 35/40 local real Qwen, unchanged five failures. Five new local transfer cases passed. Preserve results and original request limits.
+
+Resume with git status -sb, git log -5 --oneline, git diff 8fe35df HEAD -- backend frontend/src frontend/public deploy, curl -fsS https://13.239.133.4/ready and python3 evals/receipts.py artifacts/day3/{official,owner,product}.json. Confirm existing AWS MCP authorization and credits, verify current release and fresh backup, use the established release flow with rollback, compare hashes and repeat the Day 3 report commands against the public URL. Never reseed production. Confirm microphone and speakers with owner. Continue independent security, recovery, transfer and performance work under AGENTS.md. Prior notes below describe earlier states.
+
+## Previous checkpoint · 22 December 2026
 
 Live https://13.239.133.4 at 8f21351d396f on main. Release CI green, backup service succeeded, 60 matching file digests, temporary SSH rule revoked. Follow-up tests, evaluator audit and documentation do not change serving files. Existing Sydney AWS promotional-credit authorization only. No paid inference, upgrades, new accounts or submission. Earlier notes below are historical.
 

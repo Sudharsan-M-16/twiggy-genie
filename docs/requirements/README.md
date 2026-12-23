@@ -129,3 +129,7 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 Prior release 50a69a537239 · All 49 mandatory IDs have at least one public check across releases. The evidence is scoped to the listed predicates. Five official task failures remain. Earlier development agent results use synthetic data. Full generalization and future availability are unknown.
 
 The first monitor saw four SSE stages before signal 15. The host simulator returned the final timeline separately. Preserve artifacts/lifecycle.jsonl and lifecycle-recovery.json. The fresh external retry at artifacts/lifecycle-retry.jsonl observed all five stages across eight authenticated streams, an expired confirmation rejection and a post-delivery cancellation refusal. This test uses real elapsed time and the deployed track_order tool. Twelve browser checks passed across two viewports, including high value and speech fallback. Actual microphone and speaker testing is pending. See artifacts/host-check.md for release integrity and operations.
+
+### Day 3 · candidate 8fe35df · local scope
+
+[Acceptance matrix and screenshots](../../artifacts/day3/README.md) supplement the existing public registry. M1.01–06, M2.07–10, M4.02–08, M5.01–05, G1–G3, B2 and E10 have targeted local evidence across browser, model, MCP and backend checks. M6.01–08 rerun locally with 35/40, unchanged five failures. B1 physical tests BLOCKED on owner device. E3 verification of this candidate BLOCKED on AWS MCP authorization. The prior live results remain scoped to their original revisions.

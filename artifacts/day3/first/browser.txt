@@ -1,0 +1,7 @@
+  ✘  15 [mobile] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (15.2s)
+  ✘  16 [mobile] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (10.1s)
+  ✘  17 [mobile] › tests/official.spec.ts:100:3 › keyboard fallback without speech APIs never submits a draft (12.1s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeEditable() failed
+  3 failed
+  21 passed (1.1m)

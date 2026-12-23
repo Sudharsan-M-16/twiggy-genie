@@ -71,3 +71,7 @@ The 13 built frontend files matched direct public HTTPS responses byte for byte.
 ### Release 8f21351d396f
 
 [Current evidence for all seven dimensions](../../artifacts/day2-audit/README.md) supersedes the earlier deployment. M4 page-relative selection and profile refresh passed on public desktop and mobile. M6 35/40 public, zero detected violations, 3.956 s mean and 4.390 s p95 both above goal. Local follow-up 7/8 first pass, 8/8 regression. 118 local tests passed, 533/576 branches (92.53%), policy.py 24/24. The receipt checker validates multi-turn counts, model means, predicates, failure categories and missing usage. Fourteen aggregate records reproduced. Performance and generalization remain open.
+
+### Day 3 product follow-up
+
+[Product evidence](../../artifacts/day3/README.md) records local intelligence, layout, accessibility and deployment status. All previous numeric goals remain active. Public latency and deterministic retrieval have no new measurement. Local official 35/40, local owner scenarios 8/8 and a distinct fresh transfer set 5/5. Zero observed violations on those predicates. No adjusted denominator.

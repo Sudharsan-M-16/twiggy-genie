@@ -13,9 +13,9 @@ Open [the app](https://13.239.133.4) in a fresh window. Choose Bengaluru, ask fo
                            SSE results ← commerce + policy → PostgreSQL
     External MCP clients ──────────────────↗
 
-Read paths relative to backend/twiggy at code revision 8f21351d396f. Use nl -ba to see line numbers.
+Read paths relative to backend/twiggy at backend revision 8f21351d396f and frontend revision 8fe35df. Use nl -ba to see line numbers.
 
-* frontend/src/main.tsx:454 boots the demo, :510 subscribes to order changes, :534 sends a versioned command and :1062 renders cards. The microphone fills a draft. Check it before sending. Browser speech support and permissions vary.
+* frontend/src/main.tsx:415 boots the demo, :462 subscribes to order changes, :496 sends a versioned command and :1052 renders cards. The microphone fills a draft. Check it before sending. Browser speech support and permissions vary.
 * auth.py:30 checks bearer digest and UTC expiry. :42 issues a random 24-hour secret. :52 creates a user, profile and cart, :74 accepts city-only eval profiles, :120 revises a profile. Account passwords use Argon2. An address is for the delivery snapshot. Distances use city centres.
 * db.py:32 onward and backend/migrations define users with many tokens, one profile, one cart and a conversation. Restaurants own dishes. Cart lines reference dishes. Each order links one unique confirmation, immutable line snapshots and persisted events. Group proposals live separately until the host accepts.
 * official.py:44 reads files, checks CSV against JSON and preserves IDs. :156 upserts in one transaction. seed.py supplies the separate development catalogue. policy.py checks diet sets, aliases and allergens. commerce.py:91 checks current eligibility, :110 searches, :159 computes cart totals and fingerprint. Travel is rounded up from great-circle distance at 20 km/h plus the slowest preparation. No traffic, taxes or fees.
@@ -85,3 +85,10 @@ For recall, if a query has 70 relevant records, a 40-result response can include
 Why did “add the first one” select a dish from page one? The client paged results locally while the planner saw the full sequence. At agent.py:114 trace visible_candidates from the browser's displayed IDs back to the authenticated candidate set. A valid subset preserves order. Duplicates, reordered or foreign IDs fail validation. Exact ordinal additions skip a model round trip and still use MCP. Preview and placement require separate actions. Try the desktop and mobile tests in frontend/tests/owner.spec.ts and change the profile between turns. At auth.py:120 explain why old alternatives and serving hints must disappear.
 
 For a measured failure use the [fresh follow-up evaluation](../artifacts/day2-audit/postfreeze.json). “Now” entered a dish query after a diet change, leaving no direct matches. Treating the time adverb as context restored the results while retaining the soy exclusion. The 8/8 repeat is regression evidence. The first pass remains 7/8. Explain why the five official failures still count, and why a shorter planning prompt lost two correct actions in the [local comparison](../artifacts/day2-audit/prompts.json).
+
+### Day 3 product exercises
+
+1. Why can images change without changing a recommendation? Read frontend/src/food.ts and main.tsx:1052. The index only selects art. The dish ID passed to the tool comes from the original card. Trace the second item on page two in tests/product.spec.ts. The server still checks the visible scope.
+2. Show the profile dialog at main.tsx:166, then try Escape with the mobile cart at :697. Why use inert? It prevents a keyboard user interacting with obscured controls. A delayed decline used to reopen a dismissed sheet. Reproduce the timing by closing immediately after Not now.
+3. Compare the measurements in artifacts/day3/first/layout.json and after/results.json. Removing a loading paragraph above the question and reserving menu space reduced movement without changing inference time. Explain the difference between lab rendering time and complete official task latency.
+4. Inspect main.tsx:639 and :685. Recognition writes an editable draft and speech reads a reply on demand. Neither owns confirmation. Browser stubs exercise errors and keyboard fallback. Only a human can assess real transcription and audible quality on a physical device.
