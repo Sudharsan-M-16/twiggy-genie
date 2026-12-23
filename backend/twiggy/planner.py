@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import re
+import time
 from decimal import Decimal
 from typing import Literal
 from urllib.parse import urlsplit
@@ -66,7 +67,10 @@ def extract(text: str) -> dict:
         r"\b(\d+(?:\.\d+)?)\s*(?:rupees|rupay[ae]|rs\b|ke andar)", s.replace(",", "")
     ):
         prices.append(Decimal(m[1]))
-    for match in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:rs\.?\s*)?se kam\b", s):
+    for match in re.finditer(
+        r"\b(\d+(?:\.\d+)?)\s*(?:(?:rs\.?|rupay[ae]|rupees)\s*)?se kam\b",
+        s.replace(",", ""),
+    ):
         prices.append(Decimal(match[1]) - Decimal(".01"))
     if prices:
         out["max_price"] = float(min(prices))
@@ -133,9 +137,17 @@ class Planner:
         self.url = url.rstrip("/") + "/chat/completions"
         self.model = model
         self.calls = 0
+        self.elapsed_ms = 0
         self.usage: list[dict] = []
 
     async def propose(self, text: str, context: dict) -> Plan:
+        start = time.monotonic()
+        try:
+            return await self._request(text, context)
+        finally:
+            self.elapsed_ms += round((time.monotonic() - start) * 1000)
+
+    async def _request(self, text: str, context: dict) -> Plan:
         messages = [
             dict(role="system", content=PROMPT),
             dict(
@@ -190,7 +202,7 @@ class Planner:
 
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
-    """actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+    """also additionally actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
 )
 
 

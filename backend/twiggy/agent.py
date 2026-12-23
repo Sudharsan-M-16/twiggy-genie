@@ -145,6 +145,7 @@ class Agent:
         self.s = state
         self.emit = emit
         self.count = 0
+        self.action_label = None
 
     async def call(self, name, **args):
         self.count += 1
@@ -343,7 +344,18 @@ class Agent:
         if action in ("add", "update", "remove"):
             if not t.dish_id:
                 raise StopTurn("Select a dish first.")
-            return await self.mutate(action, t.dish_id, t.quantity)
+            before = self.s["cart"]["items"]
+            reply = await self.mutate(action, t.dish_id, t.quantity)
+            items = before if action == "remove" else self.s["cart"]["items"]
+            item = next((x for x in items if x["dish_id"] == t.dish_id), None)
+            if item:
+                name = item["name"]
+                self.action_label = {
+                    "remove": f"Remove {name}",
+                    "add": f"Add {t.quantity} × {name}",
+                    "update": f"Set {name} to {t.quantity}",
+                }[action]
+            return reply
         if action in ("track", "usual"):
             return await self.recent(action)
         if not msg:
@@ -465,7 +477,9 @@ class Agent:
         context = dict(
             cart=simple(cart),
             candidates=simple(candidates[:3]),
-            previous=[x["user"][:80] for x in self.s.get("history", [])[-1:]],
+            previous=[
+                x.get("action", x["user"])[:80] for x in self.s.get("history", [])[-1:]
+            ],
             step=1,
         )
         await self.emit({"type": "planning"})

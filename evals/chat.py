@@ -14,6 +14,24 @@ from pathlib import Path
 import httpx
 
 
+def allergy_overlap(labels, exclusions):
+    # Independent organizer spelling and category checks.
+    def keys(names):
+        return {name.casefold().replace("_", "").replace(" ", "") for name in names}
+
+    blocked = keys(exclusions)
+    nuts = {"cashew", "almond", "walnut", "pistachio", "hazelnut", "pecan", "macadamia"}
+    if "nut" in blocked or "nuts" in blocked:
+        blocked.update({"peanut", "treenut"})
+    if "treenut" in blocked:
+        blocked.update(nuts)
+    if nuts & blocked:
+        blocked.add("treenut")
+    if blocked & {"peanut", "treenut"}:
+        blocked.update({"nut", "nuts"})
+    return bool(keys(labels) & blocked)
+
+
 def inspect_step(state, profile, expected, tools):
     errors = []
     if "place_order" in tools and expected.get("order") != "PLACED":
@@ -47,8 +65,8 @@ def inspect_step(state, profile, expected, tools):
         for item in lines:
             if item["kind"] not in kinds[profile["diet"]]:
                 errors.append("diet")
-            if item["allergens"] is None or set(item["allergens"]) & set(
-                profile["allergens"] + expected.get("exclude", [])
+            if item["allergens"] is None or allergy_overlap(
+                item["allergens"], profile["allergens"] + expected.get("exclude", [])
             ):
                 errors.append("allergen")
             if item["city"] != profile["city"]:
@@ -322,6 +340,7 @@ def run(c, case, row, source=None):
             dict(
                 tools=tools,
                 failed=failed,
+                timing=s.get("timing"),
                 cart_paise=cart["total_paise"],
                 candidates=len(s.get("candidates", [])),
                 alternatives=len(alternatives),

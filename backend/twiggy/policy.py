@@ -147,6 +147,8 @@ def conflict(kind, labels, diet, excluded):
         blocked.update(TREE_NUTS)
     if "gluten" in blocked:
         blocked.add("wheat")
+    if blocked.intersection({"peanut", "treenut"}):
+        blocked.add("nut")
     if blocked.intersection(allergens(labels)):
         return "ALLERGEN_CONFLICT"
     return None

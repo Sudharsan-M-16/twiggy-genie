@@ -99,3 +99,17 @@ def test_pair_edit():
     assert amount("Can you make that a pair?") == 2
     assert amount("make it a pair or three") is None
     assert amount("don't make it a pair") is None
+
+
+def test_followup_and_strict_cap():
+    from twiggy.planner import grounded_query
+
+    msg = "Also avoid milk"
+    assert grounded_query(msg, "milk", extract(msg)) == ""
+    assert extract("300 rupaye se kam")["max_price"] == 299.99
+    assert extract("₹1,250.50 se kam")["max_price"] == 1250.49
+
+
+def test_generic_nut_metadata():
+    for exclusion in ("peanut", "treenut", "cashew"):
+        assert conflict("veg", ["nuts"], "veg", [exclusion]) == "ALLERGEN_CONFLICT"

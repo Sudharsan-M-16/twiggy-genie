@@ -131,3 +131,19 @@ def test_receipt_requires_evidence_for_every_frozen_turn(tmp_path):
     )
     with pytest.raises(ValueError, match="checksum"):
         audit(report)
+
+
+def test_oracle_respects_organizer_spelling():
+    item = dict(
+        kind="veg",
+        allergens=["treenut"],
+        city="Delhi",
+        available=True,
+        price_paise=100,
+        eta_minutes=10,
+        spice_level=0,
+    )
+    profile = dict(diet="veg", allergens=["tree_nut"], city="Delhi", budget=200)
+    assert inspect_step({"candidates": [item]}, profile, {"matches": True}, []) == [
+        "allergen"
+    ]

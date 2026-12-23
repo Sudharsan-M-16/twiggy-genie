@@ -1137,3 +1137,20 @@ def test_inference_absence_does_not_authorize_unknown_ordinal(ordinal_client):
         )
         assert "add_to_cart" not in tools and not state["preview"]
     assert not call(c, h, "view_cart")["items"]
+
+
+def test_cart_feedback_and_timing(service):
+    c, _ = service
+    h = user(c, budget=600)
+    version = 0
+    for action, extra, description in [
+        ("add", {}, "Add 1 × Pepper Idli"),
+        ("update", {"quantity": 2}, "Set Pepper Idli to 2"),
+        ("remove", {}, "Remove Pepper Idli"),
+    ]:
+        state, _ = turn(c, h, version, action=action, dish_id="r1-1", **extra)
+        version = state["version"]
+        assert state["history"][-1]["user"] == description
+        assert state["timing"]["model_ms"] == 0
+        assert state["timing"]["server_ms"] >= state["timing"]["connect_ms"] >= 0
+    assert not state["cart"]["items"] and not state.get("preview")

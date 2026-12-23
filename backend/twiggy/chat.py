@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import time
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
@@ -106,6 +107,9 @@ def sse(event):
 
 
 async def produce(request, t, state, queue):
+    start = time.monotonic()
+    connect_ms = 0
+    label = None
     version = t.version + 1
     history = state.setdefault("history", [])
     async with httpx.AsyncClient(trust_env=False) as http:
@@ -114,9 +118,11 @@ async def produce(request, t, state, queue):
         )
         try:
             async with asyncio.timeout(50), connect(request) as session:
+                connect_ms = round((time.monotonic() - start) * 1000)
                 bot = Agent(session, planner, state, queue.put)
                 try:
                     reply = await bot.turn(t)
+                    label = bot.action_label
                 except StopTurn as stop:
                     reply = str(stop)
         except Exception:
@@ -126,7 +132,10 @@ async def produce(request, t, state, queue):
             await queue.put(dict(type="error", message=reply))
         history.append(
             dict(
-                user=t.text if t.action == "message" else t.action.capitalize(),
+                user=t.text
+                if t.action == "message"
+                else label or t.action.capitalize(),
+                **({"action": t.action.capitalize()} if label else {}),
                 reply=reply,
             )
         )
@@ -138,6 +147,11 @@ async def produce(request, t, state, queue):
                 **public(state, version),
                 model_calls=planner.calls,
                 usage=planner.usage,
+                timing=dict(
+                    server_ms=round((time.monotonic() - start) * 1000),
+                    connect_ms=connect_ms,
+                    model_ms=planner.elapsed_ms,
+                ),
             )
         )
 
