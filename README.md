@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[Day 3 local product report](artifacts/day3/README.md) · [Screenshots](artifacts/day3/after) · [Design system](docs/DESIGN.md). Candidate 8fe35df includes 92 generated dish illustrations. AWS integration authorization blocked promotion. Public links still serve 8f21351d396f.
+[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 8fe35dfe4b83 with 92 original food illustrations.
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
@@ -8,7 +8,13 @@ The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl 
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
 
-### Live application 8f21351d396f · 22 December 2026
+### Live application 8fe35dfe4b83 · 23 December 2026
+
+[Owner replay](artifacts/day3-live/owner.json) 8/8 · [Product replay](artifacts/day3-live/product.json) 5/5 · [Public browser tests](artifacts/day3-live/browser.txt) 18/18. These are development regressions. Physical voice checks remain open.
+
+[Serving manifest](artifacts/day3-live/serving.sha256) · [Restore check](artifacts/day3-live/restore.txt) · [Release checks](artifacts/day3-live/README.md). Compact mobile discovery, visible-page selection, keyboard checkout and password visibility use the same authenticated backend. The prior release 8f21351d396f remains the rollback target. [Desktop](artifacts/day3-live/layout/1440.jpg) · [Mobile](artifacts/day3-live/layout/390.jpg) · [MCP checks](artifacts/day3-live/smoke.json) · [Browser measurements](artifacts/day3-live/layout/results.json).
+
+### Previous application 8f21351d396f · 22 December 2026
 
 [Owner acceptance and reproduction](artifacts/owner/README.md) · [Public chat](artifacts/owner/live.json) · [Browser checks](artifacts/owner/browser-live.txt) · [MCP](artifacts/owner/smoke.json) · [Backend verification](artifacts/owner/verify-final.txt)
 
@@ -56,11 +62,12 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Day 2 public](artifacts/day2/release.json) at 1794b98b66e4|35/40|2.775|40|4222 / 3923 / 5801|
 |[Earlier public](artifacts/day2/final.json) at 74497879da8e|35/40|2.775|40|3897 / 3838 / 4472|
 |[Earlier public](artifacts/owner/official.json) at 6a0a085c748b|35/40|2.775|40|4097 / 3970 / 4787|
-|[Current public](artifacts/day2-audit/final.json) at 8f21351d396f|35/40|2.775|40|3956 / 3946 / 4390|
+|[Day 2 final](artifacts/day2-audit/final.json) at 8f21351d396f|35/40|2.775|40|3956 / 3946 / 4390|
+|[Current public](artifacts/day3-live/official.json) at 8fe35dfe4b83|35/40|2.775|40|4004 / 3940 / 4488|
 
 [Day 2 follow-up](artifacts/day2-audit/README.md) covers visible-page references, profile refresh, local prompt comparisons and remaining latency gaps.
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day2-audit/final.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day3-live/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 

@@ -75,3 +75,7 @@ The 13 built frontend files matched direct public HTTPS responses byte for byte.
 ### Day 3 product follow-up
 
 [Product evidence](../../artifacts/day3/README.md) records local intelligence, layout, accessibility and deployment status. All previous numeric goals remain active. Public latency and deterministic retrieval have no new measurement. Local official 35/40, local owner scenarios 8/8 and a distinct fresh transfer set 5/5. Zero observed violations on those predicates. No adjusted denominator.
+
+### Day 3 release 8fe35dfe4b83
+
+The [public release](../../artifacts/day3-live/README.md) supersedes the local release status. M6 official 35/40, zero violations detected, 2.775 tools per task, mean 4.004 s and p95 4.488 s. Both latency targets remain open. Paged retrieval has no new relevance measurement. A public visual check loaded every image, with 180 sampled cards and zero adjacent artwork repeats. Largest contentful paint exceeded 2.5 s in five of nine lab samples. Prioritize cold-load profiling and cache behavior before changing the serving bundle.

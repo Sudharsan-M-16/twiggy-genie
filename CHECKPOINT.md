@@ -1,4 +1,12 @@
-# Current checkpoint · 23 December 2026
+# Live Day 3 checkpoint · 23 December 2026
+
+Serving 8fe35dfe4b83 on https://13.239.133.4. Deployment complete. Subsequent harness commit 04a365a and documentation do not change the deployed files. The old 8f21351d396f directory remains for rollback. No pending SSH access change. Free Plan active with USD 158.78 observed and USD 32.45 estimated base through scheduled shutdown. AWS MCP message authorization still failed after owner renewal. The approved SDK profile independently verified account ownership, instance health and removal of the temporary SSH rule. No IAM changes, plan changes or competition submission.
+
+[Live report](artifacts/day3-live/README.md) records fresh backup, isolated restore, 153 matching host hashes, 120/120 matching public files including 92 food assets, 18/18 public browser checks, 5/5 short probes and 15 discovered MCP tools. The full official public run passed 35/40, with five previously documented misses and zero detected violations. Mean 4.004 s, p95 4.488 s. The public owner and product replays passed 8/8 and 5/5. Follow-up local verification passed 119 tests. The original [product report](artifacts/day3/README.md) documents the physical speech procedure and local account scenarios. No new registrations in this gate.
+
+Resume with git status -sb, git log -5 --oneline, git diff 8fe35df HEAD -- backend frontend/src frontend/public deploy, curl -fsS https://13.239.133.4/ready and python3 evals/receipts.py artifacts/day3-live/{official,owner,product}.json. Do not reseed. Verify TLS rotation before 27 Dec 20:45 UTC, monitor credits and keep shutdown at 1 Feb 00:10 UTC. Continue the scheduled security and reliability audits. Physical microphone and speaker tests require owner participation. Investigate field performance, off-host recovery and the five catalogue conflicts without changing the official oracle.
+
+## Historical local product checkpoint · 23 December 2026
 
 Local serving candidate 8fe35dfe4b839aa1e070f4e61f70535f944f787c. Day 3 evidence commit adds tests and documentation only. Live https://13.239.133.4 remains 8f21351d396f with a passing [baseline smoke](artifacts/day3/public-baseline-smoke.json). AWS MCP failed authorization twice on read-only EC2 DescribeInstances. No cloud changes. Owner asked to reconnect. No paid services, account creation or submission. Sydney promotional-credit scope remains unchanged.
 

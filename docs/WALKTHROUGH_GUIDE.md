@@ -13,7 +13,7 @@ Open [the app](https://13.239.133.4) in a fresh window. Choose Bengaluru, ask fo
                            SSE results ← commerce + policy → PostgreSQL
     External MCP clients ──────────────────↗
 
-Read paths relative to backend/twiggy at backend revision 8f21351d396f and frontend revision 8fe35df. Use nl -ba to see line numbers.
+Read paths relative to backend/twiggy at serving revision 8fe35dfe4b83. Use nl -ba to see line numbers.
 
 * frontend/src/main.tsx:415 boots the demo, :462 subscribes to order changes, :496 sends a versioned command and :1052 renders cards. The microphone fills a draft. Check it before sending. Browser speech support and permissions vary.
 * auth.py:30 checks bearer digest and UTC expiry. :42 issues a random 24-hour secret. :52 creates a user, profile and cart, :74 accepts city-only eval profiles, :120 revises a profile. Account passwords use Argon2. An address is for the delivery snapshot. Distances use city centres.
@@ -63,7 +63,7 @@ Rehearse from the source, then close this guide and explain the three central de
 
 Open artifacts/lifecycle-retry.jsonl next to scripts/lifecycle.py. Why are there eight connections for five stages? chat.py:183 emits changes and short keep-alive comments over a bounded stream. A new stream starts from the current order. The client deduplicates repeated states and compares the persisted event sequence at the end. The independent observer recorded PLACED at 08:54:03 UTC and DELIVERED at 09:09:08 UTC. The few seconds of difference from exactly 15 minutes reflect observation intervals. The first observer was interrupted. Its missing notification cannot be inferred from the retry.
 
-To identify what the judges are testing, compare /ready with artifacts/host-check.md and git diff 8f21351d396f HEAD -- backend frontend/src frontend/public deploy. Explain the difference between a release hash and later commits that add evidence. The latest measured agent run averages 2.525 tool calls and 1.05 model calls over 40 public requests. Give the five failures alongside the 35 successes.
+To identify what the judges are testing, compare /ready with artifacts/day3-live/README.md and git diff 8fe35dfe4b83 HEAD -- backend frontend/src frontend/public deploy. Explain the difference between a release hash and later commits that add evidence. The latest measured agent run averages 2.525 tool calls and 1.05 model calls over 40 public requests. Give the five failures alongside the 35 successes.
 
 ### Day 2 diagnostic exercises
 
@@ -92,3 +92,7 @@ For a measured failure use the [fresh follow-up evaluation](../artifacts/day2-au
 2. Show the profile dialog at main.tsx:166, then try Escape with the mobile cart at :697. Why use inert? It prevents a keyboard user interacting with obscured controls. A delayed decline used to reopen a dismissed sheet. Reproduce the timing by closing immediately after Not now.
 3. Compare the measurements in artifacts/day3/first/layout.json and after/results.json. Removing a loading paragraph above the question and reserving menu space reduced movement without changing inference time. Explain the difference between lab rendering time and complete official task latency.
 4. Inspect main.tsx:639 and :685. Recognition writes an editable draft and speech reads a reply on demand. Neither owns confirmation. Browser stubs exercise errors and keyboard fallback. Only a human can assess real transcription and audible quality on a physical device.
+
+### Prove which interface is live
+
+Read the public /ready release and compare the served index and its JS and CSS entries to the SHA-256 manifest. Explain why readiness alone cannot prove the files are identical. The current symlink switched after a fresh backup, successful isolated restore, verification of the old rollback directory and comparison of all staged hashes. The release script sees an existing symlink and skips the seed. Compare its condition with the Alembic database revision in the restore receipt. The change is frontend-only, so reverting the symlink and release environment together would preserve current orders.

@@ -1,0 +1,32 @@
+{
+  "utc": "2026-12-23T04:51:43.396548+00:00",
+  "matched_owner": true,
+  "region": "ap-southeast-2",
+  "type": "t3.small",
+  "ip": "13.239.133.4",
+  "running": "running",
+  "instance": "ok",
+  "system": "ok",
+  "encrypted_volumes": [
+    {
+      "VolumeType": "gp3",
+      "Size": 18,
+      "Encrypted": true,
+      "Iops": 3000,
+      "Throughput": 125
+    }
+  ],
+  "ssh_temporary_rule_absent": true,
+  "preexisting_ssh_prefix_lengths": [
+    "32"
+  ],
+  "plan": {
+    "accountPlanType": "FREE",
+    "accountPlanStatus": "ACTIVE",
+    "accountPlanRemainingCredits": {
+      "amount": 158.780691,
+      "unit": "USD"
+    },
+    "accountPlanExpirationDate": "2027-06-09 20:25:22.435000+00:00"
+  }
+}

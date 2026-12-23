@@ -2,6 +2,8 @@
 
 [Local candidate 8fe35df](https://github.com/Sudharsan-M-16/twiggy-genie/commit/8fe35df) · [Design system](../../docs/DESIGN.md) · [Public host](https://13.239.133.4) still on 8f21351d396f. AWS MCP rejected the read-only host check twice. No release switch, credential change or cloud resource change was attempted. Backup freshness, live credits, host file hashes and rollback readiness need rechecking before deploying. No paid inference or new infrastructure. Existing promotional-credit infrastructure cost was not remeasured.
 
+**Deployment update.** The [subsequent release](../day3-live/README.md) supersedes the initial authorization blocker and old live revision above. This file retains the original local observations.
+
 ## Screenshots and measured changes
 
 [Before desktop](before/b1440.jpg) · [After desktop](after/1440.jpg) · [Before mobile](before/b390.jpg) · [After mobile](after/390.jpg) · [320px](after/320.jpg) · [Desktop preview](after/desktop-preview.jpg) · [Mobile preview](after/mobile-preview.jpg). Baseline home viewport captures cover 320, 360, 390, 430, 768, 1024, 1280 and 1440px. Final full pages include 1920px. Captures use local Chromium and the official menu. The initial screenshots show similar vector bowls, small controls and excess space separating the food from the composer.

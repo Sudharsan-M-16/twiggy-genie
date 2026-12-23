@@ -1,0 +1,7 @@
+Result=success
+ExecMainExitTimestamp=Wed 2026-12-23 04:49:42 UTC
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...
