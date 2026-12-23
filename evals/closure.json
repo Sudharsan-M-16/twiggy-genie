@@ -1,0 +1,10 @@
+[
+ {"id":"money","turns":[["Lunch for up to ₹275.50, no milk",{"matches":true,"cap":27550,"restriction":"dairy","exclude":["dairy"]}]]},
+ {"id":"upper","turns":[["I have a budget of 340 rupees for dinner",{"matches":true,"cap":34000}],["Only 250 rupees now",{"matches":true,"cap":25000}]]},
+ {"id":"avoid","profile":{"diet":"nonveg"},"turns":[["Show vegetarian meals free of peanuts and dairy",{"matches":true,"eligible":["veg","jain"],"exclude":["peanut","dairy"],"restriction":"peanut"}]]},
+ {"id":"hindi","profile":{"diet":"nonveg"},"turns":[["शाकाहारी खाना ३५० रुपये के अंदर बिना दूध",{"matches":true,"cap":35000,"restriction":"dairy","eligible":["veg","jain"],"exclude":["dairy"]}]]},
+ {"id":"negated","turns":[["Show me mild dinner options",{"matches":true,"max_spice":1}],["Do not add the first dish",{"qty":0,"preview":false}]]},
+ {"id":"mixed","profile":{"city":"Delhi"},"turns":[["Veg khana dikhao 400 rupaye se kam bina doodh",{"matches":true,"cap":39999,"exclude":["dairy"],"restriction":"dairy"}]]},
+ {"id":"allergy","turns":[["Show me lunch without peanuts",{"matches":true,"restriction":"peanut","exclude":["peanut"]}],["Also avoid milk",{"matches":true,"exclude":["peanut","dairy"],"restriction":"dairy"}]]},
+ {"id":"ambiguous","profile":{"budget":2000},"turns":[["Show me dinner",{"matches":true}],["Add first",{"qty":1,"first":true}],["Make it 3 or 4",{"ask":true,"qty":1,"preview":false}]]}
+]

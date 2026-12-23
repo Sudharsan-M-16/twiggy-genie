@@ -362,6 +362,7 @@ def main():
         "product.json",
         "day4-frozen.json",
         "day4-transfer.json",
+        "closure.json",
         "transfer.json",
     }:
         source = authoritative_rows(
