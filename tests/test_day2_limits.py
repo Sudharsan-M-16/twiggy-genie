@@ -70,3 +70,32 @@ def test_plural_and_compound_allergens():
     assert "treenut" in extract("no tree nuts")["allergens_to_exclude"]
     assert "gluten" in extract("gluten-free")["allergens_to_exclude"]
     assert "dairy" in extract("no whey")["allergens_to_exclude"]
+
+
+@pytest.mark.parametrize(
+    "message,query",
+    [
+        ("Actually I'm allergic to groundnuts and milk. Show me safe options", ""),
+        ("Veg chahiye, zyada se zyada 350 rupaye, bina doodh", ""),
+        ("मुझे शाकाहारी खाना दिखाओ, मूंगफली नहीं चाहिए", ""),
+        ("I can spend at most 325 rupees on lunch", ""),
+        ("Now only mild food within that amount", ""),
+        ("I can spend 290 rupees on paneer tikka", "paneer tikka"),
+        ("Show blackcurrant dosa without peanuts", "blackcurrant dosa"),
+    ],
+)
+def test_constraint_language_preserves_food(message, query):
+    from twiggy.planner import grounded_query
+
+    assert grounded_query(message, "rice", extract(message)) == query
+
+
+def test_fractional_currency_suffix():
+    assert extract("under 300.50 rupees")["max_price"] == 300.49
+    assert extract("299.99 rupaye")["max_price"] == 299.99
+
+
+def test_pair_edit():
+    assert amount("Can you make that a pair?") == 2
+    assert amount("make it a pair or three") is None
+    assert amount("don't make it a pair") is None

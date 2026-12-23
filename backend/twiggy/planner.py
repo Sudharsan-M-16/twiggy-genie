@@ -62,7 +62,9 @@ def extract(text: str) -> dict:
             Decimal(m[2])
             - (Decimal(".01") if m[1] in ("under", "below", "less than") else 0)
         )
-    for m in re.finditer(r"\b(\d+)\s*(?:rupees|rupay[ae]|rs\b|ke andar)", s):
+    for m in re.finditer(
+        r"\b(\d+(?:\.\d+)?)\s*(?:rupees|rupay[ae]|rs\b|ke andar)", s.replace(",", "")
+    ):
         prices.append(Decimal(m[1]))
     for match in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:rs\.?\s*)?se kam\b", s):
         prices.append(Decimal(match[1]) - Decimal(".01"))
@@ -188,12 +190,13 @@ class Planner:
 
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
-    """now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+    """actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
 )
 
 
 def keywords(raw: str, limits: dict) -> str:
     excluded = set(limits.get("allergens_to_exclude", []))
+    raw = re.sub(r"\bi[’']m\b", "i am", raw, flags=re.I)
     words = []
     for w in re.findall(r"[^\W\d_]+", normalize(raw)):
         if w in DESCRIPTORS:
@@ -214,6 +217,11 @@ def amount(msg: str) -> int | None:
         msg,
     ):
         return None
+    if re.fullmatch(
+        r"(?:(?:can|could|would) you )?(?:please )?make (?:it|that) a pair(?: please)?[.!?]*",
+        msg,
+    ):
+        return 2
     words = {
         "one": 1,
         "two": 2,
