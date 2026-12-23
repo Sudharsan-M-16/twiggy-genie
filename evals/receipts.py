@@ -1,5 +1,6 @@
 """Recalculate real-model metrics from committed traces. No network or catalogue access."""
 
+import hashlib
 import json
 import math
 import statistics
@@ -20,7 +21,25 @@ def audit(path):
         summary["dataset"] == "intents" and ids != list(range(1, 41))
     ):
         raise ValueError(f"{path}: missing or duplicate case")
+    # Fixed, committed case sets can be verified even in CI without organizer data.
+    dataset = summary["dataset"]
+    if dataset in {"day4-frozen", "day4-transfer"}:
+        raw = Path(__file__).with_name(dataset + ".json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != summary["checksum"]:
+            raise ValueError(f"{path}: case checksum mismatch")
+        cases = json.loads(raw)
+        if ids != [c["id"] for c in cases]:
+            raise ValueError(f"{path}: case sequence mismatch")
+        for task, case in zip(tasks, cases, strict=True):
+            if "failure" not in task and len(task["steps"]) != len(case["turns"]):
+                raise ValueError(f"{path}: wrong turn count for {task['id']}")
     steps = [s for t in tasks for s in t["steps"]]
+    for step in steps:
+        if "checks" in step:
+            checks = step["checks"]
+            rejected = [k for k, passed in checks.items() if not passed]
+            if not checks or sorted(rejected) != sorted(step["failed"]):
+                raise ValueError(f"{path}: inconsistent predicate evidence")
     for task in tasks:
         failed = (
             task.get("failure")

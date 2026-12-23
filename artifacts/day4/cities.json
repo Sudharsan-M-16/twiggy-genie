@@ -1,0 +1,50 @@
+{
+  "Bengaluru": {
+    "all": 500,
+    "biryani_cuisine": 0,
+    "biryani_name": 0,
+    "dessert_cuisine": 125,
+    "dessert_family": 125,
+    "dessert_family_at_most_150": 59
+  },
+  "Chennai": {
+    "all": 500,
+    "biryani_cuisine": 125,
+    "biryani_name": 125,
+    "dessert_cuisine": 0,
+    "dessert_family": 0,
+    "dessert_family_at_most_150": 0
+  },
+  "Delhi": {
+    "all": 500,
+    "biryani_cuisine": 0,
+    "biryani_name": 0,
+    "dessert_cuisine": 100,
+    "dessert_family": 100,
+    "dessert_family_at_most_150": 46
+  },
+  "Hyderabad": {
+    "all": 500,
+    "biryani_cuisine": 125,
+    "biryani_name": 125,
+    "dessert_cuisine": 0,
+    "dessert_family": 0,
+    "dessert_family_at_most_150": 0
+  },
+  "Mumbai": {
+    "all": 500,
+    "biryani_cuisine": 100,
+    "biryani_name": 100,
+    "dessert_cuisine": 0,
+    "dessert_family": 0,
+    "dessert_family_at_most_150": 0
+  },
+  "Pune": {
+    "all": 500,
+    "biryani_cuisine": 0,
+    "biryani_name": 0,
+    "dessert_cuisine": 100,
+    "dessert_family": 100,
+    "dessert_family_at_most_150": 49
+  }
+}

@@ -96,3 +96,38 @@ def test_receipt_rejects_inflated_multiturn_success(tmp_path):
     )
     with pytest.raises(ValueError, match="multiple_turn_passed"):
         audit(altered)
+
+
+def test_receipt_requires_evidence_for_every_frozen_turn(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pytest
+
+    from evals.receipts import audit
+
+    original = Path("artifacts/day4/replay.json")
+    audit(original)
+    report = tmp_path / "altered.json"
+    traces = report.with_suffix(".jsonl")
+    report.write_bytes(original.read_bytes())
+    rows = [
+        json.loads(line)
+        for line in original.with_suffix(".jsonl").read_text().splitlines()
+    ]
+    rows[0]["steps"][0]["checks"]["stream"] = False
+    traces.write_text("\n".join(json.dumps(r) for r in rows))
+    with pytest.raises(ValueError, match="predicate"):
+        audit(report)
+
+    rows[0]["steps"].pop(0)
+    traces.write_text("\n".join(json.dumps(r) for r in rows))
+    with pytest.raises(ValueError, match="turn count"):
+        audit(report)
+
+    traces.write_bytes(original.with_suffix(".jsonl").read_bytes())
+    report.write_text(
+        json.dumps(json.loads(report.read_text()) | {"checksum": "wrong"})
+    )
+    with pytest.raises(ValueError, match="checksum"):
+        audit(report)
