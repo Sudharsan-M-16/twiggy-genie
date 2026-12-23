@@ -1,3 +1,23 @@
+# Final local cleanup checkpoint · 23 December 2026 UTC
+
+Production remains 5323129b3170 at https://13.239.133.4 with ready=true and model=available. Repository before this documentation-only checkpoint was 327d682 on main with a clean working tree. Both remaining terminal sessions have now exited successfully. Local API, Qwen and orphaned local PostgreSQL are stopped. The local database, model weights and all application files are preserved. AWS and production services were untouched. [Cleanup evidence](artifacts/day4/cleanup/README.md) includes matching public readiness responses. Final CI on 327d682 passed at https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51361516375.
+
+On Continue inspect status, history and this checkpoint first, then use the Day 4 resume checks below. Local services now require an explicit restart if needed. Before restarting, inspect scripts/local.py and the current model service command in deploy/genie.service. Run each local service with timeout, redirect its log, record its PID and stop it after verification. Use existing model weights, official data and .pg-official. Do not restart a launcher solely to inspect the database, since it invokes the importer. Production is independent of local services.
+
+Pending owner participation, all unchecked
+
+- [ ] Verify physical microphone recognition.
+- [ ] Verify audible speech output.
+- [ ] Test English, Hindi and Hinglish voice requests.
+- [ ] Test the application on an actual phone.
+- [ ] Review the group-ordering experience.
+- [ ] Study the updated walkthrough guide.
+- [ ] Understand the Day 4 intelligence failures and repairs.
+- [ ] Practice explaining confirmation and transaction integrity.
+- [ ] Practice a complete 20-minute technical walkthrough.
+
+No new benchmark, hardware or learning result is claimed. The intelligence and Day 5–6 priorities below remain active.
+
 # Day 4 · 23 December 2026 UTC
 
 [Scorecard and reproduction](artifacts/day4/README.md) · [Registry](docs/requirements/README.md). Live https://13.239.133.4 serves 5323129b3170. Rollback f786d9c332dd. No pending SSH rule. Both promotions checked 153 host files, restored a fresh dump to an isolated cluster, preserved the DB and reused the exact verified Day 3 frontend. Final 120 public hashes including 92 food illustrations match. AWS MCP authenticated successfully, both health checks OK, Free Plan active with USD 158.51 observed, base projection about USD 32.45 through scheduled shutdown. Recheck credits, timer and TLS before Dec 27 20:45 UTC. No paid services or submission.

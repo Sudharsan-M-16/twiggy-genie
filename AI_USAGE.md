@@ -27,3 +27,5 @@ Added IST suggestions after the lunch-query miss, group contribution snapshots w
 ## 23 December 2026 UTC · cumulative Day 4 work
 
 Codex used τ-bench and AgentDojo as evaluation references, authored two frozen suites, inspected traces, repaired multilingual query extraction, decimal caps and explicit quantity changes, and strengthened receipt verification. An edit shortcut was rejected after an outage regression. Codex ran local PostgreSQL, real Qwen, authenticated MCP, Playwright, GitHub and authorized AWS release checks, performed two guarded Sydney promotions, and wrote evidence and walkthrough exercises. Generated tests remain project-authored. No owner understanding or physical speech verification is inferred.
+
+23 December 2026 UTC · Codex inspected both remaining terminals, gracefully stopped local inference and API, stopped the remaining identified local PostgreSQL cluster without deleting data, compared tracked file hashes and public readiness before and after, and recorded owner device and walkthrough tasks. No application changes or cloud operations.
