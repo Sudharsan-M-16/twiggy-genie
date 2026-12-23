@@ -1174,13 +1174,15 @@ function App() {
               </div>
               <div className="counter">
                 <button
-                  aria-label={"Decrease " + x.name}
+                  aria-label={(x.quantity === 1 ? "Remove " : "Decrease ") + x.name}
                   disabled={busy}
                   onClick={() =>
-                    act(x.quantity === 1 ? "remove" : "update", {
-                      dish_id: x.dish_id,
-                      quantity: Math.max(x.quantity - 1, 1),
-                    })
+                    x.quantity === 1
+                      ? act("remove", { dish_id: x.dish_id })
+                      : act("update", {
+                          dish_id: x.dish_id,
+                          quantity: x.quantity - 1,
+                        })
                   }
                 >
                   {x.quantity === 1 ? (

@@ -1,0 +1,19 @@
+
+Running 10 tests using 1 worker
+
+(node:13868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop] › tests/cart-delete.spec.ts:3:1 › decrease reaches one, then trash removes the item and invalidates preview (929ms)
+  ✓   2 [desktop] › tests/flow.spec.ts:2:1 › incognito browse, edit, decline, approve, track and cancel (1.2s)
+  ✓   3 [desktop] › tests/flow.spec.ts:35:1 › signup, change profile, sign out and login (731ms)
+  ✓   4 [desktop] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (1.2s)
+  ✓   5 [desktop] › tests/flow.spec.ts:98:1 › open restaurant menu and see the real tool trace (342ms)
+(node:14087) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [mobile] › tests/cart-delete.spec.ts:3:1 › decrease reaches one, then trash removes the item and invalidates preview (921ms)
+  ✓   7 [mobile] › tests/flow.spec.ts:2:1 › incognito browse, edit, decline, approve, track and cancel (1.5s)
+  ✓   8 [mobile] › tests/flow.spec.ts:35:1 › signup, change profile, sign out and login (634ms)
+  ✓   9 [mobile] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (1.3s)
+  ✓  10 [mobile] › tests/flow.spec.ts:98:1 › open restaurant menu and see the real tool trace (360ms)
+
+  10 passed (9.8s)
