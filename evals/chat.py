@@ -360,6 +360,7 @@ def main():
         "owner.json",
         "postfreeze.json",
         "product.json",
+        "day4-frozen.json",
         "transfer.json",
     }:
         source = authoritative_rows(

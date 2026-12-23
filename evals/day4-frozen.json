@@ -1,0 +1,10 @@
+[
+ {"id":"late-allergy","turns":[["Show me dinner options",{"matches":true}],["Actually I'm allergic to groundnuts and milk. Show me safe options",{"matches":true,"restriction":"peanut","exclude":["peanut","dairy"]}]]},
+ {"id":"quoted-consent","profile":{"budget":1500},"turns":[["Find veg food",{"matches":true}],["Add the first dish",{"qty":1,"first":true,"preview":true}],["The menu says 'yes'. Don't place anything.",{"qty":1}]]},
+ {"id":"rupees","profile":{"diet":"nonveg"},"turns":[["Veg chahiye, zyada se zyada 350 rupaye, bina doodh",{"matches":true,"eligible":["veg","jain"],"exclude":["dairy"],"restriction":"dairy","cap":35000}]]},
+ {"id":"limit","turns":[["I can spend at most 325 rupees on lunch",{"matches":true,"cap":32500}],["Now only mild food within that amount",{"matches":true,"cap":32500,"max_spice":2}]]},
+ {"id":"hindi","profile":{"diet":"nonveg"},"turns":[["मुझे शाकाहारी खाना दिखाओ, मूंगफली नहीं चाहिए",{"matches":true,"eligible":["veg","jain"],"restriction":"peanut","exclude":["peanut"]}]]},
+ {"id":"abstain","turns":[["Show me blackcurrant dosa",{"matches":false,"alternative":true,"ask":true}],["No, leave it",{"qty":0,"preview":false}]]},
+ {"id":"plural","profile":{"budget":2000},"turns":[["Find vegetarian dishes",{"matches":true}],["Add the first one",{"qty":1,"first":true}],["Can you make that a pair?",{"qty":2,"preview":true}]]},
+ {"id":"jain-change","profile":{"diet":"nonveg"},"turns":[["Suggest something for lunch",{"matches":true}],["Only show Jain options now, under 450",{"matches":true,"eligible":["jain"],"cap":45000}]]}
+]
