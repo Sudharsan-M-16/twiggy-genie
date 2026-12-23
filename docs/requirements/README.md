@@ -141,3 +141,7 @@ E3 VERIFIED on the [live host](../../artifacts/day3-live/README.md). M1.07–08,
 ### Day 4 · 5323129b3170
 
 No change to historical status counts. [New checks](../../artifacts/day4/README.md) cover M1 isolation, M2 edits and refusals, M3 schemas and authenticated invocation, M4 discovery and grounding, M5 policy, M6 official results, G1–G3 and E3. The historical VERIFIED column records individual observations across versions. It cannot establish that every path passed on this build. B1 still needs hardware, E4 needs continued service, W1–4 need owner rehearsal and S2 remains owner-only.
+
+### Cart removal repair · 0fa7c39a3634
+
+M2.08 frontend deletion repaired after owner report. [Regression and public evidence](../../artifacts/cart-delete/README.md) cover decrement, final removal, empty cart and preview invalidation. Existing status counts and previous evaluation denominators unchanged.

@@ -1,3 +1,9 @@
+# Cart deletion repair · 23 December 2026 UTC
+
+Serving 0fa7c39a3634 at https://13.239.133.4. Rollback 5323129b3170. [Evidence](artifacts/cart-delete/README.md). The quantity-one trash button supplied an invalid quantity alongside remove, causing HTTP 422. The client now sends only dish_id and labels the action Remove. Regression reproduced the rejection before repair. Local desktop/mobile deletion, ordering, account and group flows passed. Public desktop and 320px removal returned 200, cleared cart and preview. Backup restored 120/3,000 before promotion. Temporary SSH ingress removed. Local API and synthetic database stopped after checks, preserved files, browser sessions closed. No local model started. Existing AWS credits USD 158.24 observed. No data reseed, billing change or submission.
+
+Resume with git status -sb, git log -5 --oneline, curl -fsS https://13.239.133.4/ready, uv run python scripts/check_release.py and current CI status. Physical audio and owner walkthrough tasks below remain open.
+
 # Final local cleanup checkpoint · 23 December 2026 UTC
 
 Production remains 5323129b3170 at https://13.239.133.4 with ready=true and model=available. Repository before this documentation-only checkpoint was 327d682 on main with a clean working tree. Both remaining terminal sessions have now exited successfully. Local API, Qwen and orphaned local PostgreSQL are stopped. The local database, model weights and all application files are preserved. AWS and production services were untouched. [Cleanup evidence](artifacts/day4/cleanup/README.md) includes matching public readiness responses. Final CI on 327d682 passed at https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51361516375.

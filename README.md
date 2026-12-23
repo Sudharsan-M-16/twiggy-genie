@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 5323129b3170 with 92 original food illustrations.
+[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 0fa7c39a3634 with 92 original food illustrations.
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
@@ -8,7 +8,11 @@ The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl 
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
 
-### Live application 5323129b3170 · Day 4
+### Live cart removal repair 0fa7c39a3634
+
+[Repair evidence](artifacts/cart-delete/README.md). Quantity-one trash now removes the item and invalidates its preview. Desktop and mobile verified against production. Previous Day 4 intelligence measurements below remain attached to their original release.
+
+### Previous application 5323129b3170 · Day 4
 
 [Cumulative scorecard](artifacts/day4/README.md) · [public MCP](artifacts/day4/final/smoke.json) · [restore drill](artifacts/day4/final/restore.txt) · [verified assets](artifacts/day4/final/public-files.json)
 

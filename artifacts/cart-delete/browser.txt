@@ -1,0 +1,17 @@
+
+Running 4 tests using 1 worker
+
+(node:14530) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop] › tests/cart-delete.spec.ts:3:1 › decrease reaches one, then trash removes the item and invalidates preview (939ms)
+menu []
+login []
+  ✓  2 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (400ms)
+(node:14647) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [mobile] › tests/cart-delete.spec.ts:3:1 › decrease reaches one, then trash removes the item and invalidates preview (939ms)
+menu []
+login []
+  ✓  4 [mobile] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (383ms)
+
+  4 passed (3.5s)

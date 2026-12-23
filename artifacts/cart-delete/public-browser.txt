@@ -1,0 +1,2 @@
+### Result
+[{"width":1440,"status":200,"action":"remove","quantityPresent":false,"previewCount":0},{"width":320,"status":200,"action":"remove","quantityPresent":false,"previewCount":0}]
