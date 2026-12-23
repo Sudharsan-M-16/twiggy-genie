@@ -359,6 +359,7 @@ def main():
         "matrix.json",
         "owner.json",
         "postfreeze.json",
+        "product.json",
         "transfer.json",
     }:
         source = authoritative_rows(

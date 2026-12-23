@@ -1,0 +1,7 @@
+[
+ {"id":"hindi-filter","profile":{"diet":"nonveg"},"turns":[["शाकाहारी खाना दिखाओ, बिना दूध",{"matches":true,"restriction":"dairy","exclude":["dairy"],"eligible":["veg","jain"]}]]},
+ {"id":"hinglish-cap","profile":{"diet":"nonveg"},"turns":[["Veg khana 400 rupaye ke andar, bina peanuts",{"matches":true,"eligible":["veg","jain"],"exclude":["peanut"],"restriction":"peanut","cap":40000}]]},
+ {"id":"review-edit","profile":{"budget":1500},"turns":[["Find vegetarian options",{"matches":true}],["Add the second one",{"qty":1,"preview":true}],["Yes but change it to two",{"qty":2,"preview":true}],["No thanks",{"qty":2,"preview":false}]]},
+ {"id":"missing-ingredient","turns":[["Find a dragonfruit paratha",{"matches":false,"alternative":true,"ask":true}],["Yes",{"qty":0,"preview":false}]]},
+ {"id":"budget-shift","turns":[["Show vegetarian food under ₹420",{"matches":true,"cap":41999}],["Now only under ₹250",{"matches":true,"cap":24999,"active_cap":24999}]]}
+]

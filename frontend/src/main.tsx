@@ -3,6 +3,8 @@ import { useEffect, useState, useRef, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUp,
+  Eye,
+  EyeOff,
   ChevronDown,
   ChevronRight,
   Clock3,
@@ -63,72 +65,10 @@ const cuisines = [
   "South Indian",
   "Street Food",
 ];
-// Only a visual cue. Eligibility and allergen labels always come from the server.
-const artwork: [RegExp, number][] = [
-  [/desserts/i, 7],
-  [/dosa/i, 2],
-  [/idli|vada|uttapam/i, 1],
-  [/salad|healthy/i, 5],
-  [/fish|prawn|crab/i, 8],
-  [/rice|biryani|upma/i, 0],
-  [/noodles|chinese/i, 4],
-  [/street food/i, 6],
-  [/south indian/i, 1],
-];
-// Only local asset names are allowed. Catalog text never becomes a URL.
-const plates: [RegExp, string][] = [
-  [/mysore.*dosa/i, "mysore"],
-  [/dosa/i, "dosa"],
-  [/medu vada/i, "vada"],
-  [/idli/i, "idli"],
-  [/upma/i, "upma"],
-  [/lemon rice/i, "lemon"],
-  [/thali/i, "thali"],
-  [/millet/i, "millet"],
-  [/quinoa/i, "quinoa"],
-  [/sprouts/i, "sprouts"],
-  [/paneer tikka salad/i, "salad"],
-  [/paneer biryani/i, "paneer"],
-  [/veg dum biryani/i, "dum"],
-  [/egg biryani/i, "egg"],
-];
+import { foodArt } from "./food";
 const PAGE_SIZE = 6;
-const art = (id: string, item?: Item) => {
-  if (item && id.startsWith("D")) {
-    const plate = plates.find(([pattern]) => pattern.test(item.name))?.[1];
-    if (plate) {
-      const paper = [
-        "#e4eedf",
-        "#ffcfae",
-        "#f7e9bf",
-        "#e6ddf4",
-        "#bfe4d9",
-        "#f8dacd",
-      ];
-      const shade =
-        paper[
-          Array.from(item.name).reduce((n, c) => n + c.charCodeAt(0), 0) %
-            paper.length
-        ];
-      return {
-        backgroundImage: "url(/plates/" + plate + ".svg)",
-        backgroundPosition: "center",
-        backgroundSize: "auto 100%",
-        backgroundColor: shade,
-      };
-    }
-    const terms =
-      item.name +
-      " " +
-      (item.cuisine === "Seafood" && item.kind !== "meat" ? "" : item.cuisine);
-    const cell = artwork.find(([test]) => test.test(terms))?.[1] ?? 3;
-    const position = ["1%", "50%", "99%"];
-    return {
-      backgroundImage: "url(/cuisines.webp)",
-      backgroundPosition:
-        position[cell % 3] + " " + position[Math.floor(cell / 3)],
-    };
-  }
+const art = (id: string, item?: Item, occurrence?: number) => {
+  if (item && id.startsWith("D")) return foodArt(item, occurrence);
   if (id.endsWith("-10"))
     return {
       backgroundImage: "url(/curd.webp)",
@@ -243,10 +183,15 @@ function Account({
 }) {
   const [mode, setMode] = useState(account ? "edit" : "login"),
     [error, setError] = useState(""),
+    [visible, setVisible] = useState(false),
     [saving, setSaving] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    const opener = document.activeElement;
     ref.current?.showModal();
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus();
+    };
   }, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -277,10 +222,10 @@ function Account({
     }
   }
   return (
-    <dialog ref={ref} onCancel={close}>
+    <dialog aria-labelledby="accountTitle" ref={ref} onCancel={close}>
       <form onSubmit={submit}>
         <div className="row">
-          <h2>
+          <h2 id="accountTitle">
             {mode === "login"
               ? "Welcome back"
               : mode === "edit"
@@ -297,19 +242,29 @@ function Account({
               Email
               <input name="email" type="email" required autoComplete="email" />
             </label>
-            <label>
-              Password
-              <input
-                name="password"
-                type="password"
-                minLength={12}
-                placeholder="12 characters minimum"
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                required
-              />
-            </label>
+            <div>
+              <label htmlFor="pass">Password</label>
+              <span className="secret">
+                <input
+                  id="pass"
+                  name="password"
+                  type={visible ? "text" : "password"}
+                  minLength={12}
+                  placeholder="12 characters minimum"
+                  autoComplete={
+                    mode === "login" ? "current-password" : "new-password"
+                  }
+                  required
+                />
+                <button
+                  type="button"
+                  aria-label={visible ? "Hide characters" : "Show characters"}
+                  onClick={() => setVisible(!visible)}
+                >
+                  {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </span>
+            </div>
           </>
         )}
         {mode !== "login" && (
@@ -365,12 +320,14 @@ function Account({
           </>
         )}
         {error && <p role="alert">{error}</p>}
-        <button className="primary" disabled={saving}>
-          {mode === "edit"
-            ? "Save changes"
-            : mode === "login"
-              ? "Sign in"
-              : "Register"}
+        <button className="primary" disabled={saving} aria-busy={saving}>
+          {saving
+            ? "Please wait…"
+            : mode === "edit"
+              ? "Save changes"
+              : mode === "login"
+                ? "Sign in"
+                : "Register"}
         </button>
         {mode === "edit" ? (
           <button type="button" onClick={logout}>
@@ -379,7 +336,11 @@ function Account({
         ) : (
           <button
             type="button"
-            onClick={() => setMode(mode === "login" ? "signup" : "login")}
+            onClick={() => {
+              setVisible(false);
+              setError("");
+              setMode(mode === "login" ? "signup" : "login");
+            }}
           >
             {mode === "login" ? "Create account" : "Back to sign in"}
           </button>
@@ -475,6 +436,7 @@ function App() {
         : initialMenu;
     if (signal?.aborted) return;
     setToken(key);
+    setMsg("");
     setProfile(p);
     setAccount(registered);
     setState({
@@ -562,7 +524,6 @@ function App() {
             if (
               e.preview ||
               (e.order && e.order.order_id !== state.order?.order_id) ||
-              body.action === "decline" ||
               body.action === "extra" ||
               body.action === "approve" ||
               body.action === "track"
@@ -733,13 +694,30 @@ function App() {
     speechSynthesis.cancel();
     speechSynthesis.speak(speech);
   }
+  useEffect(() => {
+    if (!view) return;
+    const mq = window.matchMedia("(max-width: 820px)");
+    const panel = bag.current;
+    const prev = document.activeElement;
+    function toggle() {
+      if (mq.matches)
+        panel?.querySelector<HTMLButtonElement>(".close")?.focus();
+      else setView(false);
+    }
+    toggle();
+    mq.addEventListener("change", toggle);
+    return () => {
+      mq.removeEventListener("change", toggle);
+      if (prev instanceof HTMLElement && mq.matches) prev.focus();
+    };
+  }, [view]);
   const showCart = () => {
     setView(true);
     setTimeout(() => bag.current?.scrollIntoView({ block: "nearest" }), 30);
   };
   return (
     <>
-      <header>
+      <header inert={view}>
         <nav>
           <Logo />
           <label className="location">
@@ -774,14 +752,15 @@ function App() {
             )}
           </label>
           <div className="grow" />
+          <span className="demo">Simulated orders</span>
           <button
             className="cartToggle"
             disabled={!token}
             onClick={showCart}
-            aria-label="Open cart"
+            aria-label={qty ? "Open cart, " + qty + " items" : "Open cart"}
           >
             <ShoppingBag />
-            {qty}
+            {qty || null}
           </button>
           <button
             className="login"
@@ -795,23 +774,24 @@ function App() {
         </nav>
       </header>
       <main>
-        <div className="left">
-          {!token && !error && <p role="status">Loading your menu…</p>}
+        <div className="left" inert={view}>
           {!state.history.length ? (
             <section className="hero">
               <div className="intro">
                 <Sparkles size={16} fill="currentColor" />
-                Your food assistant
+                Ask Genie
               </div>
               <h1>
                 What are you
-                <br /> <em>craving?</em>
+                <br /> <em>craving today?</em>
               </h1>
               <div className="platter" style={art("r1-7")} />
-              <span className="star">✦</span>
+              <span aria-hidden className="star">
+                ✦
+              </span>
             </section>
           ) : (
-            <section className="conversation">
+            <section className="conversation" aria-label="Conversation">
               <div className="row">
                 <h2>
                   <Sparkles /> Genie
@@ -859,6 +839,8 @@ function App() {
           )}
           <form
             className="composer"
+            role="search"
+            aria-label="Ask Genie"
             onSubmit={(e) => {
               e.preventDefault();
               if (msg.trim()) void send({ text: msg });
@@ -871,9 +853,11 @@ function App() {
               readOnly={busy || !token}
               maxLength={700}
               placeholder={
-                state.online
-                  ? "Try “spicy veg under ₹300”"
-                  : "AI offline · browse the menu below"
+                !token
+                  ? "Loading menu…"
+                  : state.online
+                    ? "Try “veg under ₹300”"
+                    : "AI offline · browse the menu below"
               }
               value={msg}
               onChange={(e) => setMsg(e.target.value)}
@@ -901,7 +885,11 @@ function App() {
           {listening && (
             <div role="status">Listening… Tap the microphone to stop.</div>
           )}
-          {progress && <div role="status">{progress}</div>}
+          {progress && (
+            <div className="working" role="status">
+              {progress}
+            </div>
+          )}
           {error && (
             <p role="alert">
               {error} <button onClick={() => location.reload()}>Reload</button>
@@ -939,7 +927,10 @@ function App() {
                   ? "Your matches"
                   : "On the menu"}
             </h2>
-            <button onClick={() => setFilters(!filters)}>
+            <button
+              aria-expanded={filters}
+              onClick={() => setFilters(!filters)}
+            >
               <SlidersHorizontal size={17} />
               Filters
             </button>
@@ -1030,10 +1021,9 @@ function App() {
               <button onClick={() => act("browse")}>Browse all</button>
             )}
           </div>
-          {official && (
+          {(official || !token) && (
             <small>
-              Illustrations are representative. Check each dish’s dietary and
-              allergen labels below.
+              Illustrative images · Check dietary and allergen labels.
             </small>
           )}
           {menu.length > PAGE_SIZE && (
@@ -1057,14 +1047,22 @@ function App() {
               </button>
             </nav>
           )}
-          <div className="grid">
-            {pageItems.map((x) => (
+          <div className="grid" aria-busy={busy}>
+            {pageItems.map((x, i) => (
               <article key={x.dish_id}>
                 <div
                   className="photo"
                   role="img"
                   aria-label={"Illustration for " + x.name}
-                  style={art(x.dish_id, x)}
+                  style={art(
+                    x.dish_id,
+                    x,
+                    menu
+                      .slice(0, start + i)
+                      .filter(
+                        (y) => y.name.split(" (")[0] === x.name.split(" (")[0],
+                      ).length,
+                  )}
                 >
                   <span>
                     <Star size={13} fill="#ffb936" stroke="#c47800" />
@@ -1092,7 +1090,7 @@ function App() {
                   <small>
                     {x.kind} · Spice {x.spice_level}/5
                     {(x.allergens || []).length
-                      ? " · " + x.allergens.join(", ")
+                      ? " · Contains " + x.allergens.join(", ")
                       : ""}
                   </small>
                   <div className="row">
@@ -1115,11 +1113,34 @@ function App() {
               </article>
             ))}
           </div>
-          {!menu.length && (
-            <p>{token ? "No dishes match these filters." : "Loading menu…"}</p>
+          {!token && !error && (
+            <div className="skeleton" role="status">
+              Loading your menu…
+            </div>
+          )}
+          {token && !menu.length && (
+            <p>
+              No dishes match these filters.{" "}
+              <button
+                disabled={busy}
+                onClick={() => {
+                  setCategory("All");
+                  setFilters(true);
+                }}
+              >
+                Adjust filters
+              </button>
+            </p>
           )}
         </div>
-        <aside ref={bag} className={view ? "open" : ""}>
+        <aside
+          aria-label="Shopping cart"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setView(false);
+          }}
+          ref={bag}
+          className={view ? "open" : ""}
+        >
           <div className="row">
             <h2>
               <ShoppingBag size={22} />
