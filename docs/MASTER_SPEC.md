@@ -1291,3 +1291,7 @@ Use the [Day 3 report](../artifacts/day3/README.md) and [design decisions](DESIG
 ### Day 4 · cumulative product excellence
 
 Maintain an evidence-backed cumulative scorecard for all 49 mandatory IDs plus good-to-have, bonus, engineering, walkthrough and submission. Prioritize safety, ownership, consent and transaction integrity, then unfamiliar compositional and multilingual requests. Freeze transfer cases ahead of inference, retain first passes and distinguish development replays. Recheck official misses independently against organizer supply and preserve denominators. Monitor mean below 3 s and p95 below 4 s, frontend vitals, real-device voice, resilience, inclusive UX and 98% meaningful branch coverage as targets. Use primary research and open implementations to inform tests. Keep the existing AWS promotional-credit, backup, access cleanup and owner-only submission boundaries. See artifacts/day4/README.md and CHECKPOINT.md for tested scope and next work.
+
+### Cumulative release acceptance
+
+Use the [release ledger](../artifacts/closure/README.md) alongside the per-ID registry. Preserve the original failed traces and all official denominators. Separate first-pass cases from development replays and physical speech from automated fallback tests. Report end-to-end latency alongside producer, inference and MCP timings. Keep load experiments local unless separately authorized. Require restoration evidence, public file comparison and real protocol verification before release claims.

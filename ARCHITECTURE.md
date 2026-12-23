@@ -1,5 +1,7 @@
 # Ordering path
 
+Release 2f3cda1b0035 adds aggregate timing fields to the final chat event. In `chat.produce`, server time includes MCP setup and model planning. These phase durations overlap the server total. Manual edits get a descriptive history label from the cart data in `agent.py`. The planner receives the action verb for those prior turns so a catalogue name does not become a user instruction. [Measurements](artifacts/closure/README.md).
+
 ```mermaid
 flowchart LR
   Client[Python MCP client] -->|Bearer POST /mcp| Boundary

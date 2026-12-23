@@ -1,6 +1,8 @@
 # Release registry · 23 December 2026
 
-[Day 2 evidence by dimension](quality-day2.md) · [Owner evidence](../../artifacts/owner/README.md) · [Day 4 scorecard](../../artifacts/day4/README.md) · [Previous 8fe35dfe4b83](../../artifacts/day3-live/README.md). The [final MCP run](../../artifacts/day3-live/smoke.json) covers M1–M3 and M5 contract checks. M4 and M6 include real inference. Older receipts remain scoped to their original deployments.
+[Current release evidence · 2f3cda1b0035](../../artifacts/closure/README.md) supersedes earlier measurements only for the checks repeated there. M1.07–08, M2.08, M3.01–07/09 and M5.01–03/05 have public smoke evidence. M4 and M6 retain failed cases. G1 history and B2 exclusions have targeted tests. B1 physical input and output still require owner participation.
+
+[Day 2 evidence by dimension](quality-day2.md) · [Owner evidence](../../artifacts/owner/README.md) · [Day 4 scorecard](../../artifacts/day4/README.md) · [Previous 8fe35dfe4b83](../../artifacts/day3-live/README.md). The [Day 3 MCP run](../../artifacts/day3-live/smoke.json) covers M1–M3 and M5 contract checks. M4 and M6 include real inference. Older receipts remain scoped to their original deployments.
 
 The supplied IDs enumerate 49 mandatory criteria despite a stated count of 46. Retain all 49 plus 23 additional IDs. M1–M6 and E carry 10, 15, 20, 20, 15, 10 and 10 category points respectively. M and E are release priorities. W and S require owner review. G and B follow the core. No inferred per-item scores.
 

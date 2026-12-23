@@ -1,5 +1,7 @@
 # Evidence review · 22 December 2026
 
+Use the [cumulative release comparison](../../artifacts/closure/README.md) for active targets, serving revision, phase timings, test scope and next decisions. This file preserves prior evaluations.
+
 [Release evidence](../../artifacts/day2/) uses the official v1 catalogue. Qwen2.5 1.5B Q4_K_M runs on llama.cpp. All monetary amounts are simulated. Status is scoped to these observations. [Scoring registry](README.md) lists the individual requirements. These measurements assign no judge marks.
 
 |Dimension and acceptance test|Observation and remaining risk|Status|

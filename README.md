@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 0fa7c39a3634 with 92 original food illustrations.
+[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 2f3cda1b0035 with 92 original food illustrations.
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
@@ -8,7 +8,11 @@ The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl 
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
 
-### Live cart removal repair 0fa7c39a3634
+### Current release · [cumulative evidence and open gaps](artifacts/closure/README.md)
+
+Cart history identifies the dish and add quantity. A follow-up such as “also avoid milk” keeps earlier exclusions without treating “also” as a food name. A generic nut warning now conflicts with either peanut or tree nut restrictions. The eight new project-authored tasks passed 7/8 on first inference and 8/8 on local replay. Physical audio remains unverified.
+
+### Previous cart removal repair 0fa7c39a3634
 
 [Repair evidence](artifacts/cart-delete/README.md). Quantity-one trash now removes the item and invalidates its preview. Desktop and mobile verified against production. Previous Day 4 intelligence measurements below remain attached to their original release.
 
@@ -75,11 +79,12 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Day 2 final](artifacts/day2-audit/final.json) at 8f21351d396f|35/40|2.775|40|3956 / 3946 / 4390|
 |[Day 3 public](artifacts/day3-live/official.json) at 8fe35dfe4b83|35/40|2.775|40|4004 / 3940 / 4488|
 |[Day 4 initial](artifacts/day4/public-official.json) at f786d9c332dd|35/40|2.775|40|4119 / 4056 / 5280|
-|[Current public](artifacts/day4/final/official.json) at 5323129b3170|35/40|2.775|40|4072 / 4020 / 4549|
+|[Day 4 public](artifacts/day4/final/official.json) at 5323129b3170|35/40|2.775|40|4072 / 4020 / 4549|
+|[Current public](artifacts/closure/official.json) at 2f3cda1b0035|35/40|2.775|40|4028 / 4042.5 / 4724|
 
 [Day 2 follow-up](artifacts/day2-audit/README.md) covers visible-page references, profile refresh, local prompt comparisons and remaining latency gaps.
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day4/final/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/closure/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 

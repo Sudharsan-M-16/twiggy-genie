@@ -1,3 +1,11 @@
+# Cumulative release · 23 December 2026 UTC
+
+[Current ledger](artifacts/closure/README.md) · [all IDs](docs/requirements/README.md). Serving 2f3cda1b0035 at https://13.239.133.4 with rollback 0fa7c39a3634. No reseed. Manifest and 120 public files verified. Fresh isolated restore checked 120/3,000. Temporary ingress removed. Active Free Plan approximately USD 158.24. Local API, inference, scratch PostgreSQL and browsers stopped. No submission.
+
+135 backend tests, 92.61% branches, 26/26 policy. Public MCP 15 tools and public browser 18/18 selected. Official 35/40 with zero detected violations, mean/p95 4028/4724 ms. New frozen tasks 7/8 → 8/8 local and public repeats. See 70752ce, f3b9340, 2f3cda1, 8cc731c, c1347f5 and a1fe81a. Later docs leave application files unchanged.
+
+Resume with `git status -sb`, `git log -8 --oneline`, `gh run list --limit 1`, `curl -fsS https://13.239.133.4/ready` and `python3 evals/receipts.py artifacts/closure/{first,replay,local,official,public-replay}.json`. Prioritize observing actual TLS renewal before Dec 27 20:45 UTC, backup independence and recovery within owner permissions. Benchmark inference prefill vs decode locally and repeat cold LCP traces at 320/768/1440. Obtain independent conversation labels before tuning. Owner phone speech and walkthrough exercises in docs/WALKTHROUGH_GUIDE.md remain open. Day 6 repeat account, group, approval, lifecycle and independent release checks before locking links. Historical entries below retain their original scope.
+
 # Cart deletion repair · 23 December 2026 UTC
 
 Serving 0fa7c39a3634 at https://13.239.133.4. Rollback 5323129b3170. [Evidence](artifacts/cart-delete/README.md). The quantity-one trash button supplied an invalid quantity alongside remove, causing HTTP 422. The client now sends only dish_id and labels the action Remove. Regression reproduced the rejection before repair. Local desktop/mobile deletion, ordering, account and group flows passed. Public desktop and 320px removal returned 200, cleared cart and preview. Backup restored 120/3,000 before promotion. Temporary SSH ingress removed. Local API and synthetic database stopped after checks, preserved files, browser sessions closed. No local model started. Existing AWS credits USD 158.24 observed. No data reseed, billing change or submission.

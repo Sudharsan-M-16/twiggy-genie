@@ -1,5 +1,7 @@
 # Security boundaries for the simulation
 
+If the catalogue says only “nuts”, either a peanut or tree nut exclusion blocks the dish in `policy.conflict`. This may hide eligible dishes. Verify with `uv run pytest tests/test_day2_limits.py tests/test_flow.py tests/test_oracle.py`. The [public transaction checks](artifacts/closure/smoke.json) include concurrent use, replay, wrong owner, stale cart and additional approval. This is bounded regression evidence. Allergen data cannot establish kitchen practices.
+
 | Threat | Current control and check | Residual risk |
 |---|---|---|
 | Spoofing and cross-account access | Argon2id passwords, 256-bit random 24-hour tokens stored by SHA-256 digest, request-scoped principal, owner queries. test_identity, test_checkout and test_malformed_and_expired | Bearers can be stolen. POST /api/logout revokes the current digest. Browser sign-out is best effort during network failure. No email verification or account recovery yet. |
