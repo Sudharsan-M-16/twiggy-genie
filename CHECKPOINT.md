@@ -1,3 +1,17 @@
+# Day 4 · 23 December 2026 UTC
+
+[Scorecard and reproduction](artifacts/day4/README.md) · [Registry](docs/requirements/README.md). Live https://13.239.133.4 serves 5323129b3170. Rollback f786d9c332dd. No pending SSH rule. Both promotions checked 153 host files, restored a fresh dump to an isolated cluster, preserved the DB and reused the exact verified Day 3 frontend. Final 120 public hashes including 92 food illustrations match. AWS MCP authenticated successfully, both health checks OK, Free Plan active with USD 158.51 observed, base projection about USD 32.45 through scheduled shutdown. Recheck credits, timer and TLS before Dec 27 20:45 UTC. No paid services or submission.
+
+Official public 35/40, zero violations detected, mean 4.072 s, p95 4.549 s. Five misses retained, no eligible city supply in independent CSV check. Frozen public first 3/8 then 8/8 on first promotion. Separate cross-city set 9/10 first locally and 10/10 repeated locally and publicly on final. These cases are now development data. Local 130 passed, 92.73% branches, 24/24 policy. 180 retrieval cases replicated the ceiling. 18/18 public browser, 13/13 final local mobile. Voice hardware open. CI passed 0064f8c. Later evidence and verifier changes leave serving code untouched.
+
+Resume on Continue with git status -sb, git log -10 --oneline, git diff 5323129 HEAD -- backend frontend/src deploy, curl -fsS https://13.239.133.4/ready, python3 evals/receipts.py artifacts/day4/final/{official,transfer}.json and uv run python scripts/check_release.py. Inspect latest CI with gh run list --limit 2. Never reseed production. Official files remain ignored. Local model uses ~/.cache/twiggy-genie/live.gguf and llama-b13559 on 127.0.0.1:8087. Run CATALOGUE=official GENIE_MODEL=qwen2.5-1.5b GENIE_MODEL_URL=http://127.0.0.1:8087/v1 make dev only if local service is down.
+
+1. Day 5 instrument phase timings and cold vs warm performance before tuning. Preserve provider-outage behavior. Separate browser and eval traffic to respect rate limits. Scope Tailwind discovery and test LCP. Measure INP on devices.
+2. Verify certificate renewal, credits, disk headroom, bounded load and recovery. Off-host encrypted backup needs an approved destination. Revisit interrupted streams, auth and group isolation. Preserve existing promotional-only scope. Avoid further releases without tested gains.
+3. Day 6 freeze a separately authored generalization set, run release regressions, verify browser and MCP on the identical release and rehearse docs/WALKTHROUGH_GUIDE.md. Owner must perform physical voice checks and controls submission.
+
+## Historical checkpoints
+
 # Live Day 3 checkpoint · 23 December 2026
 
 Serving 8fe35dfe4b83 on https://13.239.133.4. Deployment complete. Subsequent harness commit 04a365a and documentation do not change the deployed files. The old 8f21351d396f directory remains for rollback. No pending SSH access change. Free Plan active with USD 158.78 observed and USD 32.45 estimated base through scheduled shutdown. AWS MCP message authorization still failed after owner renewal. The approved SDK profile independently verified account ownership, instance health and removal of the temporary SSH rule. No IAM changes, plan changes or competition submission.

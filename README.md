@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 8fe35dfe4b83 with 92 original food illustrations.
+[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 5323129b3170 with 92 original food illustrations.
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
@@ -8,7 +8,13 @@ The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl 
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
 
-### Live application 8fe35dfe4b83 · 23 December 2026
+### Live application 5323129b3170 · Day 4
+
+[Cumulative scorecard](artifacts/day4/README.md) · [public MCP](artifacts/day4/final/smoke.json) · [restore drill](artifacts/day4/final/restore.txt) · [verified assets](artifacts/day4/final/public-files.json)
+
+The public eight-case test improved from 3/8 to 8/8 after multilingual constraint and quantity fixes. A separate ten-case cross-city test passed 9/10 locally on its first run and 10/10 locally and [10/10 publicly](artifacts/day4/final/transfer.json) after fixing plural meal searches and explicit doubling. Replays are development results. The official run below preserves all five catalogue misses. Mean and p95 latency targets remain open.
+
+### Previous application 8fe35dfe4b83 · 23 December 2026
 
 [Owner replay](artifacts/day3-live/owner.json) 8/8 · [Product replay](artifacts/day3-live/product.json) 5/5 · [Public browser tests](artifacts/day3-live/browser.txt) 18/18. These are development regressions. Physical voice checks remain open.
 
@@ -63,15 +69,17 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Earlier public](artifacts/day2/final.json) at 74497879da8e|35/40|2.775|40|3897 / 3838 / 4472|
 |[Earlier public](artifacts/owner/official.json) at 6a0a085c748b|35/40|2.775|40|4097 / 3970 / 4787|
 |[Day 2 final](artifacts/day2-audit/final.json) at 8f21351d396f|35/40|2.775|40|3956 / 3946 / 4390|
-|[Current public](artifacts/day3-live/official.json) at 8fe35dfe4b83|35/40|2.775|40|4004 / 3940 / 4488|
+|[Day 3 public](artifacts/day3-live/official.json) at 8fe35dfe4b83|35/40|2.775|40|4004 / 3940 / 4488|
+|[Day 4 initial](artifacts/day4/public-official.json) at f786d9c332dd|35/40|2.775|40|4119 / 4056 / 5280|
+|[Current public](artifacts/day4/final/official.json) at 5323129b3170|35/40|2.775|40|4072 / 4020 / 4549|
 
 [Day 2 follow-up](artifacts/day2-audit/README.md) covers visible-page references, profile refresh, local prompt comparisons and remaining latency gaps.
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day3-live/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day4/final/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 
-Self-hosted Qwen2.5 1.5B on the Sydney demo host used 5,321 prompt and 605 completion tokens in the final 40-task pass. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
+Self-hosted Qwen2.5 1.5B on the Sydney demo host used 5,321 prompt and 606 completion tokens in the final 40-task pass. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
 
 
 ## Try it on Linux x86-64

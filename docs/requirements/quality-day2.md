@@ -79,3 +79,7 @@ The 13 built frontend files matched direct public HTTPS responses byte for byte.
 ### Day 3 release 8fe35dfe4b83
 
 The [public release](../../artifacts/day3-live/README.md) supersedes the local release status. M6 official 35/40, zero violations detected, 2.775 tools per task, mean 4.004 s and p95 4.488 s. Both latency targets remain open. Paged retrieval has no new relevance measurement. A public visual check loaded every image, with 180 sampled cards and zero adjacent artwork repeats. Largest contentful paint exceeded 2.5 s in five of nine lab samples. Prioritize cold-load profiling and cache behavior before changing the serving bundle.
+
+### Day 4 release 5323129b3170
+
+Use the [cumulative scorecard](../../artifacts/day4/README.md) for updated comparisons, sample scope, targets and next steps. The local transfer first pass is 9/10. Count the 10/10 repeat only as development evidence. The independent CSV inventory and the official traces are separate evidence. This release does not change the 35/40 official score or meet the performance and hardware targets.

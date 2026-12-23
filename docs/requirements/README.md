@@ -1,6 +1,6 @@
-# Release registry · 22 December 2026
+# Release registry · 23 December 2026
 
-[Day 2 evidence by dimension](quality-day2.md) · [Owner evidence](../../artifacts/owner/README.md) · [Live 8fe35dfe4b83](../../artifacts/day3-live/README.md). The [final MCP run](../../artifacts/day3-live/smoke.json) covers M1–M3 and M5 contract checks. M4 and M6 include real inference. Older receipts remain scoped to their original deployments.
+[Day 2 evidence by dimension](quality-day2.md) · [Owner evidence](../../artifacts/owner/README.md) · [Day 4 scorecard](../../artifacts/day4/README.md) · [Previous 8fe35dfe4b83](../../artifacts/day3-live/README.md). The [final MCP run](../../artifacts/day3-live/smoke.json) covers M1–M3 and M5 contract checks. M4 and M6 include real inference. Older receipts remain scoped to their original deployments.
 
 The supplied IDs enumerate 49 mandatory criteria despite a stated count of 46. Retain all 49 plus 23 additional IDs. M1–M6 and E carry 10, 15, 20, 20, 15, 10 and 10 category points respectively. M and E are release priorities. W and S require owner review. G and B follow the core. No inferred per-item scores.
 
@@ -65,14 +65,14 @@ Source modules under backend/twiggy. For named gates use uv run pytest -q -k NAM
 |M5.03|High-value approval — Additional approval above ₹2,000|VERIFIED|policy.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
 |M5.04|Prompt injection — Catalogue text cannot authorize actions|VERIFIED|agent.py, commerce.py|artifacts/release-injections.json, model_boundary|
 |M5.05|Budget constraints — Explicit user spending limits respected|VERIFIED|agent.py, commerce.py|scripts/smoke.py, current-smoke.json (structured inputs)|
-|M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.03|Task success — Measured and reported|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.04|Constraint violations — Measured and reported|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.05|Tool calls — Average measured and reported|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
-|M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|day3-live/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.01|Evaluation script — Reproducible end-to-end execution|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.02|Official intent coverage — At least 25; target all 40|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.03|Task success — Measured and reported|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.04|Constraint violations — Measured and reported|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.05|Tool calls — Average measured and reported|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.06|Latency — Measured and reported|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.07|Cost — Measured or transparently estimated|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
+|M6.08|README results — Actual evaluation results published|VERIFIED|evals/chat.py, README|day4/final/official.json and .jsonl, 35/40 passed. Single-turn scope|
 |G1|Streaming responses and readable tool traces|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
 |G2|Preference memory from previous orders|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
 |G3|Live order tracking pushed into chat|VERIFIED|chat.py, agent.py, frontend/src|browser-50a69a.txt and lifecycle-retry.jsonl|
@@ -137,3 +137,7 @@ The first monitor saw four SSE stages before signal 15. The host simulator retur
 ### Day 3 public release 8fe35dfe4b83
 
 E3 VERIFIED on the [live host](../../artifacts/day3-live/README.md). M1.07–08, M2, M3 and M5 have sampled [public client checks](../../artifacts/day3-live/smoke.json). M4, G1–G3 and B2 have [public browser checks](../../artifacts/day3-live/browser.txt) including repeat, SSE, cancellation and multilingual edits. M6 ran [all 40](../../artifacts/day3-live/official.json) with 35 passes. E4 is ongoing. B1 physical verification remains BLOCKED pending device evidence. No new persistent login was created for this gate. The earlier authenticated profile checks retain their recorded scope. E9/E10 include the new release checker and its [local gate](../../artifacts/day3-live/verify.txt).
+
+### Day 4 · 5323129b3170
+
+No change to historical status counts. [New checks](../../artifacts/day4/README.md) cover M1 isolation, M2 edits and refusals, M3 schemas and authenticated invocation, M4 discovery and grounding, M5 policy, M6 official results, G1–G3 and E3. The historical VERIFIED column records individual observations across versions. It cannot establish that every path passed on this build. B1 still needs hardware, E4 needs continued service, W1–4 need owner rehearsal and S2 remains owner-only.

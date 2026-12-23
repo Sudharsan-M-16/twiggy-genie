@@ -1,0 +1,16 @@
+  ✓   1 [mobile] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (2.3s)
+  ✓   2 [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (359ms)
+  ✓   3 [mobile] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (1.0s)
+  ✓   4 [mobile] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (4.5s)
+  ✓   5 [mobile] › tests/official.spec.ts:100:3 › keyboard fallback without speech APIs never submits a draft (354ms)
+  ✓   6 [mobile] › tests/official.spec.ts:133:3 › a high total needs a separate exact-amount decision (2.1s)
+  ✓   7 [mobile] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (586ms)
+  ✓   8 [mobile] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (366ms)
+  ✓   9 [mobile] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (1.3s)
+  ✓  10 [mobile] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (1.7s)
+  ✓  11 [mobile] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (1.8s)
+menu []
+login []
+  ✓  12 [mobile] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (441ms)
+  ✓  13 [mobile] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (1.4s)
+  13 passed (18.7s)
