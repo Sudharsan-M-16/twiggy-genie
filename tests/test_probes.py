@@ -32,3 +32,41 @@ def test_readiness_is_not_enough(problem):
         result = sample(c, "new")
     assert result["ok"] is (problem == "healthy")
     assert "private connection detail" not in str(result)
+
+
+def test_day3_asset_gate_rejects_stale_content_and_mid_run_switch(tmp_path):
+    import hashlib
+
+    from scripts.check_release import verify
+
+    data = b"test release"
+    digest = hashlib.sha256(data).hexdigest()
+    manifest = tmp_path / "manifest"
+    paths = ["index.html", *(f"food/{i}.webp" for i in range(92))]
+    manifest.write_text("".join(f"{digest}  frontend/dist/{name}\n" for name in paths))
+    for mode in ("stale", "switch", "healthy"):
+        calls = []
+
+        def serve(request, mode=mode, calls=calls):
+            path = request.url.path
+            if path == "/ready":
+                revision = "old" if calls and mode == "switch" else "new"
+                return httpx.Response(200, json={"release": revision, "ready": True})
+            calls.append(path)
+            content = b"stale" if mode == "stale" and path == "/food/7.webp" else data
+            return httpx.Response(
+                200, content=content, headers={"content-type": "image/webp"}
+            )
+
+        with httpx.Client(
+            base_url="https://example.invalid", transport=httpx.MockTransport(serve)
+        ) as c:
+            if mode == "healthy":
+                assert verify(c, manifest, "new")["food_assets"] == 92
+                assert calls[0] == "/"
+            else:
+                with pytest.raises(
+                    ValueError,
+                    match="Content mismatch" if mode == "stale" else "Release mismatch",
+                ):
+                    verify(c, manifest, "new")

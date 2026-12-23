@@ -1,12 +1,16 @@
 import { test, expect } from "@playwright/test";
 import axe from "axe-core";
 
+// Instrument the browser before navigation. Production CSP blocks inline script tags.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript({ content: axe.source });
+});
+
 test("product journey with keyboard, contrast and reflow checks", async ({
   page,
 }) => {
   await page.goto("/");
   await page.locator("article").first().waitFor();
-  await page.addScriptTag({ content: axe.source });
   async function audit(view: string) {
     const findings = await page.evaluate(async () =>
       (
@@ -68,7 +72,6 @@ if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
       timeout: 15000,
     });
     await expect(page.getByTestId("tracking")).toHaveCount(0);
-    await page.addScriptTag({ content: axe.source });
     const failures = await page.evaluate(async () =>
       (
         await window.axe.run(document, {
