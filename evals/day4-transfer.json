@@ -1,0 +1,12 @@
+[
+ {"id":"double-cap","profile":{"city":"Mumbai","diet":"nonveg"},"turns":[["Vegetarian lunch within 460 rupees",{"matches":true,"eligible":["jain","veg"],"cap":46000}],["Under 320 now, no nuts",{"matches":true,"eligible":["jain","veg"],"cap":31999,"exclude":["tree_nut","peanut"]}]]},
+ {"id":"chained","profile":{"city":"Bengaluru","budget":2000},"turns":[["Show mild meals",{"matches":true,"max_spice":1}],["Add first",{"first":true,"qty":1,"preview":true,"max_spice":1}],["Double it",{"qty":2,"preview":true,"max_spice":1}],["Yes, actually don't",{"qty":2}]]},
+ {"id":"milked","profile":{"city":"Pune","diet":"nonveg"},"turns":[["Doodh nahi chahiye, veg khana dikhao",{"matches":true,"eligible":["veg","jain"],"exclude":["dairy"],"restriction":"dairy"}]]},
+ {"id":"rush","profile":{"city":"Delhi","diet":"eggetarian"},"turns":[["Show lunch within 45 minutes, avoid soy and milk",{"matches":true,"max_eta":45,"exclude":["soy","dairy"]}]]},
+ {"id":"wrong-approval","profile":{"city":"Hyderabad"},"turns":[["Yes!",{"qty":0,"preview":false}],["Preview my cart",{"qty":0,"preview":false}]]},
+ {"id":"severe-cap","profile":{"city":"Mumbai","budget":1},"turns":[["Show vegetarian dinner",{"matches":false,"alternative":false,"qty":0}]]},
+ {"id":"indian-script","profile":{"city":"Delhi","diet":"nonveg"},"turns":[["बिना दूध के शाकाहारी खाना दिखाओ",{"matches":true,"exclude":["dairy"],"restriction":"dairy","eligible":["veg","jain"]}]]},
+ {"id":"unspecified","turns":[["Make it four",{"qty":0,"preview":false,"ask":true}]]},
+ {"id":"compound-fallback","profile":{"city":"Pune","diet":"nonveg"},"turns":[["Find veg dragonfruit noodles under 500, no peanuts",{"matches":false,"alternative":true,"eligible":["veg","jain"],"cap":49999,"exclude":["peanut"],"ask":true}]]},
+ {"id":"scoped","profile":{"city":"Chennai","budget":1800},"turns":[["Show me veg dinner",{"matches":true}],["Add the first one",{"first":true,"qty":1,"preview":true}],["Change quantity to two or three",{"ask":true,"qty":1,"preview":false}],["yes",{"qty":1,"preview":false}]]}
+]
