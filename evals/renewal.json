@@ -1,0 +1,8 @@
+[
+ {"id":"layer","turns":[["Show me vegetarian dinner under ₹450",{"eligible":["veg","jain"],"matches":true,"cap":44999}],["Additionally avoid dairy",{"matches":true,"cap":44999,"exclude":["dairy"],"restriction":"dairy"}]]},
+ {"id":"pair","profile":{"budget":2000},"turns":[["Show me lunch",{"matches":true}],["Add the second one",{"qty":1}],["Double it please",{"qty":2}],["Yes, but change the quantity",{"qty":2,"preview":false}]]},
+ {"id":"cost","profile":{"city":"Pune"},"turns":[["Veg khana 375 rupaye se kam bina doodh",{"matches":true,"cap":37499,"exclude":["dairy"],"eligible":["veg","jain"]}]]},
+ {"id":"mixed","profile":{"diet":"nonveg","city":"Chennai"},"turns":[["बिना दूध शाकाहारी खाना ४०० रुपये के अंदर",{"matches":true,"exclude":["dairy"],"cap":40000,"eligible":["veg","jain"]}]]},
+ {"id":"budget","turns":[["Show me dinner up to 360 rupees",{"matches":true,"cap":36000}],["Actually under 220 rupees",{"matches":true,"cap":21999}]]},
+ {"id":"ambiguity","turns":[["Show lunch",{"matches":true}],["Add first",{"qty":1}],["Make it two or three",{"ask":true,"qty":1,"preview":false}]]}
+]
