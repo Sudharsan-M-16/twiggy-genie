@@ -130,3 +130,17 @@ def test_exclusion_syntax_is_not_food(phrase, expected):
     from twiggy.planner import grounded_query
 
     assert grounded_query(phrase, "", extract(phrase)) == expected
+
+
+@pytest.mark.parametrize(
+    "phrase,query",
+    [
+        ("Any lunch that takes at most 55 minutes?", ""),
+        ("Find dosa that takes 42 mins", "dosa"),
+        ("Which noodles take less than 35 minutes?", "noodles"),
+    ],
+)
+def test_delivery_verbs_do_not_become_food(phrase, query):
+    from twiggy.planner import grounded_query
+
+    assert grounded_query(phrase, "", extract(phrase)) == query

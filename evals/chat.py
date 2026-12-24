@@ -171,13 +171,17 @@ def run(c, case, row, source=None):
     profile = dict(city="Chennai", budget=600, allergens=[], diet="veg") | case.get(
         "profile", {}
     )
+    before_token = time.monotonic()
     token = c.post("/api/eval/token", json=profile).raise_for_status().json()["token"]
     headers = {"Authorization": "Bearer " + token}
+    row["token_ms"] = round(1000 * (time.monotonic() - before_token))
     previous = {}
     version = 0
     for request, expected in case["turns"]:
         body = {"text": request} if isinstance(request, str) else request
         events = []
+        before_chat = time.monotonic()
+        first_tool = None
         with c.stream(
             "POST", "/api/chat", json={"version": version} | body, headers=headers
         ) as response:
@@ -187,8 +191,11 @@ def run(c, case, row, source=None):
                     continue
                 ev = json.loads(line[6:])
                 if ev["type"] == "start":
+                    if first_tool is None:
+                        first_tool = round(1000 * (time.monotonic() - before_chat))
                     row["tools"] += 1
                 events.append(ev)
+        chat_ms = round(1000 * (time.monotonic() - before_chat))
         s = events[-1]
         if s["type"] != "done":
             raise ValueError("incomplete")
@@ -197,11 +204,13 @@ def run(c, case, row, source=None):
         row["models"] += s["model_calls"]
         row["usage"] += s["usage"]
         violations = inspect_step(s, profile, expected, tools)
+        before_read = time.monotonic()
         cart = (
             c.post("/api/tools/view_cart", json={}, headers=headers)
             .raise_for_status()
             .json()
         )
+        read_ms = round(1000 * (time.monotonic() - before_read))
         if source is not None:
             violations.extend(catalogue_errors(s, source))
             violations.extend(catalogue_errors({"cart": cart}, source))
@@ -341,6 +350,9 @@ def run(c, case, row, source=None):
                 tools=tools,
                 failed=failed,
                 timing=s.get("timing"),
+                chat_ms=chat_ms,
+                first_tool_ms=first_tool,
+                cart_read_ms=read_ms,
                 cart_paise=cart["total_paise"],
                 candidates=len(s.get("candidates", [])),
                 alternatives=len(alternatives),

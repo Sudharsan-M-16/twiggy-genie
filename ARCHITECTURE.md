@@ -78,3 +78,7 @@ The agent reads the authenticated cart, resolves exact consent separately and ti
 An explicit price-only follow-up after discovery with an empty cart repeats the stored query, cuisine and spice through MCP. The agent divides the current integer budget by the previous serving count before fetching candidates. The conversation stores the search parameters privately for the immediate follow-up. This path cannot add, approve or place. A new restriction invalidates previous visible choices. A follow-up with a new food name still needs planning.
 
 The browser requests the initial eligible menu with the fresh demo token via the optional discovery query flag. The standard evaluator receives the original token-only response. Lost write responses trigger a read of authoritative state. If the read fails, retrying recovery never resends the mutation. A short-lived conversation lease serializes generation. A superseded writer fails the version check in chat.finish. The checkout lock and single-use check in commerce remain necessary even when no chat turn is active.
+
+## Illustrated menu candidate
+
+The browser expresses motion through CSS perspective and an inline geometric ornament with no new network dependency. A rate-limit refusal preserves the draft. For repeat suggestions, Agent.recent joins the last owned order to eligible current get_menu results by dish ID. Candidate generation never calls add or place. Cancelled orders, incompatible kitchens and exhausted budgets produce no choices. The current one-page menu lookup is bounded at 40.

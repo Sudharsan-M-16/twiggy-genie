@@ -29,6 +29,7 @@ def audit(path):
         "closure",
         "renewal",
         "day5-transfer",
+        "menu-transfer",
     }:
         raw = Path(__file__).with_name(dataset + ".json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != summary["checksum"]:

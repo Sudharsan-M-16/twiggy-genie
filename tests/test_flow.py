@@ -1307,3 +1307,79 @@ def test_stream_rechecks_access_and_sends_only_changes(service, monkeypatch):
 
     for status in (None, "CANCELLED", "DELIVERED"):
         asyncio.run(exercise(status))
+
+
+def test_usual_rechecks_multiple_items_without_adding_or_reusing_cancelled(service):
+    c, _ = service
+    h = user(c, allergens=[], budget=2000)
+    menu = call(c, h, "get_menu", restaurant_id="r1", max_price=900)["items"]
+    choices = sorted(menu, key=lambda x: x["price_paise"])
+    low, high = choices[0], choices[-1]
+    assert low["price_paise"] < high["price_paise"]
+    for line in (high, low):
+        assert call(c, h, "add_to_cart", dish_id=line["dish_id"])["ok"]
+    quote = call(c, h, "preview_order")
+    order = call(c, h, "place_order", confirmation_id=quote["confirmation_id"])
+    assert order["ok"]
+    result, calls = turn(c, h, action="usual")
+    assert {row["dish_id"] for row in result["candidates"]} == {
+        low["dish_id"],
+        high["dish_id"],
+    }
+    assert calls == ["view_cart", "recent_order", "get_menu"]
+    assert not result["preview"] and not result["cart"]["items"]
+    state, _ = turn(
+        c, h, result["version"], action="browse", max_price=low["price_paise"] / 100
+    )
+    narrowed, _ = turn(c, h, state["version"], action="usual")
+    assert [x["dish_id"] for x in narrowed["candidates"]] == [low["dish_id"]]
+    assert call(c, h, "cancel_order", order_id=order["order_id"])["ok"]
+    cancelled, tools = turn(c, h, narrowed["version"], action="usual")
+    assert not cancelled.get("candidates") and "get_menu" not in tools
+    assert not cancelled["cart"]["items"]
+
+
+@pytest.mark.parametrize("block", ["kitchen", "spent", "budget"])
+def test_usual_does_not_replace_a_cart_or_relax_a_limit(service, block):
+    c, _ = service
+    h = user(c, budget=300)
+    assert call(c, h, "add_to_cart", dish_id="r1-1")["ok"]
+    preview = call(c, h, "preview_order")
+    assert call(c, h, "place_order", confirmation_id=preview["confirmation_id"])["ok"]
+    if block == "kitchen":
+        assert call(c, h, "add_to_cart", dish_id="r2-1")["ok"]
+    if block == "spent":
+        assert call(c, h, "add_to_cart", dish_id="r1-1", quantity=2)["ok"]
+    version = 0
+    if block == "budget":
+        state, _ = turn(c, h, action="browse", max_price=100)
+        version = state["version"]
+    before = call(c, h, "view_cart")
+    state, tools = turn(c, h, version, action="usual")
+    assert not state.get("candidates") and not state.get("preview")
+    assert state["cart"]["items"] == before["items"]
+    assert state["cart"]["revision"] == before["revision"]
+    assert ("get_menu" in tools) == (block == "budget")
+
+
+@pytest.mark.parametrize(
+    "period,sort_by", [("breakfast", "eta_minutes"), ("snack", "price_paise")]
+)
+def test_daypart_orders_eligible_dishes_without_authorization(
+    period, sort_by, monkeypatch
+):
+    from unittest.mock import AsyncMock
+
+    from twiggy import agent
+
+    monkeypatch.setattr(agent, "daypart", lambda instant: period)
+    bot = agent.Agent(None, None, {}, None)
+    rows = [dict(price_paise=i * 100, eta_minutes=50 - i) for i in (3, 1, 2, 4)]
+    monkeypatch.setattr(bot, "call", AsyncMock())
+    monkeypatch.setattr(bot, "search", AsyncMock(return_value=rows))
+    result = asyncio.run(bot.turn(agent.Turn(action="suggest", version=0)))
+    assert period in result
+    assert [x[sort_by] for x in bot.s["candidates"]] == sorted(
+        x[sort_by] for x in rows
+    )[:3]
+    bot.call.assert_awaited_once_with("view_cart")

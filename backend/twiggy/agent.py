@@ -412,14 +412,30 @@ class Agent:
         self.s["order"] = order
         if action == "track":
             return "Latest order · " + order["status"].replace("_", " ").lower()
-        old = order["items"][0]
-        rows = await self.search(dict(query=old["name"]))
-        self.s["candidates"] = [x for x in rows if x["dish_id"] == old["dish_id"]]
-        return (
-            "From your last order. Add it again?"
-            if self.s["candidates"]
-            else "Your previous dish is unavailable with these filters."
+        self.s["candidates"] = []
+        if order["status"] == "CANCELLED":
+            return "Your last order was cancelled. What would you like instead?"
+        cart = self.s["cart"]
+        remaining = cart["budget_paise"] - cart["total_paise"]
+        kitchen = order["items"][0]["restaurant_id"]
+        if cart["items"] and cart["items"][0]["restaurant_id"] != kitchen:
+            return "Your last order was from another kitchen. I kept your cart."
+        if remaining <= 0:
+            return "Your current cart has no budget left for another dish."
+        # Match stable IDs, in snapshot order. Never replay old prices or quantities.
+        limits = self.s.get("limits", {}).copy()
+        limits["max_price"] = min(
+            limits.get("max_price", remaining / 100), remaining / 100
         )
+        menu = await self.call("get_menu", restaurant_id=kitchen, **limits)
+        live = {row["dish_id"]: row for row in menu["items"]}
+        choices = [live[x["dish_id"]] for x in order["items"] if x["dish_id"] in live]
+        self.s["candidates"] = choices
+        if not choices:
+            return "No dishes from your last order match your current filters."
+        if len(choices) == 1:
+            return "From your last order. Add it again?"
+        return "From your last order. Which dish would you like again?"
 
     async def mutate(self, action, key, q):
         if action == "add":

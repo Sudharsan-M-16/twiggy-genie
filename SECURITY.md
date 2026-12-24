@@ -38,3 +38,5 @@ The authenticated [public smoke](artifacts/day4/final/smoke.json) exercises cros
 |Host failure|A backup restored to an isolated PostgreSQL cluster with expected catalogue counts and schema revision. Public release hashes and readiness were checked.|Backups share the host failure domain. No independent recovery target verified.|
 
 [Evidence](artifacts/renewal/README.md). Application tests and secret scans provide bounded assurance. No independent assurance review or host-loss simulation was performed.
+
+The illustrated menu candidate handles HTTP 429 separately because the server rejects the request before dispatch. The browser preserves the draft without another request. Lost responses still require state reconciliation. No retry can itself place an order. Repeat suggestions recheck current price and the authenticated user's constraints through get_menu. Tests cover narrower caps, spent budgets, another kitchen and cancellation.
