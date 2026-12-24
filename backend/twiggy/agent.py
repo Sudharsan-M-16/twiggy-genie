@@ -25,6 +25,20 @@ from .retrieval import normalize, transliterate
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
+# Full-turn grammar only. Never discard modifiers or authorize payment here.
+_REFERENCE = re.compile(
+    r"\b(?:first|second|third|fourth|fifth|sixth|pehla|doosra|teesra|option [0-9]{1,2})\b"
+)
+_SELECTION = re.compile(
+    r"(?:please )?(?:"
+    r"(?:add|get me|i(?: would|[’']d) like|i[’']ll (?:take|have)) (?:the )?"
+    + _REFERENCE.pattern
+    + r"(?: (?:one|dish|option|item|result))?(?: to my (?:cart|basket))?"
+    r"|(?:pehla|doosra|teesra)(?: wala)? add(?: karo)?"
+    r")(?: please)?[.!]*"
+)
+
+
 def daypart(instant: datetime) -> str:
     hour = instant.astimezone(IST).hour
     if 5 <= hour < 11:
@@ -440,10 +454,11 @@ class Agent:
                 else self.s.get("candidates", [])
             )
             self.s["candidates"] = visible_candidates(prior, t.visible_ids)
-        if re.fullmatch(
-            r"(?:please )?(?:add|i[’']ll take) (?:the )?(?:first|second|third|fourth|fifth|sixth|option [0-9]{1,2})(?: (?:one|dish|option|item|result))?(?: to my cart)?(?: please)?[.!?]*",
-            msg,
+        if len(_REFERENCE.findall(msg)) > 1 and re.search(
+            r"\b(?:add|take|buy|order|get me)\b", msg
         ):
+            return "Which single displayed dish should I add?"
+        if _SELECTION.fullmatch(msg):
             index = position(msg)
             choices = self.s.get("candidates", [])
             if not index or index > len(choices):

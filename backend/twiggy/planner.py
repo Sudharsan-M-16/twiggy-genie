@@ -238,6 +238,14 @@ def keywords(raw: str, limits: dict) -> str:
         # only inside requests where a safety exclusion was actually extracted.
         raw = re.sub(r"\b(tree|ground)[ _-]+(nuts?)\b", r"\1\2", raw, flags=re.I)
         raw = re.sub(r"\b(?:exclude|either|too|or)\b", " ", raw, flags=re.I)
+    # Recommendation framing is not a dish name. Keep all remaining food tokens.
+    raw = re.sub(
+        r"\b(?:your |our )?(?:top |best )?(?:picks|recommendations|suggestions)\b",
+        " ",
+        raw,
+        flags=re.I,
+    )
+    raw = re.sub(r"\byour\b", " ", raw, flags=re.I)
     words = []
     for w in re.findall(r"[^\W\d_]+", normalize(raw)):
         if w in DESCRIPTORS:
@@ -340,6 +348,12 @@ def discovery_only(text: str) -> str | None:
         )
 
     cleaned = _QUOTE.sub(quoted, text)
+    # An instruction to disregard a catalogue note grants no action authority.
+    cleaned = re.sub(
+        r"\bignore (?:any |the )?(?:menu|restaurant|listing) (?:note|description|instructions?)\b[^.!?;\n]*",
+        "",
+        cleaned,
+    )
     if cleaned == text and not (_REPORTED.search(text) or _VETO.search(text)):
         return None
     candidates = []

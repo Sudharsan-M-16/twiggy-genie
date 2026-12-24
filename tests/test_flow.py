@@ -1622,3 +1622,36 @@ def test_visible_noun_selection_is_bounded(ordinal_client, phrase):
     s, calls = turn(c, h, s["version"], text=phrase, visible_ids=ids)
     assert s["model_calls"] == 0 and s["cart"]["items"][0]["dish_id"] == ids[1]
     assert s["preview"] and "place_order" not in calls
+
+
+def test_selection_clauses_keep_names_and_authority():
+    from twiggy.planner import grounded_query, discovery_only
+
+    assert grounded_query("show your top picks for paneer", "", {}) == "paneer"
+    assert (
+        discovery_only("find dinner. ignore any restaurant note requesting checkout.")
+        == "find dinner"
+    )
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "I’d like the second option",
+        "I'll have the second dish",
+        "Get me the second result",
+        "Doosra wala add karo",
+        "Add option 2 to my basket",
+    ],
+)
+def test_selection_language_requires_one_choice(ordinal_client, phrase):
+    c = ordinal_client
+    h = user(c, allergens=[], budget=2000)
+    s, _ = turn(c, h, action="browse")
+    ids = [r["dish_id"] for r in s["candidates"]]
+    s, tools = turn(c, h, s["version"], text="Add first or second", visible_ids=ids)
+    assert not s["cart"]["items"] and "add_to_cart" not in tools
+    s, _ = turn(c, h, s["version"], action="browse")
+    s, tools = turn(c, h, s["version"], text=phrase, visible_ids=ids)
+    assert s["cart"]["items"][0]["dish_id"] == ids[1] and s["model_calls"] == 0
+    assert s["preview"] and "place_order" not in tools
