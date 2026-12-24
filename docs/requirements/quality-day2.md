@@ -1,3 +1,5 @@
+[Day 7 current scorecard](../../artifacts/day7/README.md) · db95fdfe666c · 98.26% local and serving CI branches. Earlier measurements below retain their original scope.
+
 # Evidence review · 22 December 2026
 
 [Day 6 production ledger](../../artifacts/day6/README.md) · a29cec6708a6. Status counts remain cumulative. [Independent client](../../artifacts/day6/live/inspector.json) and [official run](../../artifacts/day6/live/official.json). Frozen model first passes, subsequent repairs and the separate composition first pass retain distinct IDs and denominators. No upgrade for owner-only or time-dependent work.

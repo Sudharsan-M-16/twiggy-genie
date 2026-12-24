@@ -1,4 +1,25 @@
-# Canonical Day 6 release freeze · 24 December 2026 UTC
+# Canonical Day 7 freeze · 24 December 2026 UTC
+
+[Scorecard](artifacts/day7/README.md) · [72 criteria](artifacts/day7/criteria.csv) · [operations](docs/OPERATIONS.md) · [future experiment prompts](docs/COMPETITIVE_PROMPTS.md).
+
+Keep db95fdfe666c serving. Previous a29cec6708a6. Confirmed AWS Free Plan, isolated restore and rollback target. Operator SSH grants revoked. Artifact hashes, 5 HTTPS probes, Inspector and Python MCP passed. Candidate CI 51606912128 passed. HEAD includes later evidence and verification tooling only. Do not promote a documentation commit.
+
+Recovered official 35/40, 0 detected violations, 3983.325 / 4981 ms mean/p95. Frozen public 18/20, repaired replay 20/20 and prior transfer 12/12. No new blind claim. Browser 40/40. Cold and reused LCP both 9/9 this run. 215 local backend tests, 98.26% branches. 58 verified, 3 tested, 10 implemented, 1 blocked. Owner acceptance 13/15.
+
+```sh
+git status -sb
+gh run list --limit 3
+curl -fsS --max-time 8 https://13.239.133.4/ready
+python3 evals/receipts.py artifacts/day7/live/{official,assurance,day6-frozen}.json
+uv run --locked pytest -q tests/test_probes.py -k day7
+sha256sum --quiet -c artifacts/day7/serving.sha256
+```
+
+Check TLS rotation before Dec 29 against the observed Dec 30 expiry. Keep health and credit checks through Jan 31. Physical microphone and speaker checks, review and submission belong to the owner. New inference spending and off-host backup transfer remain unauthorized. Retain original benchmark failures. Static design studies are not live features. Avoid deployment during freeze unless a consequential verified fix warrants it.
+
+---
+
+# Historical Day 6 release freeze · 24 December 2026 UTC
 
 [Complete scorecard](artifacts/day6/README.md) · [72 criteria](artifacts/day6/criteria.csv) · [owner rehearsal](docs/WALKTHROUGH_GUIDE.md). This section supersedes all earlier handoffs below.
 

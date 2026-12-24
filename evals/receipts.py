@@ -27,6 +27,7 @@ def audit(path):
         "day4-frozen",
         "day6-frozen",
         "composition",
+        "assurance",
         "day4-transfer",
         "closure",
         "renewal",

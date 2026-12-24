@@ -265,3 +265,59 @@ def test_day6_receipts_preserve_evaluation_boundaries():
     assert after["tools"] == ["view_cart", "get_menu"] and after["candidates"]
     assert before["cart_paise"] == after["cart_paise"] > 0
     assert before["preview"] and not after["preview"]
+
+
+def test_day7_public_assurance_and_recovery():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit, release_bundle
+
+    root = Path("artifacts/day7")
+    live = root / "live"
+
+    def read(name):
+        return json.loads((live / f"{name}.json").read_bytes())
+
+    for name in (
+        "first",
+        "local-assurance",
+        "local-day6-frozen",
+        "live/assurance",
+        "live/day6-frozen",
+        "live/official",
+    ):
+        audit(root / f"{name}.json")
+    original = json.loads((root / "first.json").read_bytes())
+    assert (
+        original["failures"] == ["base", "scope"]
+        and original["release"] == "a29cec6708a6"
+    )
+    assert read("assurance")["checksum"] == original["checksum"]
+    release_bundle(read("files"), read("smoke"), read("official"))
+    for name in (
+        "assurance",
+        "day6-frozen",
+        "official",
+        "after",
+        "inspector",
+        "repeat",
+    ):
+        assert read(name)["release"] == "db95fdfe666c"
+    assert read("assurance")["passed"] == 20 and read("day6-frozen")["passed"] == 12
+    before = json.loads((root / "before.json").read_bytes())
+    after = read("after")
+    assert not before["recovery_guidance"] and after["recovery_guidance"]
+    for record in (before, after):
+        steps = record["trace"]
+        assert (
+            steps[2]["dishes"] == steps[3]["dishes"]
+            and steps[2]["preview"]
+            and not steps[3]["preview"]
+        )
+        assert (
+            not steps[4]["dishes"]
+            and steps[5]["dishes"] != steps[2]["dishes"]
+            and steps[5]["preview"]
+        )
+        assert not steps[-1]["dishes"]

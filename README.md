@@ -4,7 +4,7 @@
 
 **Tell Genie what you can eat. See what fits. You decide whether to order.**
 
-[Try the live menu](https://13.239.133.4/) · [Connect an assistant](#connect-an-assistant) · [Architecture](ARCHITECTURE.md) · [Release evidence](artifacts/day6/README.md)
+[Try the live menu](https://13.239.133.4/) · [Connect an assistant](#connect-an-assistant) · [Architecture](ARCHITECTURE.md) · [Release evidence](artifacts/day7/README.md)
 
 </div>
 
@@ -22,19 +22,21 @@ Try that in a private window after choosing a city. Ask **“Add the second one�
 | --- | --- |
 | Browse an illustrated menu, follow live tool activity and edit your cart. | Connect over Streamable HTTP with a per-user bearer token. |
 | Review the exact total, confirm separately and follow delivery progress. | Discover 15 typed tools, including the eight required commerce operations. |
-| [Phone preview](artifacts/day6/live/mobile.png) · [Tablet preview](artifacts/day6/live/tablet.png) | [Inspector receipt](artifacts/day6/live/inspector.json) · [HTTP checks](artifacts/day6/live/smoke.json) |
+| [Phone preview](artifacts/day6/live/mobile.png) · [Tablet preview](artifacts/day6/live/tablet.png) | [Inspector receipt](artifacts/day7/live/inspector.json) · [HTTP checks](artifacts/day7/live/smoke.json) |
 
 Genie uses a self-hosted Qwen planner. The React app and external assistants reach the same FastAPI commerce code over MCP. PostgreSQL binds a short-lived preview to its owner and cart. Placement rechecks eligibility and consumes the preview atomically. Orders above ₹2,000 require another approval. External clients are responsible for obtaining human consent.
 
 ## Release at a glance
 
+**db95fdfe666c** · [Live recovery example](artifacts/day7/live/after.json) · [Comparison of seven other implementations](artifacts/day7/comparison.md)
+
 | Question | Measured answer |
 | --- | --- |
 | What's on the menu? | [120 restaurants, 3,000 dishes, six cities](artifacts/catalogue.json) with 92 illustrative food assets. |
-| How well does Genie handle organizer tasks? | [35 of 40 passed](artifacts/day6/live/official.json), zero detected violations. [Five catalogue misses](artifacts/retrieval-review.json) remain in the denominator. |
-| How does it handle unfamiliar requests? | [7/8 fresh composition tasks](artifacts/day6/fresh.json). [12/12 transfer replay](artifacts/day6/live/transfer.json) after repairs. |
-| How fast is the public service? | Mean 3.97 s, p95 4.70 s. Self-hosted inference shares the demo server. |
-| What has been exercised? | [40 browser workflows](artifacts/day6/live/browser.txt) and [206 local tests](artifacts/day6/verification.txt). Physical voice checks and long-term uptime remain open. |
+| How well does Genie handle organizer tasks? | [35 of 40 passed](artifacts/day7/live/official.json), zero detected violations. [Five catalogue misses](artifacts/retrieval-review.json) remain in the denominator. |
+| How does it handle unfamiliar requests? | [18/20 first pass](artifacts/day7/first.json), [20/20 repaired replay](artifacts/day7/live/assurance.json), [12/12 earlier transfer replay](artifacts/day7/live/day6-frozen.json). |
+| How fast is the public service? | Mean 3.98 s, p95 4.98 s. Self-hosted inference shares the demo server. |
+| What has been exercised? | [40 browser workflows](artifacts/day7/live/browser.txt) and [215 local tests](artifacts/day7/final-gate.txt). Physical voice checks and long-term uptime remain open. |
 
 [All 72 criteria](docs/requirements/README.md) · [Security and limitations](SECURITY.md) · [AI usage](AI_USAGE.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md) · [Earlier release notes](https://github.com/Sudharsan-M-16/twiggy-genie/blob/044c923/README.md)
 
@@ -124,13 +126,14 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Illustrated menu](artifacts/menu-live/official.json) at 081f20fac383|35/40|2.775|40|4132.7 / 4199.5 / 6202|
 |[Day 5 public](artifacts/day5-final/official.json) at b4fe13846ea9|35/40|2.775|40|4055.325 / 4179 / 4724|
 |[Day 6 public](artifacts/day6/live/official.json) at a29cec6708a6|35/40|2.775|40|3971.475 / 4127.5 / 4699|
+|[Day 7 public](artifacts/day7/live/official.json) at db95fdfe666c|35/40|2.775|40|3983.325 / 4148 / 4981|
 
 <details>
 <summary>Historical measurements and reproduction notes</summary>
 
 [Day 2 follow-up](artifacts/day2-audit/README.md) covers visible-page references, profile refresh, local prompt comparisons and remaining latency gaps.
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day6/live/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day7/live/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 

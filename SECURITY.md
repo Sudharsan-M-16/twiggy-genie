@@ -56,3 +56,7 @@ The [public checks](artifacts/day5-final/smoke.json) cover owner isolation, elig
 |Availability|Bounded chat leases, tool limits, planner retries, rate windows, readiness and a loopback capacity probe. Tests reject conflicting versions and exercise database reconnect.|One inference slot and one host. Avoid assuming the local throughput applies to Sydney.|
 
 This was a project-internal defensive review. No independent penetration test or complete security certification is claimed.
+
+## Day 7 freeze
+
+[Public and local evidence](artifacts/day7/README.md) covers bearer rejection, stale state, confirmation, ownership, checkout contention, refusal recovery, empty history, and shared-cart behavior. Empty-history guidance is scoped to recent_order. No additional information is returned for arbitrary order IDs. A failed add retains the cart and invalidates the pending chat prompt. Device audio, extended traffic, recurring renewal and independent recovery remain outside these tests. No external penetration test was performed.

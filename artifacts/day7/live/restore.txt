@@ -1,0 +1,20 @@
+/dev/root        17G  6.1G   11G  38% /
+active
+active
+active
+active
+active
+active
+active
+NEXT                                  LEFT LAST                              PASSED UNIT                ACTIVATES
+Thu 2026-12-24 18:00:00 UTC       3h 14min Thu 2026-12-24 12:00:07 UTC 2h 45min ago twiggy-renew.timer  twiggy-renew.service
+Thu 2026-12-24 20:00:00 UTC       5h 14min Wed 2026-12-23 20:00:07 UTC      18h ago twiggy-backup.timer twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 7 days -                                      - twiggy-stop.timer   poweroff.target
+
+3 timers listed.
+Pass --all to see loaded but inactive timers, too.
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...

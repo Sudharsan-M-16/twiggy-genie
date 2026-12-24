@@ -104,3 +104,7 @@ In a29cec6708a6 a chat message has at most one consent decision. The server remo
                            display options      verified MCP operation
 
 Negative ingredient phrases such as “nothing containing” are normalized for both constraint extraction and lexical retrieval. Restrictions remain effective for direct tool calls after the conversation. For a recognized checkout prohibition or reported command, discovery_only isolates only an affirmative discovery clause. An empty veto does no search. With an existing cart this path queries get_menu for the same kitchen under the remaining budget. It removes active dish IDs for “other” requests. This is a conservative grammar, not a general semantic parser. See [ADR 003](docs/decisions/003-discovery.md) for the comparison and limitations.
+
+## Day 7 · db95fdfe666c
+
+The cart holds one kitchen even if two restaurants use identical dish names. In commerce.summary the restaurant ID set determines CART_CONFLICT. Agent.call maps this code only for failed adds. The earlier cart remains authoritative. Agent.turn removes the pending chat preview before the mutation, so an unsuccessful edit cannot reuse previous chat consent. The external preview token follows its own transaction checks. A NOT_FOUND from recent_order means the caller has no previous orders. Foreign track_order IDs retain the generic refusal. The serving frontend is unchanged. [Before and after](artifacts/day7/README.md).

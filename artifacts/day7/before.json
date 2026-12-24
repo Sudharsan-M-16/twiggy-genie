@@ -1,0 +1,85 @@
+{
+  "utc": "2026-12-24T14:41:53.071215+00:00",
+  "release": "a29cec6708a6",
+  "trace": [
+    {
+      "action": "track",
+      "tools": [
+        "view_cart",
+        "recent_order"
+      ],
+      "reply": "Not found. Please review your cart or filters.",
+      "dishes": [],
+      "preview": false
+    },
+    {
+      "action": "browse",
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "reply": "Here are the matching dishes.",
+      "dishes": [],
+      "preview": false
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "Check the items and total below. Place this simulated order?",
+      "dishes": [
+        "D0129"
+      ],
+      "preview": true
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart"
+      ],
+      "reply": "Cart conflict. Please review your cart or filters.",
+      "dishes": [
+        "D0129"
+      ],
+      "preview": false
+    },
+    {
+      "action": "remove",
+      "tools": [
+        "view_cart",
+        "remove_from_cart"
+      ],
+      "reply": "Your cart is empty.",
+      "dishes": [],
+      "preview": false
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "Check the items and total below. Place this simulated order?",
+      "dishes": [
+        "D2532"
+      ],
+      "preview": true
+    },
+    {
+      "action": "remove",
+      "tools": [
+        "view_cart",
+        "remove_from_cart"
+      ],
+      "reply": "Your cart is empty.",
+      "dishes": [],
+      "preview": false
+    }
+  ],
+  "recovery_guidance": false
+}

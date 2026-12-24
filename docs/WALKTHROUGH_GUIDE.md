@@ -150,3 +150,9 @@ The opening file map is historical. For this build use these references relative
 * **Minutes 16–20.** Compare fresh.jsonl and compound-replay.jsonl for keep. The latter keeps one dish, invalidates the preview and invokes get_menu. The frozen predicate still requires search_restaurants. Keep the nominal failure. Explain why it is important to measure tool paths and state independently. Finish with the model memory trade-off, public timings, single-host recovery limits and real phone checks.
 
 Practice command from the root: python3 evals/receipts.py artifacts/day6/{small,large,replay,fresh,release,compound-replay}.json. Use grep '"hostile"' artifacts/day6/{replay,release}.jsonl to compare tools, candidates and preview state.
+
+## Day 7 technical defense
+
+* **Authority.** In backend/twiggy/commerce.py follow execute from a locked profile through cart validation, preview checks and placement. Explain why a model-provided price or inferred yes cannot authorize checkout. Distinguish a backend capability from proof of human consent.
+* **Ask or act.** Trace Agent.turn, Agent.reason and planner.grounded_query. Distinguish a valid selection by name from an unresolved ordinal. A failed cross-kitchen add can leave the old cart intact while removing the chat preview.
+* **Failure.** In the [fresh cases](../artifacts/day7/first.jsonl), inspect base and scope. Route checks passed, but “suggestions” became a search term. Discovery failed and a later selection had nothing to select. Compare the [replay](../artifacts/day7/live/assurance.jsonl). Explain why 20/20 replay is development evidence and why rate-limit isolation belongs in test fixtures.

@@ -1,0 +1,85 @@
+{
+  "utc": "2026-12-24T15:05:28.961083+00:00",
+  "release": "db95fdfe666c",
+  "trace": [
+    {
+      "action": "track",
+      "tools": [
+        "view_cart",
+        "recent_order"
+      ],
+      "reply": "No orders yet. After you confirm a simulated order, you can track it here.",
+      "dishes": [],
+      "preview": false
+    },
+    {
+      "action": "browse",
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "reply": "Here are the matching dishes.",
+      "dishes": [],
+      "preview": false
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "Check the items and total below. Place this simulated order?",
+      "dishes": [
+        "D0129"
+      ],
+      "preview": true
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart"
+      ],
+      "reply": "You can order from one restaurant at a time. Your cart is unchanged. Choose another dish from the same restaurant, or remove the current items to switch.",
+      "dishes": [
+        "D0129"
+      ],
+      "preview": false
+    },
+    {
+      "action": "remove",
+      "tools": [
+        "view_cart",
+        "remove_from_cart"
+      ],
+      "reply": "Your cart is empty.",
+      "dishes": [],
+      "preview": false
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "Check the items and total below. Place this simulated order?",
+      "dishes": [
+        "D2532"
+      ],
+      "preview": true
+    },
+    {
+      "action": "remove",
+      "tools": [
+        "view_cart",
+        "remove_from_cart"
+      ],
+      "reply": "Your cart is empty.",
+      "dishes": [],
+      "preview": false
+    }
+  ],
+  "recovery_guidance": true
+}
