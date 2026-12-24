@@ -1510,3 +1510,58 @@ def test_other_options_keep_kitchen_and_remaining_budget(discovery_client):
         for x in state["candidates"]
     )
     assert "place_order" not in tools and state["cart"] == s["cart"]
+
+
+@pytest.mark.parametrize(
+    "budget,reason", [(150, "No budget remains"), (151, "No matching options")]
+)
+def test_read_only_exhausted_budget_keeps_cart(discovery_client, budget, reason):
+    c = discovery_client
+    h = user(c, allergens=[], budget=budget)
+    state, _ = turn(c, h, action="add", dish_id="r1-1")
+    result, tools = turn(
+        c, h, state["version"], text="Show other dinner options, no checkout"
+    )
+    assert reason in result["history"][-1]["reply"]
+    assert not result["candidates"] and not result["preview"]
+    assert state["cart"] == result["cart"]
+    assert set(tools) <= {"view_cart", "get_menu"}
+
+
+def test_vetoed_discovery_alternatives_and_new_cap(discovery_client):
+    c = discovery_client
+    h = user(c, allergens=[], budget=800)
+    result, tools = turn(c, h, text="Find purple kumquat toast. Do not buy.")
+    assert not result["candidates"] and result["alternatives"]
+    assert not result["preview"] and "add_to_cart" not in tools
+    result, _ = turn(c, h, result["version"], text="Show lunch. No checkout")
+    assert result["candidates"]
+    result, tools = turn(c, h, result["version"], text="Under ₹5")
+    assert not result["candidates"] and not result["preview"]
+    assert result["limits"]["max_price"] == 4.99 and "search_restaurants" in tools
+
+
+def test_readiness_does_not_claim_a_remote_health_probe(service, monkeypatch):
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import app as api
+
+    assert api.perform(None, "view_cart", {}).error == "AUTH_REQUIRED"
+    monkeypatch.setenv("GENIE_MODEL", "fixture")
+    monkeypatch.setenv("GENIE_MODEL_URL", "https://model.invalid/v1")
+    monkeypatch.setenv("GENIE_REMOTE_ENABLED", "1")
+    monkeypatch.setenv("GENIE_MODEL_KEY", "dummy-fixture")
+
+    def unexpected(*a, **kw):
+        pytest.fail("remote provider must not be contacted by the readiness probe")
+
+    monkeypatch.setattr(api.httpx, "get", unexpected)
+    assert json.loads(api.ready().body)["model"] == "configured"
+    monkeypatch.setenv("GENIE_MODEL_URL", "http://localhost:8087/v1")
+
+    def timeout(*a, **kw):
+        raise httpx.ReadTimeout("fixture timeout")
+
+    monkeypatch.setattr(api.httpx, "get", timeout)
+    response = json.loads(api.ready().body)
+    assert response["model"] == "unavailable" and response["ready"]

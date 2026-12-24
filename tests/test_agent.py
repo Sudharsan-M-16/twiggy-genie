@@ -21,7 +21,8 @@ def test_limits():
     ]
 
 
-def test_model_contract():
+def test_model_contract(monkeypatch):
+    monkeypatch.setenv("GENIE_MODEL_KEY", "test-only")
     with pytest.raises(ValueError):
         Plan.model_validate({"action": "place_order"})
     with pytest.raises(ValueError):
@@ -29,6 +30,8 @@ def test_model_contract():
     count = 0
 
     def provider(request):
+        assert request.headers["authorization"] == "Bearer test-only"
+        assert b"test-only" not in request.content
         nonlocal count
         count += 1
         if count == 1:
@@ -206,3 +209,98 @@ def test_read_only_clause_boundaries(text, clause):
     from twiggy.planner import discovery_only
 
     assert discovery_only(text) == clause
+
+
+@pytest.mark.parametrize(
+    "message,proposal,quantities,feedback",
+    [
+        ("show my cart", "add", [], "empty"),
+        ("preview my order", "add", [], "empty"),
+        ("cancel that", "add", [1], "won’t change"),
+        ("get me the sixth option", "add", [1], "displayed dish"),
+        ("replace it", "swap", [1, 1], "which cart item"),
+        ("replace it with something milder", "swap", [1], "lowest spice"),
+        ("double it", "change", [11], "how many"),
+        ("tell me the ingredients", "remove", [1], "what change"),
+        ("find 20 boxes for dinner", "search", [1], "exceed"),
+        ("buy 23 servings", "search", [], "how many"),
+    ],
+)
+def test_planner_cannot_supply_missing_authority_or_exceed_bounds(
+    message, proposal, quantities, feedback
+):
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    lines = [
+        dict(dish_id=str(i), name=f"Plain rice {i}", quantity=q, spice_level=0)
+        for i, q in enumerate(quantities)
+    ]
+    bot = Agent(
+        None,
+        AsyncMock(),
+        {
+            "cart": {
+                "items": lines,
+                "budget_paise": 50000,
+                "total_paise": 50000 if lines else 0,
+            }
+        },
+        AsyncMock(),
+    )
+    bot.planner.propose.return_value = Plan(action=proposal)
+    bot.call = AsyncMock()
+    reply = asyncio.run(bot.reason(message))
+    assert feedback in reply.lower()
+    bot.call.assert_not_awaited()
+
+
+def test_retrieval_empty_input_and_venue_only():
+    from twiggy.retrieval import relevance
+
+    assert relevance("...", "Dal", "North Point") == 0
+    assert relevance("north point", "Dal", "North Point") > 0
+    assert relevance("north", "Dal", "North Point") == 0
+
+
+def test_visible_name_overrides_planner_and_show_preserves_candidates():
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    state = {
+        "cart": {"items": [], "budget_paise": 50000, "total_paise": 0},
+        "candidates": [
+            {"dish_id": "d1", "name": "Plain Rice", "quantity": 1, "spice_level": 1},
+            {"dish_id": "d2", "name": "Tomato Rice", "quantity": 1, "spice_level": 1},
+        ],
+    }
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.call = AsyncMock()
+    bot.mutate = AsyncMock(return_value="updated")
+    bot.planner.propose.return_value = Plan(action="show")
+    assert "Choose a dish" in asyncio.run(bot.reason("show these again"))
+    bot.call.assert_not_awaited()
+    bot.mutate.assert_not_awaited()
+    bot.planner.propose.return_value = Plan(action="search", index=1)
+    assert asyncio.run(bot.reason("add tomato rice")) == "updated"
+    bot.mutate.assert_awaited_once_with("add", "d2", 1)
+
+
+def test_dessert_alias_and_no_fallback_for_empty_unfiltered_menu():
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    state = {"cart": {"items": [], "budget_paise": 50000, "total_paise": 0}}
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.planner.propose.return_value = Plan(action="search")
+    bot.search = AsyncMock(return_value=[])
+    reply = asyncio.run(bot.reason("show mithai"))
+    assert bot.search.await_args_list[0].args[0]["cuisine"] == "Desserts"
+    assert "No eligible matches" in reply
+    bot.search.reset_mock()
+    reply = asyncio.run(bot.alternatives({}, "any", 1))
+    assert "Which other dish" in reply
+    bot.search.assert_not_awaited()

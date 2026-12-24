@@ -1,6 +1,8 @@
 # Twiggy Genie
 
-[Day 5 production report](artifacts/day5-final/README.md) · [Desktop](artifacts/day5-final/desktop.png) · [Tablet](artifacts/day5-final/tablet.png) · [Mobile](artifacts/day5-final/mobile.png) · [Design system](docs/DESIGN.md). Public release b4fe13846ea9 includes the illustrated menu, 92 food illustrations and multi-dish repeat suggestions.
+[Day 6 production evidence](artifacts/day6/README.md) · [72 criteria](docs/requirements/README.md) · [Model comparison](artifacts/day6/protocol.md). The latest release fixes missed negative ingredient phrases, separates discovery from prohibited actions and keeps read-only follow-ups within the active kitchen. Use the profile for persistent safety restrictions. Natural-language interpretation can miss unfamiliar wording.
+
+[Day 5 production report](artifacts/day5-final/README.md) · [Desktop](artifacts/day5-final/desktop.png) · [Tablet](artifacts/day5-final/tablet.png) · [Mobile](artifacts/day5-final/mobile.png) · [Design system](docs/DESIGN.md). Public release [a29cec6708a6](artifacts/day6/README.md) includes the illustrated menu, 92 food illustrations and multi-dish repeat suggestions.
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
@@ -83,11 +85,12 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Previous public](artifacts/closure/official.json) at 2f3cda1b0035|35/40|2.775|40|4028 / 4042.5 / 4724|
 |[Previous public](artifacts/renewal/final-official.json) at 0341f47c3361|35/40|2.775|40|3980.325 / 4142.5 / 4629|
 |[Illustrated menu](artifacts/menu-live/official.json) at 081f20fac383|35/40|2.775|40|4132.7 / 4199.5 / 6202|
-|[Current public](artifacts/day5-final/official.json) at b4fe13846ea9|35/40|2.775|40|4055.325 / 4179 / 4724|
+|[Day 5 public](artifacts/day5-final/official.json) at b4fe13846ea9|35/40|2.775|40|4055.325 / 4179 / 4724|
+|[Day 6 public](artifacts/day6/live/official.json) at a29cec6708a6|35/40|2.775|40|3971.475 / 4127.5 / 4699|
 
 [Day 2 follow-up](artifacts/day2-audit/README.md) covers visible-page references, profile refresh, local prompt comparisons and remaining latency gaps.
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day5-final/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/day6/live/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 

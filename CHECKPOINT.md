@@ -1,4 +1,29 @@
-# Canonical Day 6 handoff · 24 December 2026 UTC
+# Canonical Day 6 release freeze · 24 December 2026 UTC
+
+[Complete scorecard](artifacts/day6/README.md) · [72 criteria](artifacts/day6/criteria.csv) · [owner rehearsal](docs/WALKTHROUGH_GUIDE.md). This section supersedes all earlier handoffs below.
+
+Production a29cec6708a6 at https://13.239.133.4/ on main, serving CI 51601525899 passed. Only tests, verification tooling, receipts and docs changed since that build. Previous b4fe13846ea9 retained. Host hashes, disposable restore, HTTPS, model and MCP checked. Temporary operator ingress revoked. No reseed. Renewal timer active, next expiry Dec 30 20:33:35 UTC. Check before Dec 29 and through Jan 31. No off-host transfer authorized.
+
+Local 206 passed, 619/630 branches and 26/26 policy. Public browser 40/40. Official 35/40, 0 detected violations, mean/p95 3971.475/4699 ms. Original transfer 5/12 vs rejected 4B 4/12. de85bff replay 11/12, release 12/12. Fresh composition and public replay 7/8. Retain get_menu versus search_restaurants mismatch. No score inflation. Established LCP 9/9, isolated 6/9.
+
+Resume read-only first. Confirm the latest CI run matches the local head. Do not redeploy the evidence commit.
+
+```sh
+git status -sb
+git log -5 --oneline
+gh run list --limit 3
+curl -fsS --max-time 8 https://13.239.133.4/ready
+python3 evals/receipts.py artifacts/day6/live/{official,transfer,composition}.json
+sha256sum --quiet -c artifacts/day6/live/serving.sha256
+```
+
+1. Recheck TLS renewal, health and credit headroom. Preserve current host and authorization limits. Keep operating checks separate from optional experiments.
+2. Owner tests microphone transcription in English, Hindi and Hinglish and audible playback on a real phone. Verify drafts need a separate send and never trigger confirmation. Rehearse the walkthrough, inspect public links and personally submit. No automatic submission.
+3. After freeze, prioritize matched planning and connection profiles, fresh demo response timing, independently authored route-neutral state predicates, public capacity within limits and separately authorized encrypted recovery. Physical audio and continuity are open. Preserve frozen failures.
+
+---
+
+# Historical Day 5 handoff · 24 December 2026 UTC
 
 [Final Day 5 report](artifacts/day5-final/README.md) · [72 criteria](docs/requirements/README.md) · [walkthrough](docs/WALKTHROUGH_GUIDE.md). The historical sections below retain earlier blockers and superseded releases. Start here.
 

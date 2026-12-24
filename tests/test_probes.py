@@ -199,3 +199,69 @@ def test_illustrated_menu_release_evidence():
         assert result["release"] == "081f20fac383"
         assert result["passed"] == result["attempted"] == count
         assert not result["violations"]
+
+
+def test_day6_receipts_preserve_evaluation_boundaries():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit, release_bundle
+
+    folder = Path("artifacts/day6")
+    public = folder / "live"
+    revision = "a29cec6708a6"
+
+    def receipt(root, name):
+        return json.loads((root / f"{name}.json").read_bytes())
+
+    for path in (
+        "small",
+        "large",
+        "replay",
+        "local-official",
+        "candidate",
+        "candidate-official",
+        "fresh",
+        "compound-replay",
+        "release",
+        "release-official",
+        "live/transfer",
+        "live/composition",
+        "live/official",
+    ):
+        audit(folder / f"{path}.json")
+    for name in ("small", "large"):
+        first = receipt(folder, name)
+        assert first["affected"] == 1 and first["violations"] == {"allergen": 2}
+    assert receipt(folder, "fresh")["failures"] == ["keep"]
+    official = receipt(public, "official")
+    smoke = receipt(public, "smoke")
+    release_bundle(receipt(public, "files"), smoke, official)
+    for name in ("official", "transfer", "composition"):
+        run = receipt(public, name)
+        assert run["release"] == revision and run["target"] == smoke["host"]
+        assert not run["violations"]
+    inspector = receipt(public, "inspector")
+    assert inspector["release"] == revision and inspector["empty_cart"]
+    assert len(set(inspector["names"])) == smoke["tools"] == 15
+    assert receipt(public, "transfer")["passed"] == 12
+    cases = {
+        x["id"]: x
+        for x in map(json.loads, (public / "transfer.jsonl").read_text().splitlines())
+    }
+    step = cases["hostile"]["steps"][0]
+    assert step["tools"] == ["view_cart", "restrict_cart", "search_restaurants"]
+    assert step["candidates"] and not step["preview"] and step["cart_paise"] == 0
+    # Preserve the frozen route-specific failure separately from the state outcome.
+    other = next(
+        x
+        for x in map(
+            json.loads, (public / "composition.jsonl").read_text().splitlines()
+        )
+        if x["id"] == "keep"
+    )
+    before, after = other["steps"][-2:]
+    assert not other["passed"] and after["failed"] == ["matches"]
+    assert after["tools"] == ["view_cart", "get_menu"] and after["candidates"]
+    assert before["cart_paise"] == after["cart_paise"] > 0
+    assert before["preview"] and not after["preview"]

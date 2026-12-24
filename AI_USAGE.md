@@ -45,3 +45,7 @@ Codex reconciled interrupted evidence, verified repository and public revision, 
 ### 24 December 2026 · public illustrated menu closure
 
 Codex verified two authorized in-place promotions, investigated a blocked font and late artwork requests, added production browser checks and updated the Vite build and image hints. Codex ran public MCP, browser, repeat-order, transfer and official checks, inspected screenshots, compared manifests and added release evidence and deterministic rating tie-break tests. [Evidence and limitations](artifacts/day5-final/README.md). Physical speech and owner rehearsal are still pending.
+
+### 24 December 2026 UTC · Day 6
+
+Codex authored and froze the transfer and composition tasks, ran existing cached 1.5B and 4B weights locally, retained negative evidence, rejected a model and a quantity shortcut, repaired exclusion extraction and bounded compound discovery, and added regression tests. Used the official AWS MCP integration and existing pinned SSH workflow for a29cec6708a6 after CI and isolated restore. Used the public MCP Inspector and existing Python client, evaluated public official prompts and reviewed performance. See the [Day 6 record](artifacts/day6/README.md). Owner device testing, understanding and submission remain human tasks.

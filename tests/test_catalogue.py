@@ -111,3 +111,69 @@ def test_import_retirement_rollback_and_repeat(monkeypatch, tmp_path):
     finally:
         engine.dispose()
         server.cleanup()
+
+
+def test_empty_import_rejected_before_seed(tmp_path):
+    from twiggy.seed import load
+
+    source = tmp_path / "empty.json"
+    source.write_text('{"restaurants": [], "dishes": []}')
+    with pytest.raises(ValueError, match="Empty restaurants"):
+        load(source)
+
+
+if Path("data/official").exists():
+
+    def test_release_export_restore_and_rollback(tmp_path, monkeypatch, capsys):
+        import io
+        import json
+        import runpy
+        import sys
+
+        import pgserver
+        from sqlalchemy import create_engine, text
+        from sqlalchemy.exc import IntegrityError
+        from twiggy import db
+
+        server = pgserver.get_server(tmp_path / "import")
+        engine = create_engine(
+            server.get_uri().replace("postgresql:", "postgresql+psycopg:")
+        )
+        monkeypatch.setattr(db, "database", lambda: engine)
+        monkeypatch.delitem(sys.modules, "twiggy.official", raising=False)
+
+        def cli(flag, payload=""):
+            monkeypatch.setattr(sys, "argv", ["twiggy.official", flag])
+            monkeypatch.setattr(sys, "stdin", io.StringIO(payload))
+            try:
+                runpy.run_module("twiggy.official", run_name="__main__")
+            except SystemExit as exc:
+                assert flag == "--stdin" and exc.code in (None, 0)
+            return capsys.readouterr().out
+
+        try:
+            db.meta.create_all(engine)
+            capsys.readouterr()
+            exported = cli("--export")
+            cli("--stdin", exported)
+            report = json.loads(cli("--install"))
+            assert report["dishes"] == 3000
+            data = json.loads(exported)
+            first = data["restaurants"][0]
+            original = first["name"]
+            first["name"] = "must roll back"
+            data["dishes"][-1]["restaurant_id"] = "missing-parent"
+            with pytest.raises(IntegrityError):
+                cli("--stdin", json.dumps(data))
+            with engine.connect() as conn:
+                assert conn.scalar(text("select count(*) from dishes")) == 3000
+                assert (
+                    conn.scalar(
+                        text("select name from restaurants where id=:id"),
+                        {"id": first["id"]},
+                    )
+                    == original
+                )
+        finally:
+            engine.dispose()
+            server.cleanup()

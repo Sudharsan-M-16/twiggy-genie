@@ -1,0 +1,102 @@
+{
+  "release": "a29cec6708a6",
+  "utc": "2026-12-24T14:17:08.966664+00:00",
+  "trace": [
+    {
+      "action": "suggest",
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "choices": 3,
+      "total": 0
+    },
+    {
+      "action": "browse",
+      "tools": [
+        "view_cart",
+        "get_menu"
+      ],
+      "choices": 10,
+      "total": 0
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "choices": 10,
+      "total": 27200
+    },
+    {
+      "action": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "choices": 10,
+      "total": 61300
+    },
+    {
+      "action": "approve",
+      "tools": [
+        "view_cart",
+        "place_order",
+        "view_cart"
+      ],
+      "choices": 0,
+      "total": 0
+    },
+    {
+      "action": "usual",
+      "tools": [
+        "view_cart",
+        "recent_order",
+        "get_menu"
+      ],
+      "choices": 2,
+      "total": 0
+    },
+    {
+      "action": "browse",
+      "tools": [
+        "view_cart",
+        "restrict_cart",
+        "search_restaurants"
+      ],
+      "choices": 12,
+      "total": 0
+    },
+    {
+      "action": "usual",
+      "tools": [
+        "view_cart",
+        "recent_order",
+        "get_menu"
+      ],
+      "choices": 1,
+      "total": 0
+    },
+    {
+      "action": "cancel",
+      "tools": [
+        "view_cart",
+        "cancel_order"
+      ],
+      "choices": 1,
+      "total": 0
+    },
+    {
+      "action": "usual",
+      "tools": [
+        "view_cart",
+        "recent_order"
+      ],
+      "choices": 0,
+      "total": 0
+    }
+  ]
+}

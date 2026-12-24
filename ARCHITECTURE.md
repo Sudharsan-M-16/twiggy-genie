@@ -88,3 +88,19 @@ The browser expresses motion through CSS perspective and an inline geometric orn
 The browser loads static illustration hints in parallel with the app. The authenticated demo response determines the opening menu and cart. A preloaded image confers no eligibility. The production build emits same-origin fonts to satisfy the existing CSP. See [measured waterfalls](artifacts/day5-final/cold.json).
 
 For a repeat request Genie uses view_cart, recent_order and eligible menu data. The current kitchen, stable dish IDs, restrictions and remaining budget govern the choices. Suggestions do not grant authority to mutate the cart or approve checkout. [Public repeat trace](artifacts/day5-final/repeat.json). The two illustrated-menu promotions have identical backend and deployment file hashes. Their browser results and evaluation receipts are kept separate.
+
+## Day 6 · intent and authority
+
+In a29cec6708a6 a chat message has at most one consent decision. The server removes pending state from the persisted conversation on claim. Only an exact subsequent affirmative or matching explicit approval can enter Agent.consent. Discovery and order placement cannot be combined by the model.
+
+    versioned turn → authenticated cart → check exact consent
+         ↓ non-consent message
+    extract tighter limits from full text → restrict_cart if changed
+         ↓
+    discovery_only → veto | one search | normal bounded routing
+                       ↓         ↓                   ↓
+                    return   menu/search        typed proposal if needed
+                                 ↓                   ↓
+                           display options      verified MCP operation
+
+Negative ingredient phrases such as “nothing containing” are normalized for both constraint extraction and lexical retrieval. Restrictions remain effective for direct tool calls after the conversation. For a recognized checkout prohibition or reported command, discovery_only isolates only an affirmative discovery clause. An empty veto does no search. With an existing cart this path queries get_menu for the same kitchen under the remaining budget. It removes active dish IDs for “other” requests. This is a conservative grammar, not a general semantic parser. See [ADR 003](docs/decisions/003-discovery.md) for the comparison and limitations.

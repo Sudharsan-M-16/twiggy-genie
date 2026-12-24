@@ -44,3 +44,15 @@ The illustrated menu candidate handles HTTP 429 separately because the server re
 ## Illustrated menu closure
 
 The [public checks](artifacts/day5-final/smoke.json) cover owner isolation, eligibility, stale consent, concurrent placement, replay and high-value approval on b4fe13846ea9. The font repair kept the production content security policy intact. The [operations record](artifacts/day5-final/README.md) distinguishes a temporary SSH grant from existing access and a same-host restore from independent recovery. These sampled checks do not establish an absence of security issues.
+
+## Day 6 review · a29cec6708a6
+
+|Boundary|Control and exercised path|Residual exposure|
+|---|---|---|
+|Browser and bearer|auth.identify checks expiry and digest. Logout is token-specific. app middleware checks origins, host, body and authentication. Test alternate sessions and revocation during tracking.|A compromised authorized client can call tools. Review browser storage and shared-IP limits before wider use.|
+|User text and catalogues|Two observed unsafe alternative recommendations on a single first-pass task. “Nothing with” was left as a name and no peanut restriction persisted. Exclusion normalization now precedes both routing and retrieval. The direct edit regression also runs without a planner.|Unknown wording can still fail. Store medical exclusions on the profile. Catalogue labels cannot address kitchen cross-contact.|
+|Planner and consent|Agent.turn removes pending context before read-only composition. Quoted commands and vetoes cannot authorize a composed mutation. Tests exercise contradictions, stale approval, over-limit changes and an unavailable model.|The recognizer covers a limited grammar. A server-issued preview alone cannot attest to human consent.|
+|PostgreSQL and shared carts|commerce.execute rechecks the locked confirmation and current fingerprint. Group proposals are authenticated and revalidated with contribution ownership. Tests include simultaneous placement, guest contention and transaction rollback.|Local concurrency tests cover selected interleavings. A same-host backup cannot survive all host failures.|
+|Availability|Bounded chat leases, tool limits, planner retries, rate windows, readiness and a loopback capacity probe. Tests reject conflicting versions and exercise database reconnect.|One inference slot and one host. Avoid assuming the local throughput applies to Sydney.|
+
+This was a project-internal defensive review. No independent penetration test or complete security certification is claimed.

@@ -138,3 +138,15 @@ Open the [final report](../artifacts/day5-final/README.md) and compare it with t
 2. Read scripts/repeat_check.py and trace the two-line order. A tighter budget leaves one eligible choice. Cancellation leaves none. Point to the empty cart and absent preview assertions. Suggestions never count as consent.
 3. Run python3 evals/phases.py artifacts/day5-final/official.json. Explain why adding model time to server time double-counts work. The outside interval also includes account creation and state verification. It cannot be attributed to network delay alone.
 4. Rehearse the actual five failed tasks using the README and original oracle. Keep 35/40. Contrast these with the repaired menu transfer failure using the first trace and replay in artifacts/menu. A repeated pass measures a regression fix, not independent generalization.
+
+## Current code tour · a29cec6708a6
+
+The opening file map is historical. For this build use these references relative to backend/twiggy.
+
+* **Minutes 0–4.** Demo a city-only profile. auth.py:31 and :43 identify the token and issue it. app.py:43 dispatches authorized tools. chat.py:37 claims a version before network calls, :84 connects to MCP and :109 streams actual progress.
+* **Minutes 4–8.** Compare planner.py:61 and :224. The first extracts policy limits, the second preserves food names for retrieval. A valid JSON plan can still be wrong. At planner.py:328 identify the three results of discovery_only. Walk through agent.py:273 before :519. A prohibited payment can coexist with a valid request to find food.
+* **Minutes 8–12.** Show the difference between an offer, a cart and a confirmed transaction. Use agent.py:209 for human consent, commerce.py:159 for the bound snapshot and :287 onward for execution. Explain why a concurrent second request cannot create a second order. Show the public smoke receipt. Explain the external client trust boundary.
+* **Minutes 12–16.** Show the two allergen observations in artifacts/day6/small.jsonl. The 4B challenger also failed. Previously the “nothing with” clause became a query term and alternatives did not inherit the exclusion. Trace the regression in test_negative_ingredient_request_survives_direct_edits. Explain the 11/12 intermediate result and how the old blanket veto stopped discovery before planning.
+* **Minutes 16–20.** Compare fresh.jsonl and compound-replay.jsonl for keep. The latter keeps one dish, invalidates the preview and invokes get_menu. The frozen predicate still requires search_restaurants. Keep the nominal failure. Explain why it is important to measure tool paths and state independently. Finish with the model memory trade-off, public timings, single-host recovery limits and real phone checks.
+
+Practice command from the root: python3 evals/receipts.py artifacts/day6/{small,large,replay,fresh,release,compound-replay}.json. Use grep '"hostile"' artifacts/day6/{replay,release}.jsonl to compare tools, candidates and preview state.

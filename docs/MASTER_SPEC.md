@@ -1299,3 +1299,6 @@ Use the [release ledger](../artifacts/closure/README.md) alongside the per-ID re
 ## Day 5 continuation · 24 December UTC
 
 The cumulative acceptance ledger is artifacts/renewal/README.md. Keep prior frozen inputs and first failures immutable. Require separate cold-context and established loading results, valid IP certificate with a day of headroom, evidence of isolated restore and final public release verification. Track model, MCP and residual latency without double counting. Preserve earlier financial and operational boundaries. Day 6 priorities remain independent release checks, owner device verification and walkthrough rehearsal. Only the owner submits.
+
+## Day 6 release evidence · 24 December UTC
+Use artifacts/day6/README.md and criteria.csv alongside the registry. Retain first-pass failures, frozen tool predicates and original denominators. Freeze new state-based checks before any new routing experiments. No further promotion without fresh operational checks. Device audio, rehearsal and submission belong to the owner.

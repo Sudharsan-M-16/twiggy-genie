@@ -1,5 +1,7 @@
 # Evidence review · 22 December 2026
 
+[Day 6 production ledger](../../artifacts/day6/README.md) · a29cec6708a6. Status counts remain cumulative. [Independent client](../../artifacts/day6/live/inspector.json) and [official run](../../artifacts/day6/live/official.json). Frozen model first passes, subsequent repairs and the separate composition first pass retain distinct IDs and denominators. No upgrade for owner-only or time-dependent work.
+
 [Day 5 production scorecard](../../artifacts/day5-final/README.md) · b4fe13846ea9. Supersedes the [local menu candidate](../../artifacts/menu/README.md) and [initial promotion](../../artifacts/menu-live/README.md). Official 35/40, transfer replay 6/6. The registry records cumulative evidence, not a fresh run of all 72 criteria.
 
 [Day 5 cumulative ledger and targets](../../artifacts/renewal/README.md) · [0341f47c3361 smoke](../../artifacts/renewal/final/smoke.json). M1–M3 and M5 have fresh protocol checks. M4 and M6 keep their original denominators. G1–3 and B2–4 have sampled evidence across releases. B1 physical audio, E4 continuity and owner walkthrough and submission remain open. Historic status counts are cumulative across revisions.
