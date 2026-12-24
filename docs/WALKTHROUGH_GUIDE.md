@@ -121,3 +121,11 @@ Read the public /ready release and compare the served index and its JS and CSS e
 5. Show the [scorecard](../artifacts/renewal/README.md). Explain the sequence 10/12, 11/12, 12/12. Only the first is a first pass. Contrast a backup restore with surviving loss of the entire host.
 
 Practice within 20 minutes. Use four minutes for onboarding and discovery, four for conversation and edits, five for authorization and the transaction, four for failure analysis and three for trade-offs and owner questions.
+
+## Demonstrate the illustrated menu candidate
+
+Start with a two-item order, approve explicitly, then ask for My usual. In backend/twiggy/agent.py, Agent.recent retrieves the latest owned snapshot, rejects a cancelled order, checks kitchen and remaining budget and calls get_menu with current limits. Matching stable IDs restores eligible suggestions in the original snapshot order. It never restores old prices, quantities or consent. The current catalogue fits the menu page size. A larger kitchen may need pagination.
+
+Explain the fresh Jain lunch failure in artifacts/menu/first.jsonl. The duration was recognized correctly, but “takes” was passed to dish matching. Three parser tests now protect ETA wording. Contrast the 5/6 first pass with the local 6/6 replay. In evals/chat.py, token_ms measures setup, chat_ms measures the stream, first_tool_ms measures initial tool activity and cart_read_ms measures the verification read. Never subtract setup or readback from official task latency.
+
+Use frontend/src/main.tsx MenuCover to show why a visual effect needs no React state changes. The dish is a local illustration. Pointer position changes CSS properties. Keyboard input still reaches the composer, and reduced-motion users see a static plate.

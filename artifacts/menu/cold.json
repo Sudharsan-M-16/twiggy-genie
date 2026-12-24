@@ -1,0 +1,145 @@
+{
+  "base": "http://localhost:8000",
+  "chromium": "161.0.8219.4",
+  "rows": [
+    {
+      "cls": 0.001646288097993827,
+      "lcp": 68,
+      "interactions": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 320,
+      "transferred": 405351,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.015458613683127571,
+      "lcp": 52,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 360,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.0016703272396327953,
+      "lcp": 92,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 390,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.0016158954206144127,
+      "lcp": 96,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 430,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.01536585364322113,
+      "lcp": 96,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 768,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.01449849936697218,
+      "lcp": 96,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 1024,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.00840314801534017,
+      "lcp": 60,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 1280,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.00985286391353738,
+      "lcp": 60,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 1440,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    },
+    {
+      "cls": 0.0055422359513647755,
+      "lcp": 60,
+      "interactions": [
+        16,
+        16,
+        16
+      ],
+      "element": "DIV",
+      "width": 1920,
+      "transferred": 546938,
+      "api": 1,
+      "hero": 27360,
+      "js": 255824
+    }
+  ]
+}

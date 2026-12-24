@@ -159,3 +159,40 @@ test("lost response and failed refresh recover the same cart without replay", as
   expect(posts).toBe(1);
   await expect(page.getByTestId("tracking")).toHaveCount(0);
 });
+
+test("the plate follows a mouse but stays still with reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const hero = page.locator(".hero");
+  const plate = page.locator(".platter");
+  const transform = () =>
+    plate.evaluate((el) => getComputedStyle(el).transform);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const initial = await transform();
+  await hero.hover({ position: { x: 15, y: 15 } });
+  expect(await transform()).toEqual(initial);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await hero.hover({ position: { x: 32, y: 65 } });
+  await expect.poll(transform).not.toEqual(initial);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(transform).toEqual(initial);
+});
+
+test("rate-limited message keeps the draft without a second chat request", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route("**/api/chat", async (route) => {
+    requests++;
+    await route.fulfill({ status: 429, json: { error: "RATE_LIMIT" } });
+  });
+  await page.goto("/");
+  const box = page.getByLabel("Message Genie");
+  await box.fill("Dinner for two");
+  await box.press("Enter");
+  await expect(page.getByRole("alert")).toContainText("Too many requests");
+  await expect(box).toBeEditable();
+  await expect(box).toHaveValue("Dinner for two");
+  expect(requests).toBe(1);
+});

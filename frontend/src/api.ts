@@ -55,6 +55,12 @@ export type Trace = {
   error?: string;
 };
 export type Command = Record<string, string | number>;
+export class RateLimited extends Error {
+  constructor() {
+    super("Too many requests. Try again in a minute.");
+  }
+}
+
 export async function request(
   path: string,
   token = "",
@@ -71,6 +77,7 @@ export async function request(
     },
     body: data ? JSON.stringify(data) : undefined,
   });
+  if (r.status === 429) throw new RateLimited();
   if (!r.ok)
     throw new Error(
       (
@@ -78,7 +85,6 @@ export async function request(
           401: "Please sign in again or check your credentials.",
           409: "This account exists or this view is stale. Refresh your cart.",
           422: "Check the fields and try again.",
-          429: "Too many requests. Try again in a minute.",
         } as Record<number, string>
       )[r.status] || "Service unavailable. Try again.",
     );

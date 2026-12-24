@@ -1,6 +1,8 @@
-# Twiggy Genie · 23 December 2026
+# Twiggy Genie · illustrated menu · 24 December 2026
 
-The references suggested warm food photography, a visible assistant and short checkout steps. The leaf bowl remains the product mark. Its smile and sprouts carry through the header, favicon and missing-image fallback. Saffron highlights the question, evergreen marks actions, warm paper frames white cards. DM Sans handles body copy and Manrope heads the hierarchy. The 18px panel radius, restrained elevation and narrow gaps keep the page compact. Controls have visible focus and reduced-motion support. CSS lives in frontend/src/style.css.
+The illustrated menu pairs warm paper (#fcf8ee) with deep green (#103d31) and marigold (#ffcc69). The leaf bowl anchors the wordmark. A serif italic changes the pace of the opening question. DM Sans labels controls and Manrope anchors the opening line. A 24-petal ornament wraps the thali and fades behind the question. The dish grid uses open space and round image corners. A dashed rule separates the cart heading from the receipt. On narrow screens category buttons and page navigation occupy separate lines.
+
+MenuCover uses the pointer position inside the cover for a bounded CSS perspective tilt. The food remains a flat illustration with a shaded rim. No WebGL, simulated food physics or motion library. The motif rotates through 12 degrees. Pointer leave restores the plate. Reduced motion disables the effect. Touch screens retain normal scrolling. Use [desktop](../artifacts/menu/desktop.png), [mobile](../artifacts/menu/mobile.png) and [cart](../artifacts/menu/preview.png) to inspect the local candidate. The existing public deployment is tracked separately.
 
 Discovery shows six cards at a time. Three columns become two, then compact rows at 360px and below. The cart becomes a sheet at 820px. Behind it the header and menu are inert. Opening focuses Close, Escape restores the previous control. A pending decline must never reopen a sheet the user just closed. Checkout still uses the exact server preview, amount, expiry and separate high-value decision.
 

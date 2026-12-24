@@ -33,6 +33,7 @@ import "@fontsource-variable/manrope";
 import {
   json,
   money,
+  RateLimited,
   request,
   stream,
   type State,
@@ -104,6 +105,52 @@ function discoveryFeed(items: Item[]) {
   }
   return result.concat(variants);
 }
+function MenuCover() {
+  return (
+    <section
+      className="hero"
+      onPointerMove={(event) => {
+        if (
+          event.pointerType !== "mouse" ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
+        const cover = event.currentTarget;
+        const box = cover.getBoundingClientRect();
+        cover.style.setProperty(
+          "--pitch",
+          (0.5 - (event.clientY - box.top) / box.height) * 14 + "deg",
+        );
+        cover.style.setProperty(
+          "--yaw",
+          ((event.clientX - box.left) / box.width - 0.5) * 22 + "deg",
+        );
+      }}
+      onPointerLeave={({ currentTarget }) => {
+        currentTarget.style.removeProperty("--pitch");
+        currentTarget.style.removeProperty("--yaw");
+      }}
+    >
+      <div className="intro">Ask Genie</div>
+      <h1>
+        What are you
+        <br />
+        <em>craving today?</em>
+      </h1>
+      <svg className="marigold" aria-hidden="true" viewBox="-160 -160 320 320">
+        {Array.from({ length: 24 }, (_, i) => (
+          <g key={i} transform={`rotate(${15 * i})`}>
+            <path d="M0 -101 Q-29 -131 0 -155 Q29 -131 0 -101Z" />
+            <path d="M0 -110 V-143 M-6 -135 L0 -129 L6 -135" />
+            <circle cx="18" cy="-144" r="2.5" fill="currentColor" />
+          </g>
+        ))}
+      </svg>
+      <div className="platter" aria-hidden="true" />
+    </section>
+  );
+}
+
 function Logo() {
   return (
     <div className="logo">
@@ -557,6 +604,9 @@ function App() {
         );
     } catch (e) {
       setError((e as Error).message);
+      // The rate gate runs before any write. A second request consumes the
+      // same quota and would mistake a busy server for a lost connection.
+      if (e instanceof RateLimited) return;
       try {
         const current = await json<State>("chat", token);
         setState({
@@ -807,20 +857,7 @@ function App() {
       <main>
         <div className="left" inert={view}>
           {!state.history.length ? (
-            <section className="hero">
-              <div className="intro">
-                <Sparkles size={16} fill="currentColor" />
-                Ask Genie
-              </div>
-              <h1>
-                What are you
-                <br /> <em>craving today?</em>
-              </h1>
-              <div className="platter" aria-hidden="true" />
-              <span aria-hidden className="star">
-                ✦
-              </span>
-            </section>
+            <MenuCover />
           ) : (
             <section className="conversation" aria-label="Conversation">
               <div className="row">
@@ -888,7 +925,7 @@ function App() {
                   ? "Loading menu…"
                   : state.online
                     ? "Try “veg under ₹300”"
-                    : "AI offline · browse the menu below"
+                    : "AI offline · see menu"
               }
               value={msg}
               onChange={(e) => setMsg(e.target.value)}
@@ -928,6 +965,8 @@ function App() {
                 <button disabled={working} onClick={reconnect}>
                   Reconnect
                 </button>
+              ) : token ? (
+                <button onClick={() => setError("")}>Dismiss</button>
               ) : (
                 <button onClick={() => location.reload()}>Reload</button>
               )}
@@ -1042,49 +1081,52 @@ function App() {
               <button className="primary">Search</button>
             </form>
           )}
-          <div className="categories">
-            {["All", "Spicy", "Under ₹200", "Quick bites"].map((x) => (
-              <button
-                key={x}
-                aria-pressed={category === x}
-                onClick={() => {
-                  setCategory(x);
-                  setPageIndex(0);
-                }}
-              >
-                {x}
-              </button>
-            ))}
-            {candidates && (
-              <button onClick={() => act("browse")}>Browse all</button>
+          <div className="menuTools">
+            {" "}
+            <div className="categories">
+              {["All", "Spicy", "Under ₹200", "Quick bites"].map((x) => (
+                <button
+                  key={x}
+                  aria-pressed={category === x}
+                  onClick={() => {
+                    setCategory(x);
+                    setPageIndex(0);
+                  }}
+                >
+                  {x}
+                </button>
+              ))}
+              {candidates && (
+                <button onClick={() => act("browse")}>Browse all</button>
+              )}
+            </div>
+            {(official || !token) && (
+              <small>
+                Illustrative images · Check dietary and allergen labels.
+              </small>
+            )}
+            {menu.length > PAGE_SIZE && (
+              <nav className="dishPages" aria-label="Dish pages">
+                <button
+                  aria-label="Previous dishes"
+                  disabled={!start}
+                  onClick={() => setPageIndex(start / PAGE_SIZE - 1)}
+                >
+                  <span aria-hidden="true">←</span>
+                </button>
+                <span aria-live="polite">
+                  {start + 1}–{start + pageItems.length} of {menu.length}
+                </span>
+                <button
+                  aria-label="Next dishes"
+                  disabled={start + pageItems.length >= menu.length}
+                  onClick={() => setPageIndex(start / PAGE_SIZE + 1)}
+                >
+                  <span aria-hidden="true">→</span>
+                </button>
+              </nav>
             )}
           </div>
-          {(official || !token) && (
-            <small>
-              Illustrative images · Check dietary and allergen labels.
-            </small>
-          )}
-          {menu.length > PAGE_SIZE && (
-            <nav className="dishPages" aria-label="Dish pages">
-              <button
-                aria-label="Previous dishes"
-                disabled={!start}
-                onClick={() => setPageIndex(start / PAGE_SIZE - 1)}
-              >
-                ← Previous
-              </button>
-              <span aria-live="polite">
-                {start + 1}–{start + pageItems.length} of {menu.length}
-              </span>
-              <button
-                aria-label="Next dishes"
-                disabled={start + pageItems.length >= menu.length}
-                onClick={() => setPageIndex(start / PAGE_SIZE + 1)}
-              >
-                Next →
-              </button>
-            </nav>
-          )}
           <div className="grid" aria-busy={busy}>
             {pageItems.map((x, i) => (
               <article key={x.dish_id}>

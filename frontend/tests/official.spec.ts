@@ -62,7 +62,13 @@ if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
       await expect(
         page.getByRole("button", { name: "Send", exact: true }),
       ).toBeEnabled();
+      const submitted = page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" &&
+          new URL(r.url()).pathname === "/api/chat",
+      );
       await box.press("Enter");
+      expect((await submitted).status(), "Chat transport status").toBe(200);
       await expect(box).toHaveValue("", { timeout: 55000 });
     };
     await say("Mujhe 500 se kam mein veg dikhao, bina doodh");
