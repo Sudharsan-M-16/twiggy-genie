@@ -393,7 +393,8 @@ function App() {
     [login, setLogin] = useState(false);
   const [state, setState] = useState<State>(empty),
     [food, setFood] = useState<Item[]>([]),
-    [busy, setBusy] = useState(false),
+    [working, setBusy] = useState(false),
+    [disconnected, setDisconnected] = useState(false),
     [error, setError] = useState(""),
     [msg, setMsg] = useState(""),
     [trace, setTrace] = useState<Trace[]>([]),
@@ -402,6 +403,7 @@ function App() {
     [pageIndex, setPageIndex] = useState(0),
     [category, setCategory] = useState("All"),
     [view, setView] = useState(false);
+  const busy = working || disconnected;
   const bottom = useRef<HTMLDivElement>(null),
     bag = useRef<HTMLElement>(null),
     guard = useRef(false),
@@ -447,6 +449,7 @@ function App() {
       );
     }
     if (signal?.aborted) return;
+    setDisconnected(false);
     setToken(key);
     setMsg("");
     setProfile(p);
@@ -562,12 +565,28 @@ function App() {
           cart: await json<Cart>("tools/view_cart", token, {}),
         });
       } catch {
-        setToken("");
+        // The write may already have committed. Preserve identity and never replay it.
+        setState((previous) => ({ ...previous, preview: undefined }));
+        setView(false);
+        setDisconnected(true);
+        setError(
+          "Connection lost. Reconnect to check your cart and order before retrying.",
+        );
       }
     } finally {
       guard.current = false;
       setBusy(false);
       setProgress("");
+    }
+  }
+  async function reconnect() {
+    setBusy(true);
+    try {
+      await boot(profile, token, account);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
     }
   }
   const act = (action: string, extra: Command = {}) =>
@@ -776,7 +795,7 @@ function App() {
           </button>
           <button
             className="login"
-            disabled={busy}
+            disabled={working}
             onClick={() => setLogin(true)}
             aria-label={account ? "My profile" : "Sign in"}
           >
@@ -904,7 +923,14 @@ function App() {
           )}
           {error && (
             <p role="alert">
-              {error} <button onClick={() => location.reload()}>Reload</button>
+              {error}{" "}
+              {disconnected ? (
+                <button disabled={working} onClick={reconnect}>
+                  Reconnect
+                </button>
+              ) : (
+                <button onClick={() => location.reload()}>Reload</button>
+              )}
             </p>
           )}
           <div className="prompts">
@@ -1346,6 +1372,7 @@ function App() {
             setState(empty);
             setAccount(false);
             setToken("");
+            setDisconnected(false);
             setMsg("");
             setFood([]);
             setTrace([]);

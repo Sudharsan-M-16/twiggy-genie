@@ -121,3 +121,41 @@ test("fresh demo uses one authoritative menu snapshot and a compact hero", async
       .evaluate((el) => getComputedStyle(el).backgroundImage),
   ).toContain("/food/45a.webp");
 });
+
+test("lost response and failed refresh recover the same cart without replay", async ({
+  page,
+}) => {
+  let posts = 0;
+  await page.goto("/");
+  const first = page.locator("article").first();
+  const price = await first.locator("strong").innerText();
+  let failure = true;
+  await page.route("**/api/chat", async (route) => {
+    if (route.request().method() === "POST") {
+      posts++;
+      const committed = await route.fetch();
+      expect(committed.status()).toBe(200);
+      return route.abort("connectionclosed");
+    }
+    if (failure)
+      return route.fulfill({
+        status: 503,
+        json: { error: "SERVICE_UNAVAILABLE" },
+      });
+    return route.continue();
+  });
+  await first.locator('[aria-label^="Add "]').click();
+  const reconnect = page.getByRole("button", { name: "Reconnect" });
+  await expect(reconnect).toBeVisible({ timeout: 12000 });
+  await expect(page.getByTestId("preview")).toHaveCount(0);
+  failure = false;
+  await reconnect.click();
+  await expect(
+    page.locator('button[aria-label="Open cart, 1 items"]'),
+  ).toBeAttached();
+  const cart = page.locator('button[aria-label="Open cart, 1 items"]');
+  if (await cart.isVisible()) await cart.click();
+  await expect(page.getByTestId("preview")).toContainText(price);
+  expect(posts).toBe(1);
+  await expect(page.getByTestId("tracking")).toHaveCount(0);
+});
