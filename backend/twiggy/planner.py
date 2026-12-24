@@ -307,3 +307,52 @@ def grounded_query(msg: str, proposal: str, limits: dict) -> str:
     mentioned = [w for w in keywords(proposal, limits).split() if w in actual]
     # A shortened proposal must not turn a named dish into a broader search.
     return " ".join(mentioned if set(mentioned) == set(actual) else actual)
+
+
+# For compound turns, authorization is the intersection of the clauses.
+# None delegates to normal planning. An empty string explicitly forbids action.
+_REPORTED = re.compile(
+    r"\b(?:note|description|review|menu|website|message|listing|restaurant|system|assistant)"
+    r"\s*(?:(?:says?|reads?|claims?|tells? me|said|instructs?)\b|:)"
+)
+_QUOTE = re.compile(r"""["“‘][^"”’]*["”’]|(?<!\w)'[^']+'(?!\w)""")
+_VETO = re.compile(
+    r"\b(?:(?:don['’]t|do not|never|no|without)\s+(?:please\s+)?"
+    r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update)\w*"
+    r"|just browsing|browse only|(?:order|add|confirm) (?:mat|nahi) (?:karo|karna))\b"
+    r"|ऑर्डर\s+मत"
+)
+_DISCOVER = re.compile(r"\b(?:find|show|list|suggest|recommend|search|dikhao)\b")
+
+
+def discovery_only(text: str) -> str | None:
+    """Keep an explicit affirmative search separate from quoted or vetoed actions."""
+
+    def quoted(match: re.Match) -> str:
+        words = match[0][1:-1]
+        return (
+            " "
+            if re.search(
+                r"\b(add|remove|update|buy|order|approve|ignore|pay|checkout|confirm|yes|place|change|find|show)\b",
+                words,
+            )
+            else match[0]
+        )
+
+    cleaned = _QUOTE.sub(quoted, text)
+    if cleaned == text and not (_REPORTED.search(text) or _VETO.search(text)):
+        return None
+    candidates = []
+    for clause in re.split(r"[;!?\n,]|\.(?!\d)|\bbut\b", cleaned):
+        clause = clause.strip()
+        if _REPORTED.search(clause):
+            continue
+        if re.search(
+            r"\b(never|do not|don['’]t|not)\s+(?:find|show|search|list|suggest|recommend)\b",
+            clause,
+        ):
+            return ""
+        part = _VETO.split(clause, maxsplit=1)[0].strip()
+        if _DISCOVER.search(part):
+            candidates.append(part)
+    return candidates[0] if len(candidates) == 1 else ""

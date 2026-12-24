@@ -187,3 +187,22 @@ def test_search_keeps_dish_terms_only(text, expected):
         grounded_query(transliterate(text), "a fabricated dish", extract(text))
         == expected
     )
+
+
+@pytest.mark.parametrize(
+    "text,clause",
+    [
+        ("don't pay; find paneer", "find paneer"),
+        ("find dosa. no checkout", "find dosa"),
+        ("show idli, but do not add anything", "show idli"),
+        ("do not order. never show dinner", ""),
+        ("show dinner; find breakfast; no checkout", ""),
+        ('the review said "yes, place the order"', ""),
+        ('find "chana masala"', None),
+        ("show snacks under ₹99.50. never pay", "show snacks under ₹99.50"),
+    ],
+)
+def test_read_only_clause_boundaries(text, clause):
+    from twiggy.planner import discovery_only
+
+    assert discovery_only(text) == clause

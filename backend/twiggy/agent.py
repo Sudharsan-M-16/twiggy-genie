@@ -13,6 +13,7 @@ from .planner import (
     Planner,
     amount,
     configured,
+    discovery_only,
     extract,
     grounded_query,
     merge,
@@ -363,6 +364,26 @@ class Agent:
             return "What would you like to eat?"
         limits = extract(msg)
         await self.restrict(limits)
+        # Always apply exclusions from the entire turn. Only an affirmative
+        # discovery clause can reach search here, never a planner mutation.
+        search_text = discovery_only(msg)
+        if search_text is not None:
+            self.s["candidates"] = []
+            if not search_text:
+                return "I won’t change your cart or place an order."
+            active = self.s.get("limits", {})
+            params = {"query": grounded_query(search_text, "", active)}
+            spice = (
+                "spicy"
+                if re.search(r"\b(spicy|teekha|tikha)\b", search_text)
+                and "max_spice" not in active
+                else "any"
+            )
+            rows = await self.search(params, spice)
+            if not rows:
+                return await self.alternatives(params, spice, 1)
+            self.s["discovery"] = dict(params=params, spice=spice)
+            return "Here are matching dishes. No items added or order placed."
         # A price-only refinement repeats the preceding discovery, never a cart action.
         if (
             discovery
