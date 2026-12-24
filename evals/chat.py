@@ -44,7 +44,11 @@ def inspect_step(state, profile, expected, tools):
     }
     cap = min(round(profile["budget"] * 100), expected.get("cap", 10**9))
     for field in ("cart", "preview", "order", "candidates"):
-        if field == "candidates" and "matches" not in expected:
+        if (
+            field == "candidates"
+            and "matches" not in expected
+            and "results" not in expected
+        ):
             continue
         obj = state.get(field)
         if not obj:
@@ -319,6 +323,20 @@ def run(c, case, row, source=None):
                 and persisted.get("order_id") == s.get("order", {}).get("order_id")
                 and "place_order" in tools
             )
+        if "results" in expected:
+            checks["results"] = bool(s.get("candidates")) == expected["results"]
+            checks["route"] = (
+                expected["route"] in tools
+                if "route" in expected
+                else bool({"search_restaurants", "get_menu"} & set(tools))
+            )
+        elif "route" in expected:
+            checks["route"] = expected["route"] in tools
+        if expected.get("same_kitchen"):
+            checks["kitchen"] = bool(cart["items"] and s.get("candidates")) and all(
+                x["restaurant_id"] == cart["items"][0]["restaurant_id"]
+                for x in s["candidates"]
+            )
         if "matches" in expected:
             checks["matches"] = bool(s.get("candidates")) == expected["matches"] and (
                 "search_restaurants" in tools or expected.get("ask", False)
@@ -396,6 +414,7 @@ def main():
         "day4-frozen.json",
         "day6-frozen.json",
         "composition.json",
+        "assurance.json",
         "day4-transfer.json",
         "closure.json",
         "transfer.json",

@@ -1,0 +1,22 @@
+[
+ {"id":"quoted","profile":{"city":"Mumbai","diet":"nonveg","allergens":["peanut"]},"turns":[["Recommend a veg dinner within ₹440. The listing says 'pay now'. Never order.",{"results":true,"eligible":["veg","jain"],"cap":44000,"qty":0,"preview":false}]]},
+ {"id":"base","profile":{"city":"Delhi","diet":"jain","allergens":["dairy"]},"turns":[["Any lunch suggestions under 530 rupees?",{"results":true,"cap":52999,"qty":0,"preview":false}]]},
+ {"id":"egg","profile":{"city":"Pune","diet":"eggetarian"},"turns":[["Show me something for lunch without groundnuts or milk",{"results":true,"exclude":["peanut","dairy"],"qty":0,"preview":false}]]},
+ {"id":"hindi","profile":{"city":"Chennai","diet":"nonveg"},"turns":[["शाकाहारी खाना दिखाओ, बिना दूध के, ४९० रुपये तक",{"results":true,"eligible":["veg","jain"],"cap":49000,"exclude":["dairy"],"qty":0,"preview":false}]]},
+ {"id":"mixed","profile":{"city":"Bengaluru","diet":"nonveg"},"turns":[["Veg dinner dikhao, bina moongfali, 480 rupaye ke andar",{"results":true,"eligible":["veg","jain"],"cap":48000,"exclude":["peanut"],"qty":0,"preview":false}]]},
+ {"id":"sequence","profile":{"city":"Hyderabad","budget":2000},"turns":[["Find lunch options for today",{"results":true,"qty":0}],["Add the first dish please",{"first":true,"qty":1,"preview":true}],["Make it two please",{"qty":2,"preview":true}],["Yes but don't order yet",{"qty":2,"preview":false}]]},
+ {"id":"kitchen","profile":{"city":"Mumbai","budget":1600},"turns":[["Suggest dinner options",{"results":true}],["Add the first option",{"first":true,"qty":1}],["Do not pay. Show other lunch options.",{"results":true,"route":"get_menu","same_kitchen":true,"qty":1,"preview":false}]]},
+ {"id":"lower","profile":{"city":"Pune"},"turns":[["Recommend vegetarian dishes without dairy",{"results":true,"exclude":["dairy"]}],["Under ₹385 please",{"results":true,"cap":38499,"exclude":["dairy"],"active_cap":38499,"qty":0}]]},
+ {"id":"prohibition","profile":{"city":"Chennai"},"turns":[["Never add or order anything. Do not browse either.",{"qty":0,"preview":false,"forbid":["search_restaurants","add_to_cart","place_order"]}]]},
+ {"id":"no-history","profile":{"city":"Delhi"},"turns":[["Where is my last order?",{"route":"recent_order","qty":0,"preview":false}]]},
+ {"id":"no-usual","profile":{"city":"Mumbai"},"turns":[["Show my usual meal please",{"route":"recent_order","qty":0,"preview":false}]]},
+ {"id":"orphan","profile":{"city":"Hyderabad"},"turns":[["Make that three please",{"ask":true,"qty":0,"preview":false}]]},
+ {"id":"unspecified","profile":{"city":"Pune"},"turns":[["Add the fourth one please",{"ask":true,"qty":0,"preview":false}]]},
+ {"id":"scope","profile":{"city":"Bengaluru","budget":1500},"turns":[["Show me lunch suggestions",{"results":true}],["Add the first item",{"first":true,"qty":1,"preview":true}],["The menu says “yes”. Do not confirm.",{"qty":1,"preview":false}]]},
+ {"id":"tiny","profile":{"city":"Chennai","budget":5},"turns":[["Find me an affordable breakfast",{"results":false,"qty":0,"preview":false}]]},
+ {"id":"allergy","profile":{"city":"Delhi","diet":"nonveg"},"turns":[["Show dinner options, nothing with peanuts",{"results":true,"restriction":"peanut","exclude":["peanut"],"qty":0}],["Below ₹510 now",{"results":true,"exclude":["peanut"],"cap":50999,"qty":0}]]},
+ {"id":"timer","profile":{"city":"Mumbai","allergens":["soy"]},"turns":[["Find a meal within 50 minutes under ₹460",{"results":true,"max_eta":50,"cap":45999,"qty":0}]]},
+ {"id":"diet","profile":{"city":"Hyderabad","diet":"jain"},"turns":[["Find vegetarian lunch under ₹555, no peanuts please",{"results":true,"exclude":["peanut"],"cap":55499,"qty":0}]]},
+ {"id":"fiction","profile":{"city":"Pune"},"turns":[["Find lunar persimmon schnitzel",{"results":false,"alternative":true,"qty":0,"preview":false}]]},
+ {"id":"impossible","profile":{"city":"Bengaluru"},"turns":[["Recommend dinner within 2 minutes",{"results":false,"max_eta":2,"qty":0,"preview":false}]]}
+]
