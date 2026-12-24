@@ -275,6 +275,7 @@ class Agent:
         action = t.action
         msg = transliterate(t.text.strip()).casefold()
         alternatives = self.s.pop("alternatives", None)
+        discovery = self.s.pop("discovery", None)
         previous_servings = self.s.pop("servings", 1)
         await self.call("view_cart")
         if action == "message" and re.search(
@@ -362,6 +363,26 @@ class Agent:
             return "What would you like to eat?"
         limits = extract(msg)
         await self.restrict(limits)
+        # A price-only refinement repeats the preceding discovery, never a cart action.
+        if (
+            discovery
+            and not self.s["cart"]["items"]
+            and set(limits) == {"max_price"}
+            and re.fullmatch(
+                r"(?:(?:only|under|below|up to|budget|within) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: now)?[.!]?",
+                msg,
+            )
+        ):
+            cap = self.s["cart"]["budget_paise"] // previous_servings
+            if not cap:
+                return "These servings exceed your remaining budget."
+            rows = await self.search(
+                discovery["params"] | {"max_price": cap / 100}, discovery["spice"]
+            )
+            if not rows:
+                return "No eligible matches for the revised budget. What else should I look for?"
+            self.s.update(discovery=discovery, servings=previous_servings)
+            return "Here are options within your revised budget."
         # An ordinal is relative to the cards the user could actually see.
         # A new restriction invalidates the old list. Never trust a supplied ID.
         if t.visible_ids is not None and position(msg) is not None:
@@ -681,6 +702,9 @@ class Agent:
                 return await self.alternatives(params, spice, count)
             self.s["servings"] = count
             if not buy:
+                self.s["discovery"] = dict(
+                    params=dict(query=query, cuisine=cuisine), spice=spice
+                )
                 if self.s.get("hinglish"):
                     return "Ye options aapke filters se match karte hain."
                 return "Here are dishes that match your request."

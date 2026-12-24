@@ -215,6 +215,11 @@ DESCRIPTORS = set(
 def keywords(raw: str, limits: dict) -> str:
     excluded = set(limits.get("allergens_to_exclude", []))
     raw = re.sub(r"\bi[’']m\b", "i am", raw, flags=re.I)
+    if excluded:
+        # Preserve compound allergen names through tokenization. Drop connectives
+        # only inside requests where a safety exclusion was actually extracted.
+        raw = re.sub(r"\b(tree|ground)[ _-]+(nuts?)\b", r"\1\2", raw, flags=re.I)
+        raw = re.sub(r"\b(?:exclude|either|too|or)\b", " ", raw, flags=re.I)
     words = []
     for w in re.findall(r"[^\W\d_]+", normalize(raw)):
         if w in DESCRIPTORS:

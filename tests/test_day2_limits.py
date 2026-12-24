@@ -113,3 +113,20 @@ def test_followup_and_strict_cap():
 def test_generic_nut_metadata():
     for exclusion in ("peanut", "treenut", "cashew"):
         assert conflict("veg", ["nuts"], "veg", [exclusion]) == "ALLERGEN_CONFLICT"
+
+
+@pytest.mark.parametrize(
+    ("phrase", "expected"),
+    [
+        ("Dosa without milk or tree nuts please", "dosa"),
+        ("Exclude peanuts too", ""),
+        ("No whey either", ""),
+        ("Egg rice without soy", "egg rice"),
+        ("Peanut chikki", "peanut chikki"),
+        ("Find tea without ground nuts", "tea"),
+    ],
+)
+def test_exclusion_syntax_is_not_food(phrase, expected):
+    from twiggy.planner import grounded_query
+
+    assert grounded_query(phrase, "", extract(phrase)) == expected

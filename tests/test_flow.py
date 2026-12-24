@@ -576,6 +576,16 @@ def test_model_boundary(service, monkeypatch):
                 and x["cuisine"] == "South Indian"
                 for x in state["candidates"]
             )
+
+            assert "discovery" in state
+            await say("Only 690 rupees now", "clarify")
+            assert state["candidates"] and state["servings"] == 2
+            assert all(
+                x["spice_level"] <= 1
+                and x["price_paise"] * 2 <= 69000
+                and x["cuisine"] == "South Indian"
+                for x in state["candidates"]
+            )
             await say("show desserts from Market Street 88", "search")
             assert not state["candidates"]
             assert not state.get("alternatives")
@@ -1223,3 +1233,77 @@ def test_busy_guest_rolls_back_combine_then_allows_retry(service):
         assert len(group(c, host, "status")["contributions"]) == 1
     assert group(c, host, "combine")["cart"]["total_paise"] == 15000
     assert group(c, host, "combine")["error"] == "NOT_FOUND"
+
+
+def test_abandoned_chat_lease_cannot_restore_a_preview(service, monkeypatch):
+    """Model an interruption after acquisition, before publishing the SSE result."""
+    from datetime import timedelta
+
+    from fastapi import HTTPException
+    from twiggy.commerce import digest, now
+
+    c, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import chat
+
+    monkeypatch.setattr(chat, "engine", db)
+    h = user(c)
+    with db.connect() as conn:
+        uid = conn.scalar(
+            text("select user_id from tokens where id=:key"),
+            dict(key=digest(h["Authorization"].split()[1])),
+        )
+    turn(c, h, action="add", dish_id="r1-1", quantity=1)
+    abandoned = chat.claim(uid, 1)
+    assert "discovery" not in chat.public({"discovery": {"params": {}}}, 1)
+    assert abandoned["pending"]
+    public = c.get("/api/chat", headers=h).json()
+    assert public["version"] == 2 and not public["preview"]
+    with pytest.raises(HTTPException) as busy:
+        chat.claim(uid, 2)
+    assert busy.value.status_code == 409
+    monkeypatch.setattr(chat, "now", lambda: now() + timedelta(seconds=66))
+    recovered = chat.claim(uid, 2)
+    assert "pending" not in recovered and "stage" not in recovered
+    with pytest.raises(RuntimeError, match="superseded"):
+        chat.finish(uid, abandoned, 2)
+    chat.finish(uid, recovered, 3)
+    assert c.get("/api/chat", headers=h).json()["version"] == 3
+    assert call(c, h, "view_cart")["total_paise"] == 15000
+    assert call(c, h, "recent_order")["error"] == "NOT_FOUND"
+
+
+def test_stream_rechecks_access_and_sends_only_changes(service, monkeypatch):
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import chat
+
+    async def exercise(last):
+        replies = iter(["PLACED", "PLACED", last])
+
+        async def check(name, args):
+            assert name == "track_order" and args == {"order_id": "mine"}
+            value = next(replies)
+            return SimpleNamespace(
+                isError=False, structuredContent={"status": value} if value else None
+            )
+
+        @asynccontextmanager
+        async def connect(request):
+            yield SimpleNamespace(call_tool=check)
+
+        async def sleep(seconds):
+            assert seconds == 10
+
+        monkeypatch.setattr(chat, "connect", connect)
+        monkeypatch.setattr(chat, "asyncio", SimpleNamespace(sleep=sleep))
+        response = await chat.events(None, "mine")
+        frames = [e async for e in response.body_iterator]
+        assert frames[:2] == [chat.sse({"status": "PLACED"}), ": alive\n\n"]
+        assert frames[2:] == ([chat.sse({"status": last})] if last else [])
+
+    for status in (None, "CANCELLED", "DELIVERED"):
+        asyncio.run(exercise(status))

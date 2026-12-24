@@ -2,22 +2,22 @@ _______________ coverage: platform linux, python 3.12.16-final-0 _______________
 
 Name                          Stmts   Miss Branch BrPart  Cover   Missing
 -------------------------------------------------------------------------
-backend/twiggy/agent.py         388     19    202     19    94%   184->186, 304-305, 307-308, 351->358, 419, 451, 501, 506, 551, 566, 611, 615, 619, 640, 643, 657, 671, 674, 687
+backend/twiggy/agent.py         399     21    208     21    93%   184->186, 305-306, 308-309, 352->359, 378, 383, 440, 472, 522, 527, 572, 587, 632, 636, 640, 661, 664, 678, 692, 695, 711
 backend/twiggy/app.py           141      4     34      5    95%   45, 76, 123->131, 128, 184, 225->exit
 backend/twiggy/auth.py           88      1     10      1    98%   104
-backend/twiggy/chat.py          116      5     16      5    92%   71, 200->exit, 202, 207, 209, 211
+backend/twiggy/chat.py          116      0     16      1    99%   200->exit
 backend/twiggy/commerce.py      218      1    124      1    99%   237
 backend/twiggy/contracts.py      76      0      0      0   100%
 backend/twiggy/db.py             34      0      0      0   100%
 backend/twiggy/group.py          95      0     38      0   100%
 backend/twiggy/official.py       82      9     24      1    85%   181-190
-backend/twiggy/planner.py       152      2     68      2    98%   180, 206
+backend/twiggy/planner.py       155      2     70      2    98%   180, 206
 backend/twiggy/policy.py         74      0     26      0   100%
 backend/twiggy/retrieval.py      39      2     16      2    93%   117, 124
 backend/twiggy/seed.py           83      1     26      1    98%   128
 -------------------------------------------------------------------------
-TOTAL                          1586     44    584     37    96%
+TOTAL                          1600     41    592     35    96%
 Coverage JSON written to file .coverage.json
-139 passed, 1 warning in 24.53s
+147 passed, 1 warning in 25.07s
 python3 -c "import json; print('Branch coverage', json.load(open('.coverage.json'))['totals']['percent_branches_covered'])"
-Branch coverage 92.63698630136986
+Branch coverage 93.07432432432432

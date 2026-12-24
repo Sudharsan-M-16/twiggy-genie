@@ -27,7 +27,7 @@ router = APIRouter(prefix="/api")
 
 def public(state, version):
     return dict(
-        **{k: v for k, v in state.items() if k != "pending"},
+        **{k: v for k, v in state.items() if k not in ("pending", "discovery")},
         preview=safe(state["pending"]) if state.get("pending") else None,
         version=version,
         online=configured(),
