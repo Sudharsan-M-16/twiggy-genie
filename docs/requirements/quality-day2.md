@@ -1,5 +1,7 @@
 # Evidence review · 22 December 2026
 
+[Illustrated menu update](../../artifacts/menu/README.md) · local 081f20f. M4 delivery wording and G2 multi-dish repeat suggestions tested locally. M6 first pass 5/6 public, replay 6/6 local. E10 automated release evidence checks and B1 rate-limit recovery tested. No public status uplift for the candidate.
+
 [Day 5 cumulative ledger and targets](../../artifacts/renewal/README.md) · [0341f47c3361 smoke](../../artifacts/renewal/final/smoke.json). M1–M3 and M5 have fresh protocol checks. M4 and M6 keep their original denominators. G1–3 and B2–4 have sampled evidence across releases. B1 physical audio, E4 continuity and owner walkthrough and submission remain open. Historic status counts are cumulative across revisions.
 
 Use the [cumulative release comparison](../../artifacts/closure/README.md) for earlier targets, serving revision, phase timings, test scope and next decisions. This file preserves prior evaluations.

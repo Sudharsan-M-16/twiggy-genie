@@ -1,5 +1,7 @@
 # Twiggy Genie
 
+[Illustrated menu candidate](artifacts/menu/README.md) · [Desktop](artifacts/menu/desktop.png) · [Mobile](artifacts/menu/mobile.png) · [Cart](artifacts/menu/preview.png). The candidate is verified locally. The public server still serves 0341f47c3361.
+
 [Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 0341f47c3361 with 92 original food illustrations.
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.

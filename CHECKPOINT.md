@@ -1,3 +1,9 @@
+# Illustrated menu continuation · 24 December UTC
+
+[Candidate and remaining risks](artifacts/menu/README.md). Local serving candidate 081f20f. Public 0341f47c3361 verified by HTTPS, file hashes and five probes. No new promotion. AWS MCP was unavailable in this continuation. Earlier Day 5 ledger remains authoritative for the cloud deployment. Repository already had all 11 previously reported unpublished commits on origin. cbfcb35 restored the interrupted verification evidence and passed CI. 540abb3 froze six cases. 4252a90 changed timing, ETA parsing and personalization. 081f20f added menu design and motion. 158 tests, 93.54% branches, 26/26 policy, 18/18 desktop and 18/18 mobile paced locally. Earlier combined failure preserved.
+
+Resume with git status -sb, git log -6 --oneline, gh run list --limit 2, curl -fsS https://13.239.133.4/ready, python3 evals/receipts.py artifacts/menu/{first,replay,local-official}.json. Day 6 first confirm AWS MCP host identity, credit reserve, TLS and a fresh isolated restore. Promote the tested bundle only with the established reversible workflow. Re-run hashes, protocol, public official, transfer, cold loading and paced browsers. Check the unpaced chat rejection status, sustained capacity and independent recovery authorization. Owner to verify microphone, audible replies, phone and walkthrough. No submission.
+
 # Verified recovery · 24 December 2026 UTC
 
 Production 0341f47c3361, previous 51c121f4768a. GitHub has all 11 commits through 0341f47 and CI succeeded. Renewed TLS expires Dec 30 20:33 UTC. See [Day 5 ledger](artifacts/renewal/README.md). Reconcile with git status -sb, gh run list --limit 1, curl -fsS https://13.239.133.4/ready, make verify and python3 evals/phases.py artifacts/renewal/final-official.json. 149 passed, 93.07% branches. Preserve first-pass results. Outstanding cold browser loading, UI, planning latency, independent backup and owner phone verification. Entries below are historical.

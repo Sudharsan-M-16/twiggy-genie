@@ -37,3 +37,7 @@ Codex used τ-bench and AgentDojo as evaluation references, authored two frozen 
 ## 24 December UTC · Day 5
 
 Codex recovered interrupted tests, checked the AWS Free Plan through AWS MCP, verified renewed TLS, restored backups in disposable PostgreSQL clusters and promoted 51c121f4768a followed by 0341f47c3361. It compared prompts on local llama.cpp, froze and ran conversation cases, repaired allergy and budget refinements, improved demo loading and cart recovery, inspected rendered browser flows and wrote evidence checks. The project-authored evaluation cases are visible to the implementer. The physical voice and phone tests still require owner participation.
+
+## 24 December UTC · recovered menu work
+
+Codex reconciled interrupted evidence, verified repository and public revision, added release integrity tests, built the responsive illustrated menu and motion, and used Chromium, Playwright CLI, axe, the real model and PostgreSQL for validation. No new food artwork was generated. It froze six cases before evaluation, instrumented client-side timings, improved delivery phrase handling and latest-order suggestions. The candidate has local evidence only. No AWS mutation or submission occurred in this continuation.
