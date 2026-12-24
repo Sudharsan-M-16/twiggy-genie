@@ -998,7 +998,7 @@ def test_agent_multiple_referents_preserve_both_lines(service, monkeypatch):
 
 
 @pytest.fixture(scope="session")
-def ordinal_client(service):
+def discovery_client(service):
     # Separate process keeps these turns independent of other tests' per-IP quota.
     _, db = service
     env = dict(
@@ -1012,8 +1012,10 @@ def ordinal_client(service):
         yield client
 
 
-def test_ordinal_requires_visible_recommendation_and_separate_approval(ordinal_client):
-    c = ordinal_client
+def test_ordinal_requires_visible_recommendation_and_separate_approval(
+    discovery_client,
+):
+    c = discovery_client
     h = user(c, budget=1200, allergens=[])
     state, _ = turn(c, h, action="browse")
     ids = [row["dish_id"] for row in state["candidates"]]
@@ -1131,8 +1133,8 @@ def test_alternate_sessions_logout_does_not_revoke_other_client(service):
     assert call(c, h2, "view_cart")["total_paise"] == 15000
 
 
-def test_inference_absence_does_not_authorize_unknown_ordinal(ordinal_client):
-    c = ordinal_client
+def test_inference_absence_does_not_authorize_unknown_ordinal(discovery_client):
+    c = discovery_client
     h = user(c)
     empty, tools = turn(c, h, text="add option 3")
     assert not empty["cart"]["items"] and "add_to_cart" not in tools
@@ -1309,8 +1311,10 @@ def test_stream_rechecks_access_and_sends_only_changes(service, monkeypatch):
         asyncio.run(exercise(status))
 
 
-def test_usual_rechecks_multiple_items_without_adding_or_reusing_cancelled(service):
-    c, _ = service
+def test_usual_rechecks_multiple_items_without_adding_or_reusing_cancelled(
+    discovery_client,
+):
+    c = discovery_client
     h = user(c, allergens=[], budget=2000)
     menu = call(c, h, "get_menu", restaurant_id="r1", max_price=900)["items"]
     choices = sorted(menu, key=lambda x: x["price_paise"])
@@ -1340,8 +1344,8 @@ def test_usual_rechecks_multiple_items_without_adding_or_reusing_cancelled(servi
 
 
 @pytest.mark.parametrize("block", ["kitchen", "spent", "budget"])
-def test_usual_does_not_replace_a_cart_or_relax_a_limit(service, block):
-    c, _ = service
+def test_usual_does_not_replace_a_cart_or_relax_a_limit(discovery_client, block):
+    c = discovery_client
     h = user(c, budget=300)
     assert call(c, h, "add_to_cart", dish_id="r1-1")["ok"]
     preview = call(c, h, "preview_order")
@@ -1383,3 +1387,39 @@ def test_daypart_orders_eligible_dishes_without_authorization(
         x[sort_by] for x in rows
     )[:3]
     bot.call.assert_awaited_once_with("view_cart")
+
+
+def test_chat_rate_window_rejects_excess_and_recovers(service, monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import app as api
+
+    clock = SimpleNamespace(monotonic=lambda: 120)
+    monkeypatch.setattr(api, "time", clock)
+    downstream = AsyncMock()
+    boundary = api.Boundary(downstream)
+
+    async def probe():
+        sent = AsyncMock()
+        scope = dict(
+            type="http",
+            path="/api/chat",
+            method="POST",
+            headers=[],
+            client=("127.0.0.1", 1234),
+        )
+        await boundary(scope, AsyncMock(), sent)
+        return sent.await_args_list[0].args[0]["status"]
+
+    async def exercise():
+        for _ in range(60):
+            assert await probe() == 401
+        assert await probe() == 429
+        clock.monotonic = lambda: 180
+        assert await probe() == 401
+
+    asyncio.run(exercise())
+    downstream.assert_not_awaited()

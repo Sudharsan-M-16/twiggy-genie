@@ -32,3 +32,7 @@ node tests/visual.mjs /tmp/new-layout
 From the repository root run `python3 evals/receipts.py artifacts/menu/{first,replay,local-official}.json`. The six cases were frozen at 540abb3 before the public call. First and replay include client time instrumentation from 4252a90 in the working tree. Replay preceded the later multi-item personalization change. Neither run includes expected answers in the agent input.
 
 [Candidate official replay](local-official.json) on loopback, Qwen2.5 1.5B with launches paced 1.6 s apart outside the timer, scored 35/40 with failures 5, 15, 20, 29 and 34. Zero detected violations, 40 model calls, 2.775 tools per task, 5,601 input and 498 output tokens, mean/p95 778.7/989 ms. No public latency improvement is inferred.
+
+## CI quota regression
+
+[Run 51547555765](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51547555765) failed four personalization cases with 429, despite 158 local passes. The session-wide API had consumed its chat allowance before those cases. Moved these turns to the existing isolated discovery service used for ordinal checks, keeping fresh users and the same PostgreSQL/MCP behavior. A separate clock-controlled regression verifies the first 60 requests reach authentication, request 61 returns 429 and the next minute reaches authentication again. No live limit changed. Six focused checks passed locally. The coverage file predates that extra regression.
