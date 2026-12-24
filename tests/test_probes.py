@@ -124,3 +124,23 @@ def test_final_public_release_evidence():
     assert transfer["target"] == official["target"]
     assert transfer["completed"] == 12
     assert not transfer["violations"] and not official["violations"]
+
+
+def test_repeat_evidence_rejects_substitutions_and_mutations():
+    from scripts.repeat_check import verify_choices
+
+    state = {
+        "cart": {"items": []},
+        "candidates": [{"dish_id": "a", "price_paise": 25000}],
+    }
+    expected = {"a": 25000}
+    verify_choices(state, expected)
+    for change in [
+        {"cart": {"items": [{}]}},
+        {"preview": {"total_paise": 25000}},
+        {"candidates": [{"dish_id": "b", "price_paise": 25000}]},
+        {"candidates": [{"dish_id": "a", "price_paise": 30000}]},
+        {"candidates": state["candidates"] * 2},
+    ]:
+        with pytest.raises(ValueError):
+            verify_choices(state | change, expected)

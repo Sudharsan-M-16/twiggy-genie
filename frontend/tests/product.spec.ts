@@ -196,3 +196,47 @@ test("rate-limited message keeps the draft without a second chat request", async
   await expect(box).toHaveValue("Dinner for two");
   expect(requests).toBe(1);
 });
+
+test("the menu's font faces comply with same-origin delivery", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("heading", { name: /craving/i }).waitFor();
+  const errors = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return Array.from(document.fonts)
+      .filter((face) => face.status === "error")
+      .map((face) => face.family);
+  });
+  expect(errors).toEqual([]);
+});
+
+if (process.env.OFFICIAL === "1") {
+  test("opening artwork is requested before menu data on two-column layouts", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 850 });
+    await page.goto("/");
+    await page.locator("article").first().waitFor();
+    await page.waitForLoadState("networkidle");
+    const stats = await page.evaluate(() => {
+      const request = performance.getEntriesByType(
+        "resource",
+      ) as PerformanceResourceTiming[];
+      const boot = request.find(
+        (r) => new URL(r.name).pathname === "/api/eval/token",
+      )!;
+      return Array.from(document.querySelectorAll(".photo"))
+        .slice(0, 2)
+        .map((el) => {
+          const url =
+            getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)![1];
+          const records = request.filter((r) => r.name === url);
+          return (
+            records.length === 1 && records[0].startTime < boot.responseEnd
+          );
+        });
+    });
+    expect(stats).toEqual([true, true]);
+  });
+}

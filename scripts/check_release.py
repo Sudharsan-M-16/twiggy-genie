@@ -51,8 +51,8 @@ if __name__ == "__main__":
             json.dumps(
                 verify(
                     public,
-                    Path("artifacts/renewal/final/serving.sha256"),
-                    "0341f47c3361",
+                    Path("artifacts/menu-live/serving.sha256"),
+                    "081f20fac383",
                 ),
                 indent=2,
             )

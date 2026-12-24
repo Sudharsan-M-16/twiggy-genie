@@ -1,0 +1,27 @@
+  ✓   1 [desktop] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (3.6s)
+  ✓   2 [desktop] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (10.3s)
+  ✓   3 [desktop] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (6.8s)
+  ✓   4 [desktop] › tests/official.spec.ts:106:3 › keyboard fallback without speech APIs never submits a draft (3.3s)
+  ✓   5 [desktop] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (5.1s)
+  ✓   6 [desktop] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (2.7s)
+menu []
+login []
+  ✓   7 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (3.0s)
+  ✓   8 [desktop] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (2.6s)
+  ✓   9 [desktop] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (4.8s)
+  ✓  10 [desktop] › tests/product.spec.ts:163:1 › the plate follows a mouse but stays still with reduced motion (1.9s)
+  ✓  11 [desktop] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (2.6s)
+  ✓  12 [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (3.4s)
+  ✓  13 [mobile] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (13.0s)
+  ✓  14 [mobile] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (6.9s)
+  ✓  15 [mobile] › tests/official.spec.ts:106:3 › keyboard fallback without speech APIs never submits a draft (3.8s)
+  ✓  16 [mobile] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (5.1s)
+  ✓  17 [mobile] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (2.7s)
+menu []
+login []
+  ✓  18 [mobile] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (2.7s)
+  ✓  19 [mobile] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (2.5s)
+  ✓  20 [mobile] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (5.2s)
+  ✓  21 [mobile] › tests/product.spec.ts:163:1 › the plate follows a mouse but stays still with reduced motion (2.2s)
+  ✓  22 [mobile] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (3.0s)
+  22 passed (1.6m)

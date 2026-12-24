@@ -21,6 +21,7 @@ try {
             if (type === "largest-contentful-paint") {
               window.sample.lcp = e.startTime;
               window.sample.element = e.element?.tagName ?? null;
+              window.sample.target = e.element?.className || "";
             }
             if (type === "layout-shift" && !e.hadRecentInput)
               window.sample.cls += e.value;
@@ -53,6 +54,15 @@ try {
       return {
         ...window.sample,
         width: innerWidth,
+        waterfall: resources
+          .filter((r) => /\.(css|js|webp|woff2)$|eval\/token/.test(r.name))
+          .map((r) => [
+            new URL(r.name).pathname,
+            r.nextHopProtocol,
+            Math.round(r.startTime),
+            Math.round(r.responseStart),
+            Math.round(r.responseEnd),
+          ]),
         transferred: resources.reduce((n, r) => n + r.transferSize, 0),
         api: resources.filter((r) =>
           new URL(r.name).pathname.startsWith("/api/"),

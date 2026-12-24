@@ -1,0 +1,15 @@
+menu []
+login []
+  ✓   1 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (539ms)
+  ✓   2 [desktop] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (180ms)
+  ✓   3 [desktop] › tests/product.spec.ts:163:1 › the plate follows a mouse but stays still with reduced motion (296ms)
+  ✓   4 [desktop] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (147ms)
+  ✓   5 [desktop] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (687ms)
+menu []
+login []
+  ✓   6 [mobile] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (445ms)
+  ✓   7 [mobile] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (183ms)
+  ✓   8 [mobile] › tests/product.spec.ts:163:1 › the plate follows a mouse but stays still with reduced motion (277ms)
+  ✓   9 [mobile] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (158ms)
+  ✓  10 [mobile] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (682ms)
+  10 passed (4.5s)
