@@ -441,7 +441,7 @@ class Agent:
             )
             self.s["candidates"] = visible_candidates(prior, t.visible_ids)
         if re.fullmatch(
-            r"(?:please )?(?:add|i[’']ll take) (?:the )?(?:first|second|third|fourth|fifth|sixth|option [0-9]{1,2})(?: one)?(?: please)?[.!?]*",
+            r"(?:please )?(?:add|i[’']ll take) (?:the )?(?:first|second|third|fourth|fifth|sixth|option [0-9]{1,2})(?: (?:one|dish|option|item|result))?(?: to my cart)?(?: please)?[.!?]*",
             msg,
         ):
             index = position(msg)

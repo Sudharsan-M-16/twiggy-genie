@@ -44,7 +44,9 @@ import {
   type Command,
   type Order,
 } from "./api";
+import { TicketHead, useExpired } from "./Ticket";
 import "./style.css";
+import "./ticket.css";
 
 const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
 const initial: Profile = {
@@ -413,7 +415,11 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
         <>
           <ol>
             {status.map((s, i) => (
-              <li key={s} className={i <= idx ? "reached" : ""}>
+              <li
+                key={s}
+                aria-current={i === idx ? "step" : undefined}
+                className={i <= idx ? "reached" : ""}
+              >
                 {label(s)}{" "}
                 {order.timeline[i] &&
                   new Date(order.timeline[i].at).toLocaleTimeString("en-IN", {
@@ -460,6 +466,24 @@ function App() {
     qty = lines.reduce((n, x) => n + x.quantity, 0),
     order = state.order,
     preview = state.preview;
+  const expired = useExpired(preview?.expires_at);
+  const ticketStatus = disconnected
+    ? "Sync required"
+    : working
+      ? "Updating…"
+      : cart?.error
+        ? "Check cart"
+        : expired
+          ? "Preview expired"
+          : preview
+            ? state.stage === "extra"
+              ? "Extra approval"
+              : "Ready to review"
+            : qty
+              ? "Review required"
+              : order
+                ? label(order.status)
+                : "Awaiting selection";
   async function boot(
     p: Profile,
     auth = "",
@@ -1156,7 +1180,12 @@ function App() {
                   </div>
                   <small>
                     <button
-                      className="kitchen"
+                      className={
+                        lines.length &&
+                        x.restaurant_id === lines[0].restaurant_id
+                          ? "kitchen current"
+                          : "kitchen"
+                      }
                       aria-label={"Menu for " + x.restaurant}
                       disabled={busy}
                       onClick={() =>
@@ -1173,6 +1202,12 @@ function App() {
                       ? " · Contains " + x.allergens.join(", ")
                       : ""}
                   </small>
+                  {lines.length > 0 &&
+                    x.restaurant_id !== lines[0].restaurant_id && (
+                      <small className="otherKitchen">
+                        Different kitchen · separate order
+                      </small>
+                    )}
                   <div className="row">
                     <strong>
                       {money(x.price_paise * servings)}
@@ -1219,7 +1254,7 @@ function App() {
             if (e.key === "Escape") setView(false);
           }}
           ref={bag}
-          className={view ? "open" : ""}
+          className={view ? "ticket open" : "ticket"}
         >
           <div className="row">
             <h2>
@@ -1234,6 +1269,29 @@ function App() {
               <X />
             </button>
           </div>
+          {cart && (
+            <TicketHead
+              cart={cart}
+              cap={Math.min(
+                Math.round(effectiveCap * 100),
+                cart.budget_paise ?? Infinity,
+              )}
+              diet={profile.diet}
+              avoid={exclusions}
+              status={ticketStatus}
+              busy={busy}
+              openMenu={() => {
+                setView(false);
+                void act("browse", { restaurant_id: lines[0].restaurant_id });
+              }}
+            />
+          )}
+          {!busy && trace.some((step) => step.error === "BUDGET_EXCEEDED") && (
+            <p role="alert">
+              That change would put you over your limit. Try a smaller quantity
+              or a lower-priced dish.
+            </p>
+          )}
           {!qty && !order && (
             <div className="blank">
               <Bag />
@@ -1251,6 +1309,11 @@ function App() {
               <div className="grow">
                 <strong>{x.name}</strong>
                 <small>{money(x.price_paise)} each</small>
+                {x.quantity > 1 && (
+                  <b className="subtotal">
+                    {money(x.quantity * x.price_paise)}
+                  </b>
+                )}
               </div>
               <div className="counter">
                 <button
@@ -1296,7 +1359,7 @@ function App() {
                 Total <strong>{money(cart.total_paise)}</strong>
               </div>
               <small>Includes all fees · {cart.eta_minutes} min</small>
-              {preview ? (
+              {preview && !expired && !cart.error && !disconnected ? (
                 <section data-testid="preview" className="preview">
                   <strong>Review simulated order</strong>
                   <p>{limitsText}</p>

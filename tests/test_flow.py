@@ -997,8 +997,7 @@ def test_agent_multiple_referents_preserve_both_lines(service, monkeypatch):
     assert cart["items"] == call(c, h, "view_cart")["items"]
 
 
-@pytest.fixture(scope="session")
-def discovery_client(service):
+def discovery_service(service):
     # Separate process keeps these turns independent of other tests' per-IP quota.
     _, db = service
     env = dict(
@@ -1010,6 +1009,16 @@ def discovery_client(service):
     )
     with running_api(env) as client:
         yield client
+
+
+@pytest.fixture(scope="session")
+def discovery_client(service):
+    yield from discovery_service(service)
+
+
+@pytest.fixture(scope="session")
+def ordinal_client(service):
+    yield from discovery_service(service)
 
 
 def test_ordinal_requires_visible_recommendation_and_separate_approval(
@@ -1591,3 +1600,25 @@ def test_no_order_histories_explain_how_to_start(discovery_client, action):
     assert tools == ["view_cart", "recent_order"]
     assert not state["cart"]["items"] and not state["preview"]
     assert "no orders yet" in state["history"][-1]["reply"].lower()
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Add the second result",
+        "Add the second dish to my cart",
+        "Add the second item please",
+        "Add the second option",
+    ],
+)
+def test_visible_noun_selection_is_bounded(ordinal_client, phrase):
+    c = ordinal_client
+    h = user(c, allergens=[], budget=2000)
+    s, _ = turn(c, h, action="browse")
+    ids = [r["dish_id"] for r in s["candidates"]]
+    s, calls = turn(c, h, s["version"], text=phrase, visible_ids=ids[:1])
+    assert not s["cart"]["items"] and "add_to_cart" not in calls
+    s, _ = turn(c, h, s["version"], action="browse")
+    s, calls = turn(c, h, s["version"], text=phrase, visible_ids=ids)
+    assert s["model_calls"] == 0 and s["cart"]["items"][0]["dish_id"] == ids[1]
+    assert s["preview"] and "place_order" not in calls

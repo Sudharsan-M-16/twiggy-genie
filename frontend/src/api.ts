@@ -22,6 +22,7 @@ export type Item = {
 export type Cart = {
   items: Item[];
   total_paise: number;
+  budget_paise?: number;
   eta_minutes: number;
   revision: number;
   error?: string;
