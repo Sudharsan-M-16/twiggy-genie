@@ -1,3 +1,7 @@
+# Day 5 recovery · 24 December UTC
+
+Baseline ea6cfdc, production 2f3cda1b0035 before promotion. Public IP renewed to December 30 20:33 UTC, verified chain and IP, existing separate SSH /32 left untouched. Candidate 51c121f4768a. Check /ready for actual revision before proceeding. Test evidence in artifacts/renewal. Frozen e57eb55 first 6/6. Repaired 503 responses and guest merge race handling tested. Route prompt local 35/40 official mean 842 ms. Desktop/mobile dashboard boot is one request and 27 KB hero. Run python3 evals/receipts.py artifacts/renewal/{first,trial-official,trial-renewal}.json.
+
 # Cumulative release · 23 December 2026 UTC
 
 [Current ledger](artifacts/closure/README.md) · [all IDs](docs/requirements/README.md). Serving 2f3cda1b0035 at https://13.239.133.4 with rollback 0fa7c39a3634. No reseed. Manifest and 120 public files verified. Fresh isolated restore checked 120/3,000. Temporary ingress removed. Active Free Plan approximately USD 158.24. Local API, inference, scratch PostgreSQL and browsers stopped. No submission.
