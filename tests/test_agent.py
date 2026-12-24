@@ -151,3 +151,39 @@ def test_planning_and_tool_limits_stop_before_io():
                 await bot.call("place_order")
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "request_text,blocked",
+    [
+        ("Nothing containing walnuts or whey", ["dairy", "walnut"]),
+        ("Nothing with ground nuts", ["peanut"]),
+        ("I can't eat cashews", ["cashew"]),
+        ("Please leave out milk and eggs", ["dairy", "egg"]),
+        ("Do not include sesame", ["sesame"]),
+        ("no dairy, nothing with peanuts", ["dairy", "peanut"]),
+    ],
+)
+def test_ingredient_exclusions(request_text, blocked):
+    assert extract(request_text).get("allergens_to_exclude") == blocked
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("List dosa near me arriving in 40 mins", "dosa"),
+        ("Show meals that get here within 35 minutes", ""),
+        ("Menu for supper strictly below 360 rupees", ""),
+        ("Dinner without dairy and nothing containing peanuts", ""),
+        ("Find rose falooda around here", "rose falooda"),
+        ("दाल ३८० रुपये तक", "dal"),
+    ],
+)
+def test_search_keeps_dish_terms_only(text, expected):
+    from twiggy.planner import grounded_query
+    from twiggy.retrieval import transliterate
+
+    assert (
+        grounded_query(transliterate(text), "a fabricated dish", extract(text))
+        == expected
+    )

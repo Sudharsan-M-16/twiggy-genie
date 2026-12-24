@@ -56,6 +56,7 @@ WORDS = {
     "से": "se",
     "के": "ke",
     "अंदर": "andar",
+    "तक": "upto",
     "रुपये": "rupees",
     "मिनट": "minutes",
     "दूध": "doodh",

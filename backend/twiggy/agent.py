@@ -369,7 +369,7 @@ class Agent:
             and not self.s["cart"]["items"]
             and set(limits) == {"max_price"}
             and re.fullmatch(
-                r"(?:(?:only|under|below|up to|budget|within) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: now)?[.!]?",
+                r"(?:(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: now| please)?[.!]?",
                 msg,
             )
         ):
@@ -393,7 +393,7 @@ class Agent:
             )
             self.s["candidates"] = visible_candidates(prior, t.visible_ids)
         if re.fullmatch(
-            r"(?:please )?add (?:the )?(?:first|second|third|fourth|fifth|sixth|option [0-9]{1,2})(?: one)?(?: please)?[.!?]*",
+            r"(?:please )?(?:add|i[’']ll take) (?:the )?(?:first|second|third|fourth|fifth|sixth|option [0-9]{1,2})(?: one)?(?: please)?[.!?]*",
             msg,
         ):
             index = position(msg)

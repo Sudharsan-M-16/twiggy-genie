@@ -1433,3 +1433,29 @@ def test_chat_rate_window_rejects_excess_and_recovers(service, monkeypatch):
 
     asyncio.run(exercise())
     downstream.assert_not_awaited()
+
+
+def test_negative_ingredient_request_survives_direct_edits(discovery_client):
+    c = discovery_client
+    h = user(c, allergens=[], budget=2000)
+    state, _ = turn(c, h, text="Find something for tonight. Nothing with groundnuts.")
+    assert call(c, h, "add_to_cart", dish_id="r1-2")["error"] == "ALLERGEN_CONFLICT"
+    assert state["limits"]["allergens_to_exclude"] == ["peanut"]
+    assert not call(c, h, "view_cart")["items"]
+
+
+def test_grounded_selection_without_planner_cannot_place(discovery_client):
+    c = discovery_client
+    h = user(c, allergens=[], budget=2000)
+    state, _ = turn(c, h, action="browse")
+    choices = [x["dish_id"] for x in state["candidates"]]
+    state, tools = turn(
+        c, h, state["version"], text="I'll take the second one.", visible_ids=choices
+    )
+    assert state["cart"]["items"][0]["dish_id"] == choices[1]
+    assert state["model_calls"] == 0 and "add_to_cart" in tools
+    assert state["preview"] and "place_order" not in tools
+    for msg in ("Yes but make it four", "Make that two or five", "Don't make it two"):
+        state, tools = turn(c, h, state["version"], text=msg)
+        assert not state["preview"] and "place_order" not in tools
+        assert state["cart"]["items"][0]["quantity"] == 1

@@ -49,8 +49,17 @@ Discovery search, previous meal usual, delivery status track, select add, quanti
 "pick third" -> {"action":"add"}"""
 
 
+# Normalize explicit negative ingredient clauses before both safety extraction
+# and retrieval. "Nothing spicy" alone is not an ingredient list.
+EXCLUSION = re.compile(
+    r"\b(?:nothing\s+(?:with|containing)|(?:can['’]t|cannot)\s+(?:eat|have|tolerate)"
+    r"|leave\s+out|(?:do\s+not|don['’]t)\s+(?:include|use|add))\b",
+    re.I,
+)
+
+
 def extract(text: str) -> dict:
-    s = transliterate(text).casefold()
+    s = EXCLUSION.sub("without", transliterate(text).casefold())
     out = {}
     if re.search(r"\bjain\b", s):
         out["diet"] = "jain"
@@ -208,16 +217,23 @@ class Planner:
 
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
-    """also additionally actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+    """list supper menu strictly also additionally actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
 )
 
 
 def keywords(raw: str, limits: dict) -> str:
     excluded = set(limits.get("allergens_to_exclude", []))
     raw = re.sub(r"\bi[’']m\b", "i am", raw, flags=re.I)
+    raw = re.sub(r"\b(?:near me|around here|in my area)\b", " ", raw, flags=re.I)
     if limits.get("max_eta_minutes"):
-        raw = re.sub(r"\b(?:which|takes?|taking)\b", " ", raw, flags=re.I)
+        raw = re.sub(
+            r"\b(?:which|takes?|taking|arriving|gets? here|delivered)\b",
+            " ",
+            raw,
+            flags=re.I,
+        )
     if excluded:
+        raw = EXCLUSION.sub("without", raw)
         # Preserve compound allergen names through tokenization. Drop connectives
         # only inside requests where a safety exclusion was actually extracted.
         raw = re.sub(r"\b(tree|ground)[ _-]+(nuts?)\b", r"\1\2", raw, flags=re.I)
