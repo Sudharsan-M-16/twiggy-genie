@@ -40,3 +40,7 @@ The authenticated [public smoke](artifacts/day4/final/smoke.json) exercises cros
 [Evidence](artifacts/renewal/README.md). Application tests and secret scans provide bounded assurance. No independent assurance review or host-loss simulation was performed.
 
 The illustrated menu candidate handles HTTP 429 separately because the server rejects the request before dispatch. The browser preserves the draft without another request. Lost responses still require state reconciliation. No retry can itself place an order. Repeat suggestions recheck current price and the authenticated user's constraints through get_menu. Tests cover narrower caps, spent budgets, another kitchen and cancellation.
+
+## Illustrated menu closure
+
+The [public checks](artifacts/day5-final/smoke.json) cover owner isolation, eligibility, stale consent, concurrent placement, replay and high-value approval on b4fe13846ea9. The font repair kept the production content security policy intact. The [operations record](artifacts/day5-final/README.md) distinguishes a temporary SSH grant from existing access and a same-host restore from independent recovery. These sampled checks do not establish an absence of security issues.

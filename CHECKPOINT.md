@@ -1,3 +1,20 @@
+# Canonical Day 6 handoff · 24 December 2026 UTC
+
+[Final Day 5 report](artifacts/day5-final/README.md) · [72 criteria](docs/requirements/README.md) · [walkthrough](docs/WALKTHROUGH_GUIDE.md). The historical sections below retain earlier blockers and superseded releases. Start here.
+
+Production https://13.239.133.4/ serves b4fe13846ea9. The previous illustrated-menu build is 081f20fac383. Both were promoted after fresh isolated restores. No reseed. Existing Sydney instance, TLS and shutdown preserved, temporary operator ingress revoked. 154 packaged hashes and 121 public files checked. [Serving CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51555337658) passed. The closure commit adds verification code, test coverage, documentation and evidence only. Resolve the final Git SHA and CI with the commands below.
+
+Final local make verify 162 tests, 93.71% branches, 26/26 policy. Public Chromium 40/40. Public official 35/40, zero detected violations, mean/p95 4055.325/4724 ms. Transfer replay 6/6. Public MCP 8/8 required, 15 discovered. Repeat 2→1→0 eligible suggestions. Established LCP 9/9, fresh 7/9. Five live probes passed. No paid upgrade or submission.
+
+## Resume in order
+
+1. Run git status -sb, git log -4 --oneline, gh run list --limit 2, curl -fsS https://13.239.133.4/ready and python3 evals/receipts.py artifacts/day5-final/{official,menu-transfer}.json. Run uv run --locked pytest -q tests/test_probes.py. Review the scorecard before new traffic. Preserve original receipts.
+2. Recheck certificate and service with uv run --locked python scripts/probe.py https://13.239.133.4 b4fe13846ea9. Last expiry 30 Dec 20:33 UTC. Confirm next renewal, credit reserve and backup. Preserve shutdown. Off-host recovery needs explicit storage and data authorization. No public stress tests.
+3. Freeze independent cases before running them. Keep failures 5, 15, 20, 29, 34 and 21/24 mixed-environment first attempts distinct from regressions. Prioritize planner failure and interruption branches, adversarial authorization checks and controlled local capacity tests. Compare model time and external overhead separately. Investigate 430 and 768 px demo readiness, then rerun both loading protocols.
+4. Owner on a real phone should grant microphone permission, try English, Hindi and Hinglish requests, inspect each draft before sending, use the speaker and verify audible output. Record device, browser, transcription and result. Review group checkout, rehearse the 20-minute walkthrough and verify both locked links. Owner alone submits.
+
+---
+
 # Illustrated menu continuation · 24 December UTC
 
 CI follow-up: 54f240c encountered four HTTP 429 failures in the shared local test service on Actions. Discovery tests now share their own API fixture. A separate boundary test checks rejection and recovery. Verify the latest run with gh run list --limit 1. Application candidate unchanged.

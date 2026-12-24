@@ -129,3 +129,12 @@ Start with a two-item order, approve explicitly, then ask for My usual. In backe
 Explain the fresh Jain lunch failure in artifacts/menu/first.jsonl. The duration was recognized correctly, but “takes” was passed to dish matching. Three parser tests now protect ETA wording. Contrast the 5/6 first pass with the local 6/6 replay. In evals/chat.py, token_ms measures setup, chat_ms measures the stream, first_tool_ms measures initial tool activity and cart_read_ms measures the verification read. Never subtract setup or readback from official task latency.
 
 Use frontend/src/main.tsx MenuCover to show why a visual effect needs no React state changes. The dish is a local illustration. Pointer position changes CSS properties. Keyboard input still reaches the composer, and reduced-motion users see a static plate.
+
+## Day 5 release exercise
+
+Open the [final report](../artifacts/day5-final/README.md) and compare it with the [first promotion](../artifacts/menu-live/README.md).
+
+1. In frontend/tests/product.spec.ts find the font and early artwork checks. Explain why emitting files in frontend/vite.config.ts fixes a blocked font without expanding the browser trust boundary. In the 390 px cold trace, find the two hinted photos at 812 ms and demo request at 1910 ms. Why can a cached photo still paint late? React needs the eligible menu before it can display that card.
+2. Read scripts/repeat_check.py and trace the two-line order. A tighter budget leaves one eligible choice. Cancellation leaves none. Point to the empty cart and absent preview assertions. Suggestions never count as consent.
+3. Run python3 evals/phases.py artifacts/day5-final/official.json. Explain why adding model time to server time double-counts work. The outside interval also includes account creation and state verification. It cannot be attributed to network delay alone.
+4. Rehearse the actual five failed tasks using the README and original oracle. Keep 35/40. Contrast these with the repaired menu transfer failure using the first trace and replay in artifacts/menu. A repeated pass measures a regression fix, not independent generalization.

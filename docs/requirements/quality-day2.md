@@ -1,6 +1,6 @@
 # Evidence review · 22 December 2026
 
-[Illustrated menu update](../../artifacts/menu/README.md) · local 081f20f. M4 delivery wording and G2 multi-dish repeat suggestions tested locally. M6 first pass 5/6 public, replay 6/6 local. E10 automated release evidence checks and B1 rate-limit recovery tested. No public status uplift for the candidate.
+[Day 5 production scorecard](../../artifacts/day5-final/README.md) · b4fe13846ea9. Supersedes the [local menu candidate](../../artifacts/menu/README.md) and [initial promotion](../../artifacts/menu-live/README.md). Official 35/40, transfer replay 6/6. The registry records cumulative evidence, not a fresh run of all 72 criteria.
 
 [Day 5 cumulative ledger and targets](../../artifacts/renewal/README.md) · [0341f47c3361 smoke](../../artifacts/renewal/final/smoke.json). M1–M3 and M5 have fresh protocol checks. M4 and M6 keep their original denominators. G1–3 and B2–4 have sampled evidence across releases. B1 physical audio, E4 continuity and owner walkthrough and submission remain open. Historic status counts are cumulative across revisions.
 
@@ -62,7 +62,7 @@ The runner records Git HEAD at completion. A run spanning commits may have start
 
 [16 Chromium passes](../../artifacts/day2/browser.txt) on 74497879da8e, eight per viewport including registration, login, profile, group host checkout, alternate suggestion selection, mixed language edits, trace, repeat, tracking, second approval and two speech fallback paths. Browser speech callback tests simulate events. No microphone audio or listening was verified. Two initial combined local mobile checks timed out on the candidate. All eight later completed separately on mobile and desktop.
 
-[15 tools](../../artifacts/day2/smoke-final.json) discovered on the final version, required eight called through the SDK, replay and cross-user controls, single-winner race, walnut rejection and high-value approval tested. [Inspector CLI](../../artifacts/day2/inspector-final.json) independently listed tools and invoked view_cart. These checks apply to the deployed version. The longer simulator lifecycle receipt remains from 50a69a537239.
+[15 tools](../../artifacts/day5-final/smoke.json) discovered on the final version, required eight called through the SDK, replay and cross-user controls, single-winner race, walnut rejection and high-value approval tested. [Inspector CLI](../../artifacts/day2/inspector-final.json) independently listed tools and invoked view_cart. These checks apply to the deployed version. The longer simulator lifecycle receipt remains from 50a69a537239.
 
 ### Interface audit
 

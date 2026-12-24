@@ -144,3 +144,58 @@ def test_repeat_evidence_rejects_substitutions_and_mutations():
     ]:
         with pytest.raises(ValueError):
             verify_choices(state | change, expected)
+
+
+def test_illustrated_menu_release_evidence():
+    """Bind the two promotions independently and justify sharing backend regressions."""
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit, release_bundle
+
+    backend_hashes = []
+    for folder, revision in (
+        (Path("artifacts/menu-live"), "081f20fac383"),
+        (Path("artifacts/day5-final"), "b4fe13846ea9"),
+    ):
+        files, smoke, official, transfer, repeat = [
+            json.loads((folder / f"{name}.json").read_text())
+            for name in ("files", "smoke", "official", "menu-transfer", "repeat")
+        ]
+        release_bundle(files, smoke, official)
+        assert (
+            official["release"] == transfer["release"] == repeat["release"] == revision
+        )
+        assert transfer["target"] == official["target"]
+        assert transfer["passed"] == transfer["attempted"] == 6
+        assert not official["violations"] and not transfer["violations"]
+        assert [
+            step["choices"] for step in repeat["trace"] if step["action"] == "usual"
+        ] == [2, 1, 0]
+        for name in ("official", "menu-transfer"):
+            audit(folder / f"{name}.json")
+        manifest = dict(
+            reversed(row.split(maxsplit=1))
+            for row in (folder / "serving.sha256").read_text().splitlines()
+        )
+        assert set(files["paths"]) == {
+            name.removeprefix("frontend/dist/")
+            for name in manifest
+            if name.startswith("frontend/dist/")
+        }
+        backend_hashes.append(
+            {
+                name: digest
+                for name, digest in manifest.items()
+                if not name.startswith("frontend/dist/")
+            }
+        )
+    assert "backend/twiggy/agent.py" in backend_hashes[0]
+    assert backend_hashes[0] == backend_hashes[1]
+    for name, count in (("day5-transfer", 12), ("adversarial", 10)):
+        path = Path("artifacts/menu-live") / f"{name}.json"
+        audit(path)
+        result = json.loads(path.read_text())
+        assert result["release"] == "081f20fac383"
+        assert result["passed"] == result["attempted"] == count
+        assert not result["violations"]

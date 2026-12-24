@@ -82,3 +82,9 @@ The browser requests the initial eligible menu with the fresh demo token via the
 ## Illustrated menu candidate
 
 The browser expresses motion through CSS perspective and an inline geometric ornament with no new network dependency. A rate-limit refusal preserves the draft. For repeat suggestions, Agent.recent joins the last owned order to eligible current get_menu results by dish ID. Candidate generation never calls add or place. Cancelled orders, incompatible kitchens and exhausted budgets produce no choices. The current one-page menu lookup is bounded at 40.
+
+## Illustrated menu release b4fe13846ea9
+
+The browser loads static illustration hints in parallel with the app. The authenticated demo response determines the opening menu and cart. A preloaded image confers no eligibility. The production build emits same-origin fonts to satisfy the existing CSP. See [measured waterfalls](artifacts/day5-final/cold.json).
+
+For a repeat request Genie uses view_cart, recent_order and eligible menu data. The current kitchen, stable dish IDs, restrictions and remaining budget govern the choices. Suggestions do not grant authority to mutate the cart or approve checkout. [Public repeat trace](artifacts/day5-final/repeat.json). The two illustrated-menu promotions have identical backend and deployment file hashes. Their browser results and evaluation receipts are kept separate.

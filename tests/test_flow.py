@@ -1367,10 +1367,15 @@ def test_usual_does_not_replace_a_cart_or_relax_a_limit(discovery_client, block)
 
 
 @pytest.mark.parametrize(
-    "period,sort_by", [("breakfast", "eta_minutes"), ("snack", "price_paise")]
+    "period,expected,reason",
+    [
+        ("breakfast", [4, 3, 2], "quickest arrival"),
+        ("snack", [1, 2, 3], "lowest price"),
+        ("lunch", [3, 1, 4], "top-rated kitchens"),
+    ],
 )
 def test_daypart_orders_eligible_dishes_without_authorization(
-    period, sort_by, monkeypatch
+    period, expected, reason, monkeypatch
 ):
     from unittest.mock import AsyncMock
 
@@ -1378,14 +1383,19 @@ def test_daypart_orders_eligible_dishes_without_authorization(
 
     monkeypatch.setattr(agent, "daypart", lambda instant: period)
     bot = agent.Agent(None, None, {}, None)
-    rows = [dict(price_paise=i * 100, eta_minutes=50 - i) for i in (3, 1, 2, 4)]
+    # Highest-rated dishes tie. Prefer the faster of each pair.
+    rows = [
+        dict(
+            dish_id=i, price_paise=i * 100, eta_minutes=50 - i, rating=5 if i % 2 else 4
+        )
+        for i in (1, 2, 3, 4)
+    ]
     monkeypatch.setattr(bot, "call", AsyncMock())
     monkeypatch.setattr(bot, "search", AsyncMock(return_value=rows))
     result = asyncio.run(bot.turn(agent.Turn(action="suggest", version=0)))
     assert period in result
-    assert [x[sort_by] for x in bot.s["candidates"]] == sorted(
-        x[sort_by] for x in rows
-    )[:3]
+    assert reason in result
+    assert [x["dish_id"] for x in bot.s["candidates"]] == expected
     bot.call.assert_awaited_once_with("view_cart")
 
 

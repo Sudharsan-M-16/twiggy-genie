@@ -41,3 +41,7 @@ Codex recovered interrupted tests, checked the AWS Free Plan through AWS MCP, ve
 ## 24 December UTC · recovered menu work
 
 Codex reconciled interrupted evidence, verified repository and public revision, added release integrity tests, built the responsive illustrated menu and motion, and used Chromium, Playwright CLI, axe, the real model and PostgreSQL for validation. No new food artwork was generated. It froze six cases before evaluation, instrumented client-side timings, improved delivery phrase handling and latest-order suggestions. The candidate has local evidence only. No AWS mutation or submission occurred in this continuation.
+
+### 24 December 2026 · public illustrated menu closure
+
+Codex verified two authorized in-place promotions, investigated a blocked font and late artwork requests, added production browser checks and updated the Vite build and image hints. Codex ran public MCP, browser, repeat-order, transfer and official checks, inspected screenshots, compared manifests and added release evidence and deterministic rating tie-break tests. [Evidence and limitations](artifacts/day5-final/README.md). Physical speech and owner rehearsal are still pending.
