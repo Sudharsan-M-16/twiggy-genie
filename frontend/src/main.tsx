@@ -418,22 +418,35 @@ function App() {
     registered = false,
     signal?: AbortSignal,
   ) {
-    const key =
-      auth ||
-      (await json<{ token: string }>("eval/token", "", p, "POST", signal))
-        .token;
-    const [s, c, initialMenu] = await Promise.all([
-      json<State>("chat", key, undefined, "GET", signal),
-      json<Cart>("tools/view_cart", key, {}),
-      json<Cart>("tools/search_restaurants", key, { limit: 40 }),
-    ]);
-    const menu =
-      s.limits && Object.keys(s.limits).length
-        ? await json<Cart>("tools/search_restaurants", key, {
-            ...s.limits,
-            limit: 40,
-          })
-        : initialMenu;
+    let key = auth;
+    let s: State, c: Cart, menu: Cart;
+    if (!key) {
+      const demo = await json<{
+        token: string;
+        online: boolean;
+        menu: Cart;
+        cart: Cart;
+      }>("eval/token?discovery=true", "", p, "POST", signal);
+      key = demo.token;
+      s = { ...empty, online: demo.online };
+      c = demo.cart;
+      menu = demo.menu;
+    } else {
+      [s, c] = await Promise.all([
+        json<State>("chat", key, undefined, "GET", signal),
+        json<Cart>("tools/view_cart", key, {}, "POST", signal),
+      ]);
+      menu = await json<Cart>(
+        "tools/search_restaurants",
+        key,
+        {
+          ...s.limits,
+          limit: 40,
+        },
+        "POST",
+        signal,
+      );
+    }
     if (signal?.aborted) return;
     setToken(key);
     setMsg("");
@@ -785,7 +798,7 @@ function App() {
                 What are you
                 <br /> <em>craving today?</em>
               </h1>
-              <div className="platter" style={art("r1-7")} />
+              <div className="platter" aria-hidden="true" />
               <span aria-hidden className="star">
                 ✦
               </span>
@@ -1174,7 +1187,9 @@ function App() {
               </div>
               <div className="counter">
                 <button
-                  aria-label={(x.quantity === 1 ? "Remove " : "Decrease ") + x.name}
+                  aria-label={
+                    (x.quantity === 1 ? "Remove " : "Decrease ") + x.name
+                  }
                   disabled={busy}
                   onClick={() =>
                     x.quantity === 1

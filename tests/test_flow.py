@@ -1154,3 +1154,19 @@ def test_cart_feedback_and_timing(service):
         assert state["timing"]["model_ms"] == 0
         assert state["timing"]["server_ms"] >= state["timing"]["connect_ms"] >= 0
     assert not state["cart"]["items"] and not state.get("preview")
+
+
+def test_first_discovery_is_an_isolated_snapshot(service):
+    c, _ = service
+    assert set(c.post("/api/eval/token", json=profile).json()) == {"token"}
+    path = "/api/eval/token?discovery=true"
+    assert c.post(path, json=profile | {"user_id": "other"}).status_code == 422
+    r = c.post(path, json=profile)
+    assert "no-store" in r.headers["cache-control"]
+    body = r.json()
+    auth = {"Authorization": "Bearer " + body["token"]}
+    assert body["cart"] == call(c, auth, "view_cart")
+    assert body["menu"] == call(c, auth, "search_restaurants", limit=40)
+    assert body["menu"]["items"]
+    assert c.get("/api/chat", headers=auth).json()["version"] == 0
+    assert c.post(path, json=profile).json()["token"] != body["token"]

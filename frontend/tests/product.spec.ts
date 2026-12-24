@@ -103,3 +103,21 @@ if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
     await expect(page.getByTestId("tracking")).toHaveCount(0);
   });
 }
+
+test("fresh demo uses one authoritative menu snapshot and a compact hero", async ({
+  page,
+}) => {
+  const api: string[] = [];
+  page.on("request", (r) => {
+    const url = new URL(r.url());
+    if (url.pathname.startsWith("/api/")) api.push(url.pathname);
+  });
+  await page.goto("/");
+  await expect(page.locator("article").first()).toBeVisible();
+  expect(api).toEqual(["/api/eval/token"]);
+  expect(
+    await page
+      .locator(".platter")
+      .evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain("/food/45a.webp");
+});

@@ -176,7 +176,6 @@ em {
   color: #559443;
   transform: rotate(14deg);
 }
-.platter,
 .photo,
 .thumb {
   background-image: url("/menu.webp");
@@ -979,6 +978,7 @@ article:focus-within {
   font-weight: 800;
 }
 .platter {
+  background: #faf3df url("/food/45a.webp") center / cover no-repeat;
   width: 40%;
   top: -8%;
   right: 0;
@@ -1053,8 +1053,8 @@ small {
   height: 92px;
 }
 .counter button {
-  min-height: 40px;
-  width: 34px;
+  min-height: 44px;
+  width: 42px;
 }
 .item {
   overflow-wrap: anywhere;

@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 
 from . import db as d
 from .commerce import digest, execute, now
+from .planner import configured
 from .policy import Account, Input, Profile
 
 router = APIRouter(prefix="/api")
@@ -49,7 +50,7 @@ def issue(conn, uid):
     return {"token": raw}
 
 
-def create(profile: Profile, login: Login | None = None):
+def create(profile: Profile, login: Login | None = None, *, discovery: bool = False):
     uid = secrets.token_urlsafe(18)
     password = hasher.hash(login.password) if login else None
     try:
@@ -65,14 +66,23 @@ def create(profile: Profile, login: Login | None = None):
                 insert(d.profiles).values(user_id=uid, revision=1, **profile.stored())
             )
             conn.execute(insert(d.carts).values(user_id=uid, revision=0, limits={}))
-            return issue(conn, uid)
+            session = issue(conn, uid)
+            if discovery:
+                # Fresh identity only. Keep the same policy, lock and transaction.
+                return dict(
+                    **session,
+                    cart=execute(conn, uid, "view_cart", {}),
+                    menu=execute(conn, uid, "search_restaurants", {"limit": 40}),
+                    online=configured(),
+                )
+            return session
     except IntegrityError:
         raise HTTPException(409, "ACCOUNT_UNAVAILABLE") from None
 
 
 @router.post("/eval/token")
-def evaluation(body: Profile):
-    return create(body)
+def evaluation(body: Profile, discovery: bool = False):
+    return create(body, discovery=discovery)
 
 
 @router.post("/signup")
