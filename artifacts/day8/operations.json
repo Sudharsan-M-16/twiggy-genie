@@ -1,0 +1,15 @@
+{
+  "observed_utc_day": "2026-12-24",
+  "source": "Sanitized AWS MCP read-only observations. EC2 DescribeInstances, DescribeInstanceStatus, DescribeSecurityGroups, STS identity and Free Tier GetAccountPlanState.",
+  "target": "13.239.133.4",
+  "region": "ap-southeast-2",
+  "matches": 1,
+  "owner_matches_caller": true,
+  "instance_state": "running",
+  "instance_check": "ok",
+  "system_check": "ok",
+  "ipv4_ssh": "One non-world /32 without Twiggy label. No rule added or removed.",
+  "plan": "FREE ACTIVE",
+  "credits_usd": 157.701556,
+  "plan_expiration_utc": "2027-06-09T20:25:22.435Z"
+}

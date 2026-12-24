@@ -1,3 +1,9 @@
+# Day 8 challenger · 24 December 2026 UTC
+
+Keep db95fdfe666c serving. Main fe5e37e is untouched. On challenger/living-ticket, 5cf253d freezes 36 tasks and 51feca4 contains the ticket and ordinal improvements. [Evidence](artifacts/day8/README.md) · [all criteria](artifacts/day8/criteria.csv). Local 219 passed, 98.265% branches, 35/36 both runs with five fewer planner calls. Desktop and mobile 41/44 plus 3/3 after rate cooldown. Check exact branch Actions status before merging. No promotion.
+
+Resume with TLS probe before December 29 UTC (expiry Dec 30 20:33:35 UTC), then investigate 390/430/768 cold photo misses, confirm API and script priorities under equivalent network conditions and benchmark warm connection reuse. Preserve single-slot capacity controls. Obtain real-device audio and uncoached layout comparisons. Require a fresh deployment gate before any release switch. No cloud configuration changes or new charges. No submission.
+
 # Canonical Day 7 freeze · 24 December 2026 UTC
 
 [Scorecard](artifacts/day7/README.md) · [72 criteria](artifacts/day7/criteria.csv) · [operations](docs/OPERATIONS.md) · [future experiment prompts](docs/COMPETITIVE_PROMPTS.md).

@@ -1,3 +1,5 @@
+[Day 8 local challenger](../../artifacts/day8/README.md) · [72 serving statuses](../../artifacts/day8/criteria.csv). No promotion or status upgrades.
+
 # Release registry · 24 December 2026
 
 [Day 7 release](../../artifacts/day7/README.md) · [72-row snapshot](../../artifacts/day7/criteria.csv). Serving db95fdfe666c. All statuses are cumulative. Physical audio, future uptime, manual documentation reviews and submission remain open.

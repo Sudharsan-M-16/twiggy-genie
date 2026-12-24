@@ -1,0 +1,4 @@
+  ✓  1 [mobile] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (1.1s)
+  ✓  2 [mobile] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (4.6s)
+  ✓  3 [mobile] › tests/official.spec.ts:106:3 › keyboard fallback without speech APIs never submits a draft (356ms)
+  3 passed (6.5s)

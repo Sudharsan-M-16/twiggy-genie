@@ -108,3 +108,9 @@ Negative ingredient phrases such as “nothing containing” are normalized for 
 ## Day 7 · db95fdfe666c
 
 The cart holds one kitchen even if two restaurants use identical dish names. In commerce.summary the restaurant ID set determines CART_CONFLICT. Agent.call maps this code only for failed adds. The earlier cart remains authoritative. Agent.turn removes the pending chat preview before the mutation, so an unsuccessful edit cannot reuse previous chat consent. The external preview token follows its own transaction checks. A NOT_FOUND from recent_order means the caller has no previous orders. Foreign track_order IDs retain the generic refusal. The serving frontend is unchanged. [Before and after](artifacts/day7/README.md).
+
+## Branch experiment · 51feca4
+
+The [ticket](frontend/src/Ticket.tsx) reads the cart revision, amounts and expiry from existing responses. Browser expiry can hide approval, never extend it. The database transaction remains authoritative. The displayed kitchen is derived from the cart line and the spend meter uses the tighter effective limit. The profile label describes recorded preferences, without certifying ingredients.
+
+In [agent.py](backend/twiggy/agent.py) the ordinal route first intersects previously offered choices with the validated visible scope. A full positive selection can name the dish, option, result or item. Missing positions prompt clarification. Compound clauses stay outside this shortcut. Both paths use the same mutation and preview flow. No placement capability was added. See [measurements](artifacts/day8/README.md).

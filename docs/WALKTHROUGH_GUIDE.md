@@ -156,3 +156,9 @@ Practice command from the root: python3 evals/receipts.py artifacts/day6/{small,
 * **Authority.** In backend/twiggy/commerce.py follow execute from a locked profile through cart validation, preview checks and placement. Explain why a model-provided price or inferred yes cannot authorize checkout. Distinguish a backend capability from proof of human consent.
 * **Ask or act.** Trace Agent.turn, Agent.reason and planner.grounded_query. Distinguish a valid selection by name from an unresolved ordinal. A failed cross-kitchen add can leave the old cart intact while removing the chat preview.
 * **Failure.** In the [fresh cases](../artifacts/day7/first.jsonl), inspect base and scope. Route checks passed, but “suggestions” became a search term. Discovery failed and a later selection had nothing to select. Compare the [replay](../artifacts/day7/live/assurance.jsonl). Explain why 20/20 replay is development evidence and why rate-limit isolation belongs in test fixtures.
+
+## Day 8 branch exercise · read alongside the stable release
+
+Trace “add the second result” through [agent.py](../backend/twiggy/agent.py#L434), then compare [the regression](../tests/test_flow.py#L1605) with a page offering only one visible dish. Why must the latter clarify even if the server remembers more options? The model cannot resolve a reference beyond what was offered to the user. A valid selection still goes through MCP and only prepares a review.
+
+Read [Ticket.tsx](../frontend/src/Ticket.tsx) and explain what happens if the browser clock is slow. The client may show a stale review. The locked server check must reject it. In the frozen pair case ₹341 × 2 exceeds the requested cap. Explain why the correct refusal remains a failed benchmark predicate and why changing that oracle after observing the result would invalidate the first-pass comparison.

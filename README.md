@@ -2,6 +2,8 @@
 
 # Twiggy Genie
 
+**Challenger branch** · [Living ticket and measured results](artifacts/day8/README.md) · [Mobile checkout](artifacts/day8/cart-390.png). The public demo still runs the Day 7 release.
+
 **Tell Genie what you can eat. See what fits. You decide whether to order.**
 
 [Try the live menu](https://13.239.133.4/) · [Connect an assistant](#connect-an-assistant) · [Architecture](ARCHITECTURE.md) · [Release evidence](artifacts/day7/README.md)

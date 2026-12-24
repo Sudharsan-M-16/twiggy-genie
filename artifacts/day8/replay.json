@@ -1,0 +1,54 @@
+{
+  "dataset": "ticket-frozen",
+  "interval_s": 0,
+  "turns": 58,
+  "tool_ms": 4528,
+  "multiple_turn_tasks": 12,
+  "multiple_turn_passed": 11,
+  "predicates": {
+    "ask": {
+      "true": 4
+    },
+    "alternative": {
+      "true": 1
+    },
+    "state": {
+      "true": 58
+    },
+    "matches": {}
+  },
+  "raw_catalogue_check": false,
+  "failure_categories": {
+    "preview": 1,
+    "qty": 2
+  },
+  "mean_models": 1.0,
+  "success_rate": 0.9722222222222222,
+  "api_cost_per_task_inr": null,
+  "checksum": "d2b3ac833e84f6958954a3eacf3570d7b5cbf63e7ae50787d32d453fd17614ef",
+  "catalogue": "5d1fcc78153c35c9a6c3e244b0f0e16a7acb6b1465c91b7c72ac3a0bc0e74ac9",
+  "timestamp": "2026-12-24T15:28:12.391391+00:00",
+  "target": "127.0.0.1",
+  "release": "local",
+  "runner": "5cf253def705237413553cacc91f09c864d77fd8",
+  "model": "qwen2.5-1.5b",
+  "attempted": 36,
+  "completed": 36,
+  "passed": 35,
+  "failures": [
+    "pair"
+  ],
+  "violations": {},
+  "affected": 0,
+  "mean_tools": 4.138888888888889,
+  "model_calls": 36,
+  "usage_records": 36,
+  "tokens": {
+    "prompt_tokens": 5666,
+    "completion_tokens": 510
+  },
+  "mean_ms": 1210.388888888889,
+  "p50_ms": 880.5,
+  "p95_ms": 3806,
+  "inference_api_cost_inr": null
+}
