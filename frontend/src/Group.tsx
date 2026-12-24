@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { UsersRound } from "lucide-react";
-import { json, type Item } from "./api";
+import { json, money, type Item } from "./api";
 
 const incoming = new URLSearchParams(location.hash.slice(1)).get("join");
 if (incoming) history.replaceState(null, "", location.pathname);
@@ -9,6 +9,7 @@ type Reply = {
   ok: boolean;
   error?: string;
   active?: boolean;
+  expires?: string;
   invite?: string;
   contributions?: { items: Item[] }[];
 };
@@ -27,6 +28,13 @@ export function Group({
     [info, set] = useState<Reply>(),
     [notice, show] = useState(""),
     [working, wait] = useState(false);
+  const proposals = (info?.contributions ?? []).map(({ items }) => ({
+    items,
+    subtotal: items.reduce(
+      (sum, item) => sum + item.price_paise * item.quantity,
+      0,
+    ),
+  }));
   const locked = busy || working || !token;
   async function run(action: string) {
     wait(true);
@@ -118,6 +126,17 @@ export function Group({
                 </button>
               ) : (
                 <>
+                  {info.expires && (
+                    <small>
+                      Invite closes{" "}
+                      {new Date(info.expires).toLocaleTimeString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}{" "}
+                      IST
+                    </small>
+                  )}
                   {info.invite && (
                     <input
                       aria-label="Invite link"
@@ -129,9 +148,12 @@ export function Group({
                   <button disabled={locked} onClick={() => run("status")}>
                     Refresh guests
                   </button>
-                  {info.contributions?.map((c, i) => (
+                  {proposals.map((c, i) => (
                     <p key={i}>
-                      Guest {i + 1} ·{" "}
+                      <strong>
+                        Guest {i + 1} · {money(c.subtotal)}
+                      </strong>
+                      <br />{" "}
                       {c.items
                         .map(
                           (x) =>
@@ -140,6 +162,12 @@ export function Group({
                         .join(", ")}
                     </p>
                   ))}
+                  {proposals.length > 0 && (
+                    <strong role="status">
+                      Guest subtotal{" "}
+                      {money(proposals.reduce((sum, p) => sum + p.subtotal, 0))}
+                    </strong>
+                  )}
                   <small>
                     Combining closes the invite and locks quantities. Clear the
                     cart to start over.

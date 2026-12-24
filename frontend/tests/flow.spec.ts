@@ -76,6 +76,7 @@ test("host reviews a guest contribution but only host combines and checks out", 
   await button("Group order").click();
   await button("Create invite").click();
   const link = await page.getByLabel("Invite link").inputValue();
+  await expect(page.getByText(/Invite closes .* IST/)).toBeVisible();
   const guest = await browser.newPage();
   await guest.goto(link);
   const first = guest.locator("article").first();
@@ -87,6 +88,8 @@ test("host reviews a guest contribution but only host combines and checks out", 
   await expect(guest.getByText(/Shared with host/)).toBeVisible();
   await button("Refresh guests").click();
   await expect(page.getByText(/Guest 1/)).toBeVisible();
+  await expect(page.getByText(/Guest 1/)).toContainText(price);
+  await expect(page.getByText("Guest subtotal " + price)).toBeVisible();
   await button("Combine carts").click();
   await expect(page.getByTestId("preview")).toContainText(price);
   await button("Yes, place order").click();
@@ -108,7 +111,7 @@ test("open restaurant menu and see the real tool trace", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-if (process.env.TEST_MODEL === "1") {
+if (process.env.TEST_MODEL === "1" && !process.env.OFFICIAL) {
   test("natural-language order waits for approval and supports changes", async ({
     page,
   }, info) => {

@@ -102,3 +102,6 @@ export async function stream(
       if (data.startsWith("data: ")) event(JSON.parse(data.slice(6)));
   }
 }
+
+export const money = (value: number) =>
+  "₹" + (value / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });

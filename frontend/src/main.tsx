@@ -32,6 +32,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
 import {
   json,
+  money,
   request,
   stream,
   type State,
@@ -52,8 +53,6 @@ const initial: Profile = {
   allergens: [],
 };
 const empty: State = { version: 0, history: [], online: false };
-const money = (value: number) =>
-  "₹" + (value / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const label = (x: string) => x.replaceAll("_", " ").toLowerCase();
 const cuisines = [
   "Biryani",
