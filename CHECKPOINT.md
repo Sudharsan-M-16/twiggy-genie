@@ -1,3 +1,7 @@
+# Verified recovery · 24 December 2026 UTC
+
+Production 0341f47c3361, previous 51c121f4768a. GitHub has all 11 commits through 0341f47 and CI succeeded. Renewed TLS expires Dec 30 20:33 UTC. See [Day 5 ledger](artifacts/renewal/README.md). Reconcile with git status -sb, gh run list --limit 1, curl -fsS https://13.239.133.4/ready, make verify and python3 evals/phases.py artifacts/renewal/final-official.json. 149 passed, 93.07% branches. Preserve first-pass results. Outstanding cold browser loading, UI, planning latency, independent backup and owner phone verification. Entries below are historical.
+
 # Day 5 recovery · 24 December UTC
 
 Baseline ea6cfdc, production 2f3cda1b0035 before promotion. Public IP renewed to December 30 20:33 UTC, verified chain and IP, existing separate SSH /32 left untouched. Candidate 51c121f4768a. Check /ready for actual revision before proceeding. Test evidence in artifacts/renewal. Frozen e57eb55 first 6/6. Repaired 503 responses and guest merge race handling tested. Route prompt local 35/40 official mean 842 ms. Desktop/mobile dashboard boot is one request and 27 KB hero. Run python3 evals/receipts.py artifacts/renewal/{first,trial-official,trial-renewal}.json.

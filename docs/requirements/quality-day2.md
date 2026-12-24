@@ -1,6 +1,8 @@
 # Evidence review · 22 December 2026
 
-Use the [cumulative release comparison](../../artifacts/closure/README.md) for active targets, serving revision, phase timings, test scope and next decisions. This file preserves prior evaluations.
+[Day 5 cumulative ledger and targets](../../artifacts/renewal/README.md) · [0341f47c3361 smoke](../../artifacts/renewal/final/smoke.json). M1–M3 and M5 have fresh protocol checks. M4 and M6 keep their original denominators. G1–3 and B2–4 have sampled evidence across releases. B1 physical audio, E4 continuity and owner walkthrough and submission remain open. Historic status counts are cumulative across revisions.
+
+Use the [cumulative release comparison](../../artifacts/closure/README.md) for earlier targets, serving revision, phase timings, test scope and next decisions. This file preserves prior evaluations.
 
 [Release evidence](../../artifacts/day2/) uses the official v1 catalogue. Qwen2.5 1.5B Q4_K_M runs on llama.cpp. All monetary amounts are simulated. Status is scoped to these observations. [Scoring registry](README.md) lists the individual requirements. These measurements assign no judge marks.
 

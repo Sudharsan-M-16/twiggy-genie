@@ -1,6 +1,8 @@
-# Release registry · 23 December 2026
+# Release registry · 24 December 2026
 
-[Current release evidence · 2f3cda1b0035](../../artifacts/closure/README.md) supersedes earlier measurements only for the checks repeated there. M1.07–08, M2.08, M3.01–07/09 and M5.01–03/05 have public smoke evidence. M4 and M6 retain failed cases. G1 history and B2 exclusions have targeted tests. B1 physical input and output still require owner participation.
+[Day 5 cumulative ledger and targets](../../artifacts/renewal/README.md) · [0341f47c3361 smoke](../../artifacts/renewal/final/smoke.json). M1–M3 and M5 have fresh protocol checks. M4 and M6 keep their original denominators. G1–3 and B2–4 have sampled evidence across releases. B1 physical audio, E4 continuity and owner walkthrough and submission remain open. Historic status counts are cumulative across revisions.
+
+[Previous release evidence · 2f3cda1b0035](../../artifacts/closure/README.md) supersedes earlier measurements only for the checks repeated there. M1.07–08, M2.08, M3.01–07/09 and M5.01–03/05 have public smoke evidence. M4 and M6 retain failed cases. G1 history and B2 exclusions have targeted tests. B1 physical input and output still require owner participation.
 
 [Day 2 evidence by dimension](quality-day2.md) · [Owner evidence](../../artifacts/owner/README.md) · [Day 4 scorecard](../../artifacts/day4/README.md) · [Previous 8fe35dfe4b83](../../artifacts/day3-live/README.md). The [Day 3 MCP run](../../artifacts/day3-live/smoke.json) covers M1–M3 and M5 contract checks. M4 and M6 include real inference. Older receipts remain scoped to their original deployments.
 

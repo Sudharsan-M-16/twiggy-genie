@@ -1,14 +1,14 @@
 # Twiggy Genie
 
-[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 2f3cda1b0035 with 92 original food illustrations.
+[Day 3 live deployment](artifacts/day3-live/README.md) · [Local product report](artifacts/day3/README.md) · [Design system](docs/DESIGN.md). The public application serves 0341f47c3361 with 92 original food illustrations.
 
 [Open Twiggy Genie](https://13.239.133.4) in a private window. Choose a city to browse immediately or use Sign in → Create account with unique demo details. This is simulated ordering. There are no payments or real deliveries. Safety decisions reflect catalogue labels only.
 
-The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl example below with the public origin in place of localhost. Configure a client that accepts a bearer header. [MCP Inspector](artifacts/inspector.json) discovered 15 tools and read a fresh cart. The [public release check](artifacts/current-smoke.json) exercises all eight required calls, cart edits, approval above ₹2,000, concurrency and ownership. Example IDs below are for local fixtures. On the public server use R001 or the restaurant_id from search and a returned eligible dish_id.
+The public Streamable HTTP endpoint is `https://13.239.133.4/mcp`. Use the curl example below with the public origin in place of localhost. Configure a client that accepts a bearer header. [MCP Inspector](artifacts/inspector.json) discovered 15 tools and read a fresh cart. The [public release check](artifacts/renewal/final/smoke.json) exercises all eight required calls, cart edits, approval above ₹2,000, concurrency and ownership. Example IDs below are for local fixtures. On the public server use R001 or the restaurant_id from search and a returned eligible dish_id.
 
 React streams actual tool activity and order events. Try “find spicy vegetarian options under ₹300”, “add the first one”, then review the total before saying yes. My usual rechecks one recent dish. Group links let guests propose items for host review. For right now uses Indian time. Voice depends on browser support and permission. Acoustic testing and broader Hinglish testing remain open. No weather source is connected.
 
-### Current release · [cumulative evidence and open gaps](artifacts/closure/README.md)
+### Current release · [cumulative evidence and open gaps](artifacts/renewal/README.md)
 
 Cart history identifies the dish and add quantity. A follow-up such as “also avoid milk” keeps earlier exclusions without treating “also” as a food name. A generic nut warning now conflicts with either peanut or tree nut restrictions. The eight new project-authored tasks passed 7/8 on first inference and 8/8 on local replay. Physical audio remains unverified.
 
@@ -80,15 +80,16 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[Day 3 public](artifacts/day3-live/official.json) at 8fe35dfe4b83|35/40|2.775|40|4004 / 3940 / 4488|
 |[Day 4 initial](artifacts/day4/public-official.json) at f786d9c332dd|35/40|2.775|40|4119 / 4056 / 5280|
 |[Day 4 public](artifacts/day4/final/official.json) at 5323129b3170|35/40|2.775|40|4072 / 4020 / 4549|
-|[Current public](artifacts/closure/official.json) at 2f3cda1b0035|35/40|2.775|40|4028 / 4042.5 / 4724|
+|[Previous public](artifacts/closure/official.json) at 2f3cda1b0035|35/40|2.775|40|4028 / 4042.5 / 4724|
+|[Current public](artifacts/renewal/final-official.json) at 0341f47c3361|35/40|2.775|40|3980.325 / 4142.5 / 4629|
 
 [Day 2 follow-up](artifacts/day2-audit/README.md) covers visible-page references, profile refresh, local prompt comparisons and remaining latency gaps.
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/closure/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/renewal/final-official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 
-Self-hosted Qwen2.5 1.5B on the Sydney demo host used 5,321 prompt and 606 completion tokens in the final 40-task pass. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
+Self-hosted Qwen2.5 1.5B on the Sydney demo host used 5,601 prompt and 570 completion tokens in the final 40-task pass. Inference API cost ₹0 total and per case. EC2, storage and IPv4 consume promotional credits separately. The single host and credit balance limit availability. [Walkthrough guide](docs/WALKTHROUGH_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md).
 
 
 ## Try it on Linux x86-64

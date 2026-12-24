@@ -117,6 +117,33 @@ def audit(path):
     print(path.stem, n, "tasks,", len(steps), "turns,", fields["passed"], "passed")
 
 
+def release_bundle(files, smoke, official):
+    """Compare the recorded deployment identities independently of task success."""
+    required = {
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "view_cart",
+        "preview_order",
+        "place_order",
+        "track_order",
+        "cancel_order",
+    }
+    if (
+        not files["release"]
+        or files["release"] != smoke["release"]
+        or smoke["release"] != official["release"]
+        or smoke["host"] != official["target"]
+        or official["dataset"] != "intents"
+        or official["completed"] != 40
+        or files["matched_files"] != len(set(files["paths"]))
+        or files["food_assets"] != 92
+        or sum(p.startswith("food/") for p in files["paths"]) != 92
+        or not all(f"{tool} ok" in smoke["checks"] for tool in required)
+    ):
+        raise ValueError("Incomplete or mixed release evidence")
+
+
 if __name__ == "__main__":
     for arg in sys.argv[1:]:
         audit(Path(arg))

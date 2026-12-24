@@ -50,7 +50,9 @@ if __name__ == "__main__":
         print(
             json.dumps(
                 verify(
-                    public, Path("artifacts/closure/serving.sha256"), "2f3cda1b0035"
+                    public,
+                    Path("artifacts/renewal/final/serving.sha256"),
+                    "0341f47c3361",
                 ),
                 indent=2,
             )

@@ -80,3 +80,47 @@ def test_tls_deadline_is_strict_and_fails_closed():
     assert not valid_until({"notAfter": "invalid"}, now)
     assert not valid_until({"notAfter": "Jan  2 00:00:00 2026 GMT"}, now)
     assert valid_until({"notAfter": "Jan  2 00:00:01 2026 GMT"}, now)
+
+
+def test_release_bundle_rejects_mixed_versions_and_missing_checks():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import release_bundle
+
+    folder = Path("artifacts/renewal")
+    files, smoke, official = [
+        json.loads((folder / f"{name}.json").read_text())
+        for name in ("files", "smoke", "live-official")
+    ]
+    release_bundle(files, smoke, official)
+    for invalid in (smoke | {"release": "different"}, smoke | {"checks": []}):
+        with pytest.raises(ValueError):
+            release_bundle(files, invalid, official)
+    with pytest.raises(ValueError):
+        release_bundle(files, smoke, official | {"completed": 39})
+
+
+def test_final_public_release_evidence():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit, release_bundle
+
+    folder = Path("artifacts/renewal")
+    for name in ("final-official", "final-day5-transfer"):
+        audit(folder / f"{name}.json")
+    files, smoke, official, transfer = [
+        json.loads((folder / f"{name}.json").read_text())
+        for name in (
+            "final/files",
+            "final/smoke",
+            "final-official",
+            "final-day5-transfer",
+        )
+    ]
+    release_bundle(files, smoke, official)
+    assert transfer["release"] == official["release"] == "0341f47c3361"
+    assert transfer["target"] == official["target"]
+    assert transfer["completed"] == 12
+    assert not transfer["violations"] and not official["violations"]

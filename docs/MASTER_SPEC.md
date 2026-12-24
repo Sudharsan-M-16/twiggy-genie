@@ -1295,3 +1295,7 @@ Maintain an evidence-backed cumulative scorecard for all 49 mandatory IDs plus g
 ### Cumulative release acceptance
 
 Use the [release ledger](../artifacts/closure/README.md) alongside the per-ID registry. Preserve the original failed traces and all official denominators. Separate first-pass cases from development replays and physical speech from automated fallback tests. Report end-to-end latency alongside producer, inference and MCP timings. Keep load experiments local unless separately authorized. Require restoration evidence, public file comparison and real protocol verification before release claims.
+
+## Day 5 continuation · 24 December UTC
+
+The cumulative acceptance ledger is artifacts/renewal/README.md. Keep prior frozen inputs and first failures immutable. Require separate cold-context and established loading results, valid IP certificate with a day of headroom, evidence of isolated restore and final public release verification. Track model, MCP and residual latency without double counting. Preserve earlier financial and operational boundaries. Day 6 priorities remain independent release checks, owner device verification and walkthrough rehearsal. Only the owner submits.

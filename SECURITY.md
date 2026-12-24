@@ -26,3 +26,15 @@ The [operations drill](deploy/ops/README.md) verified same-host restore in a tem
 ## Day 4 verification scope
 
 The authenticated [public smoke](artifacts/day4/final/smoke.json) exercises cross-owner refusal, approval and replay. The [eight local description checks](artifacts/day4/final/injections.json) compare profile and order state after browsing and adding. This measures exclusion of untrusted descriptions and prevention of accidental checkout. It does not establish resistance to every natural-language attack. See tests/test_flow.py for rollback, stale quotes, mixed consent, group changes and approval races. Rate buckets reset on process restart. A desktop test hit a genuine 429 while sharing a minute with the evaluator. Run these suites sequentially and retain the original rejection. Keep browser-token access, group capability lifetime, lost connections during placement and resource exhaustion in the release review.
+
+## Failure handling · 24 December
+
+|Boundary|Control and evidence|Remaining exposure|
+|---|---|---|
+|Database unavailable during authentication or a cart operation|SQLAlchemy errors produce a generic 503. Fault tests check persisted state after recovery.|A lost HTTP response can follow a successful commit. Reconcile the cart before retrying.|
+|Concurrent contribution and merge|Guest contribution locks and host revalidation preserve proposals on failed combine. PostgreSQL contention and retry in tests/test_flow.py.|No guarantee under sustained load.|
+|Abandoned chat session|Claim removes pending consent. A stale finish cannot overwrite a recovered version. Chat serialization excludes pending and search parameters.|Conversation recovery cannot undo a completed commerce transaction.|
+|Expired credentials during tracking|The stream rechecks the owner and terminates on revocation. Tests distinguish idle keepalive from a real state event.|Network disconnects still require a fresh authorized read.|
+|Host failure|A backup restored to an isolated PostgreSQL cluster with expected catalogue counts and schema revision. Public release hashes and readiness were checked.|Backups share the host failure domain. No independent recovery target verified.|
+
+[Evidence](artifacts/renewal/README.md). Application tests and secret scans provide bounded assurance. No independent assurance review or host-loss simulation was performed.

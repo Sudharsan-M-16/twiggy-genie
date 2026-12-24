@@ -9,3 +9,9 @@ Informational artwork has a dish-specific accessible name. Ingredients and safet
 In frontend/src/food.ts a fixed index maps the base name before the portion suffix to a file. Unknown families fall back to the leaf bowl. Repeated families alternate compositions within the menu. Cart thumbnails use a stable portion mapping, so a thumbnail may differ from the card. Six mounted cards bound network requests. The other 86 images are outside the active grid. A reserved loading area prevents the footer jumping down and the question moving up. The visual script explicitly decodes every asset for the audit.
 
 Initial discovery interleaves kitchens and defers portion variants. Chat preserves server order and visible IDs. The first page in each measured city already contained six different families. We kept this ranking and improved artwork diversity independently. No graded relevance labels were available for a credible nDCG comparison. Future tests should compare actual choice quality across profiles and languages before making ranking changes.
+
+## Day 5 loading and recovery
+
+The menu illustration now preloads a 27,360-byte thali in place of a 563,682-byte asset. The demo signs in and returns its first eligible dishes together. The guest review shows invite expiry in IST and contribution subtotals. Recovery reads current state without repeating a potentially committed cart action.
+
+Keep two lab series. Run tests/visual.mjs for the existing viewport sequence and tests/cold.mjs for an isolated context per width. The latter requires a new output filename. [Results](../artifacts/renewal/README.md) preserve both series. A quick filter interaction does not establish field INP.

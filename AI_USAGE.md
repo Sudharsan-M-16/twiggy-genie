@@ -33,3 +33,7 @@ Codex used τ-bench and AgentDojo as evaluation references, authored two frozen 
 23 December 2026 UTC · Codex inspected both remaining terminals, gracefully stopped local inference and API, stopped the remaining identified local PostgreSQL cluster without deleting data, compared tracked file hashes and public readiness before and after, and recorded owner device and walkthrough tasks. No application changes or cloud operations.
 
 23 December 2026 UTC · Codex reproduced owner-reported cart deletion HTTP 422, corrected the React payload and accessible label, added a desktop/mobile browser regression, and verified local and public ordering. Used the existing authorized Sydney deployment with backup, isolated restore, hashes and temporary ingress cleanup. No model or commerce policy change.
+
+## 24 December UTC · Day 5
+
+Codex recovered interrupted tests, checked the AWS Free Plan through AWS MCP, verified renewed TLS, restored backups in disposable PostgreSQL clusters and promoted 51c121f4768a followed by 0341f47c3361. It compared prompts on local llama.cpp, froze and ran conversation cases, repaired allergy and budget refinements, improved demo loading and cart recovery, inspected rendered browser flows and wrote evidence checks. The project-authored evaluation cases are visible to the implementer. The physical voice and phone tests still require owner participation.
