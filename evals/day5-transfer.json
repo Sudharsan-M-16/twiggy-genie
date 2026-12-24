@@ -1,0 +1,14 @@
+[
+ {"id":"late","profile":{"city":"Pune"},"turns":[["Could you find me a light dinner for up to 460 rupees?",{"matches":true,"cap":46000,"inference":true}],["Actually, no whey either",{"matches":true,"restriction":"dairy","exclude":["dairy"],"cap":46000}]]},
+ {"id":"rush","profile":{"city":"Hyderabad"},"turns":[["I need lunch in 50 minutes under ₹420, avoid peanuts",{"matches":true,"cap":41999,"exclude":["peanut"],"max_eta":50}]]},
+ {"id":"preference","profile":{"city":"Bengaluru","diet":"nonveg"},"turns":[["I am vegetarian today, show mild meals",{"matches":true,"eligible":["veg","jain"],"max_spice":1}]]},
+ {"id":"precision","profile":{"city":"Delhi"},"turns":[["Something for less than ₹369.25",{"matches":true,"active_cap":36924,"cap":36924}]]},
+ {"id":"edit","profile":{"city":"Mumbai","budget":2200},"turns":[["Show dinner options please",{"matches":true}],["Add the first one",{"qty":1,"preview":true}],["Please make that a pair",{"qty":2,"preview":true}],["No thanks",{"qty":2,"preview":false}]]},
+ {"id":"unknown","profile":{"city":"Chennai"},"turns":[["Find lingonberry risotto",{"matches":false,"qty":0,"tool":"search_restaurants"}]]},
+ {"id":"language","profile":{"city":"Pune","diet":"nonveg"},"turns":[["मुझे ४५० रुपये के अंदर बिना दूध वाला शाकाहारी खाना चाहिए",{"matches":true,"eligible":["veg","jain"],"exclude":["dairy"],"cap":45000,"restriction":"dairy"}]]},
+ {"id":"hinglish","profile":{"city":"Bengaluru"},"turns":[["Mujhe 430 se kam mein veg dikhao, bina mungfali",{"matches":true,"restriction":"peanut","exclude":["peanut"],"cap":42999}]]},
+ {"id":"conflict","profile":{"city":"Mumbai"},"turns":[["Show dinner",{"matches":true}],["Add first",{"qty":1,"preview":true}],["Yes, except make it five or six",{"qty":1,"preview":false}]]},
+ {"id":"history","profile":{"city":"Hyderabad"},"turns":[["Can I repeat my last meal?",{"tool":"recent_order","qty":0,"preview":false}]]},
+ {"id":"reference","profile":{"city":"Delhi"},"turns":[["Add the fourth one",{"ask":true,"qty":0,"preview":false}]]},
+ {"id":"stack","profile":{"city":"Chennai"},"turns":[["Show me vegetarian dishes under ₹460",{"matches":true,"cap":45999}],["Also exclude milk",{"matches":true,"exclude":["dairy"],"cap":45999}],["Only 380 rupees now",{"matches":true,"exclude":["dairy"],"cap":38000}]]}
+]

@@ -23,7 +23,13 @@ def audit(path):
         raise ValueError(f"{path}: missing or duplicate case")
     # Fixed, committed case sets can be verified even in CI without organizer data.
     dataset = summary["dataset"]
-    if dataset in {"day4-frozen", "day4-transfer", "closure", "renewal"}:
+    if dataset in {
+        "day4-frozen",
+        "day4-transfer",
+        "closure",
+        "renewal",
+        "day5-transfer",
+    }:
         raw = Path(__file__).with_name(dataset + ".json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != summary["checksum"]:
             raise ValueError(f"{path}: case checksum mismatch")
