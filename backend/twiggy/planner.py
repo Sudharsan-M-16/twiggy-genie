@@ -40,7 +40,13 @@ class Plan(Input):
     max_eta_minutes: int | None = Field(None, gt=0, le=1440)
 
 
-PROMPT = 'Plan one food action. Use search for discovery, clarify for ambiguity, usual for repeats. Select only an explicit operation. Never check out. Leave optional fields out unless essential.\n"show meals" -> {"action":"search"}\n"second please" -> {"action":"add","index":2}\n"set quantity to 2" -> {"action":"change","quantity":2}\n"exchange for rice" -> {"action":"swap"}'
+PROMPT = """Route one food request. Return action and essential restrictions only. No checkout.
+Discovery search, previous meal usual, delivery status track, select add, quantity change, substitute swap, delete remove, review preview, unclear clarify.
+"lunch" -> {"action":"search"}
+"last time" -> {"action":"usual"}
+"follow delivery" -> {"action":"track"}
+"another instead" -> {"action":"swap"}
+"pick third" -> {"action":"add"}"""
 
 
 def extract(text: str) -> dict:
