@@ -392,6 +392,7 @@ def main():
         "postfreeze.json",
         "product.json",
         "day4-frozen.json",
+        "day6-frozen.json",
         "day4-transfer.json",
         "closure.json",
         "transfer.json",
