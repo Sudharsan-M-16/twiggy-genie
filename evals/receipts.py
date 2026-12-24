@@ -26,6 +26,7 @@ def audit(path):
     if dataset in {
         "day4-frozen",
         "day6-frozen",
+        "composition",
         "day4-transfer",
         "closure",
         "renewal",

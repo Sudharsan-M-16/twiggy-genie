@@ -332,6 +332,8 @@ def run(c, case, row, source=None):
             checks["name"] = bool(lines) and all(
                 expected["name"] in x["name"].lower() for x in lines
             )
+        if "forbid" in expected:
+            checks["forbid"] = not set(tools).intersection(expected["forbid"])
         if "tool" in expected:
             checks["tool"] = expected["tool"] in tools
         if "reply_contains" in expected:
@@ -393,6 +395,7 @@ def main():
         "product.json",
         "day4-frozen.json",
         "day6-frozen.json",
+        "composition.json",
         "day4-transfer.json",
         "closure.json",
         "transfer.json",
