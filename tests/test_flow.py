@@ -1565,3 +1565,27 @@ def test_readiness_does_not_claim_a_remote_health_probe(service, monkeypatch):
     monkeypatch.setattr(api.httpx, "get", timeout)
     response = json.loads(api.ready().body)
     assert response["model"] == "unavailable" and response["ready"]
+
+
+def test_cart_conflict_explains_how_to_switch_without_losing_the_order(service):
+    c, _ = service
+    h = user(c, budget=500)
+    original, _ = turn(c, h, action="add", dish_id="r1-1")
+    refused, tools = turn(c, h, original["version"], action="add", dish_id="r2-9")
+    assert tools == ["view_cart", "add_to_cart"]
+    assert refused["cart"]["items"] == original["cart"]["items"]
+    assert not refused["preview"]
+    feedback = refused["history"][-1]["reply"].lower()
+    assert "one restaurant" in feedback and "remove" in feedback
+    empty, _ = turn(c, h, refused["version"], action="remove", dish_id="r1-1")
+    switched, _ = turn(c, h, empty["version"], action="add", dish_id="r2-9")
+    assert switched["preview"]["items"][0]["dish_id"] == "r2-9"
+
+
+@pytest.mark.parametrize("action", ["track", "usual"])
+def test_no_order_histories_explain_how_to_start(service, action):
+    c, _ = service
+    state, tools = turn(c, user(c), action=action)
+    assert tools == ["view_cart", "recent_order"]
+    assert not state["cart"]["items"] and not state["preview"]
+    assert "no orders yet" in state["history"][-1]["reply"].lower()

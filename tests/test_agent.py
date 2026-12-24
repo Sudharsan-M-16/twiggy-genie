@@ -304,3 +304,13 @@ def test_dessert_alias_and_no_fallback_for_empty_unfiltered_menu():
     reply = asyncio.run(bot.alternatives({}, "any", 1))
     assert "Which other dish" in reply
     bot.search.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "word", ["suggestion", "suggestions", "recommendation", "recommendations"]
+)
+def test_discovery_nouns_are_not_dish_names(word):
+    from twiggy.planner import grounded_query
+
+    assert grounded_query(f"any lunch {word} under 530 rupees?", word, {}) == ""
+    assert grounded_query(f"paneer tikka {word}", "paneer", {}) == "paneer tikka"

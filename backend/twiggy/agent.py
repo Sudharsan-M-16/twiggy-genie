@@ -185,6 +185,15 @@ class Agent:
             if "revision" in out:
                 self.s["cart"] = out
         if not out["ok"] and name != "view_cart":
+            if out["error"] == "CART_CONFLICT" and name == "add_to_cart":
+                raise StopTurn(
+                    "You can order from one restaurant at a time. Your cart is unchanged. "
+                    "Choose another dish from the same restaurant, or remove the current items to switch."
+                )
+            if out["error"] == "NOT_FOUND" and name == "recent_order":
+                raise StopTurn(
+                    "No orders yet. After you confirm a simulated order, you can track it here."
+                )
             raise StopTurn(
                 out["error"].replace("_", " ").capitalize()
                 + ". Please review your cart or filters."
