@@ -1170,3 +1170,56 @@ def test_first_discovery_is_an_isolated_snapshot(service):
     assert body["menu"]["items"]
     assert c.get("/api/chat", headers=auth).json()["version"] == 0
     assert c.post(path, json=profile).json()["token"] != body["token"]
+
+
+def test_database_outage_and_reconnect(service, monkeypatch):
+    from fastapi.testclient import TestClient
+    from sqlalchemy.exc import OperationalError
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy.app import app, engine
+
+    def unavailable(*a, **kw):
+        raise OperationalError(
+            "private-statement", None, RuntimeError("private-detail")
+        )
+
+    with TestClient(
+        app, base_url="http://localhost", raise_server_exceptions=False
+    ) as c:
+        h = user(c)
+        cart = call(c, h, "add_to_cart", dish_id="r1-1")
+        with monkeypatch.context() as down:
+            down.setattr(engine, "connect", unavailable)
+            for r in [
+                c.get("/ready"),
+                c.get("/api/profile", headers=h),
+                c.post("/api/eval/token", json=profile),
+                c.post("/mcp", headers=h),
+            ]:
+                assert r.status_code == 503
+                assert r.json() == {"error": "SERVICE_UNAVAILABLE"}
+        assert c.get("/ready").status_code == 200
+        assert call(c, h, "view_cart") == cart
+
+
+def test_busy_guest_rolls_back_combine_then_allows_retry(service):
+    from twiggy.commerce import digest
+
+    c, db = service
+    host, guest = user(c), user(c)
+    code = group(c, host, "create")["invite"]
+    call(c, guest, "add_to_cart", dish_id="r1-1")
+    assert group(c, guest, "contribute", invite=code)["ok"]
+    with db.begin() as conn:
+        assert conn.scalar(
+            text("""select user_id from profiles
+        where user_id=(select user_id from tokens where id=:token) for update"""),
+            dict(token=digest(guest["Authorization"].split()[1])),
+        )
+        assert group(c, host, "combine")["error"] == "TRY_AGAIN"
+        assert not call(c, host, "view_cart")["items"]
+        assert len(group(c, host, "status")["contributions"]) == 1
+    assert group(c, host, "combine")["cart"]["total_paise"] == 15000
+    assert group(c, host, "combine")["error"] == "NOT_FOUND"

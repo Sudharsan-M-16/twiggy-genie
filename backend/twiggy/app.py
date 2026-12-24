@@ -99,6 +99,11 @@ app.include_router(chat_router)
 app.include_router(group_router)
 
 
+@app.exception_handler(SQLAlchemyError)
+async def database_unavailable(request, exc):
+    return JSONResponse({"error": "SERVICE_UNAVAILABLE"}, 503)
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
     message = (
@@ -181,7 +186,13 @@ class Boundary:
         if mcp or (path.startswith("/api/") and path not in rates):
             if len(r.headers.getlist("authorization")) != 1:
                 return await reject(401, "AUTH_REQUIRED")
-            r.state.uid = await run_in_threadpool(identify, r.headers["authorization"])
+            # Identity checks precede FastAPI's exception handlers.
+            try:
+                r.state.uid = await run_in_threadpool(
+                    identify, r.headers["authorization"]
+                )
+            except SQLAlchemyError:
+                return await reject(503, "SERVICE_UNAVAILABLE")
             if not r.state.uid:
                 return await reject(401, "AUTH_REQUIRED")
 
