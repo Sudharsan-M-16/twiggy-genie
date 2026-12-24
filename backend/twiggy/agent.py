@@ -372,6 +372,9 @@ class Agent:
             if not search_text:
                 return "I won’t change your cart or place an order."
             active = self.s.get("limits", {})
+            other = re.search(r"\bother\b", search_text)
+            if other:
+                search_text = re.sub(r"\bother\b", " ", search_text)
             params = {"query": grounded_query(search_text, "", active)}
             spice = (
                 "spicy"
@@ -379,8 +382,23 @@ class Agent:
                 and "max_spice" not in active
                 else "any"
             )
+            cart = self.s["cart"]
+            if cart["items"]:
+                remaining = cart["budget_paise"] - cart["total_paise"]
+                if remaining <= 0:
+                    return "No budget remains for another dish."
+                params.update(
+                    restaurant_id=cart["items"][0]["restaurant_id"],
+                    max_price=remaining / 100,
+                )
             rows = await self.search(params, spice)
+            if other and cart["items"]:
+                existing = {x["dish_id"] for x in cart["items"]}
+                rows = [x for x in rows if x["dish_id"] not in existing]
+                self.s["candidates"] = rows[:12]
             if not rows:
+                if cart["items"]:
+                    return "No matching options at your cart’s kitchen within the remaining budget."
                 return await self.alternatives(params, spice, 1)
             self.s["discovery"] = dict(params=params, spice=spice)
             return "Here are matching dishes. No items added or order placed."

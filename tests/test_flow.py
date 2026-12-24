@@ -1480,8 +1480,9 @@ def test_discovery_isolated_from_untrusted_actions(discovery_client):
         "Find dinner without groundnuts; no checkout",
     ):
         state, tools = turn(c, h, state["version"], text=msg)
-        assert set(tools) <= {"view_cart", "restrict_cart", "search_restaurants"}
-        assert "search_restaurants" in tools and state["candidates"]
+        assert set(tools) <= {"view_cart", "restrict_cart", "get_menu"}
+        assert "get_menu" in tools and state["candidates"]
+        assert all(x["restaurant_id"] == "r1" for x in state["candidates"])
         assert state["cart"]["items"][0]["quantity"] == 1 and not state["preview"]
     for msg in (
         "Never show me lunch",
@@ -1492,3 +1493,20 @@ def test_discovery_isolated_from_untrusted_actions(discovery_client):
         state, tools = turn(c, h, state["version"], text=msg)
         assert set(tools) <= {"view_cart", "restrict_cart"}
         assert state["cart"]["items"][0]["quantity"] == 1 and not state["preview"]
+
+
+def test_other_options_keep_kitchen_and_remaining_budget(discovery_client):
+    c = discovery_client
+    h = user(c, allergens=[], budget=600)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    state, tools = turn(
+        c, h, s["version"], text="Show other dinner ideas. No checkout."
+    )
+    assert state["candidates"] and not state["preview"]
+    assert all(
+        x["dish_id"] != "r1-1"
+        and x["restaurant_id"] == "r1"
+        and x["price_paise"] <= 45000
+        for x in state["candidates"]
+    )
+    assert "place_order" not in tools and state["cart"] == s["cart"]
