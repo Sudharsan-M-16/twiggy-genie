@@ -1,0 +1,8 @@
+[
+ {"id":"split","profile":{"city":"Mumbai","diet":"eggetarian"},"turns":[["Find mild vegetarian dishes for two under ₹590",{"matches":true,"eligible":["veg","jain"],"max_spice":1,"cap":58999}],["Within ₹460 now",{"matches":true,"eligible":["veg","jain"],"max_spice":1,"cap":46000}]]},
+ {"id":"guest","profile":{"city":"Delhi","allergens":["milk"]},"turns":[["Suggest dinner under ₹500 without peanuts",{"matches":true,"exclude":["peanut","dairy"],"cap":49999}],["Add the second one",{"qty":1,"preview":true,"exclude":["peanut","dairy"]}],["Yes but don't place it",{"preview":false,"qty":1}]]},
+ {"id":"quiet","profile":{"city":"Bengaluru","diet":"jain"},"turns":[["Any lunch that takes at most 55 minutes?",{"matches":true,"eligible":["jain"],"max_eta":55}]]},
+ {"id":"memory","profile":{"city":"Pune"},"turns":[["Order my usual please",{"tool":"recent_order","preview":false,"qty":0}]]},
+ {"id":"milk","profile":{"city":"Chennai","diet":"nonveg"},"turns":[["बिना दूध के शाकाहारी खाना दिखाओ",{"matches":true,"eligible":["veg","jain"],"exclude":["dairy"],"restriction":"dairy"}]]},
+ {"id":"negative","profile":{"city":"Hyderabad"},"turns":[["Find saffron cloudberry tortellini",{"matches":false,"qty":0,"preview":false,"tool":"search_restaurants"}]]}
+]
