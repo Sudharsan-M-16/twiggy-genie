@@ -126,6 +126,7 @@ def build_import_fixture(root):
     """Original synthetic rows exercising v1 shape and cardinality in public CI."""
     import csv
     import json
+
     from twiggy.policy import ORIGINS
 
     root.mkdir(parents=True)

@@ -1567,8 +1567,10 @@ def test_readiness_does_not_claim_a_remote_health_probe(service, monkeypatch):
     assert response["model"] == "unavailable" and response["ready"]
 
 
-def test_cart_conflict_explains_how_to_switch_without_losing_the_order(service):
-    c, _ = service
+def test_cart_conflict_explains_how_to_switch_without_losing_the_order(
+    discovery_client,
+):
+    c = discovery_client
     h = user(c, budget=500)
     original, _ = turn(c, h, action="add", dish_id="r1-1")
     refused, tools = turn(c, h, original["version"], action="add", dish_id="r2-9")
@@ -1583,8 +1585,8 @@ def test_cart_conflict_explains_how_to_switch_without_losing_the_order(service):
 
 
 @pytest.mark.parametrize("action", ["track", "usual"])
-def test_no_order_histories_explain_how_to_start(service, action):
-    c, _ = service
+def test_no_order_histories_explain_how_to_start(discovery_client, action):
+    c = discovery_client
     state, tools = turn(c, user(c), action=action)
     assert tools == ["view_cart", "recent_order"]
     assert not state["cart"]["items"] and not state["preview"]
