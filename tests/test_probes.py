@@ -70,3 +70,13 @@ def test_day3_asset_gate_rejects_stale_content_and_mid_run_switch(tmp_path):
                     match="Content mismatch" if mode == "stale" else "Release mismatch",
                 ):
                     verify(c, manifest, "new")
+
+
+def test_tls_deadline_is_strict_and_fails_closed():
+    from scripts.probe import valid_until
+
+    now = 1767225600
+    assert not valid_until({}, now)
+    assert not valid_until({"notAfter": "invalid"}, now)
+    assert not valid_until({"notAfter": "Jan  2 00:00:00 2026 GMT"}, now)
+    assert valid_until({"notAfter": "Jan  2 00:00:01 2026 GMT"}, now)

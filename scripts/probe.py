@@ -1,6 +1,7 @@
 """Short, read-only HTTPS/ASGI check. Exit nonzero on any failure, including revision drift."""
 
 import json
+import ssl
 import sys
 import time
 from datetime import UTC, datetime
@@ -8,11 +9,27 @@ from datetime import UTC, datetime
 import httpx
 
 
+def valid_until(cert, now):
+    """Require more than one day to recover from a failed renewal."""
+    try:
+        return ssl.cert_time_to_seconds(cert["notAfter"]) > now + 86400
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def sample(client, release):
     row = {"utc": datetime.now(UTC).isoformat(), "ok": False}
     start = time.monotonic()
     try:
-        ready = client.get("/ready").raise_for_status().json()
+        response = client.get("/ready").raise_for_status()
+        if response.url.scheme == "https":
+            stream = response.extensions.get("network_stream")
+            tls = stream.get_extra_info("ssl_object") if stream else None
+            cert = (tls.getpeercert() or {}) if tls else {}
+            row["tls_expiry"] = cert.get("notAfter")
+            if not valid_until(cert, time.time()):
+                return row | {"error": "TLS_EXPIRY"}
+        ready = response.json()
         row["ready_ms"] = round(1000 * (time.monotonic() - start))
         row["model_available"] = ready.get("model") == "available"
         row["release_matches"] = ready.get("release") == release
