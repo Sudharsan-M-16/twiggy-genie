@@ -53,3 +53,28 @@ test("a refused quantity change explains the limit inside the ticket", async ({
   expect(await ticket.getByTestId("balance").innerText()).toEqual(initial);
   await expect(ticket.getByTestId("preview")).toHaveCount(0);
 });
+
+test("built demo overlaps session discovery with the application bundle", async ({
+  page,
+}) => {
+  await page.route("**/assets/index-*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.locator("article").first().waitFor();
+  const result = await page.evaluate(() => {
+    const entries = performance.getEntriesByType(
+      "resource",
+    ) as PerformanceResourceTiming[];
+    const bundle = entries.find(
+      (x) => x.name.includes("/assets/index-") && x.name.endsWith(".js"),
+    );
+    const sessions = entries.filter((x) => x.name.includes("/api/eval/token"));
+    return {
+      count: sessions.length,
+      overlap: !bundle || sessions[0].startTime < bundle.responseEnd,
+    };
+  });
+  expect(result).toEqual({ count: 1, overlap: true });
+});

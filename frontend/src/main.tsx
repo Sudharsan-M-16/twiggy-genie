@@ -49,12 +49,7 @@ import "./style.css";
 import "./ticket.css";
 
 const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
-const initial: Profile = {
-  city: "Chennai",
-  budget: 500,
-  diet: "veg",
-  allergens: [],
-};
+import { initial, openDemo, takeStartup } from "./demo";
 const empty: State = { version: 0, history: [], online: false };
 const label = (x: string) => x.replaceAll("_", " ").toLowerCase();
 const cuisines = [
@@ -493,12 +488,7 @@ function App() {
     let key = auth;
     let s: State, c: Cart, menu: Cart;
     if (!key) {
-      const demo = await json<{
-        token: string;
-        online: boolean;
-        menu: Cart;
-        cart: Cart;
-      }>("eval/token?discovery=true", "", p, "POST", signal);
+      const demo = await ((signal && takeStartup()) ?? openDemo(p, signal));
       key = demo.token;
       s = { ...empty, online: demo.online };
       c = demo.cart;
