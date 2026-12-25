@@ -385,6 +385,13 @@ def run(c, case, row, source=None):
             row["passed"] = False
 
 
+def task_spacing(minimum: float, per_turn: float, turns: int) -> float:
+    """Leave the measured conversation uninterrupted, then reserve its share of capacity."""
+    if not (0 <= minimum < float("inf") and 0 <= per_turn < float("inf")):
+        raise ValueError("Spacing must be finite and nonnegative")
+    return max(minimum, per_turn * turns)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--base", default="http://127.0.0.1:8000")
@@ -397,7 +404,14 @@ def main():
         default=0,
         help="minimum seconds between task starts, outside measured latency",
     )
+    p.add_argument(
+        "--per-turn-interval",
+        type=float,
+        default=0,
+        help="reserve seconds per planned chat turn between task starts",
+    )
     args = p.parse_args()
+    task_spacing(args.interval, args.per_turn_interval, 1)
     suite = json.loads(args.cases.read_text())
     official = args.cases.name == "intents.json"
     source = None
@@ -444,9 +458,12 @@ def main():
         release = c.get("/ready").raise_for_status().json()["release"]
         next_start = time.monotonic()
         for case in suite:
-            if args.interval:
+            spacing = task_spacing(
+                args.interval, args.per_turn_interval, len(case["turns"])
+            )
+            if spacing:
                 time.sleep(max(0, next_start - time.monotonic()))
-                next_start = time.monotonic() + args.interval
+                next_start = time.monotonic() + spacing
             start = time.monotonic()
             row = dict(
                 id=case["id"],
@@ -481,6 +498,7 @@ def main():
     summary = dict(
         dataset=args.cases.stem,
         interval_s=args.interval,
+        per_turn_interval_s=args.per_turn_interval,
         turns=sum(len(x["steps"]) for x in rows),
         tool_ms=sum(step["tool_ms"] for x in rows for step in x["steps"]),
         multiple_turn_tasks=sum(len(x["steps"]) > 1 for x in rows),

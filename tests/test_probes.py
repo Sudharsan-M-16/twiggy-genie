@@ -321,3 +321,13 @@ def test_day7_public_assurance_and_recovery():
             and steps[5]["preview"]
         )
         assert not steps[-1]["dishes"]
+
+
+def test_task_spacing_accounts_for_multiturn_load():
+    from evals.chat import task_spacing
+
+    assert task_spacing(1.1, 0, 5) == 1.1
+    assert task_spacing(2, 1.25, 1) == 2
+    assert task_spacing(2, 1.25, 3) == 3.75
+    with pytest.raises(ValueError):
+        task_spacing(0, -1, 2)
