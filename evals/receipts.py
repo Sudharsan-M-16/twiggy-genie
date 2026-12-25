@@ -27,6 +27,7 @@ def audit(path):
         "day4-frozen",
         "day6-frozen",
         "selection-frozen",
+        "dining-frozen",
         "composition",
         "assurance",
         "ticket-frozen",
