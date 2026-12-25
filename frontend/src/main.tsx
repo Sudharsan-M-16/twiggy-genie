@@ -453,6 +453,25 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
   return (
     <section data-testid="tracking">
       <h3>Latest order · {money(order.total_paise)}</h3>
+      <div className="purchase">
+        {order.items.map((line) => (
+          <div className="item" key={line.dish_id}>
+            <div className="thumb" style={art(line.dish_id, line)} />
+            <div className="grow">
+              <strong>
+                {line.quantity} × {line.name}
+              </strong>
+              <small>{line.restaurant}</small>
+            </div>
+            <b>{money(line.quantity * line.price_paise)}</b>
+          </div>
+        ))}
+      </div>
+      {idx >= 0 && (
+        <p role="status" className="journeyStatus">
+          {label(order.status)}
+        </p>
+      )}
       {idx < 0 ? (
         <p>Cancelled</p>
       ) : (
@@ -467,6 +486,8 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
                 {label(s)}{" "}
                 {order.timeline[i] &&
                   new Date(order.timeline[i].at).toLocaleTimeString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    timeZoneName: "short",
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
@@ -911,7 +932,7 @@ function App() {
           <div className="grow" />
           <button className="profileChip" onClick={() => setLogin(true)}>
             <Leaf size={16} />
-            {profile.diet} · {money(Math.round(effectiveCap * 100))}
+            {profile.diet} · {money(profile.budget * 100)}
           </button>
           <button
             className="cartToggle"
@@ -978,16 +999,23 @@ function App() {
                 <div ref={bottom} />
               </div>
               {!!trace.length && (
-                <details>
+                <details className="activity">
                   <summary>
-                    {trace.length} MCP calls ·{" "}
+                    Genie activity · {trace.length} MCP calls ·{" "}
                     {trace.reduce((n, x) => n + x.ms, 0)} ms
                   </summary>
                   {trace.map((x, i) => (
                     <div className="trace" key={i}>
-                      {x.ok ? <Check size={14} /> : <X size={14} />} {x.name} ·{" "}
-                      {x.ms} ms · {x.error || x.count + " items"}
-                      <small>{JSON.stringify(x.args)}</small>
+                      {x.ok ? <Check size={14} /> : <X size={14} />}{" "}
+                      <div>
+                        <b>{label(x.name)}</b>
+                        <small>
+                          {x.name} · {x.ms} ms
+                        </small>
+                      </div>
+                      <span>
+                        {x.error ? label(x.error) : x.count + " items"}
+                      </span>
                     </div>
                   ))}
                 </details>
@@ -1256,6 +1284,19 @@ function App() {
               </nav>
             )}
           </div>
+          {pageItems.length > 0 && candidates && (
+            <p className="reason">
+              {alternatives
+                ? "No exact match. These alternatives keep your active restrictions."
+                : "Among these options"}{" "}
+              ·{" "}
+              {money(
+                Math.min(...pageItems.map((x) => x.price_paise * servings)),
+              )}{" "}
+              lowest total · {Math.min(...pageItems.map((x) => x.eta_minutes))}{" "}
+              min fastest estimate
+            </p>
+          )}
           {compare && pageItems.length > 1 && (
             <Compare items={pageItems} servings={servings} />
           )}
@@ -1368,7 +1409,7 @@ function App() {
           <div className="row">
             <h2>
               <ShoppingBag size={22} />
-              Your cart
+              {order && !qty ? "Your order" : "Your cart"}
             </h2>
             <button
               className="close"
@@ -1381,7 +1422,7 @@ function App() {
           <small className="simulation">
             Simulated orders · No payment taken
           </small>
-          {cart && (
+          {cart && (!order || qty > 0) && (
             <TicketHead
               cart={cart}
               cap={Math.min(

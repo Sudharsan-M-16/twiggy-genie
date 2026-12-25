@@ -95,15 +95,17 @@ test("comparison retains visible order, price and restaurant identity", async ({
   ).toBe(true);
 });
 
-test("tracking shows the actual purchase instead of an empty-cart balance",async({page})=>{
- await page.goto("/");
- const first=page.locator("article").first();
- const name=await first.locator(".dish").innerText();
- await first.locator('[aria-label^="Add "]').click();
- await page.getByRole("button",{name:"Yes, place order"}).click();
- const order=page.getByTestId("tracking");
- await expect(order).toContainText(name,{timeout:3000});
- await expect(page.getByTestId("balance")).toHaveCount(0);
- await page.getByRole("button",{name:"Cancel order"}).click();
- await expect(order).toContainText("Cancelled");
+test("tracking shows the actual purchase instead of an empty-cart balance", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const first = page.locator("article").first();
+  const name = await first.locator(".dish").innerText();
+  await first.locator('[aria-label^="Add "]').click();
+  await page.getByRole("button", { name: "Yes, place order" }).click();
+  const order = page.getByTestId("tracking");
+  await expect(order).toContainText(name, { timeout: 3000 });
+  await expect(page.getByTestId("balance")).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancel order" }).click();
+  await expect(order).toContainText("Cancelled");
 });
