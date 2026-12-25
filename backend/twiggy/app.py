@@ -1,4 +1,5 @@
 import os
+import re
 import time
 from collections import Counter
 from contextlib import asynccontextmanager
@@ -198,7 +199,13 @@ class Boundary:
 
         async def secure(message):
             if message["type"] == "http.response.start":
-                message["headers"].append((b"cache-control", b"no-store"))
+                # Allow preloads to satisfy later image requests, but never cache
+                # session-bearing responses, API data or error pages.
+                artwork = message["status"] == 200 and re.fullmatch(
+                    r"/(?:food/[0-9]+[ab]\.webp|(?:aura|genie)\.svg)", path
+                )
+                policy = b"public, max-age=300" if artwork else b"no-store"
+                message["headers"].append((b"cache-control", policy))
             await send(message)
 
         if mcp:

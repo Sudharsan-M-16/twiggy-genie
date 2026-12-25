@@ -1625,7 +1625,7 @@ def test_visible_noun_selection_is_bounded(ordinal_client, phrase):
 
 
 def test_selection_clauses_keep_names_and_authority():
-    from twiggy.planner import grounded_query, discovery_only
+    from twiggy.planner import discovery_only, grounded_query
 
     assert grounded_query("show your top picks for paneer", "", {}) == "paneer"
     assert (
