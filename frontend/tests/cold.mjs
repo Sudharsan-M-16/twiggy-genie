@@ -67,7 +67,7 @@ try {
         api: resources.filter((r) =>
           new URL(r.name).pathname.startsWith("/api/"),
         ).length,
-        hero: resources.find((r) => r.name.endsWith("/food/45a.webp"))
+        hero: resources.find((r) => r.name.endsWith("/aura.svg"))
           ?.encodedBodySize,
         js: resources
           .filter((r) => r.name.endsWith(".js"))

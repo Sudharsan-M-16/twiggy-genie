@@ -1,3 +1,5 @@
+import { Compare } from "./Compare";
+import { Columns2 } from "lucide-react";
 import { Group } from "./Group";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
@@ -28,8 +30,7 @@ import {
   Flame,
   RefreshCw,
 } from "lucide-react";
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/manrope";
+
 import {
   json,
   money,
@@ -47,6 +48,7 @@ import {
 import { TicketHead, useExpired } from "./Ticket";
 import "./style.css";
 import "./ticket.css";
+import "./concierge.css";
 
 const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
 import { initial, openDemo, takeStartup } from "./demo";
@@ -102,7 +104,21 @@ function discoveryFeed(items: Item[]) {
   }
   return result.concat(variants);
 }
-function MenuCover() {
+function MenuCover({
+  active,
+  connecting,
+  pending,
+  speak,
+  supported,
+  disabled,
+}: {
+  active: boolean;
+  connecting: boolean;
+  pending: boolean;
+  speak: () => void;
+  supported: boolean;
+  disabled: boolean;
+}) {
   return (
     <section
       className="hero"
@@ -128,22 +144,69 @@ function MenuCover() {
         currentTarget.style.removeProperty("--yaw");
       }}
     >
-      <div className="intro">Ask Genie</div>
+      <div className="sky" aria-hidden="true">
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none">
+          {Array.from({ length: 14 }, (_, i) => (
+            <path
+              key={i}
+              d={`M-20 ${90 + i * 7} C300 ${-40 + i * 13} 450 ${310 - i * 10} 720 130 S1180 ${30 + i * 15} 1460 ${148 - i * 6}`}
+            />
+          ))}
+        </svg>
+      </div>
+      <button
+        className="orb"
+        disabled={disabled}
+        onClick={speak}
+        aria-label={
+          active
+            ? "End voice input"
+            : supported
+              ? "Speak to Genie"
+              : "Type to Genie"
+        }
+        aria-pressed={active}
+      >
+        <span className="platter">
+          <span className="wave">
+            {[13, 28, 43, 22, 34, 17, 10].map((h) => (
+              <i key={h} style={{ height: h + "%" }} />
+            ))}
+          </span>
+        </span>
+        <span className="flare" aria-hidden="true">
+          ✦
+        </span>
+        <span className="flare" aria-hidden="true">
+          ✦
+        </span>
+      </button>
       <h1>
-        What are you
-        <br />
-        <em>craving today?</em>
+        {connecting ? (
+          <>
+            Starting <em>microphone…</em>
+          </>
+        ) : active ? (
+          <>
+            I’m <em>listening…</em>
+          </>
+        ) : pending ? (
+          <>
+            One <em>moment…</em>
+          </>
+        ) : (
+          <>
+            What are you <em>craving today?</em>
+          </>
+        )}
       </h1>
-      <svg className="marigold" aria-hidden="true" viewBox="-160 -160 320 320">
-        {Array.from({ length: 24 }, (_, i) => (
-          <g key={i} transform={`rotate(${15 * i})`}>
-            <path d="M0 -101 Q-29 -131 0 -155 Q29 -131 0 -101Z" />
-            <path d="M0 -110 V-143 M-6 -135 L0 -129 L6 -135" />
-            <circle cx="18" cy="-144" r="2.5" fill="currentColor" />
-          </g>
-        ))}
-      </svg>
-      <div className="platter" aria-hidden="true" />
+      <p>
+        {active
+          ? "Tap the orb to stop. Review your words before sending."
+          : supported
+            ? "Ask me anything about food, or tap the orb to talk."
+            : "Tell me what you like and I’ll find a dish for you."}
+      </p>
     </section>
   );
 }
@@ -151,21 +214,7 @@ function MenuCover() {
 function Logo() {
   return (
     <div className="logo">
-      <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden>
-        <rect width="44" height="44" rx="15" fill="#145d43" />
-        <path d="M8 20h28q-3 15-14 15T8 20" fill="#d7fa8a" />
-        <path
-          d="M22 19Q10 18 12 9q10 0 10 10M23 18q0-11 11-11-1 10-11 11"
-          fill="#d7fa8a"
-        />
-        <path
-          d="M18 25q4 6 8 0"
-          stroke="#145d43"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </svg>
+      <img width="36" height="36" src="/genie.svg" alt="" />
       Twiggy<span>Genie</span>
     </div>
   );
@@ -691,16 +740,21 @@ function App() {
     "Limit " +
     money(Math.round(effectiveCap * 100)) +
     (exclusions.length ? " · Avoid " + exclusions.join(", ") : "");
-  const [listening, setListening] = useState(false);
-  const recognizer = useRef<{ abort: () => void } | null>(null);
-  useEffect(
-    () => () => {
-      recognizer.current?.abort();
-      recognizer.current = null;
-      window.speechSynthesis?.cancel();
-    },
-    [token],
+  const [voice, setVoice] = useState<"idle" | "requesting" | "listening">(
+    "idle",
   );
+  const [locale, setLocale] = useState("en-IN");
+  const listening = voice !== "idle";
+  const recognizer = useRef<{ abort: () => void } | null>(null);
+  useEffect(() => {
+    setVoice("idle");
+    return () => {
+      const previous = recognizer.current;
+      recognizer.current = null;
+      previous?.abort();
+      window.speechSynthesis?.cancel();
+    };
+  }, [token]);
 
   const choices = (candidates ?? food).filter(
     (x) =>
@@ -718,12 +772,14 @@ function App() {
     pageIndex * PAGE_SIZE,
     Math.max(0, Math.ceil(menu.length / PAGE_SIZE) - 1) * PAGE_SIZE,
   );
+  const [compare, setCompare] = useState(false);
   const pageItems = menu.slice(start, start + PAGE_SIZE);
   const Speech = (
     window as unknown as {
       webkitSpeechRecognition?: new () => {
         lang: string;
         onresult: (e: { results: { transcript: string }[][] }) => void;
+        onstart: () => void;
         onerror: () => void;
         start: () => void;
         abort: () => void;
@@ -734,21 +790,27 @@ function App() {
   function dictate() {
     if (!Speech) return;
     if (recognizer.current) {
-      recognizer.current.abort();
+      const previous = recognizer.current;
       recognizer.current = null;
-      setListening(false);
+      previous.abort();
+      setVoice("idle");
       return;
     }
     const rec = new Speech();
-    rec.lang = "en-IN";
+    rec.lang = locale;
+    rec.onstart = () => {
+      if (recognizer.current === rec) setVoice("listening");
+    };
     recognizer.current = rec;
-    setListening(true);
+    setVoice("requesting");
+    window.speechSynthesis?.cancel();
+    window.scrollTo({ top: 0 });
     setError("");
     const finish = () => {
       clearTimeout(timer);
       if (recognizer.current !== rec) return false;
       recognizer.current = null;
-      setListening(false);
+      setVoice("idle");
       return true;
     };
     const fail = () => {
@@ -779,7 +841,7 @@ function App() {
   }
   function readReply(reply: string) {
     const speech = new SpeechSynthesisUtterance(reply);
-    speech.lang = "en-IN";
+    speech.lang = /[\u0900-\u097F]/.test(reply) ? "hi-IN" : "en-IN";
     speech.onerror = (e) => {
       if (!["canceled", "interrupted"].includes(e.error))
         setError(
@@ -847,7 +909,10 @@ function App() {
             )}
           </label>
           <div className="grow" />
-          <span className="demo">Simulated orders</span>
+          <button className="profileChip" onClick={() => setLogin(true)}>
+            <Leaf size={16} />
+            {profile.diet} · {money(Math.round(effectiveCap * 100))}
+          </button>
           <button
             className="cartToggle"
             disabled={!token}
@@ -855,6 +920,7 @@ function App() {
             aria-label={qty ? "Open cart, " + qty + " items" : "Open cart"}
           >
             <ShoppingBag />
+            <span className="bagLabel">Cart</span>
             {qty || null}
           </button>
           <button
@@ -868,10 +934,19 @@ function App() {
           </button>
         </nav>
       </header>
-      <main>
+      <main
+        className={qty || order || state.history.length ? "engaged" : "welcome"}
+      >
         <div className="left" inert={view}>
-          {!state.history.length ? (
-            <MenuCover />
+          {!state.history.length || listening ? (
+            <MenuCover
+              active={listening}
+              connecting={voice === "requesting"}
+              pending={working}
+              speak={Speech ? dictate : () => input.current?.focus()}
+              supported={!!Speech}
+              disabled={busy || !token}
+            />
           ) : (
             <section className="conversation" aria-label="Conversation">
               <div className="row">
@@ -921,24 +996,25 @@ function App() {
           )}
           <form
             className="composer"
+            data-listening={listening}
             role="search"
             aria-label="Ask Genie"
             onSubmit={(e) => {
               e.preventDefault();
-              if (msg.trim()) void send({ text: msg });
+              if (!listening && msg.trim()) void send({ text: msg });
             }}
           >
             <Sparkles size={23} />
             <input
               ref={input}
               aria-label="Message Genie"
-              readOnly={busy || !token}
+              readOnly={busy || listening || !token}
               maxLength={700}
               placeholder={
                 !token
                   ? "Loading menu…"
                   : state.online
-                    ? "Try “veg under ₹300”"
+                    ? "Ask Genie for a meal…"
                     : "AI offline · see menu"
               }
               value={msg}
@@ -961,11 +1037,15 @@ function App() {
               aria-label="Send"
               disabled={busy || listening || !token || !msg.trim()}
             >
-              <ArrowUp />
+              <ArrowUp size={23} />
             </button>
           </form>
           {listening && (
-            <div role="status">Listening… Tap the microphone to stop.</div>
+            <div role="status">
+              {voice === "requesting"
+                ? "Waiting for microphone access…"
+                : "Listening… Tap the microphone to stop."}
+            </div>
           )}
           {progress && (
             <div className="working" role="status">
@@ -1010,7 +1090,30 @@ function App() {
               My usual
             </button>
           </div>
-          <div className="row menuTitle">
+          <div className="contextLine">
+            {Speech && (
+              <label className="language">
+                <Mic size={13} />
+                <select
+                  disabled={listening}
+                  aria-label="Voice language"
+                  value={locale}
+                  onChange={(e) => setLocale(e.target.value)}
+                >
+                  <option value="en-IN">English</option>
+                  <option value="hi-IN">हिन्दी</option>
+                </select>
+              </label>
+            )}
+            <MapPin size={14} />
+            {profile.city} <span>·</span>{" "}
+            {String(state.limits?.diet || profile.diet)} <span>·</span>{" "}
+            {limitsText}
+            {state.limits?.max_eta_minutes
+              ? " · Within " + String(state.limits.max_eta_minutes) + " min"
+              : ""}
+          </div>
+          <div className="row menuTitle" id="menu">
             <h2>
               {alternatives
                 ? "Alternatives"
@@ -1018,13 +1121,25 @@ function App() {
                   ? "Your matches"
                   : "On the menu"}
             </h2>
-            <button
-              aria-expanded={filters}
-              onClick={() => setFilters(!filters)}
-            >
-              <SlidersHorizontal size={17} />
-              Filters
-            </button>
+            <div className="menuActions">
+              {pageItems.length > 1 && (
+                <button
+                  aria-label="Compare dishes"
+                  aria-expanded={compare}
+                  onClick={() => setCompare(!compare)}
+                >
+                  <Columns2 size={16} />
+                  <span>Compare</span>
+                </button>
+              )}
+              <button
+                aria-expanded={filters}
+                onClick={() => setFilters(!filters)}
+              >
+                <SlidersHorizontal size={17} />
+                Filters
+              </button>
+            </div>
           </div>
           {filters && (
             <form
@@ -1141,6 +1256,9 @@ function App() {
               </nav>
             )}
           </div>
+          {compare && pageItems.length > 1 && (
+            <Compare items={pageItems} servings={servings} />
+          )}
           <div className="grid" aria-busy={busy}>
             {pageItems.map((x, i) => (
               <article key={x.dish_id}>
@@ -1158,6 +1276,7 @@ function App() {
                       ).length,
                   )}
                 >
+                  {candidates && <b className="ordinal">{i + 1}</b>}
                   <span>
                     <Star size={13} fill="#ffb936" stroke="#c47800" />
                     {x.rating.toFixed(1)}
@@ -1259,6 +1378,9 @@ function App() {
               <X />
             </button>
           </div>
+          <small className="simulation">
+            Simulated orders · No payment taken
+          </small>
           {cart && (
             <TicketHead
               cart={cart}

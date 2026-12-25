@@ -1,0 +1,145 @@
+{
+  "base": "http://localhost:8000",
+  "chromium": "161.0.8219.4",
+  "layout": [
+    {
+      "lcp": 76,
+      "cls": 0.00913611111111111,
+      "width": 320,
+      "scroll": 320,
+      "height": 1915
+    },
+    {
+      "lcp": 48,
+      "cls": 0.0009023319615912209,
+      "width": 360,
+      "scroll": 360,
+      "height": 1795
+    },
+    {
+      "lcp": 64,
+      "cls": 0.0008270971826527383,
+      "width": 390,
+      "scroll": 390,
+      "height": 1812
+    },
+    {
+      "lcp": 84,
+      "cls": 0.0007554407120298594,
+      "width": 430,
+      "scroll": 430,
+      "height": 1835
+    },
+    {
+      "lcp": 92,
+      "cls": 0.0019297437628600822,
+      "width": 768,
+      "scroll": 768,
+      "height": 1945
+    },
+    {
+      "lcp": 136,
+      "cls": 0.0012720478905571832,
+      "width": 1024,
+      "scroll": 1024,
+      "height": 2324
+    },
+    {
+      "lcp": 128,
+      "cls": 0.0008141106499565972,
+      "width": 1280,
+      "scroll": 1280,
+      "height": 2040
+    },
+    {
+      "lcp": 64,
+      "cls": 0.0006432479209533609,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 2096
+    },
+    {
+      "lcp": 112,
+      "cls": 0.0003618269555362654,
+      "width": 1920,
+      "scroll": 1920,
+      "height": 2114
+    }
+  ],
+  "cities": [
+    {
+      "city": "Chennai",
+      "top": {
+        "families": 6,
+        "kitchens": 4
+      },
+      "cards": 30,
+      "images": 25,
+      "adjacent": 0,
+      "kitchens": 4,
+      "families": 13
+    },
+    {
+      "city": "Bengaluru",
+      "top": {
+        "families": 6,
+        "kitchens": 2
+      },
+      "cards": 31,
+      "images": 20,
+      "adjacent": 0,
+      "kitchens": 2,
+      "families": 10
+    },
+    {
+      "city": "Mumbai",
+      "top": {
+        "families": 6,
+        "kitchens": 3
+      },
+      "cards": 28,
+      "images": 23,
+      "adjacent": 0,
+      "kitchens": 3,
+      "families": 12
+    },
+    {
+      "city": "Delhi",
+      "top": {
+        "families": 6,
+        "kitchens": 3
+      },
+      "cards": 32,
+      "images": 22,
+      "adjacent": 0,
+      "kitchens": 3,
+      "families": 12
+    },
+    {
+      "city": "Hyderabad",
+      "top": {
+        "families": 6,
+        "kitchens": 4
+      },
+      "cards": 29,
+      "images": 21,
+      "adjacent": 0,
+      "kitchens": 4,
+      "families": 12
+    },
+    {
+      "city": "Pune",
+      "top": {
+        "families": 6,
+        "kitchens": 3
+      },
+      "cards": 30,
+      "images": 23,
+      "adjacent": 0,
+      "kitchens": 3,
+      "families": 13
+    }
+  ],
+  "broken": 0,
+  "errors": []
+}

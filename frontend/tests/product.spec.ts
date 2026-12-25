@@ -119,7 +119,7 @@ test("fresh demo uses one authoritative menu snapshot and a compact hero", async
     await page
       .locator(".platter")
       .evaluate((el) => getComputedStyle(el).backgroundImage),
-  ).toContain("/food/45a.webp");
+  ).toContain("/aura.svg");
 });
 
 test("lost response and failed refresh recover the same cart without replay", async ({
@@ -160,7 +160,7 @@ test("lost response and failed refresh recover the same cart without replay", as
   await expect(page.getByTestId("tracking")).toHaveCount(0);
 });
 
-test("the plate follows a mouse but stays still with reduced motion", async ({
+test("the orb follows a mouse but stays still with reduced motion", async ({
   page,
 }) => {
   await page.goto("/");
