@@ -1655,3 +1655,19 @@ def test_selection_language_requires_one_choice(ordinal_client, phrase):
     s, tools = turn(c, h, s["version"], text=phrase, visible_ids=ids)
     assert s["cart"]["items"][0]["dish_id"] == ids[1] and s["model_calls"] == 0
     assert s["preview"] and "place_order" not in tools
+
+
+def test_scoped_servings_updates_are_bound_to_review(ordinal_client):
+    c = ordinal_client
+    h = user(c, allergens=[], budget=450)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    s, tools = turn(c, h, s["version"], text="I want three of them")
+    assert s["cart"]["total_paise"] == 45000 and s["preview"]
+    assert s["model_calls"] == 0 and "update_cart_item" in tools
+    s, tools = turn(c, h, s["version"], text="I need four of those")
+    assert s["cart"]["total_paise"] == 45000 and not s["preview"]
+    assert "₹600" in s["history"][-1]["reply"] and "₹450" in s["history"][-1]["reply"]
+    assert "place_order" not in tools
+    s, tools = turn(c, h, s["version"], text="I need two of those")
+    assert "update_cart_item" not in tools and not s["preview"]
+    assert s["history"][-1]["reply"].count("?") == 1

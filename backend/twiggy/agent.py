@@ -39,6 +39,13 @@ _SELECTION = re.compile(
 )
 
 
+_PORTIONS = re.compile(
+    r"(?:please )?(?:i (?:need|want)|i['’]d like|(?:can|could) i (?:have|get)) "
+    r"(one|two|three|four|five|six|[1-9]|1[0-9]|20) (?:portions? |servings? )?"
+    r"of (?:those|these|that|this|them)(?: please)?[.!?]*"
+)
+
+
 def daypart(instant: datetime) -> str:
     hour = instant.astimezone(IST).hour
     if 5 <= hour < 11:
@@ -203,6 +210,22 @@ class Agent:
                 raise StopTurn(
                     "You can order from one restaurant at a time. Your cart is unchanged. "
                     "Choose another dish from the same restaurant, or remove the current items to switch."
+                )
+            if name == "update_cart_item" and out["error"] == "BUDGET_EXCEEDED":
+                cart = self.s["cart"]
+                proposed = sum(
+                    line["price_paise"]
+                    * (
+                        validated["quantity"]
+                        if line["dish_id"] == validated["dish_id"]
+                        else line["quantity"]
+                    )
+                    for line in cart["items"]
+                )
+                raise StopTurn(
+                    f"Budget exceeded. At the last shown prices that would be ₹{proposed / 100:,.2f}, "
+                    f"over the ₹{cart['budget_paise'] / 100:,.2f} limit. "
+                    "Try fewer portions or a lower-priced dish."
                 )
             if out["error"] == "NOT_FOUND" and name == "recent_order":
                 raise StopTurn(
@@ -445,6 +468,13 @@ class Agent:
                 return "No eligible matches for the revised budget. What else should I look for?"
             self.s.update(discovery=discovery, servings=previous_servings)
             return "Here are options within your revised budget."
+        # Bare deictic edits apply only to a single, unchanged reviewed line.
+        if request := _PORTIONS.fullmatch(msg):
+            cart = self.s["cart"]
+            if not p or len(cart["items"]) != 1 or p["revision"] != cart["revision"]:
+                return "Which dish should I change the quantity of?"
+            quantity = amount("make it " + request[1])
+            return await self.mutate("update", cart["items"][0]["dish_id"], quantity)
         # An ordinal is relative to the cards the user could actually see.
         # A new restriction invalidates the old list. Never trust a supplied ID.
         if t.visible_ids is not None and position(msg) is not None:
