@@ -109,3 +109,71 @@ test("tracking shows the actual purchase instead of an empty-cart balance", asyn
   await page.getByRole("button", { name: "Cancel order" }).click();
   await expect(order).toContainText("Cancelled");
 });
+
+test("interrupted and denied voice input cannot replace a draft or grant consent", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    class Recognition {
+      onerror!: () => void;
+      onresult!: (value: unknown) => void;
+      start() {
+        document.addEventListener(
+          "late-result",
+          () => this.onresult({ results: [[{ transcript: "yes" }]] }),
+          { once: true },
+        );
+        document.addEventListener("permission-denied", () => this.onerror(), {
+          once: true,
+        });
+      }
+      abort() {}
+    }
+    Object.defineProperty(window, "webkitSpeechRecognition", {
+      value: Recognition,
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        cancel() {
+          document.body.dataset.speech = "stopped";
+        },
+        speak(s: SpeechSynthesisUtterance) {
+          document.body.dataset.speech = s.text;
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.locator("article").first().locator('[aria-label^="Add "]').click();
+  await expect(page.getByTestId("preview")).toBeVisible();
+  const close = page.getByRole("button", { name: "Close cart" });
+  if (await close.isVisible()) await close.click();
+  const reply = await page.locator(".reply").last().innerText();
+  await page.getByRole("button", { name: "Read reply" }).last().click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-speech",
+    reply.trim(),
+  );
+  const input = page.getByLabel("Message Genie");
+  await input.fill("Wait");
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/chat") && r.method() === "POST")
+      requests.push(r.method());
+  });
+  const mic = page.getByRole("button", { name: "Dictate message" });
+  await mic.click();
+  await expect(page.locator("body")).toHaveAttribute("data-speech", "stopped");
+  await page.getByRole("button", { name: "End voice input" }).click();
+  await page.evaluate(() => document.dispatchEvent(new Event("late-result")));
+  await expect(input).toHaveValue("Wait");
+  await mic.click();
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("permission-denied")),
+  );
+  await expect(page.getByRole("alert")).toContainText("microphone permission");
+  await expect(input).toBeEditable();
+  await expect(input).toHaveValue("Wait");
+  await expect(page.getByTestId("preview")).toBeAttached();
+  expect(requests).toEqual([]);
+});
