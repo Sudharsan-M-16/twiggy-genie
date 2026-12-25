@@ -1302,3 +1302,7 @@ The cumulative acceptance ledger is artifacts/renewal/README.md. Keep prior froz
 
 ## Day 6 release evidence · 24 December UTC
 Use artifacts/day6/README.md and criteria.csv alongside the registry. Retain first-pass failures, frozen tool predicates and original denominators. Freeze new state-based checks before any new routing experiments. No further promotion without fresh operational checks. Device audio, rehearsal and submission belong to the owner.
+
+### Day 10 evidence boundary · 25 December UTC
+
+Use artifacts/day10/README.md and criteria.csv for the current comparison. Preserve the 8/18 first pass and separate 17/18 and 18/18 development replays. Keep HTTP failures visible. Space multi-turn workloads according to planned requests without modifying application limits. Preserve the public Day 7 rollback and distinguish local concierge measurements from public evidence.

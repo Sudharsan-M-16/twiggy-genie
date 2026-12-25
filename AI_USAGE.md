@@ -55,3 +55,7 @@ Codex authored and froze the transfer and composition tasks, ran existing cached
 ## Day 8 challenger
 
 Codex authored and froze 36 local scenarios before implementation, compared prompts, expanded the existing ordinal grammar, and built the ticket UI and tests. Playwright and local Qwen runs used the organizer catalogue. The same agent wrote the tasks and implementation, so this is temporal separation with no external blind evaluator. The [report](artifacts/day8/README.md) preserves the failed expectation, rate limits and rejected prompt. No competition submission or cloud deployment.
+
+## 25 December 2026 UTC · concierge branch
+
+Codex helped design the SVG/CSS orb, voice draft workflow, visible-set comparison, tracking and portion resolver. It wrote the frozen scenarios before the repair, ran local Qwen evaluations, reviewed rendered Chromium states and checked the existing public infrastructure. The authored cases are independent of subsequent code changes but share an author with them. First pass 8/18. Replays 17/18 and 18/18. Browser events simulate audio. Physical acceptance and submission remain owner tasks. [Receipts](artifacts/day10/README.md).

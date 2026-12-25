@@ -2,7 +2,9 @@
 
 # Twiggy Genie
 
-**Challenger branch** · [Living ticket and measured results](artifacts/day8/README.md) · [Mobile checkout](artifacts/day8/cart-390.png). The public demo still runs the Day 7 release.
+**Personal concierge preview** · [Measured results](artifacts/day10/README.md) · [Voice](artifacts/day10/screens/voice-simulated-390.jpg) · [Checkout](artifacts/day10/screens/checkout-390.jpg) · [Tracking](artifacts/day10/screens/tracking-390.jpg)
+
+This branch runs the new concierge locally. The [public demo](https://13.239.133.4/) serves the [Day 7 illustrated menu](artifacts/day7/README.md).
 
 **Tell Genie what you can eat. See what fits. You decide whether to order.**
 
@@ -10,7 +12,7 @@
 
 </div>
 
-[![Twiggy Genie illustrated menu, conversation and cart](artifacts/day6/live/desktop.png)](https://13.239.133.4/)
+![Local Twiggy Genie concierge with voice input, composer and Chennai suggestions](artifacts/day10/screens/welcome-1440.jpg)
 
 > Find something spicy and vegetarian under ₹300, no peanuts. Can it arrive in 30 minutes?
 

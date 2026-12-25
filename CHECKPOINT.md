@@ -1,3 +1,21 @@
+# Canonical Day 10 · 25 December 2026 UTC
+
+Keep public db95fdfe666c, previous a29cec6708a6. Main untouched. Use challenger/living-ticket for the local concierge. Application 2d5fc2b, interruption evidence 5c7b94e, evaluation scheduling bc0d965. [Results and owner exercises](artifacts/day10/README.md) · [72 criteria](artifacts/day10/criteria.csv). No infrastructure changes, deployment or submission. Local servers stopped.
+
+Day 9 24/36 first pass and 33/36 complete replay. Three infeasible quantity expectations are still failures. New self-authored freeze 8/18, then 17/18 and 18/18 replays. Official 35/40 local and historic public. No violations detected on complete runs. Local 227 tests, 98.13% branches, policy 26/26, desktop and mobile each 28/28. CI 51767904378 passed before the harness change. Use the commands below for the exact head.
+
+1. Recheck public cold loading on a stable connection with the **serving** release's cold.mjs. The initial challenger script expected aura.svg and the corrected attempt had ERR_NETWORK_CHANGED. Repeat TLS probes before 29 December UTC. Observed expiry 30 December 20:33:35 UTC. Investigate immediately if rotation stalls.
+2. Verify actual voice input/output, zoom, screen reader and uncoached review/cancellation in both designs. Do not mark the 13/15 owner ledger complete on simulated events.
+3. Compare hosted timings only under matched conditions. Public mean and p95 remain above target. Before promotion repeat free-credit, disk, timer, rollback, backup and isolated restore checks. Preserve the old release. Recheck hashes, public suites and owner gates after any change. No off-host transfer without approved destination. Owner submits.
+
+```sh
+git status -sb
+gh run list --branch challenger/living-ticket --commit "$(git rev-parse HEAD)" --limit 1
+python3 evals/receipts.py artifacts/day10/{first,replay,final,selection,paced,turn-load,official}.json
+sha256sum --quiet -c artifacts/day10/candidate.sha256
+uv run --locked python scripts/probe.py https://13.239.133.4 db95fdfe666c
+```
+
 # Day 8 challenger · 24 December 2026 UTC
 
 Keep db95fdfe666c serving. Main fe5e37e is untouched. On challenger/living-ticket, 5cf253d freezes 36 tasks and 51feca4 contains the ticket and ordinal improvements. [Evidence](artifacts/day8/README.md) · [all criteria](artifacts/day8/criteria.csv). Local 219 passed, 98.265% branches, 35/36 both runs with five fewer planner calls. Desktop and mobile 41/44 plus 3/3 after rate cooldown. Check exact branch Actions status before merging. No promotion.

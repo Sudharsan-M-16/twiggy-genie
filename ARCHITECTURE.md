@@ -1,3 +1,9 @@
+# Concierge branch · 2d5fc2b
+
+[Measured scope](artifacts/day10/README.md). Production db95fdfe666c retains the illustrated menu. On this branch a browser recognition result fills an editable draft. The same submit path handles speech and typing. The UI derives price and ETA minima independently from the visible rows. Tool activity exposes names and durations. Order tracking uses the purchased lines returned by the service.
+
+In backend/twiggy/agent.py, the full utterance match at line 42 recognizes bounded portion edits. Agent.turn at line 472 requires a pending review for the fetched revision and exactly one line. Ambiguity asks for clarification. Agent.mutate at line 533 uses the authenticated commerce tools. A successful change requires a new review. The displayed rejected total is an estimate at last shown prices. Only commerce.execute in commerce.py at line 287 authorizes a transaction. No new schema or placement endpoint.
+
 # Ordering path
 
 Release 2f3cda1b0035 adds aggregate timing fields to the final chat event. In `chat.produce`, server time includes MCP setup and model planning. These phase durations overlap the server total. Manual edits get a descriptive history label from the cart data in `agent.py`. The planner receives the action verb for those prior turns so a catalogue name does not become a user instruction. [Measurements](artifacts/closure/README.md).

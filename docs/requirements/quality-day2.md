@@ -1,3 +1,5 @@
+[Day 10 comparison](../../artifacts/day10/README.md) · [72 public criteria](../../artifacts/day10/criteria.csv). Live db95fdfe666c, local concierge 2d5fc2b. Hold promotion pending device and comparative checks.
+
 [Day 8 local challenger](../../artifacts/day8/README.md) · [72 serving statuses](../../artifacts/day8/criteria.csv). No promotion or status upgrades.
 
 [Day 7 current scorecard](../../artifacts/day7/README.md) · db95fdfe666c · 98.26% local and serving CI branches. Earlier measurements below retain their original scope.

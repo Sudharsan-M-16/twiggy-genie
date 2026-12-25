@@ -1,3 +1,11 @@
+# Personal concierge · local 2d5fc2b
+
+[Welcome](../artifacts/day10/screens/welcome-1440.jpg) · [phone](../artifacts/day10/screens/welcome-390.jpg) · [review](../artifacts/day10/screens/checkout-390.jpg) · [receipt](../artifacts/day10/screens/tracking-390.jpg)
+
+The voice button, question and composer form the first reading path. An amber and rose glass sphere over fine waves marks the microphone control. The dark plum text, ivory panels and warm accent continue into review and tracking. The waveform is decorative. It conveys no measured volume. Keep permission, listening and editable draft distinct. Disable movement under reduced motion.
+
+The conversation replaces the welcome when there is history. Compare only visible suggestions. Keep their order stable for spoken references. The mobile cart makes the background inert and closes before dictation can resume. On desktop the ticket stays alongside the conversation. Display restaurant, remaining budget and review deadline before consent. After placement, show purchased lines, progress and IST times. The earlier illustrated design below describes the serving fallback.
+
 # Twiggy Genie · illustrated menu · 24 December 2026
 
 The illustrated menu pairs warm paper (#fcf8ee) with deep green (#103d31) and marigold (#ffcc69). The leaf bowl anchors the wordmark. A serif italic changes the pace of the opening question. DM Sans labels controls and Manrope anchors the opening line. A 24-petal ornament wraps the thali and fades behind the question. The dish grid uses open space and round image corners. A dashed rule separates the cart heading from the receipt. On narrow screens category buttons and page navigation occupy separate lines.

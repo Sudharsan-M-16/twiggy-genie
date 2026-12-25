@@ -60,3 +60,7 @@ This was a project-internal defensive review. No independent penetration test or
 ## Day 7 freeze
 
 [Public and local evidence](artifacts/day7/README.md) covers bearer rejection, stale state, confirmation, ownership, checkout contention, refusal recovery, empty history, and shared-cart behavior. Empty-history guidance is scoped to recent_order. No additional information is returned for arbitrary order IDs. A failed add retains the cart and invalidates the pending chat prompt. Device audio, extended traffic, recurring renewal and independent recovery remain outside these tests. No external penetration test was performed.
+
+## Local concierge boundaries · 25 December 2026
+
+Only successful public numbered dish WebP files and the aura and genie SVG paths receive five minutes of browser caching. The boundary retains no-store elsewhere. Browser speech recognition can use the browser vendor's service. Cancel before switching speakers. A late recognition result cannot send a chat message or place an order. Explicit review and high-value approval remain separate server operations. See [browser evidence](artifacts/day10/README.md) for scope and device limitations.

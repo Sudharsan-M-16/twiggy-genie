@@ -1,3 +1,11 @@
+# Rehearse the correct build
+
+[Live Day 7](../artifacts/day7/README.md) · [local Day 10](../artifacts/day10/README.md). Demonstrate the orb only on the concierge branch. Use the first five minutes for menu and dietary constraints, the next five for a traced MCP call, five for editing a pending review and five for evaluation failures, operational limits and recovery.
+
+Try a ₹450 limit and a reviewed item costing over ₹150. Ask for three of those. Calculate the total first. Trace agent.py lines 42, 211 and 472 and commerce.py lines 188 and 287. Why does the attempted update count as a correct route even when the quantity predicate fails? The server must reject the over-budget basket. Show the unchanged cart, absence of placement and need for fresh consent. Explain how two items or another session changing the cart would change that decision.
+
+The new 18 tasks first scored 8, then 17, then 18 after repair. Only the first number estimates transfer to those phrasings. A clean replay demonstrates a regression check. Be ready to explain why the stable public frontend and local screenshots differ.
+
 # Twiggy Genie · 20-minute practice
 
 A diner describes a meal. A small language model proposes what to look up. The shop checks eligibility, adds real catalogue items to one person's cart and quotes a simulated order. Only a later decision can spend the simulated budget. No payment, kitchen or driver receives anything.
