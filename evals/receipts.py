@@ -34,6 +34,8 @@ def audit(path):
         "last-mile",
         "contrast",
         "qualifiers",
+        "zenith",
+        "zenith-holdout",
         "table-check",
         "composition",
         "assurance",
