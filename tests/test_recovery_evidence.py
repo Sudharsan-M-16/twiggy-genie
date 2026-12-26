@@ -66,3 +66,53 @@ def test_recovery_needs_both_explanation_and_next_step():
 )
 def test_recovery_rejects_hidden_effects_and_missing_reads(change):
     assert not all(score(**change).values())
+
+
+def test_public_recovery_covers_only_the_original_catalogue_misses():
+    import json
+    from pathlib import Path
+
+    def read(path):
+        return json.loads(path.read_bytes())
+
+    live = Path("artifacts/zenith/selection/live")
+    checks = Path("artifacts/apex/stable")
+    official = read(live / "official-repeat.json")
+    audit = read(live / "catalogue.json")
+    report = read(checks / "recovery.json")
+    assert report["official_checksum"] == official["checksum"]
+    assert report["release"] == official["release"] == "66538c71df4c"
+    assert official["passed"] == 35 and official["completed"] == 40
+    assert (
+        [row["id"] for row in report["rows"]]
+        == official["failures"]
+        == [row["id"] for row in audit if row["city_matches"] == 0]
+    )
+    assert report["passed"] == len(report["rows"]) == 5
+    required = score().keys()
+    for row in report["rows"]:
+        assert row["passed"] and not row["errors"]
+        assert row["checks"].keys() == required and all(row["checks"].values())
+        assert "search_restaurants" in row["tools"]
+        assert set(row["tools"]) <= {
+            "view_cart",
+            "restrict_cart",
+            "get_menu",
+            "search_restaurants",
+        }
+    inspector = read(checks / "inspector.json")
+    smoke = read(checks / "smoke.json")
+    files = read(checks / "assets.json")
+    assert (
+        inspector["release"]
+        == smoke["release"]
+        == files["release"]
+        == report["release"]
+    )
+    assert inspector["empty_cart"] and inspector["schemas_match"]
+    assert smoke["tools"] == len(set(inspector["names"])) == 15
+    assert "place_order two concurrent requests one success" in smoke["checks"]
+    assert "place_order APPROVAL_REQUIRED" in smoke["checks"]
+    assert "place_order CART_CHANGED" in smoke["checks"]
+    assert files["paths"] == read(live / "files.json")["paths"]
+    assert files["matched_files"] == len(set(files["paths"])) == 116
