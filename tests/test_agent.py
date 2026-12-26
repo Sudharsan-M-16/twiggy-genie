@@ -757,3 +757,32 @@ def test_mixed_turn_cannot_be_consumed_as_a_price_refinement(text):
     from twiggy.planner import BUDGET_FOLLOWUP
 
     assert not BUDGET_FOLLOWUP.fullmatch(text)
+
+
+@pytest.mark.parametrize(
+    "text,dish",
+    [
+        ("मेरे लिए शाम का खाना बताओ", ""),
+        ("Aaj ka veg dinner dikha do", ""),
+        ("Show vegeterian brekfast ideas", ""),
+        ("looking for a bite to eat", ""),
+        ("what vegetarian food can I get now?", ""),
+        ("Find inexpensive lunch for us", ""),
+        ("No egg this time, please", ""),
+        ("Aaj ka veg paneer tikka dikhaao", "paneer tikka"),
+        ("Show me Cheap Thrills cafe", "cheap thrills cafe"),
+        ("Show Lotus Bites", "lotus bites"),
+        ("Show मक्के का पराठा", "मक्के का पराठा"),
+    ],
+)
+def test_meal_language_keeps_named_targets(text, dish):
+    from twiggy.planner import grounded_query
+    from twiggy.retrieval import transliterate
+
+    msg = transliterate(text).casefold()
+    assert grounded_query(msg, "", extract(msg)) == dish
+
+
+def test_beneficiary_language_never_relaxes_diet():
+    assert extract("vegeterian breakfast")["diet"] == "veg"
+    assert extract("non vegetarian breakfast").get("diet") != "veg"

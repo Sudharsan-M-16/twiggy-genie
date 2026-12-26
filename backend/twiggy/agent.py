@@ -507,6 +507,19 @@ class Agent:
                 return await self.alternatives(params, spice, 1)
             self.s["discovery"] = dict(params=params, spice=spice)
             return "Here are matching dishes. No items added or order placed."
+        # A single deictic edit must still point at the reviewed revision.
+        if re.fullmatch(
+            r"(?:(?:please )?(?:remove|delete) (?:that|it|this)(?: one| item| dish)?|(?:woh|wo|ise|isko|ye|it) (?:hata do|hatao))(?: please)?[.!]?",
+            msg,
+        ):
+            current = self.s["cart"]
+            if (
+                len(current["items"]) != 1
+                or not p
+                or p["revision"] != current["revision"]
+            ):
+                return "Which cart item do you want to remove?"
+            return await self.mutate("remove", current["items"][0]["dish_id"], 1)
         # A price-only refinement repeats the preceding discovery, never a cart action.
         if (
             discovery
@@ -879,6 +892,12 @@ class Agent:
                 if venue:
                     return "No eligible matches at that kitchen. Which other restaurant should I check?"
                 return await self.alternatives(params, spice, count)
+            if not buy and re.search(
+                r"\b(?:cheap(?:est)?|inexpensive|economical|low[ -]cost)\b", msg
+            ):
+                # Only rank eligible results returned by this lookup.
+                rows.sort(key=lambda item: item["price_paise"])
+                self.s["candidates"] = rows[:12]
             self.s["servings"] = count
             if not buy:
                 self.s["discovery"] = dict(

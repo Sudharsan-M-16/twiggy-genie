@@ -72,6 +72,7 @@ _ETA = re.compile(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b")
 
 def extract(text: str) -> dict:
     s = EXCLUSION.sub("without", transliterate(text).casefold())
+    s = _MEAL_TYPOS.sub(lambda m: _SPELLINGS[m[0]], s)
     out = {}
     if re.search(r"\bjain\b", s):
         out["diet"] = "jain"
@@ -271,6 +272,31 @@ class Planner:
         raise ValueError("No plan")
 
 
+# Only normalize unambiguous meal vocabulary. A fuzzy match to every
+# descriptor could hide real dishes, names or prices.
+_SPELLINGS = {
+    "vegeterian": "vegetarian",
+    "vegitarian": "vegetarian",
+    "vegetarain": "vegetarian",
+    "brekfast": "breakfast",
+    "breakfat": "breakfast",
+    "brakfast": "breakfast",
+    "dikhaao": "dikhao",
+    "dikhana": "dikhao",
+}
+_MEAL_TYPOS = re.compile(r"\b(?:" + "|".join(_SPELLINGS) + r")\b")
+# Recognize request framing only in grammatical context. Retain names like
+# Lotus Bites or Cheap Thrills, as well as any unknown dish.
+_MEAL_FRAME = re.compile(
+    r"\b(?:what|which)\s+(?=(?:veg(?:etarian)? |jain |nonveg )?(?:food|dishes|options|meals?)\b)"
+    r"|\b(?:a )?bite to eat\b|\b(?:bites?|meals?) for (?:me|us)\b"
+    r"|\b(?:aaj|today)\s+(?:ka|ki|ke|का|की)\s+"
+    r"|\b(?:dikha|bata) (?:do|dijiye)\b"
+    r"|(?<!\w)(?:बताओ|बताइए|कुछ|को|खाने|भोजन)(?!\w)"
+    r"|\bfor us\b|\bthis time\b"
+    r"|\b(?:cheap(?:est)?|inexpensive|economical|low[ -]cost) (?=(?:veg(?:etarian)? )?(?:meal|food|dishes|lunch|breakfast|dinner|snacks?|options)\b)"
+)
+
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
     """list supper menu idea ideas suggestion suggestions recommendation recommendations strictly also additionally actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner evening snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
@@ -353,14 +379,14 @@ _DAYPART_MEAL = re.compile(
 # names, other units and negations must reach their usual guards.
 _PRIOR_LIMITS = (
     r"(?:(?:keep|retain|use) )?(?:(?:the )?same|those|these) "
-    r"(?:filters|restrictions|limits)"
+    r"(?:filters|restrictions|limits|options|dishes|search|choices|meals)"
 )
 BUDGET_FOLLOWUP = re.compile(
-    rf"(?:(?:actually|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
-    r"(?:(?:keep (?:it|that) )?(?:only|under|below|up to|budget|within|"
+    rf"(?:(?:actually|now|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
+    r"(?:(?:keep (?:it|that) )?(?:only )?(?:only|under|below|up to|budget|within|"
     r"at most|less than|limit (?:it|that) to) )?"
     r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?"
-    rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time| please)?[.!]?"
+    rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time)?(?:,? please)?[.!]?"
 )
 
 
@@ -368,6 +394,8 @@ def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
+    raw = _MEAL_TYPOS.sub(lambda m: _SPELLINGS[m[0]], raw.casefold())
+    raw = _MEAL_FRAME.sub(" ", raw)
     raw = _OTHER_DINER.sub("", raw)
     raw = _MENU_SCOPE.sub("", raw)
     # After transliteration लिए becomes "for". Only consume the whole
