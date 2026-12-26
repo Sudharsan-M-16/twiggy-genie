@@ -33,6 +33,7 @@ def audit(path):
         "framing",
         "last-mile",
         "contrast",
+        "qualifiers",
         "table-check",
         "composition",
         "assurance",

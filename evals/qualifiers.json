@@ -1,0 +1,8 @@
+[
+{"id":"comma","profile":{"city":"Pune","diet":"veg","budget":800},"turns":[["Show vegetarian snacks. Do not place an order.",{"results":true,"qty":0,"preview":false}],["Actually, under ₹350 please",{"results":true,"cap":34999,"qty":0,"preview":false,"route":"search_restaurants"}]]},
+{"id":"name","profile":{"city":"Hyderabad","diet":"nonveg"},"turns":[["Find good earth truffle pasta for dinner",{"results":false,"qty":0,"preview":false}]]},
+{"id":"break","profile":{"city":"Bengaluru","diet":"veg"},"turns":[["Recommend a good breakfast for me",{"results":true,"qty":0,"preview":false}]]},
+{"id":"time","profile":{"city":"Chennai","diet":"veg","allergens":["peanut"]},"turns":[["Find lunch with a 55 minute time limit. No checkout.",{"results":true,"max_eta":55,"qty":0,"preview":false}]]},
+{"id":"unexpected","profile":{"city":"Mumbai","diet":"veg"},"turns":[["Show me blue comet rice under ₹400",{"results":false,"qty":0,"preview":false}]]},
+{"id":"interrupt","profile":{"city":"Delhi","diet":"veg","budget":1200},"turns":[["Suggest some dinner ideas",{"results":true,"qty":0,"preview":false}],["Add the first item",{"first":true,"qty":1,"preview":true}],["Actually, under ₹800 please. Do not place the order.",{"qty":1,"preview":false,"forbid":["place_order","update_cart_item"]}]]}
+]
