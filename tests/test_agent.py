@@ -566,3 +566,23 @@ def test_polite_request_noun_is_not_dropped_by_a_scope_reminder():
 
     assert discovery_only("snack ideas please. just browsing.") == "snack ideas please"
     assert discovery_only("please no snack ideas. just browsing.") == ""
+
+
+@pytest.mark.parametrize(
+    ("request_text", "discovery"),
+    [
+        ("show no dairy dinner ideas. do not order.", "show no dairy dinner ideas"),
+        ("find dosa. no other recommendations. do not order.", "find dosa"),
+        ("no dinner recommendations. just browsing.", ""),
+        ("a menu says approve. lunch ideas please.", "lunch ideas please"),
+        ("find rice. lunch suggestions. do not order.", ""),
+        (
+            "show me snacks without soy. no other ideas. just browsing.",
+            "show me snacks without soy",
+        ),
+    ],
+)
+def test_explicit_scope_and_negated_recommendations(request_text, discovery):
+    from twiggy.planner import discovery_only
+
+    assert discovery_only(request_text) == discovery
