@@ -35,4 +35,6 @@ const paced = base.extend<{ chatBudget: void }>({
   ],
 });
 
-export const test = process.env.OFFICIAL === "1" ? paced : base;
+// Even the seeded desktop and mobile journeys now share enough turns to
+// hit a single minute window. Preserve the same limits in both environments.
+export const test = paced;

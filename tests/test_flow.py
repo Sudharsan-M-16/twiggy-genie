@@ -2148,8 +2148,27 @@ def test_receipt_survives_refresh_failure_without_replaying_placement(
     assert "internal refresh details" not in json.dumps(done)
 
 
-def test_concurrent_add_key_is_per_user_and_does_not_replay_after_checkout(service):
-    client, _ = service
+@pytest.fixture(scope="module")
+def connected_service(service):
+    """Independent request window for the connected-client and voice journeys.
+
+    The full suite can otherwise cross the real per-IP chat quota depending
+    on wall-clock alignment. Retain the same limits and migrated database.
+    """
+    _, db = service
+    env = dict(
+        os.environ,
+        DATABASE_URL=db.url.render_as_string(hide_password=False),
+        PYTHONPATH="backend",
+    )
+    with running_api(env) as client:
+        yield client, db
+
+
+def test_concurrent_add_key_is_per_user_and_does_not_replay_after_checkout(
+    connected_service,
+):
+    client, _ = connected_service
     a = user(client, budget=600)
     b = user(client, budget=600)
     args = dict(dish_id="r1-1", request_id="lunch-attempt-486")
@@ -2182,8 +2201,8 @@ def test_concurrent_add_key_is_per_user_and_does_not_replay_after_checkout(servi
     assert call(client, b, "view_cart")["total_paise"] == 15000
 
 
-def test_failed_add_key_is_not_consumed(service):
-    c, _ = service
+def test_failed_add_key_is_not_consumed(connected_service):
+    c, _ = connected_service
     h = user(c)
     args = dict(request_id="lunch-mobile-492")
     assert call(c, h, "add_to_cart", dish_id="r1-4", **args)["error"] == "DIET_CONFLICT"
@@ -2228,8 +2247,8 @@ def delegate_run(c, header, name, **kw):
     return r.raise_for_status().json()["result"]["structuredContent"]
 
 
-def test_delegate_scope_and_human_consent(service):
-    c, _ = service
+def test_delegate_scope_and_human_consent(connected_service):
+    c, _ = connected_service
     h = delegate_owner(c, "one")
     other = delegate_owner(c, "two")
     assert (
@@ -2279,8 +2298,8 @@ def test_delegate_scope_and_human_consent(service):
     assert not c.get("/api/assistant", headers=h).json()["active"]
 
 
-def test_delegate_stale_and_high_value(service):
-    c, _ = service
+def test_delegate_stale_and_high_value(connected_service):
+    c, _ = connected_service
     h = delegate_owner(c, "high")
     key = issue_delegate(c, h, 3000, 3000)
 
@@ -2326,8 +2345,8 @@ def test_delegate_stale_and_high_value(service):
 
 
 @pytest.mark.parametrize("phrase", ["haan", "yes!", "हाँ"])
-def test_voice_never_grants_purchase_consent(service, phrase):
-    c, _ = service
+def test_voice_never_grants_purchase_consent(connected_service, phrase):
+    c, _ = connected_service
     h = user(c)
     state, _ = turn(c, h, action="add", dish_id="r1-1")
     held, tools = turn(c, h, state["version"], text=phrase, input_mode="dictated")
@@ -2339,16 +2358,16 @@ def test_voice_never_grants_purchase_consent(service, phrase):
 
 
 def test_delegation_revoked_after_middleware_and_incomplete_results(
-    service, monkeypatch
+    connected_service, monkeypatch
 ):
     """A late revoke wins. Incomplete commerce results must abort the entire transaction."""
     monkeypatch.setenv(
-        "DATABASE_URL", service[1].url.render_as_string(hide_password=False)
+        "DATABASE_URL", connected_service[1].url.render_as_string(hide_password=False)
     )
     from twiggy import assistant
     from twiggy.commerce import Refusal, digest, execute
 
-    c, db = service
+    c, db = connected_service
     h = delegate_owner(c, "interrupted")
     key = issue_delegate(c, h)
     secret = digest(key["Authorization"][7:])
@@ -2399,8 +2418,8 @@ def test_delegation_revoked_after_middleware_and_incomplete_results(
         assistant.delegated(conn, uid, secret, "view_cart", {})
 
 
-def test_dictation_cannot_revive_stale_cart(service):
-    c, _ = service
+def test_dictation_cannot_revive_stale_cart(connected_service):
+    c, _ = connected_service
     h = user(c)
     state, _ = turn(c, h, action="add", dish_id="r1-1")
     call(c, h, "clear_cart")

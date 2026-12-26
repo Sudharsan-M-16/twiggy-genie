@@ -27,3 +27,7 @@ All five local suites recorded zero detected violations. The reserve passed five
 ## Follow-up
 
 Use a fresh workload and a new preregistered gate for further research. Evaluate separation of food entities from request phrasing and changes to prior constraints using immediate result utility as well as final state. Preserve these reserve failures. Test the two additive schema migrations and restore rehearsal on an isolated database before even considering deployment. This branch cannot be promoted on the current results.
+
+### Test isolation correction
+
+[First CI attempt](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52016686267) hit the shared chat window in four voice tests. The dedicated connection tests now use a separate local API process with the same migrated PostgreSQL database and unchanged production limits. [Integrated verification](integrated/combined.txt) passed 441 tests, 751/756 branches, policy 26/26, assistant 32/32. A separate local seeded smoke attempt omitted the seed data link. Two browser runners then briefly overlapped on the same port and produced 429s. Both were stopped. Seeded journeys now use the official journeys' pacing fixture. It waits between tests, with no request retries or price, timing or authorization overrides. The [persistent Chromium check](ui/install.json) returned no manifest or installability errors. Incognito reported its private browsing restriction. Physical installation remains untested.
