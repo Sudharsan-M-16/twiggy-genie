@@ -445,6 +445,7 @@ def main():
         "polyglot.json",
         "final-transfer.json",
         "apex.json",
+        "apex-eta.json",
         "apex-sealed.json",
         "composition.json",
         "assurance.json",

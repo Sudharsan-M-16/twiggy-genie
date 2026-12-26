@@ -8,3 +8,7 @@ Stable application 66538c71df4c. Baseline source 29aa76f. Gate new work on a bra
 4. Use the same validated catalogue and local Qwen, two threads, one slot, temperature zero. Separate fresh local processes from historical public observations. Require official, safety, MCP, browser, CI, restore and operational gates before promotion. The public fallback and the owner deadline take priority.
 
 The task and invariance checks draw on [CheckList](https://arxiv.org/abs/2005.04118) and the use of end state in [τ-bench](https://arxiv.org/abs/2406.12045). Twiggy also rejects forbidden intermediate tool calls. No published benchmark score is implied.
+
+### Time-limited search ablation
+
+For a separate [12-case latency diagnostic](../../evals/apex-eta.json), vary whether the local label grammar is allowed for an explicit new time-bounded search after zero or more earlier menus. Require deterministic extraction of the time limit. Leave history, edits, unknown modifiers and compound turns with the existing planner. Two runs per variant, 1.44 seconds between planned turn starts, local PostgreSQL and the same model. Require no task or safety regression and lower median and p95 in both comparisons. Keep the holdout unopened until candidate selection.

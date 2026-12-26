@@ -44,6 +44,7 @@ def audit(path):
         "polyglot",
         "final-transfer",
         "apex",
+        "apex-eta",
         "apex-sealed",
         "table-check",
         "composition",
