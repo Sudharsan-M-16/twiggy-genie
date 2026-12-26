@@ -19,6 +19,7 @@ from .planner import (
     merge,
     portion_delta,
     position,
+    read_scope,
     serving_number,
     uncertain_count,
 )
@@ -682,6 +683,7 @@ class Agent:
             return "What kind of food are you in the mood for?"
         if re.search(r"\b(review|preview|show) (?:my |the )?cart\b", msg):
             return await self.preview() if cart else "Your cart is empty."
+        scope = read_scope(msg)
         for step in range(2):
             candidates = self.s.get("candidates", [])
             action = plan.action
@@ -703,8 +705,10 @@ class Agent:
                 )
             ):
                 action = "add"
-            elif re.search(r"\b(usual|last meal|repeat my)\b", msg):
+            elif scope == "usual":
                 action = "usual"
+            elif scope and not (buy or editing or ordinal):
+                action = scope
             elif re.search(r"\b(where|track|status)\b", msg) and "order" in msg:
                 action = "track"
             elif re.search(r"\b(swap|replace|badal)\b", msg) and cart:

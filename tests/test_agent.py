@@ -586,3 +586,54 @@ def test_explicit_scope_and_negated_recommendations(request_text, discovery):
     from twiggy.planner import discovery_only
 
     assert discovery_only(request_text) == discovery
+
+
+@pytest.mark.parametrize(
+    ("request_text", "proposal", "query", "spice"),
+    [
+        ("find vegetarian dinner without almonds", "clarify", "", "any"),
+        ("show your usual dinner menu", "usual", "", "any"),
+        ("list our regular lunch options", "track", "", "any"),
+        ("suggest juniper pizza", "clarify", "juniper pizza", "any"),
+        ("kuch tikha veg khana chahiye", "clarify", "", "spicy"),
+        ("show dosa in 42 mins or less", "search", "dosa", "any"),
+    ],
+)
+def test_explicit_discovery_can_recover_from_wrong_read_only_label(
+    request_text, proposal, query, spice
+):
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    state = {
+        "cart": {"items": [], "budget_paise": 70000, "total_paise": 0},
+        "limits": extract(request_text),
+    }
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.planner.propose.return_value = Plan(action=proposal)
+    bot.recent = AsyncMock()
+    bot.search = AsyncMock(return_value=[{"name": "test"}])
+    bot.mutate = AsyncMock()
+    asyncio.run(bot.reason(request_text))
+    bot.search.assert_awaited_once_with({"query": query, "cuisine": ""}, spice)
+    bot.recent.assert_not_awaited()
+    bot.mutate.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "request_text", ["find it", "show me that one", "suggest one of those"]
+)
+def test_unresolved_reference_must_not_disclose_history(request_text):
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    state = {"cart": {"items": [], "budget_paise": 70000, "total_paise": 0}}
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.planner.propose.return_value = Plan(action="usual")
+    bot.recent = AsyncMock()
+    bot.search = AsyncMock()
+    assert "?" in asyncio.run(bot.reason(request_text))
+    bot.recent.assert_not_awaited()
+    bot.search.assert_not_awaited()

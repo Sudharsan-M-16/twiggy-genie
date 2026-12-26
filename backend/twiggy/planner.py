@@ -288,11 +288,47 @@ _OTHER_DINER = re.compile(
 )
 
 
+# "My usual" can request history. "Your usual menu" describes the menu.
+# Consume only the modifier, leaving any actual cuisine and dish names intact.
+_MENU_SCOPE = re.compile(
+    r"\b(?:your|our|the)\s+(?:usual|regular|standard)\s+"
+    r"(?=(?:(?:breakfast|brunch|lunch|dinner|snack|meal)\s+)?(?:menu|options|suggestions)\b)"
+)
+_PERSONAL = re.compile(
+    r"\b(?:last|previous|before|again|past|reorder|repeat|usual|track|status|"
+    r"order|courier|delivery status|history|yesterday)\b"
+)
+_MISSING = re.compile(
+    r"(?:(?:please )?(?:find|show|suggest|recommend|list)(?: me)? )?"
+    r"(?:it|them|this|that|those|these|(?:this|that) one|one(?: of (?:these|those))?)"
+    r"(?: please)?[.!?]*"
+)
+_LOOKUP = re.compile(
+    r"^(?:(?:can|could|would) you )?(?:please )?(?:find|show|list|suggest|recommend|search|dikhao)\s+\S"
+    r"|\b(?:khana|khaana|food) chahiye\b"
+)
+
+
+def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
+    """Ground explicit lookups without inferring any permission to edit."""
+    if _MISSING.fullmatch(msg):
+        return "clarify"
+    plain = _MENU_SCOPE.sub("", msg)
+    if re.search(r"\b(?:usual|last meal|repeat my)\b", plain):
+        return "usual"
+    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(plain):
+        return None
+    if plain != msg or _LOOKUP.search(plain):
+        return "search"
+    return None
+
+
 def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
     raw = _OTHER_DINER.sub("", raw)
+    raw = _MENU_SCOPE.sub("", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))
@@ -302,7 +338,7 @@ def keywords(raw: str, limits: dict) -> str:
         # Consume a time qualifier only when its minutes already bound the search.
         # An unrelated name such as "Sky Limit" must still constrain retrieval.
         raw = re.sub(
-            r"\b\d+\s*(?:min(?:utes?)?|mins)\s+(?:delivery(?: time)? |time )?(?:cap|limit|maximum)\b",
+            r"\b\d+\s*(?:min(?:utes?)?|mins)\s+(?:(?:delivery(?: time)? |time )?(?:cap|limit|maximum)|or (?:less|fewer))\b",
             " ",
             raw,
             flags=re.I,
