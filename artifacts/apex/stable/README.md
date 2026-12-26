@@ -4,6 +4,20 @@
 
 [Public demo](https://13.239.133.4/) · [Complete scorecard](../../zenith/selection/README.md) · [72 criteria](../../zenith/selection/criteria.csv) · [Experimental report](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) · [Source review](../../../docs/competition-review.md)
 
+## Latest release review
+
+[Hinglish recording and live checks](../../diner/live/README.md) · [Peer sources and fourteen questions](../../../docs/competition-review.md) · [Separate candidate results](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner)
+
+| Local, separate from production | Baseline | Experimental result |
+|---|---|---|
+| Diner development tasks | 10/30 | 30/30 on replay |
+| Reserve on the same 20 internal tasks | 8/20 | 11/20, including all eight earlier successes. Required 19/20 |
+| Backend | 395 local, 99.43% branches | 441 local, 751/756 branches (99.34%). Critical policy 26/26. Five uncovered branches remain |
+| Official-menu browser checks | 72 public in the serving suite | 84 local on expanded checks. No comparison of browser speed implied |
+| External checkout authority | Client collects consent | Dedicated connection requires signed-in review, optional keyed add retries and delegated limits. Unreleased |
+
+A new backend and new browser tests change both denominators. These figures cannot establish a rank against competitors. The failed selection threshold rules out promotion. No provider trial, new hosting service or off-host backup in this review.
+
 ## What changed for reviewers
 
 A fresh external MCP client can demonstrate the product without putting tokens in a terminal transcript. From the repository root run `uv run --locked python scripts/discover.py https://13.239.133.4 --example`. It obtained [one matched dish at ₹341](example.json), verified the menu row and read an unchanged empty cart twice. With no flag, discovery reproduced [all schemas](../../tools.json). This creates a disposable demo session. It requires a client that supports bearer headers.

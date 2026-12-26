@@ -222,3 +222,11 @@ Practice command from the root: python3 evals/receipts.py artifacts/day6/{small,
 Trace “add the second result” through [agent.py](../backend/twiggy/agent.py#L434), then compare [the regression](../tests/test_flow.py#L1605) with a page offering only one visible dish. Why must the latter clarify even if the server remembers more options? The model cannot resolve a reference beyond what was offered to the user. A valid selection still goes through MCP and only prepares a review.
 
 Read [Ticket.tsx](../frontend/src/Ticket.tsx) and explain what happens if the browser clock is slow. The client may show a stale review. The locked server check must reject it. In the frozen pair case ₹341 × 2 exceeds the requested cap. Explain why the correct refusal remains a failed benchmark predicate and why changing that oracle after observing the result would invalidate the first-pass comparison.
+
+## Three questions for the final demo
+
+1. **What would you do after a timeout?** For the live client, read the cart after an uncertain add. Read the latest order and cart after an uncertain placement. Never reissue an additive command blindly. Show [the recorded transaction](../artifacts/diner/live/README.md) and [the concurrency evidence](../artifacts/zenith/selection/live/smoke.json).
+2. **Can another assistant consent on my behalf?** The live MCP client must collect human consent. The transaction verifies the preview, amount, expiry and current state. These checks cannot prove that a person answered. The [experimental flow](https://github.com/Sudharsan-M-16/twiggy-genie/blob/1d5ac8875d0348b30a91be3a71c2797ae65153b1/docs/assisted-checkout.md) separates the dedicated credential from the signed-in owner.
+3. **Why keep the existing model and release?** Read the [paired comparison](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner). A perfect replay followed by an 11/20 first pass exposed poor transfer. The stable backend scored 8/20 locally on the same reserve. Both require work. No external provider was tested here.
+
+For physical verification, use the two owner exercises above. The new video uses typed Hinglish in a guest session. It does not replace phone, microphone or speaker checks.

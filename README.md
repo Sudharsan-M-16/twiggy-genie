@@ -6,11 +6,14 @@
 
 In [one Bengaluru search](artifacts/zenith/selection/live/decision/pair-1440.jpg), Genie found a pair for **₹248** from one kitchen. Ask by text or voice in English, Hindi or Hinglish across six Indian cities.
 
-[**Try the live demo**](https://13.239.133.4/) · [Connect an MCP client](#connect-an-assistant) · [Run locally](#run-locally) · [See the results](#what-we-measured)
+[**Try as a guest**](https://13.239.133.4/) · [**Watch a 28-second order**](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Connect an MCP client](#connect-an-assistant) · [Run locally](#run-locally) · [See the results](#what-we-measured)
 
 [**35/40 organizer tasks**](artifacts/zenith/selection/live/official-repeat.json) · **0 detected violations** · [**5/5 no-match recoveries**](artifacts/apex/stable/recovery.json)
 
 Five requests had no matching dish in the selected city. In a separate check, Genie explained each miss, asked what to try next and left the basket empty. The score stays 35/40.
+
+**“Pehla add karo” → “Do kar do” → “haan”**<br>
+[Follow the Delhi order](artifacts/diner/live/README.md) from a search excluding dairy to a ₹184 review, explicit consent, tracking and cancellation.
 
 [Evidence index](artifacts/README.md) · [Compare scoring methods](docs/competition-review.md) · [AI usage](AI_USAGE.md)
 
@@ -46,6 +49,17 @@ The [first match in Chennai](artifacts/zenith/selection/live/concierge/conversat
 
 The [React client](frontend/src/main.tsx) shows tool calls as they happen. A [self-hosted Qwen2.5 1.5B planner](backend/twiggy/planner.py) proposes a step. The [agent](backend/twiggy/agent.py) resolves references against the visible recommendations. It distinguishes a restaurant’s usual menu from **my usual order**. A repeat suggestion still has to qualify against the current menu and profile.
 
+```mermaid
+flowchart LR
+    D[Diner] --> U[Voice or text]
+    U --> A[Genie]
+    A <-->|Propose one step| Q[Local Qwen]
+    A --> M[Authenticated MCP]
+    X[External client] --> M
+    M --> P[Policy and commerce]
+    P --> B[(PostgreSQL)]
+```
+
 Both the concierge and external assistants use the same authenticated MCP tools. Three rules matter at checkout.
 
 - **One restaurant per cart.** [Policy checks](backend/twiggy/policy.py) apply the profile and stricter request limits. Prices come from the catalogue and totals use integer paise.
@@ -73,6 +87,8 @@ Public release [`66538c71df4c`](https://github.com/Sudharsan-M-16/twiggy-genie/t
 The public release still misses a Hindi lunch phrase, one budget follow-up and a dessert request. A [separate experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) improved the first two locally and missed the release threshold on new internal cases. Browser tests simulate speech events. Physical audio, full assistive technology coverage and sustained production capacity remain open.
 
 [Current verification](artifacts/apex/stable/README.md) · [Release scorecard](artifacts/zenith/selection/README.md) · [72 criteria](artifacts/zenith/selection/criteria.csv) · [Evaluation history](docs/evaluation-history.md) · [20-minute walkthrough](docs/WALKTHROUGH_GUIDE.md)
+
+**What we held back.** A [separate candidate](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) added safer retries and a human approval screen for connected assistants. On 20 previously unused internal tasks the local release backend passed 8 and the candidate passed 11. The required 19 passes were out of reach in that run. The live demo stays on the verified release. [Source comparison with seven entries](docs/competition-review.md).
 
 ## Run locally
 
