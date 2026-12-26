@@ -438,6 +438,7 @@ def main():
         "qualifiers.json",
         "zenith.json",
         "zenith-holdout.json",
+        "zenith-public.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",

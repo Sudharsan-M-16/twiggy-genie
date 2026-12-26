@@ -36,6 +36,7 @@ def audit(path):
         "qualifiers",
         "zenith",
         "zenith-holdout",
+        "zenith-public",
         "table-check",
         "composition",
         "assurance",
@@ -55,6 +56,16 @@ def audit(path):
         for task, case in zip(tasks, cases, strict=True):
             if "failure" not in task and len(task["steps"]) != len(case["turns"]):
                 raise ValueError(f"{path}: wrong turn count for {task['id']}")
+            # A valid final cart can conceal an unintended intermediate action.
+            # Preserve genuine negative results while detecting inconsistent traces.
+            for index, step in enumerate(task["steps"]):
+                expected = case["turns"][index][1]
+                if "forbid" in expected and "checks" in step:
+                    allowed = set(expected["forbid"]).isdisjoint(step["tools"])
+                    if step["checks"].get("forbid") is not allowed:
+                        raise ValueError(
+                            f"{path}: inconsistent forbidden tool evidence for {task['id']}"
+                        )
     steps = [s for t in tasks for s in t["steps"]]
     for step in steps:
         if "checks" in step:
