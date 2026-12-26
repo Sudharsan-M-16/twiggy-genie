@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./journey";
 if (process.env.OFFICIAL === "1") {
   test("official menu, trace, consent, tracking stream and repeat", async ({
     page,

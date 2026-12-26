@@ -7,9 +7,9 @@ from pathlib import Path
 
 import httpx
 
-REVISION = "79a7b27f42ea"
+REVISION = "66538c71df4c"
 MANIFEST = (
-    Path(__file__).resolve().parents[1] / "artifacts/zenith/promotion/serving.sha256"
+    Path(__file__).resolve().parents[1] / "artifacts/zenith/selection/serving.sha256"
 )
 
 

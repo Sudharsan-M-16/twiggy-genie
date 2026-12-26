@@ -14,7 +14,10 @@ from evals.receipts import (
     published_suite,
     release_bundle,
 )
-from scripts.check_release import MANIFEST, REVISION
+
+# Historical release receipts use their original manifest after newer promotions.
+REVISION = "79a7b27f42ea"
+MANIFEST = Path("artifacts/zenith/promotion/serving.sha256")
 
 ROOT = MANIFEST.parent
 LIVE = ROOT / "live"

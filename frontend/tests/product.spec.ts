@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./journey";
 import axe from "axe-core";
 
 // Instrument the browser before navigation. Production CSP blocks inline script tags.

@@ -1,4 +1,4 @@
-[GitHub](https://github.com/Sudharsan-M-16/twiggy-genie) · [Live demo](https://13.239.133.4/) · [Remote MCP](https://13.239.133.4/mcp) · [Release evidence](../artifacts/zenith/promotion/README.md)
+[GitHub](https://github.com/Sudharsan-M-16/twiggy-genie) · [Live demo](https://13.239.133.4/) · [Remote MCP](https://13.239.133.4/mcp) · [Release evidence](../artifacts/zenith/selection/README.md)
 
 ### Three-line description
 

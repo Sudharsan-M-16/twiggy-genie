@@ -1,16 +1,22 @@
-# Serving concierge · 79a7b27f42ea
+# Serving concierge · 66538c71df4c
 
-[Release measurements](artifacts/zenith/promotion/README.md) · [Transaction checks](artifacts/zenith/promotion/live/smoke.json)
+[Release measurements](artifacts/zenith/selection/README.md) · [Transaction checks](artifacts/zenith/selection/live/smoke.json)
 
 ### Decisions in the serving path
 
-[Planner._payload](backend/twiggy/planner.py) sends a short grammar only to the configured loopback Qwen 1.5B when the turn is short, has no cart, history or candidate context and passes the language guards. The four outputs are search, track, usual and clarify. They supply no identity, price or dish ID. Prior state, known edit and allergy language, numerical delivery windows and multiple sentences use the bounded typed plan. Rule-based operations can avoid inference. One proposal is usual on the organizer tasks. See [phase measurements](artifacts/zenith/promotion/README.md).
+[Planner._payload](backend/twiggy/planner.py) sends a short grammar only to the configured loopback Qwen 1.5B when the turn is short, has no cart, history or candidate context and passes the language guards. The four outputs are search, track, usual and clarify. They supply no identity, price or dish ID. Prior state, known edit and allergy language, numerical delivery windows and multiple sentences use the bounded typed plan. Rule-based operations can avoid inference. One proposal is usual on the organizer tasks. See [phase measurements](artifacts/zenith/selection/README.md).
 
 [Agent.turn](backend/twiggy/agent.py) retrieves the cart through authenticated MCP. Incomplete snapshots stop the turn. Full-text restrictions precede any extraction of a safe search clause. A request for two **or** three portions needs a quantity decision. Relative edits require an unambiguous line and current review. An explicit paneer exclusion conservatively excludes dairy, which can hide other dairy dishes. A [previous public miss](artifacts/zenith/live/framing.jsonl) distinguished a clarification from an empty search. For a short route proposal, a temporal adjective directly modifying a meal suggestion can be removed. A late delivery question retains that adjective. The full text still governs constraints. In the read-only path an affirmative suggestions noun can survive a separate reported command. An explicit discovery verb takes precedence over an ingredient exclusion. Two different requests remain ambiguous.
 
 [choosePair](frontend/src/pairing.ts) compares at most 780 unordered pairs from up to 40 already filtered rows. Each pair uses different base names and one kitchen. It checks existing quantities and remaining paise. The client ranks a projection and issues no tool calls. It cannot authoritatively reserve eligibility or perform checkout. A separate [browser oracle](frontend/tests/decision.mjs) enumerates the menu returned to that session.
 
 In React, a recognition result becomes an editable draft. Typing and voice use the same submit path. Stopping playback clears the active utterance. Late events must still belong to the active session. The portion comparison in `frontend/src/Compare.tsx` projects cost using integer paise and keeps the existing item order. It issues no writes. Tracking uses the purchased lines returned by the service.
+
+### Disambiguating a lookup
+
+After extracting the turn’s hard limits, the agent can qualify a **read** as a catalogue lookup, personal history or an unresolved reference. [read_scope](backend/twiggy/planner.py) recognizes menu framing separately from personal references. An underspecified “find it” without a referent warrants clarification. [The caller](backend/twiggy/agent.py) limits the correction to the read path. Real tools still resolve IDs, enforce eligibility and authorize every operation. No classification grants consent.
+
+Time and price spans also inform serving interpretation. The name tokenizer preserves Unicode combining marks with the preceding letter. The [retrieval normalizer](backend/twiggy/retrieval.py) separates Hindi address phrases from food terms. Spelling variants and open-ended refinements remain imperfect. See [paired state and utility evidence](artifacts/zenith/selection/README.md).
 
 For “Actually, under ₹360 please”, a price-only refinement can reuse a previous search with an empty cart. It cannot reuse authority to edit or submit. A minute-based delivery limit is parsed before removing its wording from the search string. A modifier like “good” only drops immediately before a meal or request noun. Named ingredients remain query terms. [Tests](tests/test_owner_grounding.py) include names that must survive this step.
 

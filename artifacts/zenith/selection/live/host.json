@@ -1,0 +1,43 @@
+{
+  "release": "66538c71df4c",
+  "rollback": "79a7b27f42ea",
+  "region": "ap-southeast-2",
+  "source": "AWS MCP before and after the December 26 UTC SSH maintenance window",
+  "preflight": {
+    "ownerMatches": true,
+    "ip": "13.239.133.4",
+    "instanceType": "t3.small",
+    "state": "running",
+    "instance": "ok",
+    "system": "ok",
+    "plan": "FREE",
+    "planStatus": "ACTIVE",
+    "credit": {
+      "amount": 155.813011,
+      "unit": "USD"
+    },
+    "expiration": "2027-06-09 20:25:22.435000+00:00",
+    "sshRules": 1
+  },
+  "cutoverExit": 0,
+  "maintenance": {
+    "revoked": true
+  },
+  "postflight": {
+    "ownerMatches": true,
+    "ip": "13.239.133.4",
+    "instanceType": "t3.small",
+    "state": "running",
+    "instance": "ok",
+    "system": "ok",
+    "plan": "FREE",
+    "planStatus": "ACTIVE",
+    "credit": {
+      "amount": 155.813011,
+      "unit": "USD"
+    },
+    "expiration": "2027-06-09 20:25:22.435000+00:00",
+    "sshRules": 1
+  },
+  "temporaryRuleAbsent": true
+}

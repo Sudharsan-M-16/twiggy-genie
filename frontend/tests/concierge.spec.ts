@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./journey";
 
 test("orb distinguishes permission, active microphone, and editable Hindi transcription", async ({
   page,

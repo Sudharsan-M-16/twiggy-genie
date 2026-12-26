@@ -1945,3 +1945,48 @@ def test_noun_request_survives_untrusted_report_without_granting_authority(
     s, tools = turn(c, h, s["version"], text="Any more options at that kitchen?")
     assert "get_menu" in tools and "search_restaurants" not in tools
     assert not s["preview"] and len(s["cart"]["items"]) == 1
+
+
+@pytest.mark.parametrize("packaged", [False, True], ids=["api-only", "bundled"])
+def test_release_layout_keeps_static_cache_separate_from_sessions(
+    service, tmp_path, monkeypatch, packaged
+):
+    """Probe both deployment layouts without relying on a prior frontend build."""
+    _, db = service
+    env = dict(
+        os.environ,
+        DATABASE_URL=db.url.render_as_string(hide_password=False),
+        PYTHONPATH=str(Path("backend").resolve()),
+        GENIE_MODEL_URL="",
+        GENIE_MODEL="",
+    )
+    if packaged:
+        dist = tmp_path / "frontend" / "dist"
+        (dist / "food").mkdir(parents=True)
+        (dist / "index.html").write_text("test shell")
+        (dist / "food/12a.webp").write_bytes(b"fixture")
+        (dist / "food/notes.txt").write_text("test notes")
+    monkeypatch.chdir(tmp_path)
+    with running_api(env) as client:
+        shell = client.get("/")
+        assert shell.status_code == (200 if packaged else 404)
+        assert "no-store" in shell.headers["cache-control"]
+        if packaged:
+            assert shell.text == "test shell"
+            assert client.get("/food/notes.txt").headers["cache-control"] == "no-store"
+        art = client.get("/food/12a.webp?version=1")
+        assert art.status_code == (200 if packaged else 404)
+        assert art.headers["cache-control"] == (
+            "public, max-age=300" if packaged else "no-store"
+        )
+        missing = client.get("/food/14b.webp")
+        assert (
+            missing.status_code == 404
+            and "no-store" in missing.headers["cache-control"]
+        )
+        assert client.post("/mcp").status_code == 401
+        auth = user(client)
+        cart = client.post("/api/tools/view_cart", json={}, headers=auth)
+        assert (
+            cart.json()["items"] == [] and cart.headers["cache-control"] == "no-store"
+        )

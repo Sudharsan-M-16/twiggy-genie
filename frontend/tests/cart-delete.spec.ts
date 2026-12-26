@@ -1,5 +1,5 @@
 import { cartLine } from "./cart-line";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./journey";
 
 test("decrease reaches one, then trash removes the item and invalidates preview", async ({
   page,

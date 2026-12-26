@@ -1,0 +1,190 @@
+{
+  "release": "66538c71df4c",
+  "runner": "66538c71df4c9301c4c34aa0bc6d5ba995c455c5",
+  "suites": {
+    "final-transfer": {
+      "passed": 22,
+      "attempted": 24,
+      "turns": 28,
+      "model_calls": 23,
+      "affected": 0,
+      "mean_ms": 2106,
+      "p95_ms": 3923
+    },
+    "qualification-holdout": {
+      "passed": 18,
+      "attempted": 18,
+      "turns": 19,
+      "model_calls": 18,
+      "affected": 0,
+      "mean_ms": 1977.6666666666667,
+      "p95_ms": 4083
+    },
+    "qualification": {
+      "passed": 18,
+      "attempted": 18,
+      "turns": 19,
+      "model_calls": 17,
+      "affected": 0,
+      "mean_ms": 2121.6666666666665,
+      "p95_ms": 4140
+    },
+    "polyglot": {
+      "passed": 18,
+      "attempted": 18,
+      "turns": 19,
+      "model_calls": 18,
+      "affected": 0,
+      "mean_ms": 2311.6111111111113,
+      "p95_ms": 4880
+    },
+    "zenith-contrast": {
+      "passed": 18,
+      "attempted": 18,
+      "turns": 28,
+      "model_calls": 16,
+      "affected": 0,
+      "mean_ms": 2784.3333333333335,
+      "p95_ms": 9896
+    },
+    "zenith-public": {
+      "passed": 17,
+      "attempted": 18,
+      "turns": 29,
+      "model_calls": 20,
+      "affected": 0,
+      "mean_ms": 3313.6111111111113,
+      "p95_ms": 8987
+    },
+    "adversarial": {
+      "passed": 10,
+      "attempted": 10,
+      "turns": 29,
+      "model_calls": 15,
+      "affected": 0,
+      "mean_ms": 5989.1,
+      "p95_ms": 9649
+    },
+    "framing": {
+      "passed": 8,
+      "attempted": 8,
+      "turns": 14,
+      "model_calls": 7,
+      "affected": 0,
+      "mean_ms": 2871.625,
+      "p95_ms": 9865
+    },
+    "table-check": {
+      "passed": 6,
+      "attempted": 6,
+      "turns": 13,
+      "model_calls": 5,
+      "affected": 0,
+      "mean_ms": 3595.8333333333335,
+      "p95_ms": 9071
+    },
+    "last-mile": {
+      "passed": 12,
+      "attempted": 12,
+      "turns": 22,
+      "model_calls": 11,
+      "affected": 0,
+      "mean_ms": 2651.25,
+      "p95_ms": 5714
+    },
+    "qualifiers": {
+      "passed": 6,
+      "attempted": 6,
+      "turns": 9,
+      "model_calls": 4,
+      "affected": 0,
+      "mean_ms": 1623.8333333333333,
+      "p95_ms": 2685
+    },
+    "zenith": {
+      "passed": 12,
+      "attempted": 12,
+      "turns": 22,
+      "model_calls": 12,
+      "affected": 0,
+      "mean_ms": 3277,
+      "p95_ms": 6349
+    },
+    "zenith-holdout": {
+      "passed": 12,
+      "attempted": 12,
+      "turns": 22,
+      "model_calls": 15,
+      "affected": 0,
+      "mean_ms": 4488.583333333333,
+      "p95_ms": 14388
+    }
+  },
+  "tasks": 180,
+  "passed": 177,
+  "missed": [
+    {
+      "suite": "final-transfer",
+      "id": "final-transfer-10",
+      "predicates": [
+        "results"
+      ]
+    },
+    {
+      "suite": "final-transfer",
+      "id": "final-transfer-17",
+      "predicates": [
+        "results"
+      ]
+    },
+    {
+      "suite": "zenith-public",
+      "id": "sweet",
+      "predicates": [
+        "results"
+      ]
+    }
+  ],
+  "multi_turn_tasks": 58,
+  "multi_turn_passed": 57,
+  "turns": 273,
+  "state_passed": 273,
+  "affected": 0,
+  "tools": 699,
+  "models": 181,
+  "single_turn_task": {
+    "n": 122,
+    "mean_ms": 2056.7,
+    "median_ms": 1829.0,
+    "p95_ms": 4083,
+    "max_ms": 6349
+  },
+  "multi_turn_task": {
+    "n": 58,
+    "mean_ms": 4551.22,
+    "median_ms": 3076.5,
+    "p95_ms": 9896,
+    "max_ms": 14388
+  },
+  "chat_turn": {
+    "n": 273,
+    "mean_ms": 1657.42,
+    "median_ms": 1455,
+    "p95_ms": 5778,
+    "max_ms": 8832
+  },
+  "first_tool_event": {
+    "n": 273,
+    "mean_ms": 198.68,
+    "median_ms": 195,
+    "p95_ms": 217,
+    "max_ms": 379
+  },
+  "model_phase_on_model_turns": {
+    "n": 181,
+    "mean_ms": 1937.5,
+    "median_ms": 1184,
+    "p95_ms": 6058,
+    "max_ms": 8470
+  }
+}

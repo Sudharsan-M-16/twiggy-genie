@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./journey";
 async function signup(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Sign in" }).first().click();

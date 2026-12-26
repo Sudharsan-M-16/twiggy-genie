@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./journey";
 if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
   test("alternatives are explicit and require a separate choice", async ({
     page,

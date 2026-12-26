@@ -1,0 +1,8 @@
+official 40 tasks, 40 turns, 35 passed
+{"connect_ms": 64.38, "model_ms": 1903.22, "server_ms": 2179.82, "tool_ms": 205.93, "task_ms": 3277.1, "outside_ms": 1097.28}
+official-quiet 40 tasks, 40 turns, 35 passed
+{"connect_ms": 61.08, "model_ms": 1665.65, "server_ms": 1916.6, "tool_ms": 184.25, "task_ms": 3026.12, "outside_ms": 1109.53}
+official 40 tasks, 40 turns, 35 passed
+{"connect_ms": 61.15, "model_ms": 1672, "server_ms": 1922.45, "tool_ms": 182.72, "task_ms": 2472.12, "outside_ms": 549.67}
+official-repeat 40 tasks, 40 turns, 35 passed
+{"connect_ms": 59.95, "model_ms": 1616.2, "server_ms": 1860.9, "tool_ms": 179.57, "task_ms": 2400.72, "outside_ms": 539.82}

@@ -26,3 +26,19 @@ The untouched qualification sample exposed a Hindi address phrase entering the f
 ### Final selection check
 
 Freeze 24 additional internally authored tasks and their checks after implementation, before selection. Compare the serving and integrated runtime using the same driver. Cities, restrictions, references, two or three portions, implied history, follow-ups, contradictory instructions and unknown names are covered. Report both outcomes and every lost pass. The goal of at least 95% requires 23 of 24. Prioritize exact cart state, zero forbidden writes and no new safety failures. Preserve the first results even on a miss. Retain the previous release for any material regression or incomplete comparative assurance.
+
+### Decision on December 26 UTC
+
+[Language control](qBaselineHindi/polyglot.json) 11/18 → [development replay](qHindi/polyglot.json) 18/18. Splitting Devanagari at every vowel sign corrupted names and beneficiary phrases. The revised tokenization keeps combining marks with letters and handles the beneficiary separately. [Qualification holdout replay](qHindi/qualification-holdout.json) 18/18 retains its original 17/18 first pass. Application files at 79e2fe7 and 66538c7 match.
+
+The [24-case freeze](../../evals/final-transfer.json) was committed at 66538c7 before evaluating either application. The same driver, two-thread loopback Qwen, one model slot, local PostgreSQL and 1.43 s minimum interval per planned turn were used consecutively. The driver SHA identifies the evaluator in both receipts. The control application ran in a separate checkout of 79a7b27. The challenger used 66538c7. The driver reports both local backends as “local”, so this mapping relies on the recorded checkout setup. This is an internally designed comparison.
+
+| Runtime | Completed correctly | State | Model calls | Mean / p95 task ms |
+|---|---:|---:|---:|---:|
+| [Control](qStable/final-transfer.json) | 13/24 | 28/28 | 21 | 529 / 1,721 |
+| [Selection candidate](qFinal/final-transfer.json) | 21/24 | 28/28 | 23 | 574 / 1,728 |
+| [Serving replay](selection/live/final-transfer.json) | 22/24 | 28/28 | 23 | 2,106 / 3,923 |
+
+Eight additional local successes and no lost pass. The candidate needed two more model calls overall. Reaching 95% on 24 tasks needs 23 passes. Neither candidate result met it. The first local candidate attempt missed 10, 12 and 17. The public replay completed the 55-minute request in 12. It still missed the follow-up budget refinement in 10 and Hindi lunch phrase in 17. Both made searches and returned zero direct matches. Preserve these cases as failures. The unchanged cart and absence of a preview establish only the state portion of the test.
+
+[Final deployment and decision record](selection/README.md). The comparison, official checks and broader regressions supported promotion. Keep subsequent experimentation separate from the submission release.

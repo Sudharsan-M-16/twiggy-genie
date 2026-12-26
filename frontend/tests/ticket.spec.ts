@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./journey";
 
 test("ticket binds kitchen, line total, remaining spend and local expiry to the review", async ({
   page,

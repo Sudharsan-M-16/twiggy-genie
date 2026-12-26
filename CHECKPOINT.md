@@ -1,3 +1,15 @@
+# Release freeze · 26 December 2026 UTC
+
+Production **66538c71df4c** · [Live demo](https://13.239.133.4/) · [MCP](https://13.239.133.4/mcp) · [Scorecard](artifacts/zenith/selection/README.md) · [72 rows](artifacts/zenith/selection/criteria.csv) · [Runbook](docs/OPERATIONS.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md).
+
+1. Keep the current release through judging. The source branch `zenith/assured-choice` pins the deployed build. [Source CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51998825540) 360 backend, 31 container and 48 seeded browser checks. [Final local gate](artifacts/zenith/selection/final-gate.txt) 375 passed, 692/696 branches, policy 26/26. Main may advance for evidence only. Compare its runtime paths with 66538c7. The previous release **79a7b27f42ea** is the direct rollback. No schema, model or frontend change.
+2. [Frozen comparison](artifacts/zenith/qualification.md) 13/24 previous runtime and 21/24 candidate, 22/24 public replay. [Public panel](artifacts/zenith/selection/panel.json) 177/180 internal replays, 57/58 multi-turn tasks, 273/273 state checks, no detected violations. Unresolved results include a Hindi lunch phrase, a budget refinement and a sweet request. No external blind evaluation.
+3. [Official](artifacts/zenith/selection/live/official.json) and [repeat](artifacts/zenith/selection/live/official-repeat.json) each 35/40, state 40/40, zero detected violations. Mean/p95 2,472/3,819 ms and 2,401/3,582 ms. Most improvement versus the previous quieter pass occurred outside the server. Transfer chat p95 still 5,778 ms. Public browser desktop and mobile 36/36 each, including two pure pairing checks per viewport. Cold LCP 18/18. Public MCP Inspector matched 15 schemas and Python exercised all eight required tools. Delivery reached the fifth stage over eight connections. Recheck using `uv run --locked pytest tests/test_selection.py`.
+4. [Host](artifacts/zenith/selection/live/host.json) healthy, Free Plan active, USD 155.81 credits observed. Fresh same-host isolated restore and both manifests verified. Temporary SSH rule revoked. One unrelated existing rule unchanged. [Final checks](artifacts/zenith/selection/live/pre-freeze.jsonl) and [116 public assets](artifacts/zenith/selection/live/files-recheck.json). Check certificate expiry advances by Dec 29 before Dec 30 20:33:35 UTC. No off-host transfer without approved custody and retention. Preserve shutdown Feb 1 00:10 UTC.
+5. Owner acceptance **13/15**. Use the [two device exercises](docs/WALKTHROUGH_GUIDE.md#two-device-checks-for-the-owner), rehearse the 20-minute demo, verify links signed out and [submit personally](docs/submission.md) by Dec 27 at 23:59 IST. No competition submission by the agent.
+
+## Historical checkpoints
+
 # Experiment branch · 1972116
 
 [Local results](artifacts/zenith/qualification.md). 10/18 baseline, 17/18 then 18/18 replays, fresh 17/18. Hindi beneficiary phrases need tokenization work. Keep production and submission on the verified release below pending further comparative gates.

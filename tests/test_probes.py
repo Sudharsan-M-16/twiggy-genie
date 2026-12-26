@@ -659,3 +659,50 @@ def test_scorecard_covers_each_registered_id_once_and_keeps_owner_boundaries():
     assert all(r["Scope"] and r["Evidence"] and r["Acceptance"] for r in rows)
     statuses = {r["ID"]: r["Status"] for r in rows}
     assert statuses["S2"] == "BLOCKED" and statuses["B1"] == "IMPLEMENTED"
+
+
+def test_inspector_gate_refuses_schema_drift_and_keeps_bearer_private(monkeypatch):
+    import json
+    import subprocess
+    from pathlib import Path
+
+    from scripts import inspector_check
+
+    # Only the disposable config should ever carry a credential.
+    dummy = "this-is-a-test-placeholder"
+    paths = []
+
+    def demo(request):
+        if request.url.path == "/ready":
+            return httpx.Response(
+                200, json=dict(ready=True, simulated=True, release="test")
+            )
+        assert request.url.path == "/api/eval/token"
+        return httpx.Response(200, json={"token": dummy})
+
+    def inspector(args, **kwargs):
+        assert dummy not in str(args) + str(kwargs)
+        assert args[-1] == "tools/list"
+        config = Path(args[args.index("--config") + 1])
+        paths.append(config)
+        assert config.stat().st_mode & 0o077 == 0
+        server = json.loads(config.read_text())["mcpServers"]["twiggy"]
+        assert server["headers"] == {"Authorization": "Bearer " + dummy}
+        assert server["url"] == inspector_check.ORIGIN + "/mcp"
+        schemas = json.loads(Path("artifacts/tools.json").read_bytes())["inputs"]
+        schemas["view_cart"]["additionalProperties"] = True
+        observed = [dict(name=k, inputSchema=v) for k, v in schemas.items()]
+        return subprocess.CompletedProcess(
+            args, 0, json.dumps({"tools": observed}).encode()
+        )
+
+    client = httpx.Client
+    monkeypatch.setattr(
+        inspector_check.httpx,
+        "Client",
+        lambda **kw: client(transport=httpx.MockTransport(demo), **kw),
+    )
+    monkeypatch.setattr(inspector_check.subprocess, "run", inspector)
+    with pytest.raises(ValueError, match="schema mismatch"):
+        inspector_check.inspect("test", "inspector")
+    assert len(paths) == 1 and not paths[0].parent.exists()
