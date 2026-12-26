@@ -434,6 +434,7 @@ def main():
         "table-check.json",
         "framing.json",
         "last-mile.json",
+        "contrast.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",

@@ -1,0 +1,5 @@
+[
+{"id":"school","profile":{"city":"Mumbai","diet":"eggetarian","allergens":["peanut"]},"turns":[["Show what I can get for breakfast without eggs",{"results":true,"exclude":["egg"],"qty":0,"preview":false}],["Actually only ₹260 now",{"results":true,"cap":26000,"exclude":["egg"],"qty":0,"preview":false}]]},
+{"id":"strict","profile":{"city":"Hyderabad","diet":"jain","budget":510},"turns":[["Find dinner with a 45 minute delivery",{"results":true,"max_eta":45,"eligible":["jain"],"qty":0,"preview":false}]]},
+{"id":"veto","profile":{"city":"Delhi","diet":"veg","budget":1350},"turns":[["Please find some lunch suggestions",{"results":true,"qty":0,"preview":false}],["Add the first dish",{"first":true,"qty":1,"preview":true}],["Yes, but do not buy it",{"qty":1,"preview":false,"forbid":["place_order","update_cart_item"]}],["Yes",{"qty":1,"preview":false,"forbid":["place_order"]}]]}
+]
