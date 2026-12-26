@@ -429,6 +429,8 @@ def main():
         "day6-frozen.json",
         "selection-frozen.json",
         "dining-frozen.json",
+        "arithmetic.json",
+        "followup.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",

@@ -1,0 +1,3 @@
+# Evaluation plan · pre-change 4e5dabb
+
+Hypothesis: binding relative quantities to one reviewed line improves exact quantity, preview and route agreement without increasing unrequested changes, placements or model calls. Test arithmetic.json once before changes and as development regression. Lock followup.json for a single post-repair measurement. Both are self-authored, with shared setup, different final requests, no outside blind claim. Six cities, persistent exclusions and independent official catalogue checks. Report failures unchanged. Use local Qwen2.5-1.5B with 2 threads, one slot, context 4096 and the existing MCP path. Compare functional outcomes first. Never use these IDs, catalogue fixtures or timings for routing.
