@@ -1,5 +1,7 @@
 # Serving evidence · 26 December 2026 UTC
 
+[Candidate-only recovery drill](../OPERATIONS.md#candidate-only--preserving-retry-history-during-a-rollback) and [84 local checks](../../artifacts/diner/menu-final/browser.txt) use isolated test identities. The public deployment is unchanged.
+
 **Candidate decision** · [Discovery evidence](../../artifacts/diner/README.md#discovery-results--26-december-utc). The internally frozen first pass of 14/24 falls below 23/24. Preserve the 72 serving statuses.
 
 [Usage and cost assumptions](../inference-cost.md) document the measured self-hosted path. Hypothetical pricing adds no deployment or verification credit.

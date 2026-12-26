@@ -1,5 +1,7 @@
 # Serving evidence · 26 December 2026 UTC
 
+[Candidate-only recovery drill](../OPERATIONS.md#candidate-only--preserving-retry-history-during-a-rollback) and [84 local checks](../../artifacts/diner/menu-final/browser.txt) use isolated test identities. The public deployment is unchanged.
+
 **Local follow-up** · [New paired comparison](../../artifacts/diner/README.md#discovery-results--26-december-utc). Experimental backend 9/24 and proposed parser 14/24 with no lost passes. No public or owner status changes.
 
 [Latest public checks and guest journey](../../artifacts/diner/live/README.md) · [Seven additional peer reviews](../competition-review.md) · [Experimental evidence](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner). All 72 serving statuses remain tied to 66538c71df4c. Candidate-only approvals, purchase caps and retry protection earn no production credit.

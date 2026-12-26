@@ -111,3 +111,5 @@ Codex compared published rates against aggregate Qwen telemetry, implemented an 
 ### Discovery follow-ups · December 26 UTC
 
 Codex wrote and froze two 24-case internal cohorts at 5b4baf6 before revising request parsing. It tested real local Qwen, inspected both gains and failures, compared the old backend separately, and added a [catalogue preflight](evals/menu_preflight.py). The [14/24 first pass](artifacts/diner/menu-final/menu-unseen.json) fell short. The full gate exposed an ambiguous-reference regression and Codex corrected the parser. No hosted inference request, public rollout or submission.
+
+Codex ran the candidate's desktop and mobile browser workflows with the licensed menu and local Qwen. It wrote and exercised an isolated PostgreSQL upgrade, snapshot, restore and schema downgrade test, then verified authenticated reads through the previous FastAPI build on that copy. The full checkout path uses the pinned repository source. All rehearsals used synthetic local data.
