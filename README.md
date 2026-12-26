@@ -74,7 +74,7 @@ Public release [`66538c71df4c`](https://github.com/Sudharsan-M-16/twiggy-genie/t
 
 | Check | Result | What it covers |
 |---|---|---|
-| [Organizer tasks](artifacts/zenith/selection/live/official.json) | **35/40**, zero detected violations | All 40 completed and passed state checks. One model call and 2.775 MCP calls per task on average. ₹0 inference API cost. |
+| [Organizer tasks](artifacts/zenith/selection/live/official.json) | **35/40**, zero detected violations | All 40 completed and passed state checks. One model call and 2.775 MCP calls per task on average. [₹0 inference API cost and usage breakdown](docs/inference-cost.md). |
 | [Frozen comparison](artifacts/zenith/qualification.md) | **13/24 → 21/24** | Previous and selected runtimes on the same new internal cases. [Public replay](artifacts/zenith/selection/live/final-transfer.json) scored 22/24. |
 | [13 internal replay suites](artifacts/zenith/selection/panel.json) | **177/180**, 273/273 state checks | 57/58 multi-turn tasks. Replays include cases seen during development. |
 | [Catalogue retrieval](artifacts/zenith/selection/live/retrieval.json) | **100% precision**, 100% all-pages recall | 180 labeled queries across six cities. Recall at 40 reached the measured 81.90% ceiling. |

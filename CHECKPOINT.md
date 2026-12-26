@@ -1,5 +1,7 @@
 # Release freeze · 26 December 2026 UTC
 
+[Offline cost scenarios](docs/inference-cost.md) use aggregate release telemetry. Self-hosted Qwen remains active. No hosted provider trial or grant usage.
+
 Production **66538c71df4c** · [Live demo](https://13.239.133.4/) · [MCP](https://13.239.133.4/mcp) · [Scorecard](artifacts/zenith/selection/README.md) · [72 rows](artifacts/zenith/selection/criteria.csv) · [Runbook](docs/OPERATIONS.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md).
 
 ## Latest comparison · December 26 UTC
