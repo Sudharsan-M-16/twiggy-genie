@@ -1,3 +1,4 @@
+import { Assistant } from "./Assistant";
 import { Compare } from "./Compare";
 import { Columns2 } from "lucide-react";
 import { Group } from "./Group";
@@ -30,6 +31,7 @@ import {
   Utensils,
   Flame,
   RefreshCw,
+  Plug,
 } from "lucide-react";
 
 import {
@@ -246,13 +248,15 @@ function Bag() {
 function Account({
   profile,
   account,
+  connect,
   close,
   save,
   logout,
 }: {
   profile: Profile;
   account: boolean;
-  close: () => void;
+  connect: () => void;
+  close: (saved?: boolean) => void;
   save: (
     p: Profile,
     mode: string,
@@ -294,7 +298,7 @@ function Account({
         val("email"),
         String(f.get("password") || ""),
       );
-      close();
+      close(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -302,7 +306,12 @@ function Account({
     }
   }
   return (
-    <dialog aria-labelledby="accountTitle" ref={ref} onCancel={close}>
+    <dialog
+      className="accountView"
+      aria-labelledby="accountTitle"
+      ref={ref}
+      onCancel={() => close()}
+    >
       <form onSubmit={submit}>
         <div className="row">
           <h2 id="accountTitle">
@@ -312,10 +321,20 @@ function Account({
                 ? "My profile"
                 : "Create account"}
           </h2>
-          <button type="button" aria-label="Close" onClick={close}>
+          <button type="button" aria-label="Close" onClick={() => close()}>
             <X />
           </button>
         </div>
+        {mode === "login" && (
+          <div className="welcomeNote">
+            <img src="/aura.svg" alt="" width="74" height="74" />
+            <p>
+              {location.hash === "#assistant"
+                ? "Sign in to connect your assistant or review its cart."
+                : "Sign in for your usual order, saved preferences and connected assistants."}
+            </p>
+          </div>
+        )}
         {mode !== "edit" && (
           <>
             <label>
@@ -409,6 +428,27 @@ function Account({
                 ? "Sign in"
                 : "Register"}
         </button>
+        {mode === "login" && (
+          <button
+            className="guestEntry"
+            type="button"
+            disabled={saving}
+            onClick={() => close()}
+          >
+            Continue as guest <ChevronRight size={17} />
+          </button>
+        )}
+        {mode === "edit" && (
+          <button
+            type="button"
+            className="guestEntry"
+            onClick={connect}
+            disabled={saving}
+          >
+            <Plug size={17} />
+            Connect your assistant
+          </button>
+        )}
         {mode === "edit" ? (
           <button type="button" onClick={logout}>
             Sign out
@@ -502,6 +542,7 @@ function App() {
     [working, setBusy] = useState(false),
     [disconnected, setDisconnected] = useState(false),
     [error, setError] = useState(""),
+    [dictated, setDictated] = useState(false),
     [msg, setMsg] = useState(""),
     [trace, setTrace] = useState<Trace[]>([]),
     [progress, setProgress] = useState(""),
@@ -514,6 +555,61 @@ function App() {
     bag = useRef<HTMLElement>(null),
     guard = useRef(false),
     input = useRef<HTMLInputElement>(null);
+  const [connection, setConnection] = useState(false);
+  useEffect(() => {
+    const show = () => {
+      if (token && location.hash === "#assistant") {
+        if (account) setConnection(true);
+        else setLogin(true);
+      }
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
+  }, [token, account]);
+  function closeAccount() {
+    if (location.hash === "#assistant")
+      history.replaceState(null, "", location.pathname + location.search);
+    setLogin(false);
+    setConnection(false);
+  }
+  async function closeAssistant() {
+    closeAccount();
+    if (guard.current) return;
+    guard.current = true;
+    setBusy(true);
+    try {
+      // The external client can commit without writing to the chat transcript.
+      const [current, latest] = await Promise.all([
+        json<Cart>("tools/view_cart", token, {}),
+        json<Order & { ok: boolean }>("tools/recent_order", token, {}),
+      ]);
+      if (
+        current.error === "SERVICE_UNAVAILABLE" ||
+        latest.error === "SERVICE_UNAVAILABLE"
+      )
+        throw new Error();
+      const newOrder = latest.ok && latest.order_id !== state.order?.order_id;
+      setState((previous) => ({
+        ...previous,
+        cart: current,
+        preview:
+          previous.preview?.revision === current.revision
+            ? previous.preview
+            : undefined,
+        order: latest.ok ? latest : previous.order,
+      }));
+      if (newOrder) setView(true);
+    } catch {
+      setDisconnected(true);
+      setError(
+        "Could not refresh assistant activity. Reconnect to check your order.",
+      );
+    } finally {
+      guard.current = false;
+      setBusy(false);
+    }
+  }
   const cart = state.cart,
     lines = cart?.items || [],
     qty = lines.reduce((n, x) => n + x.quantity, 0),
@@ -571,6 +667,7 @@ function App() {
     setDisconnected(false);
     setToken(key);
     setMsg("");
+    setDictated(false);
     setProfile(p);
     setAccount(registered);
     setState({
@@ -634,7 +731,7 @@ function App() {
     setBusy(true);
     setError("");
     setTrace([]);
-    setProgress("Connecting…");
+    setProgress(body.text ? "Reading your request…" : "Checking your cart…");
     let complete = false;
     try {
       await stream(
@@ -646,7 +743,19 @@ function App() {
             : {}),
         }),
         (e) => {
-          if (e.type === "start") setProgress(label(e.name) + "…");
+          if (e.type === "start")
+            setProgress(
+              ((
+                {
+                  view_cart: "Checking items and total",
+                  preview_order: "Verifying the cart for checkout",
+                  add_to_cart: "Checking availability and budget",
+                  restrict_cart: "Applying your preferences",
+                  search_restaurants: "Looking for dishes that fit",
+                  place_order: "Placing your simulated order",
+                } as Record<string, string>
+              )[e.name] || label(e.name)) + "…",
+            );
           if (e.type === "planning") setProgress("Finding your next step…");
           if (e.type === "tool") setTrace((t) => [...t, e]);
           if (e.type === "error") setError(e.message);
@@ -654,6 +763,7 @@ function App() {
             complete = true;
             setState(e);
             setMsg("");
+            setDictated(false);
             setCategory("All");
             setPageIndex(0);
             if (
@@ -731,6 +841,7 @@ function App() {
       ...(mode === "signup" ? { profile: p } : {}),
     });
     await boot(await json<Profile>("profile", res.token), res.token, true);
+    if (location.hash === "#assistant") setConnection(true);
   }
   const official = food.some((x) => x.dish_id.startsWith("D"));
   const alternatives = !!state.alternatives?.length;
@@ -846,6 +957,7 @@ function App() {
     }, 15000);
     rec.onresult = (e) => {
       if (finish()) {
+        setDictated(true);
         setMsg(e.results[0][0].transcript);
         input.current?.focus();
       }
@@ -1050,7 +1162,11 @@ function App() {
             aria-label="Ask Genie"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!listening && msg.trim()) void send({ text: msg });
+              if (!listening && msg.trim())
+                void send({
+                  text: msg,
+                  ...(dictated ? { input_mode: "dictated" } : {}),
+                });
             }}
           >
             <Sparkles size={23} />
@@ -1067,7 +1183,10 @@ function App() {
                     : "AI offline · see menu"
               }
               value={msg}
-              onChange={(e) => setMsg(e.target.value)}
+              onChange={(e) => {
+                setMsg(e.target.value);
+                if (!e.target.value) setDictated(false);
+              }}
             />
             {Speech && (
               <button
@@ -1089,6 +1208,11 @@ function App() {
               <ArrowUp size={23} />
             </button>
           </form>
+          {dictated && !working && !listening && (
+            <small className="transcriptHelp" role="status">
+              Check your transcript before sending. Use the cart to confirm.
+            </small>
+          )}
           {listening && (
             <div role="status">
               {voice === "requesting"
@@ -1634,6 +1758,17 @@ function App() {
                 </small>
               ))}
           </div>
+          <button
+            className="sub"
+            disabled={busy}
+            onClick={() => {
+              setView(false);
+              location.hash = "assistant";
+            }}
+          >
+            <Plug size={16} />
+            Connect your assistant
+          </button>
           <button className="sub" disabled={busy} onClick={() => act("track")}>
             <History size={16} />
             Track latest order
@@ -1647,11 +1782,25 @@ function App() {
           : "Synthetic menu"}{" "}
         · Illustrative artwork · No real purchases
       </footer>
+      {connection && account && (
+        <Assistant
+          token={token}
+          budget={profile.budget}
+          close={() => void closeAssistant()}
+        />
+      )}
       {login && (
         <Account
           profile={profile}
           account={account}
-          close={() => setLogin(false)}
+          close={(saved) => {
+            if (location.hash === "#assistant" && saved) setLogin(false);
+            else closeAccount();
+          }}
+          connect={() => {
+            setLogin(false);
+            setConnection(true);
+          }}
           logout={() => {
             setLogin(false);
             void request("logout", token, {}).catch(() => undefined);
@@ -1660,6 +1809,7 @@ function App() {
             setToken("");
             setDisconnected(false);
             setMsg("");
+            setDictated(false);
             setFood([]);
             setTrace([]);
             setProfile(initial);

@@ -1157,3 +1157,121 @@ main .left :is(button, input, select, a, [tabindex]) {
 .pairPlan .pairDishes {
   margin-bottom: 14px;
 }
+
+/* Connection settings and private checkout share the account sheet. */
+.accountView,
+dialog.bridge {
+  background: linear-gradient(158deg, #ffede1, #fffcf9 165px);
+  border: 0;
+  box-shadow: 0 24px 70px #411d2026;
+  padding: clamp(18px, 4.5vw, 30px);
+  max-width: calc(100% - 24px);
+}
+dialog::backdrop {
+  background: #30162261;
+}
+dialog .row {
+  flex-wrap: wrap;
+}
+.accountView h2,
+.bridge h2 {
+  font-size: clamp(27px, 7vw, 35px);
+  letter-spacing: -0.035em;
+}
+.accountView .row > button[aria-label="Close"],
+.bridge button[aria-label="Close"] {
+  min-width: 40px;
+  background: #fffaf4;
+  border-radius: 50%;
+  padding: 6px;
+}
+.welcomeNote,
+.bridge .limits {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.welcomeNote {
+  margin-block: -2px 4px;
+}
+.welcomeNote img {
+  flex: none;
+  width: clamp(54px, 14vw, 74px);
+}
+.guestEntry,
+.bridge .line {
+  color: var(--green);
+  border-radius: 16px;
+  background: #fff2e9;
+  padding: 9px;
+}
+.guestEntry:hover,
+.bridge .line:hover {
+  background: #ffe4d2;
+}
+dialog.bridge {
+  width: min(94%, 465px);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+dialog.bridge[open],
+.bridge .credential,
+.bridge .ownerReview {
+  display: grid;
+  gap: 12px;
+}
+.bridge .limits,
+.bridge .ownerReview {
+  background: #fff1e5;
+  border-radius: 16px;
+  padding: 14px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bridge .limits svg {
+  flex: none;
+  color: var(--green);
+}
+.bridge small,
+.transcriptHelp {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bridge .row {
+  gap: 10px;
+  justify-content: space-between;
+}
+.bridge h3 {
+  font: normal 24px/1.1 var(--print);
+}
+.bridge .revoke {
+  color: #9a301c;
+}
+.bridge input {
+  min-width: 0;
+  font-size: 16px;
+}
+.bridge .credential {
+  border-block: 1px solid var(--border);
+  padding-block: 16px;
+}
+.bridge [role="status"] {
+  font-weight: 600;
+  color: var(--green);
+}
+.transcriptHelp {
+  text-align: center;
+  margin: 8px auto;
+}
+.accountView :focus-visible,
+.bridge :focus-visible {
+  outline-color: var(--green);
+}
+.accountView input::placeholder {
+  color: var(--muted);
+}
