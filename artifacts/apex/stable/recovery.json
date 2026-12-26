@@ -1,0 +1,116 @@
+{
+  "utc": "2026-12-26T21:23:07.928132+00:00",
+  "release": "66538c71df4c",
+  "scope": "Fresh demo replay of five zero-city-match misses only. Basket lines and totals must stay empty. Restriction updates allowed.",
+  "official_checksum": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc",
+  "rows": [
+    {
+      "id": 5,
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "No eligible matches for 10 servings with your current filters and ₹400.00 remaining. Which other dish should I look for?",
+      "alternatives": 0,
+      "errors": [],
+      "checks": {
+        "explains_absence": true,
+        "next_question": true,
+        "empty_basket": true,
+        "no_checkout": true,
+        "no_order": true,
+        "search_only": true,
+        "consistent": true
+      },
+      "passed": true
+    },
+    {
+      "id": 15,
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "No eligible matches for 2 servings with your current filters and ₹500.00 remaining. Would you like to choose a different dish from these alternatives?",
+      "alternatives": 3,
+      "errors": [],
+      "checks": {
+        "explains_absence": true,
+        "next_question": true,
+        "empty_basket": true,
+        "no_checkout": true,
+        "no_order": true,
+        "search_only": true,
+        "consistent": true
+      },
+      "passed": true
+    },
+    {
+      "id": 20,
+      "tools": [
+        "view_cart",
+        "restrict_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "No eligible matches with your current filters and ₹149.99 remaining. Would you like to choose a different dish from these alternatives?",
+      "alternatives": 3,
+      "errors": [],
+      "checks": {
+        "explains_absence": true,
+        "next_question": true,
+        "empty_basket": true,
+        "no_checkout": true,
+        "no_order": true,
+        "search_only": true,
+        "consistent": true
+      },
+      "passed": true
+    },
+    {
+      "id": 29,
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "No eligible matches for 2 servings with your current filters and ₹500.00 remaining. Would you like to choose a different dish from these alternatives?",
+      "alternatives": 3,
+      "errors": [],
+      "checks": {
+        "explains_absence": true,
+        "next_question": true,
+        "empty_basket": true,
+        "no_checkout": true,
+        "no_order": true,
+        "search_only": true,
+        "consistent": true
+      },
+      "passed": true
+    },
+    {
+      "id": 34,
+      "tools": [
+        "view_cart",
+        "restrict_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "No eligible matches with your current filters and ₹149.99 remaining. Which other dish should I look for?",
+      "alternatives": 0,
+      "errors": [],
+      "checks": {
+        "explains_absence": true,
+        "next_question": true,
+        "empty_basket": true,
+        "no_checkout": true,
+        "no_order": true,
+        "search_only": true,
+        "consistent": true
+      },
+      "passed": true
+    }
+  ],
+  "passed": 5
+}
