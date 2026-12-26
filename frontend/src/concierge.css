@@ -1129,3 +1129,31 @@ main .left :is(button, input, select, a, [tabindex]) {
     height: 72px;
   }
 }
+.pairPlan .mildSeat {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pairPlan .mildSeat input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+  margin: 0;
+}
+.pairPlan .pairControls {
+  margin: 0 0 12px;
+}
+.pairPlan .pairTotal {
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+.pairPlan .tradeoff {
+  margin: -6px 0 12px;
+  color: #7b3915;
+}
+.pairPlan .pairDishes {
+  margin-bottom: 14px;
+}
