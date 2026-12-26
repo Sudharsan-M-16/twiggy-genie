@@ -167,10 +167,16 @@ if (process.env.OFFICIAL === "1") {
     const count = Math.floor(2000 / price) + 1;
     for (let i = 1; i < count; i++) {
       await expect(preview).toContainText(i + " ×", { timeout: 12000 });
+      const response = page.waitForResponse(
+        (r) => r.url().endsWith("/api/chat") && r.request().method() === "POST",
+      );
       await page
         .getByRole("button", { name: /^Increase / })
         .first()
         .click();
+      expect((await response).status(), "Quantity edit transport status").toBe(
+        200,
+      );
     }
     await expect(preview).toContainText("Extra approval required", {
       timeout: 12000,

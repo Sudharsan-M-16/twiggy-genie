@@ -65,21 +65,8 @@ const cuisines = [
   "South Indian",
   "Street Food",
 ];
-import { foodArt } from "./food";
+import { art } from "./food";
 const PAGE_SIZE = 6;
-const art = (id: string, item?: Item, occurrence?: number) => {
-  if (item && id.startsWith("D")) return foodArt(item, occurrence);
-  if (id.endsWith("-10"))
-    return {
-      backgroundImage: "url(/curd.webp)",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-    };
-  const n = Math.min(Number(id.split("-")[1]) || 1, 9) - 1;
-  return {
-    backgroundPosition: (n % 3) * 50 + "% " + Math.floor(n / 3) * 50 + "%",
-  };
-};
 // Only the initial discovery feed is interleaved. Agent indices keep their MCP order.
 function discoveryFeed(items: Item[]) {
   const seen = new Set<string>();
@@ -1335,6 +1322,7 @@ function App() {
             <Compare
               key={state.version}
               items={pageItems}
+              menu={busy || alternatives ? undefined : choices}
               servings={servings}
               cart={cart}
               cap={Math.round(effectiveCap * 100)}

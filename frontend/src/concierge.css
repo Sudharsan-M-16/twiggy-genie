@@ -1003,3 +1003,129 @@ main .activity .trace {
   color: var(--muted);
   font-size: 13px;
 }
+
+.pairPlan {
+  margin: 14px 0 18px;
+  border-block: 1px solid #e2bba4;
+  padding: 14px 4px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.pairPlan h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #882d15;
+  font: 500 1.3rem/1.2 var(--print);
+}
+.pairPlan p {
+  font-weight: 450;
+  line-height: 1.5;
+  margin: 7px 0 0;
+}
+.pairControls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0 16px;
+}
+.pairControls button {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.pairControls button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.pairDishes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+  gap: 12px;
+}
+.pairDishes > div {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  line-height: 1.28;
+}
+.pairDishes .thumb {
+  flex: 0 0 54px;
+  border-radius: 50%;
+  margin: 0;
+  height: 54px;
+}
+.pairPlan small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pairTotal {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 14px;
+  margin: 15px 0 5px;
+}
+.pairTotal b {
+  color: #246149;
+}
+@container (max-width:420px) {
+  .pairControls {
+    gap: 4px;
+  }
+  .pairControls button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+}
+main .comparison .tryPair {
+  color: #8a2e12;
+  background: #ffead9;
+  border: 0;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: 15px;
+  margin-bottom: 14px;
+}
+main .comparison .tryPair:hover {
+  background: #ffd6b6;
+}
+main .left :is(button, input, select, a, [tabindex]) {
+  scroll-margin-top: 96px;
+}
+.pairPlan .pairLabels {
+  color: #863217;
+  font-weight: 550;
+}
+@container (min-width:870px) {
+  .comparison:has(.pairPlan) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    column-gap: 32px;
+    align-items: start;
+    padding: 24px;
+  }
+  .comparison:has(.pairPlan) > :is(.portionPlan, p) {
+    grid-column: 1/-1;
+  }
+  .comparison:has(.pairPlan) .comparisonNote {
+    grid-column: 1/-1;
+  }
+  .pairPlan {
+    margin-top: 0;
+    border-bottom: none;
+  }
+  .pairDishes {
+    gap: 20px;
+  }
+  .pairDishes .thumb {
+    flex-basis: 72px;
+    height: 72px;
+  }
+}

@@ -1,20 +1,25 @@
-import { Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { Minus, Plus, Utensils } from "lucide-react";
+import { choosePair, type Priority } from "./pairing";
+import { art } from "./food";
+import { useRef, useState } from "react";
 import { money, type Cart, type Item } from "./api";
 
 export function Compare({
   items,
+  menu,
   servings,
   cart,
   cap,
 }: {
   items: Item[];
+  menu?: Item[];
   servings: number;
   cart?: Cart;
   cap: number;
 }) {
   // This is a local what-if calculation. Card order and the actual add quantity stay unchanged.
   const [count, setCount] = useState(servings);
+  const plus = useRef<HTMLButtonElement>(null);
   const kitchen = cart?.items[0]?.restaurant_id;
   const remaining =
     Math.min(cap, cart?.budget_paise ?? cap) - (cart?.total_paise ?? 0);
@@ -50,6 +55,7 @@ export function Compare({
           </button>
           <b>{count}</b>
           <button
+            ref={plus}
             aria-label="Compare one more portion"
             disabled={count >= 20}
             onClick={() => setCount(count + 1)}
@@ -69,6 +75,28 @@ export function Compare({
           </>
         )}
       </p>
+      {count === 1 &&
+        menu &&
+        cart &&
+        !cart.error &&
+        cart.budget_paise !== undefined && (
+          <button
+            className="tryPair"
+            onClick={() => {
+              plus.current?.focus({ preventScroll: true });
+              setCount(2);
+            }}
+          >
+            <Utensils size={15} aria-hidden /> Compare meals for two
+          </button>
+        )}
+      {count === 2 &&
+        menu &&
+        cart &&
+        !cart.error &&
+        cart.budget_paise !== undefined && (
+          <TableForTwo menu={menu} cart={cart} cap={cap} />
+        )}
       <table aria-label="Visible dishes">
         <thead>
           <tr>
@@ -113,6 +141,104 @@ export function Compare({
       <small className="comparisonNote">
         Estimates only. The cart and the portions on each card stay unchanged.
       </small>
+    </section>
+  );
+}
+
+const criteria = [
+  ["price", "Lowest total"],
+  ["speed", "Soonest"],
+  ["heat", "Mildest"],
+] as const;
+
+function TableForTwo({
+  menu,
+  cart,
+  cap,
+}: {
+  menu: Item[];
+  cart: Cart;
+  cap: number;
+}) {
+  const [priority, setPriority] = useState<Priority>("price");
+  const plan = choosePair(menu, cart, cap, priority);
+  const remaining = Math.min(cap, cart.budget_paise ?? cap) - cart.total_paise;
+  return (
+    <section className="pairPlan" aria-label="Two at one table">
+      <h4>
+        <Utensils size={17} aria-hidden />
+        Two at one table
+      </h4>
+      {plan?.items ? (
+        <>
+          <div
+            role="group"
+            aria-label="Prioritize a pair"
+            className="pairControls"
+          >
+            {criteria.map(([value, title]) => (
+              <button
+                key={value}
+                onClick={() => setPriority(value)}
+                aria-pressed={priority === value}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <div className="pairDishes">
+              {plan.items.map((item) => (
+                <div key={item.dish_id}>
+                  <span
+                    aria-hidden
+                    className="thumb"
+                    style={art(item.dish_id, item)}
+                  />
+                  <div>
+                    <b>{item.name}</b>
+                    <small>
+                      {money(item.price_paise)} · Spice {item.spice_level}/5
+                    </small>
+                    {item.allergens.length > 0 && (
+                      <small className="pairLabels">
+                        Contains{" "}
+                        {item.allergens
+                          .map((x) => x.replaceAll("_", " "))
+                          .join(", ")}
+                      </small>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="pairTotal">
+              <span>
+                {plan.items[0].restaurant} · {plan.minutes} min
+              </span>
+              <b>
+                {money(plan.price)} · {money(remaining - plan.price)} left
+              </b>
+            </div>
+          </div>
+          <small>
+            One of each from these results. The table compares two of the same
+            dish.
+          </small>
+        </>
+      ) : (
+        <p>
+          {plan ? (
+            <>
+              The lowest total for two different dishes from one kitchen is{" "}
+              <b>{money(plan.shortfall)} over</b> your remaining budget. The
+              table compares two of the same dish.
+            </>
+          ) : (
+            "No two different dishes share an eligible kitchen here. Try a different filter."
+          )}
+        </p>
+      )}
     </section>
   );
 }

@@ -6,6 +6,7 @@ export type Profile = {
   allergens: string[];
 };
 export type Item = {
+  available: boolean;
   dish_id: string;
   name: string;
   quantity: number;

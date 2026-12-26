@@ -67,3 +67,17 @@ export function foodArt(item: Item, occurrence?: number) {
     backgroundColor: "#faf3df",
   };
 }
+
+export const art = (id: string, item?: Item, occurrence?: number) => {
+  if (item && id.startsWith("D")) return foodArt(item, occurrence);
+  if (id.endsWith("-10"))
+    return {
+      backgroundImage: "url(/curd.webp)",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    };
+  const n = Math.min(Number(id.split("-")[1]) || 1, 9) - 1;
+  return {
+    backgroundPosition: (n % 3) * 50 + "% " + Math.floor(n / 3) * 50 + "%",
+  };
+};
