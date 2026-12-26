@@ -1990,3 +1990,147 @@ def test_release_layout_keeps_static_cache_separate_from_sessions(
         assert (
             cart.json()["items"] == [] and cart.headers["cache-control"] == "no-store"
         )
+
+
+@pytest.mark.parametrize(
+    "revision",
+    [
+        "Keep the same filters but below ₹620",
+        "Same limits, but below ₹620",
+        "Keep these restrictions, below ₹620",
+    ],
+)
+def test_budget_refinement_keeps_eligibility_without_replanning(
+    discovery_client, revision
+):
+    c = discovery_client
+    h = user(c, allergens=[], budget=1200)
+    found, _ = turn(c, h, text="Find lunch without eggs. Do not buy.")
+    assert found["candidates"]
+    updated, tools = turn(c, h, found["version"], text=revision)
+    assert tools == ["view_cart", "restrict_cart", "search_restaurants"]
+    assert updated["model_calls"] == 0
+    assert updated["candidates"]
+    assert updated["limits"]["max_price"] == 619.99
+    assert not updated["cart"]["items"] and not updated["preview"]
+    assert all(
+        x["price_paise"] < 62000 and "egg" not in x["allergens"]
+        for x in updated["candidates"]
+    )
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "refresh",
+        "incomplete_cart",
+        "close",
+        "ambiguous",
+        "invalid",
+        "different_total",
+        "different_lines",
+    ],
+)
+def test_receipt_survives_refresh_failure_without_replaying_placement(
+    service, monkeypatch, failure
+):
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import chat
+    from twiggy.agent import Turn
+
+    old = {"order_id": "previous", "status": "DELIVERED"}
+    state = {
+        "pending": {
+            "confirmation_id": "unpublished",
+            "total_paise": 15000,
+            "approval_required": False,
+        },
+        "stage": "confirm",
+        "order": old,
+    }
+    calls = []
+    cart = dict(
+        items=[], revision=4, budget_paise=50000, eta_minutes=30, total_paise=15000
+    )
+    line = dict(
+        dish_id="dish",
+        restaurant_id="kitchen",
+        restaurant="Tea room",
+        name="Rice",
+        cuisine="Indian",
+        city="Chennai",
+        rating=4.0,
+        kind="veg",
+        allergens=[],
+        price_paise=15000,
+        quantity=1,
+        prep_minutes=15,
+        eta_minutes=30,
+        spice_level=1,
+        available=True,
+    )
+
+    state["pending"]["items"] = [line]
+
+    async def call_tool(name, args):
+        calls.append(name)
+        if name == "place_order":
+            if failure == "ambiguous":
+                raise ConnectionError("lost response")
+            if failure == "invalid":
+                return SimpleNamespace(structuredContent={"ok": True})
+            return SimpleNamespace(
+                structuredContent=dict(
+                    ok=True,
+                    items=[
+                        dict(line, dish_id="other")
+                        if failure == "different_lines"
+                        else line
+                    ],
+                    order_id="new",
+                    status="PLACED",
+                    total_paise=12000 if failure == "different_total" else 15000,
+                    eta_minutes=30,
+                )
+            )
+        assert name == "view_cart"
+        if len(calls) == 1:
+            return SimpleNamespace(structuredContent=cart | dict(items=[line]))
+        if failure == "refresh":
+            raise ConnectionError("internal refresh details")
+        if failure == "incomplete_cart":
+            return SimpleNamespace(structuredContent={"items": []})
+        return SimpleNamespace(structuredContent=cart | dict(total_paise=0, revision=5))
+
+    @asynccontextmanager
+    async def connect(request):
+        yield SimpleNamespace(call_tool=call_tool)
+        if failure == "close":
+            raise ConnectionError("transport teardown")
+
+    saved = []
+    monkeypatch.setattr(chat, "connect", connect)
+    monkeypatch.setattr(chat, "finish", lambda uid, s, v: saved.append((uid, s, v)))
+    q = asyncio.Queue()
+    request = SimpleNamespace(state=SimpleNamespace(uid="owner"))
+    asyncio.run(chat.produce(request, Turn(version=1, action="approve"), state, q))
+    frames = [q.get_nowait() for _ in range(q.qsize())]
+    done = frames[-1]
+    assert done["type"] == "done" and done["model_calls"] == 0
+    assert calls.count("place_order") == 1 and not done.get("preview")
+    assert not ({"pending", "stage"} & state.keys())
+    assert "unpublished" not in json.dumps(frames)
+    assert saved == [("owner", state, 2)]
+    message = done["history"][-1]["reply"].lower()
+    if failure in ("ambiguous", "invalid", "different_total", "different_lines"):
+        assert "check" in message and "placed" not in message
+        assert done.get("order") != old and not done.get("cart")
+    else:
+        assert done["order"]["order_id"] == "new"
+        assert "placed" in message and "retry" not in message
+        assert not done.get("cart", {}).get("items")
+    assert "internal refresh details" not in json.dumps(done)

@@ -10,6 +10,7 @@ from pydantic import Field, model_validator
 
 from .contracts import TOOLS, Result
 from .planner import (
+    BUDGET_FOLLOWUP,
     Planner,
     amount,
     configured,
@@ -182,6 +183,9 @@ class Agent:
         self.emit = emit
         self.count = 0
         self.action_label = None
+        # Local to this turn. An old order in persisted history is never proof
+        # that an in-flight checkout completed.
+        self.placement: Literal["unknown", "placed"] | None = None
 
     async def call(self, name, **args):
         self.count += 1
@@ -294,12 +298,35 @@ class Agent:
                     confirmation_id=key,
                     total_paise=p["total_paise"],
                 )
+            self.placement = "unknown"
             order = await self.call("place_order", confirmation_id=key)
         except StopTurn as e:
+            self.placement = None
             if str(e).startswith("Confirmation expired"):
                 return "That preview expired. " + await self.preview()
             raise
+
+        def lines(receipt):
+            return sorted(
+                (x["restaurant_id"], x["dish_id"], x["quantity"], x["price_paise"])
+                for x in receipt["items"]
+            )
+
+        # Result also describes reads and cart edits. A generic ok is not
+        # enough to show an order. Never infer a failed write from a lost read.
+        if (
+            not order.get("order_id")
+            or order.get("status") != "PLACED"
+            or order.get("total_paise") != p["total_paise"]
+            or not order["items"]
+            or lines(order) != lines(p)
+            or sum(x["price_paise"] * x["quantity"] for x in order["items"])
+            != p["total_paise"]
+        ):
+            raise ValueError("Incomplete placement receipt")
+        self.placement = "placed"
         self.s.update(order=order, limits={})
+        self.s.pop("cart", None)
         self.s.pop("candidates", None)
         await self.call("view_cart")
         if self.s.get("hinglish"):
@@ -485,10 +512,7 @@ class Agent:
             discovery
             and not self.s["cart"]["items"]
             and set(limits) == {"max_price"}
-            and re.fullmatch(
-                r"(?:(?:actually|same (?:filters|restrictions|limits)(?: but)?),?\s+)?(?:(?:keep (?:it|that) )?(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| this time| please)?[.!]?",
-                msg,
-            )
+            and BUDGET_FOLLOWUP.fullmatch(msg)
         ):
             cap = self.s["cart"]["budget_paise"] // previous_servings
             if not cap:
