@@ -1,6 +1,6 @@
 # Serving evidence · 26 December 2026 UTC
 
-[759e74333eea scorecard](../../artifacts/ascension/qualifiers/README.md) · [72 current rows](../../artifacts/ascension/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
+[dbaa5a4da2bf scorecard](../../artifacts/zenith/README.md) · [72 current rows](../../artifacts/zenith/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
 
 ## Prior checkpoints
 

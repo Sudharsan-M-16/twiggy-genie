@@ -1,0 +1,135 @@
+{
+  "base": "https://13.239.133.4",
+  "chromium": "161.0.8219.4",
+  "rows": [
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 320,
+      "city": "Bengaluru",
+      "dishes": 40,
+      "pairs": 315,
+      "feasible": 151,
+      "results": {
+        "price": 24800,
+        "speed": 33,
+        "heat": 0
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 360,
+      "city": "Chennai",
+      "dishes": 40,
+      "pairs": 244,
+      "feasible": 0,
+      "results": {
+        "shortfall": 1400
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 390,
+      "city": "Pune",
+      "dishes": 40,
+      "pairs": 272,
+      "feasible": 155,
+      "results": {
+        "price": 20000,
+        "speed": 28,
+        "heat": 0
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 430,
+      "city": "Hyderabad",
+      "dishes": 40,
+      "pairs": 134,
+      "feasible": 0,
+      "results": {
+        "shortfall": 1400
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 768,
+      "city": "Delhi",
+      "dishes": 40,
+      "pairs": 267,
+      "feasible": 176,
+      "results": {
+        "price": 18400,
+        "speed": 26,
+        "heat": 1
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 1024,
+      "city": "Mumbai",
+      "dishes": 40,
+      "pairs": 239,
+      "feasible": 24,
+      "results": {
+        "price": 36800,
+        "speed": 25,
+        "heat": 2
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 1280,
+      "city": "Chennai",
+      "dishes": 40,
+      "pairs": 244,
+      "feasible": 0,
+      "results": {
+        "shortfall": 1400
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 1440,
+      "city": "Bengaluru",
+      "dishes": 40,
+      "pairs": 315,
+      "feasible": 151,
+      "results": {
+        "price": 24800,
+        "speed": 33,
+        "heat": 0
+      },
+      "findings": [],
+      "posts": 0
+    },
+    {
+      "release": "dbaa5a4da2bf",
+      "width": 1920,
+      "city": "Pune",
+      "dishes": 40,
+      "pairs": 272,
+      "feasible": 155,
+      "results": {
+        "price": 20000,
+        "speed": 28,
+        "heat": 0
+      },
+      "findings": [],
+      "posts": 0
+    }
+  ]
+}

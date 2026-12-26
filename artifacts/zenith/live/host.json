@@ -1,0 +1,82 @@
+{
+  "dateUTC": "2026-12-26",
+  "release": "dbaa5a4da2bf",
+  "stage": "post-deployment",
+  "operations": [
+    {
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "status": "success"
+    },
+    {
+      "service": "ec2",
+      "operation": "DescribeInstances",
+      "status": "success",
+      "n_items": {
+        "Reservations": 1
+      }
+    },
+    {
+      "service": "ec2",
+      "operation": "DescribeInstanceStatus",
+      "status": "success",
+      "n_items": {
+        "InstanceStatuses": 1
+      }
+    },
+    {
+      "service": "ec2",
+      "operation": "DescribeSecurityGroups",
+      "status": "success",
+      "n_items": {
+        "SecurityGroups": 1
+      }
+    },
+    {
+      "service": "freetier",
+      "operation": "GetAccountPlanState",
+      "status": "success"
+    }
+  ],
+  "summary": {
+    "ip": "13.239.133.4",
+    "size": "t3.small",
+    "state": "running",
+    "checks": [
+      "ok",
+      "ok"
+    ],
+    "plan": "FREE",
+    "statePlan": "ACTIVE",
+    "credit": {
+      "amount": 155.813011,
+      "unit": "USD"
+    },
+    "expiry": "2027-06-09 20:25:22.435000+00:00",
+    "groups": 1,
+    "ssh": [
+      "32"
+    ],
+    "zenith_rules": 0
+  },
+  "observations": [
+    {
+      "stage": "preflight",
+      "freePlan": "ACTIVE",
+      "creditUSD": 156.080488,
+      "instanceChecks": [
+        "ok",
+        "ok"
+      ],
+      "preExistingSSH32": 1,
+      "operatorMatched": false
+    },
+    {
+      "stage": "deploy",
+      "authorizedTemporarySSH32": 1,
+      "revoked": 1,
+      "remainingTemporaryRules": 0
+    }
+  ],
+  "scope": "Sanitized AWS MCP observations. Pre-existing single address SSH rule retained. Account identifiers, credentials and operator addresses excluded."
+}

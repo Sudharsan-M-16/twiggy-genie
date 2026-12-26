@@ -1,0 +1,1 @@
+{"loopback": [{"route": "short", "ms": 798, "usage": {"prompt_tokens": 71, "completion_tokens": 2}}, {"route": "full", "ms": 2192, "usage": {"prompt_tokens": 140, "completion_tokens": 19}}, {"route": "short", "ms": 248, "usage": {"prompt_tokens": 71, "completion_tokens": 2}}]}

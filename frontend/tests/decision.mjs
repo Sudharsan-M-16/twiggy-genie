@@ -140,15 +140,33 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await page
-      .locator(".comparison")
-      .evaluate((el) =>
-        window.scrollTo({
-          top: el.getBoundingClientRect().top + scrollY - 160,
-          behavior: "instant",
-        }),
+    await page.locator(".comparison").evaluate((el) =>
+      window.scrollTo({
+        top: el.getBoundingClientRect().top + scrollY - 160,
+        behavior: "instant",
+      }),
+    );
+    // Check the actual CSS food layer. A loaded logo fallback can mask a
+    // pending or broken thumbnail, especially after a change of priority.
+    const images = await region
+      .locator(".pairDishes .thumb")
+      .evaluateAll(async (nodes) =>
+        Promise.all(
+          nodes.map(async (node) => {
+            const css = getComputedStyle(node).backgroundImage;
+            const url = css.match(/^url\("([^"]+)"\)/)?.[1];
+            if (!url || new URL(url).origin !== location.origin)
+              throw new Error("Missing local meal artwork");
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            return new URL(url).pathname;
+          }),
+        ),
       );
-    await page.waitForTimeout(260);
+    assert.equal(images.length, valid.length ? 2 : 0);
+    for (const path of images) assert.match(path, /^\/food\/\d+[ab]\.webp$/);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.screenshot({
       path: folder + "/pair-" + width + ".jpg",
       quality: 90,
@@ -162,6 +180,7 @@ try {
       feasible: valid.length,
       results,
       findings,
+      images,
       posts: requests.length,
     });
     console.log(city, width, valid.length);

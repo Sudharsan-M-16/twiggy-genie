@@ -1,4 +1,12 @@
-# Canonical freeze · 26 December 2026 UTC
+# Project Zenith · 26 December 2026 UTC
+
+Production **dbaa5a4da2bf** at [13.239.133.4](https://13.239.133.4/). Source `dbaa5a4`, immediate rollback `759e74333eea`, persistent schema `ab130c93cb00`. [Experiment protocol](artifacts/zenith/protocol.md) · [public official](artifacts/zenith/live/official.json) · [cloud boundary](artifacts/zenith/live/host.json). Release CI [51975337075](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51975337075).
+
+* Release cutover, backup restore, host manifest, readiness, remote Inspector, hashes and ingress cleanup complete. No further infrastructure changes planned. Do not repeat official. All 40 completed, 35 passed, 40 state checks, zero detected violations. Mean 2999.125 ms and p95 4416 ms. Six-city initial 5/12, development replay 12/12, separate local holdout first pass 12/12.
+* Public 55/56 transfer replays, 14/18 fresh and 72/72 Playwright project checks. Full lifecycle through delivery and preview expiry, two hash sweeps, external Inspector, pair oracle and 17/18 cold samples plus isolated 9/9 verified. See [release ledger](artifacts/zenith/README.md).
+* Candidate 79a7b27f42ea at zenith/meal-intent passed CI 51978916061. Local control 12/18 vs candidate 16/18 on the fresh matched set. Candidate 17/18 on the fresh public inputs replayed locally and 56/56 earlier transfers. Revalidate the public head before a promotion or evidence run. Owner retains submission and device checks.
+
+## Previous freeze · 759e74333eea
 
 **Production 759e74333eea** · [Live concierge](https://13.239.133.4/) · [Public evidence and gaps](artifacts/ascension/qualifiers/README.md) · [72 requirements](artifacts/ascension/criteria.csv) · [Operations](docs/OPERATIONS.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md)
 

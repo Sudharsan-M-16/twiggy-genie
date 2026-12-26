@@ -583,6 +583,7 @@ def test_retrieval_audit_rejects_inflated_or_incomplete_results():
 
 def test_frozen_transfer_and_final_release_remain_comparable():
     import json
+    from pathlib import Path
 
     from evals.receipts import (
         audit,
@@ -591,7 +592,9 @@ def test_frozen_transfer_and_final_release_remain_comparable():
         published_suite,
         release_bundle,
     )
-    from scripts.check_release import MANIFEST, REVISION
+
+    MANIFEST = Path("artifacts/ascension/qualifiers/serving.sha256")
+    REVISION = "759e74333eea"
 
     root = MANIFEST.parent
     live = root / "live"

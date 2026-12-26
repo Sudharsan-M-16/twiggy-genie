@@ -1314,3 +1314,7 @@ Use [the current measured scorecard](../artifacts/ascension/README.md), [72 crit
 ### Release reference · 759e74333eea
 
 Use [the final status and scope](../artifacts/ascension/qualifiers/README.md) alongside the 72 original registered IDs. Preserve the failed first passes in historical release directories. Require matching task checksums, serving revision, catalogue and model for public replay claims. Public authentication tests use isolated simulated sessions. Additional spending, infrastructure expansion and competition submission remain outside this release.
+
+### Zenith release reference · 26 December UTC
+
+Use [the serving ledger](../artifacts/zenith/README.md), [all 72 original criteria](../artifacts/zenith/criteria.csv), [frozen comparison protocol](../artifacts/zenith/protocol.md) and [operations](OPERATIONS.md). Historical results above remain as measured. Keep internal first passes, blind external evaluation, matched local comparisons, public replays and actual device acceptance distinct. Preserve forbidden-operation failures even where the final cart predicate passed. Compare meals only from authoritative filtered results, without changing checkout, order or conversational references. Device acceptance, approval of any new recovery destination and submission remain with the owner.

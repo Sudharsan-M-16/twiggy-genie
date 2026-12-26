@@ -1,0 +1,5 @@
+https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51978916061
+verify	Run make verify	2026-12-26T16:59:14.3636506Z backend/twiggy/policy.py         74      0     26      0   100%
+verify	Run make verify	2026-12-26T16:59:14.3639686Z 293 passed, 1 warning in 64.42s (0:01:04)
+verify	Run make verify	2026-12-26T16:59:14.6438724Z Branch coverage 99.2603550295858
+verify	Browser checks	2026-12-26T17:00:57.2570344Z   46 passed (32.9s)

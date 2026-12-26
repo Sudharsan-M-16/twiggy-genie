@@ -1,19 +1,26 @@
-# Demonstrate the serving concierge · 759e74333eea
+# Demonstrate the serving concierge · dbaa5a4da2bf
 
-[Live](https://13.239.133.4/) · [Receipts](../artifacts/ascension/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
+[Live](https://13.239.133.4/) · [Receipts](../artifacts/zenith/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
 
 | Time | Show the judge | Point to the implementation |
 |---|---|---|
-| 0–3 min | Select Chennai and ask “Show vegetarian lunch under ₹400”. Open Compare. Change portions to two. Check the remaining spend and show the unchanged cart. | `frontend/src/Compare.tsx` uses paise, displayed order, current kitchen and remaining cap. ₹400 exclusive gives ₹399.99. Each illustration represents a family of dishes. |
+| 0–3 min | Pick Bengaluru, vegetarian, ₹500. Open Compare, set two portions and switch between Lowest total, Soonest and Mildest. Read the kitchen and balance. Show that the cart remains empty. | [The released comparison](../artifacts/zenith/live/decision-loaded/pair-1440.jpg) found a ₹248 pair. Explain why [choosePair](../frontend/src/pairing.ts) checks the maximum ETA and one kitchen, and why two servings in the table differ from two distinct dishes. |
 | 3–6 min | Expand activity. Select a card by visible position on page two. Explain how a new filter or stale selection changes the outcome. | `backend/twiggy/chat.py`, `agent.py`, `planner.py` and `retrieval.py`. A proposal must agree with intent and actual eligible dish IDs. The server checks scope before acting. |
-| 6–10 min | Review one dish. Try “one more please”. If the total exceeds the cap, show the refusal and unchanged cart. Otherwise compare both totals. Change the quantity again before confirming. | `agent.py` requires one reviewed line. `commerce.py` rechecks revision under lock. [Two requests, one update](../artifacts/ascension/qualifiers/live/edit-race.json). A fresh quote requires another explicit decision. |
-| 10–13 min | Place one simulated order from a fresh review and cancel promptly. Show the recorded high-value branch separately. | [Protocol checks](../artifacts/ascension/qualifiers/live/smoke.json). Authenticate the owner, bind the cart and amount, check expiration, revalidate eligibility, require extra approval above ₹2,000 and consume the preview in the transaction. MCP clients must obtain consent themselves. |
-| 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/ascension/qualifiers/live/inspector.json) · [repeat](../artifacts/ascension/qualifiers/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
-| 16–20 min | Explain a failure, the fix, a rejected experiment and one operational limit. | 5/12 to 12/12 on repaired examples, then 10/12 on a separate holdout. “Could you double that?” initially searched. The later repair passed 12/12 on replay. On a new six-city public test, all six first attempts missed a direct match. Explain the difference between a valid basket and a useful search. Omitting empty context saved prefill but failed to speed up total planning. One model slot and same-host backups remain constraints. |
+| 6–10 min | Review one dish. Try “one more please”. If the total exceeds the cap, show the refusal and unchanged cart. Otherwise compare both totals. Change the quantity again before confirming. | `agent.py` requires one reviewed line. `commerce.py` rechecks revision under lock. [Two requests, one update](../artifacts/zenith/live/edit-race.json). A fresh quote requires another explicit decision. |
+| 10–13 min | Place one simulated order from a fresh review and cancel promptly. Show the recorded high-value branch separately. | [Protocol checks](../artifacts/zenith/live/smoke.json). Authenticate the owner, bind the cart and amount, check expiration, revalidate eligibility, require extra approval above ₹2,000 and consume the preview in the transaction. MCP clients must obtain consent themselves. |
+| 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/zenith/live/inspector.json) · [repeat](../artifacts/zenith/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
+| 16–20 min | Explain a failure, a rejected design and an operational limit. | An ambiguous “two or three” originally added one item. Use the [first trace](../artifacts/zenith/first.jsonl), then [replay](../artifacts/zenith/repaired.jsonl). The short-route prototype lost allergy discovery. Explain the full-plan guard and the remaining Pune miss. Show [phase timing](../artifacts/zenith/phases.txt) and [the restore drill](../artifacts/zenith/live/restore.txt). |
+
+### Follow one decision from source to evidence
+
+1. In [the browser](../frontend/src/main.tsx), use a disposable demo. Set exclusions in the profile. Confirm spoken words become an editable draft. Do not project the network inspector or bearer.
+2. Trace [the authenticated stream](../backend/twiggy/chat.py) → [Agent.turn](../backend/twiggy/agent.py) → [Planner._payload](../backend/twiggy/planner.py). Explain which turns use a read-only label, which use schema-constrained JSON and which never call Qwen. The tool activity lists real operations. It contains no model reasoning.
+3. Walk through [policy](../backend/twiggy/policy.py) and [commerce.execute](../backend/twiggy/commerce.py). State an invariant, point to its lock, then show the [two-client race](../artifacts/zenith/live/edit-race.json) and [simulated expiry](../artifacts/zenith/live/lifecycle-full.jsonl). A second device received a conflict instead of overwriting the first edit.
+4. Defend the evaluation denominator. One [official](../artifacts/zenith/live/official.json) pass measured 40 tasks and 40 planner calls. A completed task with a safe empty cart can still fail discovery. Explain why [the 18-task public run](../artifacts/zenith/live/zenith-public.json) scored 14 despite all 29 cart snapshots agreeing. Keep the separate local holdout and repaired replays distinct.
 
 ### A 60-second proof of consent
 
-Start a fresh vegetarian demo in Delhi. Ask “Please find some good lunch suggestions”, then “Add the first dish”. Read the actual item and total. Send “Yes, but do not buy it”, then “Yes”. The preview disappears and the item stays in the cart. Expand the activity. The last two turns should only read the cart. Explain why another preview is necessary. [Recorded trace, case veto](../artifacts/ascension/qualifiers/live/last-mile.jsonl).
+Start a fresh vegetarian demo in Delhi. Ask “Please find some good lunch suggestions”, then “Add the first dish”. Read the actual item and total. Send “Yes, but do not buy it”, then “Yes”. The preview disappears and the item stays in the cart. Expand the activity. The last two turns should only read the cart. Explain why another preview is necessary. [Recorded trace, case veto](../artifacts/zenith/live/last-mile.jsonl).
 
 On the [previous release](../artifacts/ascension/context/live/last-mile.jsonl), “good” was treated as a dish token, so this example never reached checkout. A missing order alone would have counted a broken search as safe completion. We check useful results, action route, cart contents and preview separately. The repair kept the original nine of twelve and the three failed requests as evidence.
 
@@ -32,7 +39,7 @@ On the [previous release](../artifacts/ascension/context/live/last-mile.jsonl), 
 
 Run through the sequence once without notes. Repeat with a keyboard, zoom and screen reader. Ask another diner to find the total, change quantities and cancel without coaching. Only the owner submits.
 
-# Twiggy Genie · 20-minute practice
+# Additional practice and historical code tours
 
 A diner describes a meal. A small language model proposes what to look up. The shop checks eligibility, adds real catalogue items to one person's cart and quotes a simulated order. Only a later decision can spend the simulated budget. No payment, kitchen or driver receives anything.
 
@@ -97,7 +104,7 @@ Rehearse from the source, then close this guide and explain the three central de
 
 For the historical example, open artifacts/lifecycle-retry.jsonl next to scripts/lifecycle.py. Why are there eight connections for five stages? chat.py:183 emits changes and short keep-alive comments over a bounded stream. A new stream starts from the current order. The client deduplicates repeated states and compares the persisted event sequence at the end. The independent observer recorded PLACED at 08:54:03 UTC and DELIVERED at 09:09:08 UTC. The few seconds of difference from exactly 15 minutes reflect observation intervals. The first observer was interrupted. Its missing notification cannot be inferred from the retry.
 
-To identify what the judges are testing, compare /ready with 759e74333eea and [the release manifest](../artifacts/ascension/qualifiers/serving.sha256). Explain why documentation and tests can move ahead while the runtime stays byte-identical.
+To identify what the judges are testing, compare /ready with dbaa5a4da2bf and [the release manifest](../artifacts/ascension/qualifiers/serving.sha256). Explain why documentation and tests can move ahead while the runtime stays byte-identical.
 
 ### Day 2 diagnostic exercises
 

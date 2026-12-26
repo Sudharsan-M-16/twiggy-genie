@@ -1,0 +1,16 @@
+backend/twiggy/auth.py           88      0     10      0   100%
+backend/twiggy/chat.py          116      0     16      0   100%
+backend/twiggy/commerce.py      220      0    126      0   100%
+backend/twiggy/contracts.py      77      0      0      0   100%
+backend/twiggy/db.py             34      0      0      0   100%
+backend/twiggy/group.py          95      0     38      0   100%
+backend/twiggy/official.py       82      0     24      0   100%
+backend/twiggy/planner.py       237      1    104      1    99%   266
+backend/twiggy/policy.py         74      0     26      0   100%
+backend/twiggy/retrieval.py      39      0     16      0   100%
+backend/twiggy/seed.py           83      0     26      0   100%
+-------------------------------------------------------------------------
+TOTAL                          1771      3    676      5    99%
+Coverage JSON written to file .coverage.json
+295 passed, 1 warning in 49.94s
+Branch coverage 99.2603550295858

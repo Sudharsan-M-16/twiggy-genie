@@ -1,0 +1,4 @@
+official 40 tasks, 40 turns, 35 passed
+{"connect_ms": 65.5, "model_ms": 2819.43, "server_ms": 3081.8, "tool_ms": 190.68, "task_ms": 3689.75, "outside_ms": 607.95}
+official 40 tasks, 40 turns, 35 passed
+{"connect_ms": 60.02, "model_ms": 1627.45, "server_ms": 1873.95, "tool_ms": 180.8, "task_ms": 2999.12, "outside_ms": 1125.17}

@@ -1,0 +1,120 @@
+/dev/root        17G  6.2G   11G  38% /
+active
+active
+active
+active
+active
+active
+active
+NEXT                                  LEFT LAST                              PASSED UNIT                ACTIVATES
+Sat 2026-12-26 18:00:00 UTC       1h 27min Sat 2026-12-26 12:00:07 UTC 4h 32min ago twiggy-renew.timer  twiggy-renew.service
+Sat 2026-12-26 20:00:00 UTC       3h 27min Fri 2026-12-25 20:00:07 UTC      20h ago twiggy-backup.timer twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 5 days -                                      - twiggy-stop.timer   poweroff.target
+
+3 timers listed.
+Pass --all to see loaded but inactive timers, too.
+rollback manifest OK
+               total        used        free      shared  buff/cache   available
+Mem:            1905         651         152          18        1297        1254
+Swap:           2047         299        1748
+Result=success
+ExecMainStartTimestamp=Sat 2026-12-26 12:00:07 UTC
+ExecMainExitTimestamp=Sat 2026-12-26 12:00:08 UTC
+ExecMainStatus=0
+Id=twiggy-renew.service
+
+Result=success
+ExecMainStartTimestamp=Fri 2026-12-25 20:00:07 UTC
+ExecMainExitTimestamp=Fri 2026-12-25 20:00:07 UTC
+ExecMainStatus=0
+Id=twiggy-backup.service
+NRestarts=0
+MemoryCurrent=196173824
+Id=twiggy.service
+
+NRestarts=0
+MemoryCurrent=1073958912
+Id=genie.service
+2026-12-22T18:00:08+00:00 renewal check
+2026-12-23T00:00:30+00:00 renewal check
+2026-12-23T06:00:08+00:00 renewal check
+2026-12-23T12:00:08+00:00 renewal check
+2026-12-23T18:00:08+00:00 renewal check
+2026-12-24T00:00:07+00:00 renewal check
+2026-12-24T06:00:31+00:00 renewal check
+2026-12-24T12:00:08+00:00 renewal check
+2026-12-24T18:00:08+00:00 renewal check
+2026-12-25T00:00:07+00:00 renewal check
+2026-12-25T06:00:31+00:00 renewal check
+2026-12-25T12:00:08+00:00 renewal check
+2026-12-25T18:00:07+00:00 renewal check
+2026-12-26T00:00:08+00:00 renewal check
+2026-12-26T06:00:07+00:00 renewal check
+2026-12-26T12:00:08+00:00 renewal check
+notBefore=Dec 24 04:33:36 2026 GMT
+notAfter=Dec 30 20:33:35 2026 GMT
+Certificate will not expire
+prior archive timestamp
+2026-12-26 10:05 692202 bytes
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...
+fresh restore checked
+enabled
+{"loopback": [{"route": "short", "ms": 4110, "usage": {"prompt_tokens": 71, "completion_tokens": 2}}, {"route": "full", "ms": 3259, "usage": {"prompt_tokens": 140, "completion_tokens": 19}}, {"route": "short", "ms": 1047, "usage": {"prompt_tokens": 71, "completion_tokens": 2}}]}
+Using CPython 3.12.3 interpreter at: /usr/bin/python3
+Creating virtual environment at: .venv
+Resolved 61 packages in 54ms
+Installed 41 packages in 170ms
+ + alembic==1.20.1
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + argon2-cffi==25.1.0
+ + argon2-cffi-bindings==26.2.0
+ + attrs==26.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + click==8.5.1
+ + cryptography==51.0.1
+ + fastapi==0.168.3
+ + greenlet==3.5.6
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + httpx-sse==0.4.3
+ + idna==3.22
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + mako==1.4.3
+ + markupsafe==3.0.4
+ + mcp==1.30.0
+ + opentelemetry-api==1.46.2
+ + psycopg==3.3.10
+ + psycopg-binary==3.3.10
+ + pycparser==3.12
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-settings==2.16.4
+ + pyjwt==2.15.1
+ + python-dotenv==1.2.4
+ + python-multipart==0.0.37
+ + referencing==0.37.0
+ + rpds-py==2026.9.1
+ + sqlalchemy==2.0.59
+ + sse-starlette==4.0.1
+ + starlette==1.11.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + uvicorn==0.58.0
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok"}curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+{"model":"available","ready":true,"simulated":true,"release":"dbaa5a4da2bf"}{'model': 'available', 'ready': True, 'simulated': True, 'release': 'dbaa5a4da2bf'}
+new manifest, ready and TLS verified

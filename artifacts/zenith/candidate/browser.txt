@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 [desktop] › tests/cart-delete.spec.ts:4:1 › decrease reaches one, then trash removes the item and invalidates preview (1.0s)
+  ✓   2 [desktop] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (2.4s)
+  ✓   3 [desktop] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision (2.4s)
+  ✓   4 [desktop] › tests/pairing.spec.ts:43:1 › pair suggestions use distinct families, one kitchen, exact balance and stable preferences (2ms)
+  ✓   5 [desktop] › tests/pairing.spec.ts:57:1 › no pair ignores active cart, quantity, eligibility, or one-paise shortfall (1ms)
+  ✓   6 [desktop] › tests/pairing.spec.ts:88:1 › compare two dishes from the live demo menu with no cart or ordinal changes (259ms)
+  ✓   7 [mobile] › tests/cart-delete.spec.ts:4:1 › decrease reaches one, then trash removes the item and invalidates preview (943ms)
+  ✓   8 [mobile] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (2.0s)
+  ✓   9 [mobile] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision (2.3s)
+  ✓  10 [mobile] › tests/pairing.spec.ts:43:1 › pair suggestions use distinct families, one kitchen, exact balance and stable preferences (2ms)
+  ✓  11 [mobile] › tests/pairing.spec.ts:57:1 › no pair ignores active cart, quantity, eligibility, or one-paise shortfall (1ms)
+  ✓  12 [mobile] › tests/pairing.spec.ts:88:1 › compare two dishes from the live demo menu with no cart or ordinal changes (251ms)
+
+  12 passed (12.3s)

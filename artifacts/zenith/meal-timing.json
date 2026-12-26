@@ -1,0 +1,578 @@
+[
+  {
+    "text": "any early breakfast ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early breakfast ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early breakfast ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 17
+  },
+  {
+    "text": "where is my early breakfast?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early breakfast?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early breakfast?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "search",
+    "correct": false,
+    "tokens": 6
+  },
+  {
+    "text": "my usual early breakfast please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early breakfast please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early breakfast please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "any late breakfast ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any late breakfast ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any late breakfast ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 18
+  },
+  {
+    "text": "where is my late breakfast?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late breakfast?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late breakfast?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "track",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "my usual late breakfast please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late breakfast please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late breakfast please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "any early lunch ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early lunch ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early lunch ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 17
+  },
+  {
+    "text": "where is my early lunch?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early lunch?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early lunch?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "track",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "my usual early lunch please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early lunch please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early lunch please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 10
+  },
+  {
+    "text": "any late lunch ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "clarify",
+    "correct": false,
+    "tokens": 3
+  },
+  {
+    "text": "any late lunch ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any late lunch ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 17
+  },
+  {
+    "text": "where is my late lunch?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late lunch?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late lunch?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "track",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "my usual late lunch please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late lunch please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late lunch please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 10
+  },
+  {
+    "text": "any early dinner ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early dinner ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early dinner ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 17
+  },
+  {
+    "text": "where is my early dinner?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early dinner?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early dinner?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "search",
+    "correct": false,
+    "tokens": 6
+  },
+  {
+    "text": "my usual early dinner please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early dinner please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early dinner please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "any late dinner ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any late dinner ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any late dinner ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 17
+  },
+  {
+    "text": "where is my late dinner?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late dinner?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late dinner?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "track",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "my usual late dinner please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late dinner please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late dinner please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "any early snack ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early snack ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any early snack ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 17
+  },
+  {
+    "text": "where is my early snack?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early snack?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my early snack?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "track",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "my usual early snack please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early snack please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual early snack please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "any late snack ideas within ₹410?",
+    "expected": "search",
+    "mode": "released",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any late snack ideas within ₹410?",
+    "expected": "search",
+    "mode": "normalized",
+    "action": "search",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "any late snack ideas within ₹410?",
+    "expected": "search",
+    "mode": "structured",
+    "action": "search",
+    "correct": true,
+    "tokens": 15
+  },
+  {
+    "text": "where is my late snack?",
+    "expected": "track",
+    "mode": "released",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late snack?",
+    "expected": "track",
+    "mode": "normalized",
+    "action": "track",
+    "correct": true,
+    "tokens": 2
+  },
+  {
+    "text": "where is my late snack?",
+    "expected": "track",
+    "mode": "structured",
+    "action": "track",
+    "correct": true,
+    "tokens": 6
+  },
+  {
+    "text": "my usual late snack please",
+    "expected": "usual",
+    "mode": "released",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late snack please",
+    "expected": "usual",
+    "mode": "normalized",
+    "action": "search",
+    "correct": false,
+    "tokens": 2
+  },
+  {
+    "text": "my usual late snack please",
+    "expected": "usual",
+    "mode": "structured",
+    "action": "usual",
+    "correct": true,
+    "tokens": 6
+  }
+]

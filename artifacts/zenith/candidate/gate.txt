@@ -1,0 +1,21 @@
+Name                          Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------
+backend/twiggy/agent.py         482      2    256      3    99%   426->433, 817, 862
+backend/twiggy/app.py           144      0     34      1    99%   232->exit
+backend/twiggy/auth.py           88      0     10      0   100%
+backend/twiggy/chat.py          116      0     16      0   100%
+backend/twiggy/commerce.py      220      0    126      0   100%
+backend/twiggy/contracts.py      77      0      0      0   100%
+backend/twiggy/db.py             34      0      0      0   100%
+backend/twiggy/group.py          95      0     38      0   100%
+backend/twiggy/official.py       82      0     24      0   100%
+backend/twiggy/planner.py       228      1     98      1    99%   259
+backend/twiggy/policy.py         74      0     26      0   100%
+backend/twiggy/retrieval.py      39      0     16      0   100%
+backend/twiggy/seed.py           83      0     26      0   100%
+-------------------------------------------------------------------------
+TOTAL                          1762      3    670      5    99%
+Coverage JSON written to file .coverage.json
+284 passed, 1 warning in 47.36s
+python3 -c "import json; print('Branch coverage', json.load(open('.coverage.json'))['totals']['percent_branches_covered'])"
+Branch coverage 99.25373134328358

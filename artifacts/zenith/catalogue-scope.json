@@ -1,0 +1,28 @@
+{
+  "break": {
+    "city": 500,
+    "open": 475,
+    "eligible_before_price": 202,
+    "within_price": 33
+  },
+  "sweet": {
+    "city": 0,
+    "open": 0,
+    "eligible_before_price": 0,
+    "within_price": 0
+  },
+  "printed": {
+    "city": 500,
+    "open": 450,
+    "eligible_before_price": 82,
+    "within_price": 82
+  },
+  "evening": {
+    "city": 500,
+    "open": 475,
+    "eligible_before_price": 365,
+    "within_price": 365
+  },
+  "kitchen": "No dish IDs in the redacted trace. Check by replay and compare the returned kitchen at runtime.",
+  "scope": "Raw v1 city, open, cuisine, diet, allergens and paise only. No inference about all desserts at other cuisine labels."
+}

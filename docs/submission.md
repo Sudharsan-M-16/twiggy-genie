@@ -1,8 +1,8 @@
-[GitHub](https://github.com/Sudharsan-M-16/twiggy-genie) · [Live demo](https://13.239.133.4/) · [Remote MCP](https://13.239.133.4/mcp) · [Release evidence](../artifacts/ascension/qualifiers/README.md)
+[GitHub](https://github.com/Sudharsan-M-16/twiggy-genie) · [Live demo](https://13.239.133.4/) · [Remote MCP](https://13.239.133.4/mcp) · [Release evidence](../artifacts/zenith/README.md)
 
 ### Three-line description
 
-Ask Twiggy Genie for a meal in English, Hindi or Hinglish, then compare portions against the budget left in your cart.<br>
+Ask Twiggy Genie for a meal in English, Hindi or Hinglish, then compare two different dishes from one kitchen against the budget left in your cart.<br>
 A self-hosted Qwen planner and external MCP clients use the same authenticated commerce tools, with eligibility and confirmation enforced in PostgreSQL transactions.<br>
 The simulation passed 35 of 40 supplied tasks with zero detected violations, and the five catalogue misses remain visible.
 
