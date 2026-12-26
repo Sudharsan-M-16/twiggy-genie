@@ -43,6 +43,8 @@ def audit(path):
         "qualification-holdout",
         "polyglot",
         "final-transfer",
+        "apex",
+        "apex-sealed",
         "table-check",
         "composition",
         "assurance",

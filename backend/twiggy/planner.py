@@ -341,6 +341,29 @@ def _name_tokens(raw: str):
         yield "".join(word)
 
 
+# A genitive links a time of day to the meal noun. It can also be part of
+# a genuine dish name (e.g. मक्के का पराठा), so never discard it globally.
+_DAYPART_MEAL = re.compile(
+    r"\b(?:breakfast|lunch|evening|dinner)\s+(?:का|ka)\s+(?:khana|khaana|meal)(?!\w)"
+)
+
+# An entire follow-up must describe only a tighter budget. Match an optional
+# reference to the previous constraints, independently of the monetary phrase.
+# The caller requires a parsed price and an empty basket. Actions, new dish
+# names, other units and negations must reach their usual guards.
+_PRIOR_LIMITS = (
+    r"(?:(?:keep|retain|use) )?(?:(?:the )?same|those|these) "
+    r"(?:filters|restrictions|limits)"
+)
+BUDGET_FOLLOWUP = re.compile(
+    rf"(?:(?:actually|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
+    r"(?:(?:keep (?:it|that) )?(?:only|under|below|up to|budget|within|"
+    r"at most|less than|limit (?:it|that) to) )?"
+    r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?"
+    rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time| please)?[.!]?"
+)
+
+
 def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
@@ -352,6 +375,7 @@ def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(
         r"(?<!\w)(?:मेरे|हमारे|mere|hama?re)\s+(?:for|liye)(?!\w)", " ", raw, flags=re.I
     )
+    raw = _DAYPART_MEAL.sub(" ", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))

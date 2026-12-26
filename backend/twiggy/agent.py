@@ -10,6 +10,7 @@ from pydantic import Field, model_validator
 
 from .contracts import TOOLS, Result
 from .planner import (
+    BUDGET_FOLLOWUP,
     Planner,
     amount,
     configured,
@@ -485,10 +486,7 @@ class Agent:
             discovery
             and not self.s["cart"]["items"]
             and set(limits) == {"max_price"}
-            and re.fullmatch(
-                r"(?:(?:actually|same (?:filters|restrictions|limits)(?: but)?),?\s+)?(?:(?:keep (?:it|that) )?(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| this time| please)?[.!]?",
-                msg,
-            )
+            and BUDGET_FOLLOWUP.fullmatch(msg)
         ):
             cap = self.s["cart"]["budget_paise"] // previous_servings
             if not cap:

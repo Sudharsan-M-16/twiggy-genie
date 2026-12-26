@@ -721,3 +721,39 @@ def test_preserve_indic_names_but_drop_address_phrases(message, query):
 
     msg = transliterate(message).casefold()
     assert grounded_query(msg, "", extract(msg)) == query
+
+
+@pytest.mark.parametrize(
+    "phrase, query",
+    [
+        ("दोपहर का खाना दिखाइए", ""),
+        ("रात का खाना चाहिए", ""),
+        ("हमारे लिये सुबह का खाना दिखाओ", ""),
+        ("शाम का खाना मसाला डोसा", "masala dosa"),
+        ("मक्के का पराठा", "मक्के का पराठा"),
+        ("रात का तारा", "का तारा"),
+    ],
+)
+def test_meal_connectors_respect_named_food(phrase, query):
+    from twiggy.planner import grounded_query
+    from twiggy.retrieval import transliterate
+
+    assert grounded_query(transliterate(phrase), "", {}) == query
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "same filters but add 2 under ₹450",
+        "not below ₹400",
+        "same limits but 20 minutes",
+        "keep these filters and order for ₹520",
+        "show dal under ₹350",
+        "₹340 or ₹390",
+        "keep those restrictions, confirm ₹600",
+    ],
+)
+def test_mixed_turn_cannot_be_consumed_as_a_price_refinement(text):
+    from twiggy.planner import BUDGET_FOLLOWUP
+
+    assert not BUDGET_FOLLOWUP.fullmatch(text)

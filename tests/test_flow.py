@@ -1990,3 +1990,30 @@ def test_release_layout_keeps_static_cache_separate_from_sessions(
         assert (
             cart.json()["items"] == [] and cart.headers["cache-control"] == "no-store"
         )
+
+
+@pytest.mark.parametrize(
+    "revision",
+    [
+        "Keep the same filters but below ₹620",
+        "Same limits, but below ₹620",
+        "Keep these restrictions, below ₹620",
+    ],
+)
+def test_budget_refinement_keeps_eligibility_without_replanning(
+    discovery_client, revision
+):
+    c = discovery_client
+    h = user(c, allergens=[], budget=1200)
+    found, _ = turn(c, h, text="Find lunch without eggs. Do not buy.")
+    assert found["candidates"]
+    updated, tools = turn(c, h, found["version"], text=revision)
+    assert tools == ["view_cart", "restrict_cart", "search_restaurants"]
+    assert updated["model_calls"] == 0
+    assert updated["candidates"]
+    assert updated["limits"]["max_price"] == 619.99
+    assert not updated["cart"]["items"] and not updated["preview"]
+    assert all(
+        x["price_paise"] < 62000 and "egg" not in x["allergens"]
+        for x in updated["candidates"]
+    )
