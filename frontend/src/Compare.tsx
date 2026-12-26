@@ -1,21 +1,73 @@
-import { money, type Item } from "./api";
+import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { money, type Cart, type Item } from "./api";
 
 export function Compare({
   items,
   servings,
+  cart,
+  cap,
 }: {
   items: Item[];
   servings: number;
+  cart?: Cart;
+  cap: number;
 }) {
-  const prices = items.map((x) => x.price_paise * servings);
-  const cheapest = Math.min(...prices);
-  const fastest = Math.min(...items.map((x) => x.eta_minutes));
+  // This is a local what-if calculation. Card order and the actual add quantity stay unchanged.
+  const [count, setCount] = useState(servings);
+  const kitchen = cart?.items[0]?.restaurant_id;
+  const remaining =
+    Math.min(cap, cart?.budget_paise ?? cap) - (cart?.total_paise ?? 0);
+  const choices = items.map((item) => {
+    const price = item.price_paise * count;
+    const balance = remaining - price;
+    const prior =
+      cart?.items.find((line) => line.dish_id === item.dish_id)?.quantity ?? 0;
+    const issue =
+      kitchen && kitchen !== item.restaurant_id
+        ? "Separate order"
+        : cart?.error
+          ? "Check cart"
+          : count + prior > 20
+            ? "20 maximum"
+            : "";
+    return { item, price, balance, issue };
+  });
+  const fits = choices.filter((x) => !x.issue && x.balance >= 0);
+  const cheapest = Math.min(...fits.map((x) => x.price));
+  const fastest = Math.min(...fits.map((x) => x.item.eta_minutes));
   return (
     <section className="comparison" aria-label="Compare visible options">
-      <p>
-        On this page · from {money(cheapest)}
-        {servings > 1 ? " for " + servings : ""} · quickest delivery {fastest}{" "}
-        min
+      <div className="portionPlan">
+        <h3>Plan your portions</h3>
+        <div className="portionControl">
+          <button
+            aria-label="Compare one fewer portion"
+            disabled={count === 1}
+            onClick={() => setCount(count - 1)}
+          >
+            <Minus size={16} />
+          </button>
+          <b>{count}</b>
+          <button
+            aria-label="Compare one more portion"
+            disabled={count >= 20}
+            onClick={() => setCount(count + 1)}
+          >
+            <Plus size={16} />
+          </button>
+        </div>
+      </div>
+      <p role="status" aria-atomic="true">
+        {count} {count === 1 ? "portion" : "portions"} ·{" "}
+        {cart?.error ? (
+          "Check your cart before adding"
+        ) : (
+          <>
+            {money(remaining)} available · {fits.length}{" "}
+            {fits.length === 1 ? "match" : "matches"}
+          </>
+        )}
       </p>
       <table aria-label="Visible dishes">
         <thead>
@@ -23,27 +75,44 @@ export function Compare({
             <th>Dish & kitchen</th>
             <th>Spice</th>
             <th>ETA</th>
-            <th>Price</th>
+            <th>Total</th>
           </tr>
         </thead>
         <tbody>
-          {items.map((item, i) => (
-            <tr key={item.dish_id}>
-              <th scope="row">
-                {i + 1}. {item.name}
-                <small>{item.restaurant}</small>
-              </th>
-              <td>{item.spice_level}/5</td>
-              <td className={item.eta_minutes === fastest ? "best" : ""}>
-                {item.eta_minutes}m
-              </td>
-              <td className={prices[i] === cheapest ? "best" : ""}>
-                {money(prices[i])}
-              </td>
-            </tr>
-          ))}
+          {choices.map(({ item, price, balance, issue }, i) => {
+            const fitsHere = !issue && balance >= 0;
+            return (
+              <tr key={item.dish_id}>
+                <th scope="row">
+                  {i + 1}. {item.name}
+                  <small>{item.restaurant}</small>
+                </th>
+                <td>{item.spice_level}/5</td>
+                <td
+                  className={
+                    fitsHere && item.eta_minutes === fastest ? "best" : ""
+                  }
+                >
+                  {item.eta_minutes}m
+                </td>
+                <td className={fitsHere && price === cheapest ? "best" : ""}>
+                  {money(price)}
+                  <small className={fitsHere ? "within" : "outside"}>
+                    {issue ||
+                      (balance === 0
+                        ? "Exact fit"
+                        : money(Math.abs(balance)) +
+                          (balance < 0 ? " over" : " left"))}
+                  </small>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
+      <small className="comparisonNote">
+        Estimates only. The cart and the portions on each card stay unchanged.
+      </small>
     </section>
   );
 }

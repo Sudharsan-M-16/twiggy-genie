@@ -154,6 +154,12 @@ test("interrupted and denied voice input cannot replace a draft or grant consent
     "data-speech",
     reply.trim(),
   );
+  const stop = page.getByRole("button", { name: "Stop playback" });
+  await expect(stop).toBeVisible({ timeout: 2000 });
+  await stop.click();
+  await expect(page.locator("body")).toHaveAttribute("data-speech", "stopped");
+  await page.getByRole("button", { name: "Read reply" }).last().click();
+  await expect(stop).toBeVisible();
   const input = page.getByLabel("Message Genie");
   await input.fill("Wait");
   const requests: string[] = [];
@@ -176,4 +182,44 @@ test("interrupted and denied voice input cannot replace a draft or grant consent
   await expect(input).toHaveValue("Wait");
   await expect(page.getByTestId("preview")).toBeAttached();
   expect(requests).toEqual([]);
+});
+
+test("portion comparison prices visible rows without changing the cart", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cards = page.locator("article");
+  const first = cards.first();
+  const unit = Number(
+    (await first.locator("strong").innerText()).replace(/[^0-9.]/g, ""),
+  );
+  await page.getByLabel("Compare dishes").click();
+  const plus = page.getByRole("button", { name: "Compare one more portion" });
+  await expect(plus).toBeVisible({ timeout: 1500 });
+  const posts: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST") posts.push(r.method());
+  });
+  await plus.focus();
+  await page.keyboard.press("Enter");
+  const comparison = page.getByRole("region", {
+    name: "Compare visible options",
+  });
+  await expect(comparison.getByRole("status")).toContainText("2 portions");
+  const firstRow = comparison.locator("tbody tr").first();
+  await expect(firstRow).toContainText(
+    "₹" + (2 * unit).toLocaleString("en-IN"),
+  );
+  await expect(firstRow).toContainText(/over|left|exact fit/i);
+  await expect(first.locator("strong")).toContainText(
+    "₹" + unit.toLocaleString("en-IN"),
+  );
+  expect(posts).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Compare one fewer portion" }).click();
+  await expect(comparison.getByRole("status")).toContainText("1 portion");
 });

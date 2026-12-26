@@ -24,6 +24,7 @@ import {
   Trash2,
   Mic,
   Volume2,
+  Square,
   Leaf,
   History,
   Utensils,
@@ -642,6 +643,7 @@ function App() {
   async function send(body: Command) {
     if (!token || guard.current) return;
     guard.current = true;
+    stopPlayback();
     setBusy(true);
     setError("");
     setTrace([]);
@@ -766,10 +768,19 @@ function App() {
   );
   const [locale, setLocale] = useState("en-IN");
   const listening = voice !== "idle";
+  const [playing, setPlaying] = useState<number | null>(null);
+  const activeSpeech = useRef<SpeechSynthesisUtterance | null>(null);
+  function stopPlayback() {
+    activeSpeech.current = null;
+    window.speechSynthesis?.cancel();
+    setPlaying(null);
+  }
   const recognizer = useRef<{ abort: () => void } | null>(null);
   useEffect(() => {
     setVoice("idle");
+    setPlaying(null);
     return () => {
+      activeSpeech.current = null;
       const previous = recognizer.current;
       recognizer.current = null;
       previous?.abort();
@@ -824,7 +835,7 @@ function App() {
     };
     recognizer.current = rec;
     setVoice("requesting");
-    window.speechSynthesis?.cancel();
+    stopPlayback();
     window.scrollTo({ top: 0 });
     setError("");
     const finish = () => {
@@ -860,17 +871,33 @@ function App() {
       fail();
     }
   }
-  function readReply(reply: string) {
+  function readReply(reply: string, index: number) {
+    stopPlayback();
+    if (index === playing) return;
     const speech = new SpeechSynthesisUtterance(reply);
     speech.lang = /[\u0900-\u097F]/.test(reply) ? "hi-IN" : "en-IN";
+    activeSpeech.current = speech;
+    setPlaying(index);
+    const finish = () => {
+      if (activeSpeech.current !== speech) return false;
+      activeSpeech.current = null;
+      setPlaying(null);
+      return true;
+    };
+    speech.onend = finish;
     speech.onerror = (e) => {
+      if (!finish()) return;
       if (!["canceled", "interrupted"].includes(e.error))
         setError(
           "Voice playback unavailable. Check your browser’s installed voices.",
         );
     };
-    speechSynthesis.cancel();
-    speechSynthesis.speak(speech);
+    try {
+      speechSynthesis.speak(speech);
+    } catch {
+      if (finish())
+        setError("Voice playback unavailable. Try reading the text below.");
+    }
   }
   useEffect(() => {
     if (!view) return;
@@ -987,10 +1014,17 @@ function App() {
                       {reply}
                       {"speechSynthesis" in window && (
                         <button
-                          aria-label="Read reply"
-                          onClick={() => readReply(reply)}
+                          aria-label={
+                            playing === i ? "Stop playback" : "Read reply"
+                          }
+                          disabled={busy}
+                          onClick={() => readReply(reply, i)}
                         >
-                          <Volume2 size={16} />
+                          {playing === i ? (
+                            <Square size={14} fill="currentColor" />
+                          ) : (
+                            <Volume2 size={16} />
+                          )}
                         </button>
                       )}
                     </p>
@@ -1298,7 +1332,13 @@ function App() {
             </p>
           )}
           {compare && pageItems.length > 1 && (
-            <Compare items={pageItems} servings={servings} />
+            <Compare
+              key={state.version}
+              items={pageItems}
+              servings={servings}
+              cart={cart}
+              cap={Math.round(effectiveCap * 100)}
+            />
           )}
           <div className="grid" aria-busy={busy}>
             {pageItems.map((x, i) => (

@@ -1,9 +1,11 @@
-// Only exercise a local simulator. Voice is an injected browser event, not physical audio.
+// Only exercise the local or explicitly selected Twiggy simulator. Voice is an injected browser event, not physical audio.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 const dir = process.argv[2];
 await mkdir(dir);
+const base = process.env.APP_URL ?? "http://localhost:8000";
+assert(["http://localhost:8000", "https://13.239.133.4"].includes(base));
 const browser = await chromium.launch();
 try {
   for (const width of [1440, 390]) {
@@ -42,7 +44,12 @@ try {
         quality: 91,
       });
     }
-    await page.goto("http://localhost:8000");
+    const ready = await page.request.get(base + "/ready");
+    const info = await ready.json();
+    assert(info.simulated && info.ready);
+    if (base.startsWith("https"))
+      assert.equal(info.release, process.env.EXPECT_RELEASE);
+    await page.goto(base);
     await page.locator("article").first().waitFor();
     await page.waitForLoadState("networkidle");
     await capture("welcome");
@@ -64,6 +71,9 @@ try {
     await capture("conversation", true);
     await page.getByLabel("Compare dishes").click();
     await page.locator(".menuTitle").scrollIntoViewIfNeeded();
+    await page
+      .getByRole("button", { name: "Compare one more portion" })
+      .click();
     await capture("compare", true);
     await page.getByLabel("Compare dishes").click();
     await page
@@ -78,6 +88,12 @@ try {
     await page.getByTestId("tracking").waitFor();
     await page.getByTestId("tracking").scrollIntoViewIfNeeded();
     await capture("tracking");
+    await page.getByRole("button", { name: "Cancel order" }).click();
+    await page
+      .getByTestId("tracking")
+      .getByText("Cancelled", { exact: true })
+      .first()
+      .waitFor();
     await page.close();
   }
 } finally {

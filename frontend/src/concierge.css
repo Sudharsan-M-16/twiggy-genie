@@ -947,3 +947,59 @@ main .activity .trace {
   color: #7b3318;
   font-size: 14px;
 }
+
+.portionPlan,
+.portionControl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.portionPlan {
+  margin-bottom: 10px;
+}
+.portionPlan h3 {
+  font: 500 clamp(21px, 3.5cqw, 28px)/1.05 var(--print);
+  margin: 0;
+}
+.portionControl {
+  background: #ffe8d9;
+  border-radius: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.portionControl button {
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 50%;
+  background: transparent;
+  color: #772714;
+  padding: 0;
+  justify-content: center;
+}
+.portionControl button:enabled:hover {
+  background: #ffd2b6;
+}
+.comparison table {
+  border-collapse: collapse;
+}
+.comparison td:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.comparison .within,
+.comparison .outside {
+  font-size: 12px;
+  font-weight: 550;
+}
+.comparison .within {
+  color: #246149;
+}
+.comparison .outside {
+  color: #993414;
+}
+.comparison .comparisonNote {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
