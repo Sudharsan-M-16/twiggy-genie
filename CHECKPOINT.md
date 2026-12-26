@@ -1,4 +1,17 @@
-# Canonical release · 26 December 2026 UTC
+# Canonical freeze · 26 December 2026 UTC
+
+**Production 759e74333eea** · [Live concierge](https://13.239.133.4/) · [Public evidence and gaps](artifacts/ascension/qualifiers/README.md) · [72 requirements](artifacts/ascension/criteria.csv) · [Operations](docs/OPERATIONS.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md)
+
+Use the evidence commit on main to reproduce checks. The application is pinned to 759e743. Only harness, tests, evidence and documents advanced afterward. The reversible switch retained the application database and took a fresh tested backup. Immediate rollback 324afdb84a5e. Temporary ingress was revoked. Do not reseed or roll back user data.
+
+* 35/40 public and local supplied tasks, all completed, all state checks passed, five catalogue misses, zero detected violations. Six cities and 180 retrieval filters produced 100% precision, 81.90% recall at 40 (pooled ceiling), 100% all-pages recall and 75/75 no-match. MCP Inspector discovered 15 tools and the authenticated protocol suite exercised all eight mandatory tools.
+* The previous public first pass was 9/12. A matched local reproduction also scored 9/12. The new build passed 12/12 locally and publicly. Six separate project-authored tasks frozen at 1f78900 passed on their first local run and public replay. Framing and table replays remain 8/8 and 6/6. Never aggregate these as unseen results.
+* Promotion gate 253 local and 251 CI backend tests plus 40 CI browser tests, [run 51929338456](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51929338456). Expanded local gate 256 tests, 643/652 branches, policy 26/26. Public desktop 30/33 initially, then all three catalogue-dependent tests passed after correcting fixture assumptions. Mobile 33/33. Run `gh run list --commit "$(git rev-parse HEAD)"` for evidence CI.
+* Public mean / p95 3689.75 / 4410 ms, both above target. First request 12772 ms, including 11473 ms in planning. Isolate cold model state before tuning. No evidence of sustained public throughput. Cold LCP 18/18, peak 1648 ms, CLS 0.00914. No field INP.
+* Before judging, run the two read-only commands in the operations handoff. Watch credit use, backup freshness, actual issuance and the 1 February stop timer. The certificate observed on 26 December expires 30 December at 20:33:35 UTC. Escalate if unchanged by 29 December. Same-host restore verified. Encrypted off-host custody, failback exercise and continuous independent alerts remain open.
+* Owner acceptance remains 13/15. Test real-device microphone input and audible playback separately, rehearse and review [submission copy](docs/submission.md). Deadline per master specification 27 December 2026 at 11:59 pm IST. Owner submission only. No additional paid service authorized.
+
+## Prior release · 324afdb84a5e
 
 Public application **324afdb84a5e** at [13.239.133.4](https://13.239.133.4/). Retain 6ed744c4076d as the immediate rollback and db95fdfe666c as the illustrated fallback. Both promotions retained PostgreSQL and used temporary ingress which has been revoked. Subsequent verification and documentation commits are separate from the serving code.
 

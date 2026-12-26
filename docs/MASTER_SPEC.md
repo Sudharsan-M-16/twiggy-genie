@@ -1310,3 +1310,7 @@ Use artifacts/day10/README.md and criteria.csv for the current comparison. Prese
 ## Competition release evidence · 26 December 2026 UTC
 
 Use [the current measured scorecard](../artifacts/ascension/README.md), [72 criteria](../artifacts/ascension/criteria.csv) and [operations handoff](OPERATIONS.md) before archived ledgers. Keep original utility misses, rate-limited trials, rejected inference experiments and fresh results separate from repairs. Require a full unchanged official denominator and all recorded cold sweeps. A price comparison has no write authority. Bind calculated quantity writes to the reviewed revision under the existing cart lock. Keep the entire turn for safety checks even when discarding conversational material from food search. The owner handles real-device acceptance and submission.
+
+### Release reference · 759e74333eea
+
+Use [the final status and scope](../artifacts/ascension/qualifiers/README.md) alongside the 72 original registered IDs. Preserve the failed first passes in historical release directories. Require matching task checksums, serving revision, catalogue and model for public replay claims. Public authentication tests use isolated simulated sessions. Additional spending, infrastructure expansion and competition submission remain outside this release.

@@ -66,3 +66,7 @@ This was a project-internal defensive review. No independent penetration test or
 ## Local concierge boundaries · 25 December 2026
 
 Only successful public numbered dish WebP files and the aura and genie SVG paths receive five minutes of browser caching. The boundary retains no-store elsewhere. Browser speech recognition can use the browser vendor's service. Cancel before switching speakers. A late recognition result cannot send a chat message or place an order. Explicit review and high-value approval remain separate server operations. See [browser evidence](artifacts/day10/README.md) for scope and device limitations.
+
+## Serving checks · 26 December 2026
+
+[The current public contract](artifacts/ascension/qualifiers/live/smoke.json) includes stale cart approval, replay, concurrent placement, invalid amount, diet and allergen conflicts, missing identity, foreign origin and cross-user isolation. [Same-revision edits](artifacts/ascension/qualifiers/live/edit-race.json) accepted one write. The [veto trace](artifacts/ascension/qualifiers/live/last-mile.jsonl) retains the item and uses only view_cart after approval is withdrawn. Removing words from the retrieval query cannot grant checkout permission. These bounded checks leave third-party clients responsible for obtaining a human decision before invoking a commit tool. Recovery remains single-host and monitoring is on demand.

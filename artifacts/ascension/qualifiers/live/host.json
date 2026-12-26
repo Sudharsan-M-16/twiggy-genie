@@ -1,0 +1,94 @@
+{
+  "dateUTC": "2026-12-26",
+  "release": "759e74333eea",
+  "awsMcp": [
+    {
+      "stage": "preflight",
+      "operations": [
+        "GetCallerIdentity",
+        "DescribeInstances",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState"
+      ],
+      "summary": {
+        "ip": "13.239.133.4",
+        "size": "t3.small",
+        "state": "running",
+        "checks": [
+          "ok",
+          "ok"
+        ],
+        "plan": "FREE",
+        "statePlan": "ACTIVE",
+        "credit": {
+          "amount": 156.080488,
+          "unit": "USD"
+        },
+        "expiry": "2027-06-09 20:25:22.435000+00:00",
+        "groups": 1,
+        "ssh": [
+          "32"
+        ]
+      }
+    },
+    {
+      "stage": "open3",
+      "operations": [
+        "GetCallerIdentity",
+        "DescribeInstances",
+        "DescribeSecurityGroupRules",
+        "AuthorizeSecurityGroupIngress",
+        "DescribeSecurityGroupRules"
+      ],
+      "summary": {
+        "success": true,
+        "temporaryRules": 1
+      }
+    },
+    {
+      "stage": "revoke3",
+      "operations": [
+        "GetCallerIdentity",
+        "DescribeInstances",
+        "DescribeSecurityGroupRules",
+        "RevokeSecurityGroupIngress",
+        "DescribeSecurityGroupRules"
+      ],
+      "summary": {
+        "deleted": 1,
+        "remaining": 0
+      }
+    },
+    {
+      "stage": "post3",
+      "operations": [
+        "GetCallerIdentity",
+        "DescribeInstances",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState"
+      ],
+      "summary": {
+        "ip": "13.239.133.4",
+        "size": "t3.small",
+        "state": "running",
+        "checks": [
+          "ok",
+          "ok"
+        ],
+        "plan": "FREE",
+        "statePlan": "ACTIVE",
+        "credit": {
+          "amount": 156.080488,
+          "unit": "USD"
+        },
+        "expiry": "2027-06-09 20:25:22.435000+00:00",
+        "groups": 1,
+        "ssh": [
+          "32"
+        ]
+      }
+    }
+  ]
+}

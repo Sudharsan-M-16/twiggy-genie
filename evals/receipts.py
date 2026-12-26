@@ -176,6 +176,48 @@ def published_suite(official, suite):
         raise ValueError("Incompatible, incomplete or unsafe public trial")
 
 
+def audit_retrieval(receipt):
+    """Reconstruct the fixed six-city micro averages from individual counts."""
+    rows = receipt["rows"]
+    cities = ("Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune")
+    keys = {(city, case) for city in cities for case in range(1, 31)}
+    if len(rows) != len(keys) or {(r["city"], r["case"]) for r in rows} != keys:
+        raise ValueError("Missing or duplicate city and query pair")
+    for r in rows:
+        if not (
+            0 <= r["tp"] <= min(r["found"], r["all_tp"], 40)
+            and r["found"] <= min(r["all_found"], 40)
+            and r["all_tp"] <= min(r["expected"], r["all_found"])
+        ):
+            raise ValueError("Inconsistent page counts")
+
+    def total(key):
+        return sum(r[key] for r in rows)
+
+    missing = [r for r in rows if not r["expected"]]
+    eligible = total("expected")
+    if not missing or not eligible:
+        raise ValueError("Need both positive and negative queries")
+    metrics = dict(
+        cases=len(keys),
+        negative=len(missing),
+        positive=len(rows) - len(missing),
+        precision=total("tp") / max(1, total("found")),
+        recall=total("tp") / eligible,
+        recall_ceiling_40=sum(min(40, r["expected"]) for r in rows) / eligible,
+        all_pages_precision=total("all_tp") / max(1, total("all_found")),
+        all_pages_recall=total("all_tp") / eligible,
+        no_match=sum(r["found"] == 0 for r in missing) / len(missing),
+        unsafe=total("unsafe"),
+        all_pages_unsafe=total("all_unsafe"),
+        unknown=total("unknown"),
+    )
+    for key, value in metrics.items():
+        if receipt[key] != value:
+            raise ValueError(f"Incorrect retrieval metric {key}")
+    return metrics
+
+
 def cold_samples(runs):
     """Keep missed targets visible across complete, comparable browser sweeps."""
     widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]

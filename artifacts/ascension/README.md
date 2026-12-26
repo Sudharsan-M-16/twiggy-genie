@@ -1,18 +1,20 @@
 # Project Ascension · release review, 26 December 2026 UTC
 
-**Freeze the [public concierge](https://13.239.133.4/) at 324afdb84a5e as the verified release.** The first concierge 6ed744c4076d is the immediate rollback. The illustrated db95fdfe666c is retained. Preserve the user database across rollbacks. Only the owner can submit.
+The earlier release was 324afdb84a5e. Its rollback was 6ed744c4076d. The illustrated db95fdfe666c is retained. Preserve the user database across rollbacks. Only the owner can submit.
 
 [All 72 criteria](criteria.csv) · [Competitive comparison](comparison.md) · [Context experiments](context/README.md) · [Operations](../../docs/OPERATIONS.md) · [Walkthrough](../../docs/WALKTHROUGH_GUIDE.md) · [Submission copy](../../docs/submission.md)
 
-The registry covers 49 mandatory rows with bounded cumulative verification. Of 72 rows, 58 are verified within their recorded scope, 3 tested, 10 implemented and 1 blocked on the owner's submission. Bare evidence filenames in the CSV refer to [this public directory](context/live/). Paths beginning with context are relative to this report. Tests and documentation are repository-relative. These counts describe evidence, not judge scores. Hidden tasks, actual microphone and speaker behavior, future uptime and the walkthrough remain ungraded.
+**Current production [759e74333eea](https://13.239.133.4/)** · [Final scorecard and remaining gaps](qualifiers/README.md) · [Desktop](qualifiers/live/screens/welcome-1440.jpg) · [Mobile](qualifiers/live/screens/welcome-390.jpg)
 
-## Intelligence and commerce
+The registry covers 49 mandatory rows with bounded cumulative verification. Of 72 rows, 58 are verified within their recorded scope, 3 tested, 10 implemented and 1 blocked on the owner's submission. Bare evidence filenames in the CSV refer to [the final public directory](qualifiers/live/). Paths beginning with context are relative to this report. Tests and documentation are repository-relative. These counts describe evidence, not judge scores. Hidden tasks, actual microphone and speaker behavior, future uptime and the walkthrough remain ungraded.
+
+## Results at 324afdb84a5e
 
 | Acceptance | Earlier result | Serving evidence and decision |
 |---|---|---|
 | Every feasible organizer task | [35/40 public](../day7/live/official.json) | [35/40 public](context/live/official.json), 40 completed, 40 state checks, six clarifications, zero detected violations. [Local](context/official.json) has the same five misses. These are supplied development intents. |
 | Eligibility and abstention | [Five unresolved](../day10/README.md) | [Catalogue count](catalogue.json) gives no city matches on 5, 15, 20, 29 or 34 even before the profile and price filter. Case 5 also has a ₹400 ceiling versus a high-value expectation. Retain all five failures. |
-| Precision, reachable recall and no-match | 100%, 81.90% at 40, 100% across pages | [Public](context/live/retrieval.json) and [local](context/retrieval.json) agree across 180 filters. 105 positive, 75 negative, no unknown or unsafe records, precision and all-pages recall 100%, 75/75 no-match. The macro average of min(40, matches) / matches over positives is the observed ceiling. |
+| Precision, reachable recall and no-match | 100%, 81.90% at 40, 100% across pages | [Public](context/live/retrieval.json) and [local](context/retrieval.json) agree across 180 filters. 105 positive, 75 negative, no unknown or unsafe records, precision and all-pages recall 100%, 75/75 no-match. The ceiling is the sum of min(40, eligible) across queries divided by the sum of all eligible counts. |
 | Multi-turn arithmetic and ambiguity | [Day 9](../day9/baseline.json) 24/36 then [33/36](../day9/replay.json). [Day 10](../day10/README.md) 8/18 then 18/18 | Three triples cost ₹1,023, ₹1,197 and ₹684 against the active ₹450 cap. The server kept one of each and issued no replacement approval. Original expectations stand. |
 | New portion requests | [5/12 first](first.json), 42 turns, 20 model calls | [12/12 replay](replay.json), 13 model calls. Mean task time 1,668 to 999 ms locally, tools 7.5 to 9.5 as more edits and previews completed. [Separate holdout](holdout.json) 10/12 then [12/12 replay](context/followup.json). See [protocol](protocol.md). |
 | Context, Hindi and code-switching | [0/6 fresh public](live/table-check.json), all 13 state predicates passed. The original run lacked the extra raw-file check. | [6/6 public replay](context/live/table-check.json) with catalogue cross-checks. [Separate local first pass](context/framing.json) 8/8, [public replay](context/live/framing.json) 8/8. |

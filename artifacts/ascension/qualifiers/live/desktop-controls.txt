@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:440229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop] › tests/cart-delete.spec.ts:4:1 › decrease reaches one, then trash removes the item and invalidates preview (4.3s)
+  ✓  2 [desktop] › tests/flow.spec.ts:3:1 › incognito browse, edit, decline, approve, track and cancel (6.0s)
+  ✓  3 [desktop] › tests/flow.spec.ts:103:1 › open restaurant menu and see the real tool trace (2.5s)
+
+  3 passed (13.1s)

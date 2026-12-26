@@ -1,8 +1,10 @@
-# Serving concierge · 324afdb84a5e
+# Serving concierge · 759e74333eea
 
-[Release measurements](artifacts/ascension/README.md) · [Transaction checks](artifacts/ascension/context/live/smoke.json)
+[Release measurements](artifacts/ascension/README.md) · [Transaction checks](artifacts/ascension/qualifiers/live/smoke.json)
 
 In React, a recognition result becomes an editable draft. Typing and voice use the same submit path. Stopping playback clears the active utterance. Late events must still belong to the active session. The portion comparison in `frontend/src/Compare.tsx` projects cost using integer paise and keeps the existing item order. It issues no writes. Tracking uses the purchased lines returned by the service.
+
+For “Actually, under ₹360 please”, a price-only refinement can reuse a previous search with an empty cart. It cannot reuse authority to edit or submit. A minute-based delivery limit is parsed before removing its wording from the search string. A modifier like “good” only drops immediately before a meal or request noun. Named ingredients remain query terms. [Tests](tests/test_owner_grounding.py) include names that must survive this step.
 
 In discovery, only the search projection strips time-of-day and conversation framing. The raw turn still supplies exclusions, prohibitions and caps. Language normalization maps common Devanagari meal terms before tokenization. A price-only correction can reuse the preceding food query and serving count. A named modifier stays in the query even if the planner drops it. This conservative choice leaves occasional false negatives. [Observed retrieval failures and trials](artifacts/ascension/context/README.md).
 

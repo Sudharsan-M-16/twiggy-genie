@@ -557,3 +557,102 @@ def test_serving_evidence_covers_full_delivery_and_reconnect():
     assert stages[-1]["connections"] > 1
     assert {"expired_preview_rejected": True} in events
     assert events[-1] == {"verified_timeline": True, "release_end": revision}
+
+
+def test_retrieval_audit_rejects_inflated_or_incomplete_results():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit_retrieval
+
+    receipt = json.loads(
+        Path("artifacts/ascension/context/live/retrieval.json").read_bytes()
+    )
+    rows = receipt["rows"]
+    audit_retrieval(receipt)
+    for change in (
+        {"recall_ceiling_40": 1.0},
+        {"rows": [rows[0], *rows[:-1]]},
+        {"rows": rows[1:]},
+        {"rows": [rows[0] | {"all_tp": rows[0]["all_tp"] - 1}, *rows[1:]]},
+        {"rows": [rows[0] | {"unsafe": 1}, *rows[1:]]},
+    ):
+        with pytest.raises(ValueError):
+            audit_retrieval(receipt | change)
+
+
+def test_frozen_transfer_and_final_release_remain_comparable():
+    import json
+
+    from evals.receipts import (
+        audit,
+        audit_retrieval,
+        cold_samples,
+        published_suite,
+        release_bundle,
+    )
+    from scripts.check_release import MANIFEST, REVISION
+
+    root = MANIFEST.parent
+    live = root / "live"
+
+    def read(folder, name):
+        return json.loads((folder / f"{name}.json").read_bytes())
+
+    official = read(live, "official")
+    assert official["release"] == REVISION
+    files = read(live, "files")
+    release_bundle(files, read(live, "smoke"), official)
+    public = [
+        line.split("  frontend/dist/")[1]
+        for line in MANIFEST.read_text().splitlines()
+        if "  frontend/dist/" in line
+    ]
+    assert files["paths"] == public
+    # The build before the repair and the two public releases share one frozen test.
+    audit(root / "before.json")
+    before = read(root, "before")
+    original = read(root.parent / "context/live", "last-mile")
+    assert (
+        original["checksum"]
+        == before["checksum"]
+        == read(live, "last-mile")["checksum"]
+    )
+    assert original["failures"] == before["failures"] == ["school", "strict", "veto"]
+    for name in ("official", "last-mile", "qualifiers", "framing", "table-check"):
+        for folder in (root, live):
+            audit(folder / f"{name}.json")
+        local, remote = read(root, name), read(live, name)
+        published_suite(official, remote)
+        assert remote["checksum"] == local["checksum"]
+        assert (
+            local["failures"]
+            == remote["failures"]
+            == ([5, 15, 20, 29, 34] if name == "official" else [])
+        )
+    for name in ("inspector", "edit-race", "host", "retrieval"):
+        assert read(live, name)["release"] == REVISION
+    metrics = audit_retrieval(read(live, "retrieval"))
+    assert metrics["recall"] == metrics["recall_ceiling_40"]
+    assert (
+        metrics["precision"] == metrics["all_pages_recall"] == metrics["no_match"] == 1
+    )
+    assert metrics["unsafe"] == metrics["all_pages_unsafe"] == metrics["unknown"] == 0
+    paints = cold_samples([read(live, "cold"), read(live, "cold-repeated")])
+    assert paints["passed"] == paints["samples"] == 18 and paints["max_cls"] <= 0.1
+
+
+def test_scorecard_covers_each_registered_id_once_and_keeps_owner_boundaries():
+    import csv
+    import re
+    from pathlib import Path
+
+    specification = Path("docs/MASTER_SPEC.md").read_text()
+    ids = set(re.findall(r"^(M\d\.\d\d|[GBEWS]\d+)\t", specification, re.MULTILINE))
+    with Path("artifacts/ascension/criteria.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == len(ids) == 72
+    assert {r["ID"] for r in rows} == ids
+    assert all(r["Scope"] and r["Evidence"] and r["Acceptance"] for r in rows)
+    statuses = {r["ID"]: r["Status"] for r in rows}
+    assert statuses["S2"] == "BLOCKED" and statuses["B1"] == "IMPLEMENTED"

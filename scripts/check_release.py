@@ -7,6 +7,12 @@ from pathlib import Path
 
 import httpx
 
+REVISION = "759e74333eea"
+MANIFEST = (
+    Path(__file__).resolve().parents[1]
+    / "artifacts/ascension/qualifiers/serving.sha256"
+)
+
 
 def verify(client: httpx.Client, manifest: Path, revision: str) -> dict:
     def check_revision():
@@ -51,8 +57,8 @@ if __name__ == "__main__":
             json.dumps(
                 verify(
                     public,
-                    Path("artifacts/ascension/context/serving.sha256"),
-                    "324afdb84a5e",
+                    MANIFEST,
+                    REVISION,
                 ),
                 indent=2,
             )

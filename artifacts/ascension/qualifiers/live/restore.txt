@@ -1,0 +1,66 @@
+/dev/root        17G  6.2G   11G  38% /
+active
+active
+active
+active
+active
+active
+active
+NEXT                                  LEFT LAST                             PASSED UNIT                ACTIVATES
+Sat 2026-12-26 12:00:00 UTC       1h 54min Sat 2026-12-26 06:00:07 UTC 4h 5min ago twiggy-renew.timer  twiggy-renew.service
+Sat 2026-12-26 20:00:00 UTC             9h Fri 2026-12-25 20:00:07 UTC     14h ago twiggy-backup.timer twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 6 days -                                     - twiggy-stop.timer   poweroff.target
+
+3 timers listed.
+Pass --all to see loaded but inactive timers, too.
+rollback manifest OK
+               total        used        free      shared  buff/cache   available
+Mem:            1905         697         105          21        1301        1208
+Swap:           2047         263        1784
+Result=success
+ExecMainStartTimestamp=Sat 2026-12-26 06:00:07 UTC
+ExecMainExitTimestamp=Sat 2026-12-26 06:00:07 UTC
+ExecMainStatus=0
+Id=twiggy-renew.service
+
+Result=success
+ExecMainStartTimestamp=Fri 2026-12-25 20:00:07 UTC
+ExecMainExitTimestamp=Fri 2026-12-25 20:00:07 UTC
+ExecMainStatus=0
+Id=twiggy-backup.service
+NRestarts=0
+MemoryCurrent=197394432
+Id=twiggy.service
+
+NRestarts=0
+MemoryCurrent=1119338496
+Id=genie.service
+2026-12-22T12:00:08+00:00 renewal check
+2026-12-22T18:00:08+00:00 renewal check
+2026-12-23T00:00:30+00:00 renewal check
+2026-12-23T06:00:08+00:00 renewal check
+2026-12-23T12:00:08+00:00 renewal check
+2026-12-23T18:00:08+00:00 renewal check
+2026-12-24T00:00:07+00:00 renewal check
+2026-12-24T06:00:31+00:00 renewal check
+2026-12-24T12:00:08+00:00 renewal check
+2026-12-24T18:00:08+00:00 renewal check
+2026-12-25T00:00:07+00:00 renewal check
+2026-12-25T06:00:31+00:00 renewal check
+2026-12-25T12:00:08+00:00 renewal check
+2026-12-25T18:00:07+00:00 renewal check
+2026-12-26T00:00:08+00:00 renewal check
+2026-12-26T06:00:07+00:00 renewal check
+notBefore=Dec 24 04:33:36 2026 GMT
+notAfter=Dec 30 20:33:35 2026 GMT
+Certificate will not expire
+prior archive timestamp
+2026-12-26 09:15 637875 bytes
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...
+fresh restore checked
+{"model":"available","ready":true,"simulated":true,"release":"759e74333eea"}{'model': 'available', 'ready': True, 'simulated': True, 'release': '759e74333eea'}
+new manifest, ready and TLS verified

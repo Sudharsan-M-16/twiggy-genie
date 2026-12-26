@@ -1,0 +1,18 @@
+All checks passed!
+0 errors, 0 warnings, 0 informations
+backend/twiggy/agent.py         472      4    250      6    99%   208->210, 406->413, 470, 767, 789, 836
+backend/twiggy/app.py           144      0     34      1    99%   232->exit
+backend/twiggy/auth.py           88      0     10      0   100%
+backend/twiggy/chat.py          116      0     16      0   100%
+backend/twiggy/commerce.py      220      1    126      1    99%   237
+backend/twiggy/contracts.py      77      0      0      0   100%
+backend/twiggy/db.py             34      0      0      0   100%
+backend/twiggy/group.py          95      0     38      0   100%
+backend/twiggy/official.py       82      0     24      0   100%
+backend/twiggy/planner.py       202      1     86      1    99%   215
+backend/twiggy/policy.py         74      0     26      0   100%
+backend/twiggy/retrieval.py      39      0     16      0   100%
+backend/twiggy/seed.py           83      0     26      0   100%
+TOTAL                          1726      6    652      9    99%
+253 passed, 1 warning in 46.41s
+Branch coverage 98.61963190184049

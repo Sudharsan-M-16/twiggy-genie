@@ -1,3 +1,4 @@
+import { cartLine } from "./cart-line";
 import { test, expect } from "@playwright/test";
 test("incognito browse, edit, decline, approve, track and cancel", async ({
   page,
@@ -5,22 +6,23 @@ test("incognito browse, edit, decline, approve, track and cancel", async ({
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
+  const { name: dish, twice } = await cartLine(page);
   const btn = (name: string) =>
     page.getByRole("button", { name, exact: true }).first();
   await expect(page.getByRole("heading", { name: /craving/i })).toBeVisible();
-  await expect(btn("Add Pepper Idli")).toBeVisible();
+  await expect(btn(`Add ${dish}`)).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
   await page.screenshot({ path: info.outputPath("home.png") });
-  await btn("Add Pepper Idli").click();
+  await btn(`Add ${dish}`).click();
   await expect(btn("Yes, place order")).toBeVisible();
   await btn("Not now").click();
   await expect(btn("Yes, place order")).toHaveCount(0);
-  await btn("Increase Pepper Idli").click();
-  await expect(page.getByTestId("preview")).toContainText("₹300");
+  await btn(`Increase ${dish}`).click();
+  await expect(page.getByTestId("preview")).toContainText(twice);
   await btn("Yes, place order").click();
   await expect(btn("Cancel order")).toBeVisible();
   await btn("Cancel order").click();
@@ -100,15 +102,29 @@ test("host reviews a guest contribution but only host combines and checks out", 
 
 test("open restaurant menu and see the real tool trace", async ({ page }) => {
   await page.goto("/");
+  const menus = page.locator("article button.kitchen");
+  await expect(menus.first()).toBeVisible({ timeout: 12000 });
+  const selected =
+    process.env.OFFICIAL === "1"
+      ? await menus.first().getAttribute("aria-label")
+      : "Menu for Copper Leaf Chennai";
+  if (!selected) throw new Error("Missing restaurant name");
   await page
-    .getByRole("button", { name: "Menu for Copper Leaf Chennai" })
+    .getByRole("button", { name: selected, exact: true })
     .first()
     .click();
   await page.locator("summary").click();
   await expect(page.getByText(/get_menu/)).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Add Lemon Rice" }),
-  ).toHaveCount(0);
+  const labels = await menus.evaluateAll((nodes) =>
+    nodes.map((n) => n.getAttribute("aria-label")),
+  );
+  expect(labels.length).toBeGreaterThan(0);
+  expect(new Set(labels)).toEqual(new Set([selected]));
+  if (process.env.OFFICIAL !== "1") {
+    await expect(
+      page.getByRole("button", { name: "Add Lemon Rice" }),
+    ).toHaveCount(0);
+  }
 });
 
 if (process.env.TEST_MODEL === "1" && !process.env.OFFICIAL) {

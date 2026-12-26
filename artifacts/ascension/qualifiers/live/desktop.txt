@@ -1,0 +1,114 @@
+
+Running 33 tests using 1 worker
+
+(node:432430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 [desktop] › tests/cart-delete.spec.ts:3:1 › decrease reaches one, then trash removes the item and invalidates preview (11.4s)
+(node:432553) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [desktop] › tests/concierge.spec.ts:3:1 › orb distinguishes permission, active microphone, and editable Hindi transcription (1.5s)
+  ✓   3 [desktop] › tests/concierge.spec.ts:57:1 › only static artwork gets a short cache lifetime (1.2s)
+  ✓   4 [desktop] › tests/concierge.spec.ts:67:1 › comparison retains visible order, price and restaurant identity (1.7s)
+  ✓   5 [desktop] › tests/concierge.spec.ts:98:1 › tracking shows the actual purchase instead of an empty-cart balance (4.0s)
+  ✓   6 [desktop] › tests/concierge.spec.ts:113:1 › interrupted and denied voice input cannot replace a draft or grant consent (2.6s)
+  ✓   7 [desktop] › tests/concierge.spec.ts:187:1 › portion comparison prices visible rows without changing the cart (1.7s)
+  ✓   8 [desktop] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (7.2s)
+  ✓   9 [desktop] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (2.5s)
+  ✘  10 [desktop] › tests/flow.spec.ts:2:1 › incognito browse, edit, decline, approve, track and cancel (6.7s)
+(node:433979) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 [desktop] › tests/flow.spec.ts:35:1 › signup, change profile, sign out and login (4.8s)
+  ✓  12 [desktop] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (7.0s)
+  ✘  13 [desktop] › tests/flow.spec.ts:101:1 › open restaurant menu and see the real tool trace (11.7s)
+(node:436923) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  14 [desktop] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (4.9s)
+  ✓  15 [desktop] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (11.9s)
+  ✓  16 [desktop] › tests/official.spec.ts:106:3 › keyboard fallback without speech APIs never submits a draft (2.4s)
+  ✓  17 [desktop] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision (10.0s)
+  ✓  18 [desktop] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (3.5s)
+  ✓  19 [desktop] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (1.8s)
+  ✓  20 [desktop] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (7.1s)
+  ✓  21 [desktop] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (5.2s)
+  ✓  22 [desktop] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (6.1s)
+menu []
+login []
+  ✓  23 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (1.8s)
+  ✓  24 [desktop] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (7.1s)
+  ✓  25 [desktop] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (1.6s)
+  ✓  26 [desktop] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (3.2s)
+  ✓  27 [desktop] › tests/product.spec.ts:163:1 › the orb follows a mouse but stays still with reduced motion (1.7s)
+  ✓  28 [desktop] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (1.7s)
+  ✓  29 [desktop] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (1.7s)
+  ✓  30 [desktop] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (2.2s)
+  ✓  31 [desktop] › tests/ticket.spec.ts:3:1 › ticket binds kitchen, line total, remaining spend and local expiry to the review (2.3s)
+  ✓  32 [desktop] › tests/ticket.spec.ts:38:1 › a refused quantity change explains the limit inside the ticket (3.1s)
+  ✓  33 [desktop] › tests/ticket.spec.ts:57:1 › built demo overlaps session discovery with the application bundle (1.4s)
+
+
+  1) [desktop] › tests/cart-delete.spec.ts:3:1 › decrease reaches one, then trash removes the item and invalidates preview
+
+    TimeoutError: locator.click: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Add Pepper Idli', exact: true }).first()
+
+
+       7 |   const button = (name: string) =>
+       8 |     page.getByRole("button", { name, exact: true }).first();
+    >  9 |   await button("Add Pepper Idli").click();
+         |                                   ^
+      10 |   await expect(page.getByTestId("preview")).toContainText("1 × Pepper Idli");
+      11 |   await button("Increase Pepper Idli").click();
+      12 |   await expect(page.getByTestId("preview")).toContainText("2 × Pepper Idli");
+        at /home/sudharsan/projects/twiggy-genie/frontend/tests/cart-delete.spec.ts:9:35
+
+    Error Context: ../../../../../tmp/asc3/desktop-results/cart-delete-decrease-reach-d3c5e-tem-and-invalidates-preview-desktop/error-context.md
+
+  2) [desktop] › tests/flow.spec.ts:2:1 › incognito browse, edit, decline, approve, track and cancel
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: 'Add Pepper Idli', exact: true }).first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: 'Add Pepper Idli', exact: true }).first() with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Add Pepper Idli', exact: true }).first()
+
+
+       9 |     page.getByRole("button", { name, exact: true }).first();
+      10 |   await expect(page.getByRole("heading", { name: /craving/i })).toBeVisible();
+    > 11 |   await expect(btn("Add Pepper Idli")).toBeVisible();
+         |                                        ^
+      12 |   expect(
+      13 |     await page.evaluate(
+      14 |       () => document.documentElement.scrollWidth <= innerWidth,
+        at /home/sudharsan/projects/twiggy-genie/frontend/tests/flow.spec.ts:11:40
+
+    Error Context: ../../../../../tmp/asc3/desktop-results/flow-incognito-browse-edit-decline-approve-track-and-cancel-desktop/error-context.md
+
+  3) [desktop] › tests/flow.spec.ts:101:1 › open restaurant menu and see the real tool trace ───────
+
+    TimeoutError: locator.click: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Menu for Copper Leaf Chennai' }).first()
+
+
+      104 |     .getByRole("button", { name: "Menu for Copper Leaf Chennai" })
+      105 |     .first()
+    > 106 |     .click();
+          |      ^
+      107 |   await page.locator("summary").click();
+      108 |   await expect(page.getByText(/get_menu/)).toBeVisible();
+      109 |   await expect(
+        at /home/sudharsan/projects/twiggy-genie/frontend/tests/flow.spec.ts:106:6
+
+    Error Context: ../../../../../tmp/asc3/desktop-results/flow-open-restaurant-menu-and-see-the-real-tool-trace-desktop/error-context.md
+
+  3 failed
+    [desktop] › tests/cart-delete.spec.ts:3:1 › decrease reaches one, then trash removes the item and invalidates preview
+    [desktop] › tests/flow.spec.ts:2:1 › incognito browse, edit, decline, approve, track and cancel
+    [desktop] › tests/flow.spec.ts:101:1 › open restaurant menu and see the real tool trace ────────
+  30 passed (2.4m)

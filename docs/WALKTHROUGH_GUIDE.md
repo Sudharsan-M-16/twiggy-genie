@@ -1,4 +1,4 @@
-# Demonstrate the serving concierge · 324afdb84a5e
+# Demonstrate the serving concierge · 759e74333eea
 
 [Live](https://13.239.133.4/) · [Receipts](../artifacts/ascension/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
 
@@ -6,10 +6,16 @@
 |---|---|---|
 | 0–3 min | Select Chennai and ask “Show vegetarian lunch under ₹400”. Open Compare. Change portions to two. Check the remaining spend and show the unchanged cart. | `frontend/src/Compare.tsx` uses paise, displayed order, current kitchen and remaining cap. ₹400 exclusive gives ₹399.99. Each illustration represents a family of dishes. |
 | 3–6 min | Expand activity. Select a card by visible position on page two. Explain how a new filter or stale selection changes the outcome. | `backend/twiggy/chat.py`, `agent.py`, `planner.py` and `retrieval.py`. A proposal must agree with intent and actual eligible dish IDs. The server checks scope before acting. |
-| 6–10 min | Review one dish. Try “one more please”. If the total exceeds the cap, show the refusal and unchanged cart. Otherwise compare both totals. Change the quantity again before confirming. | `agent.py` requires one reviewed line. `commerce.py` rechecks revision under lock. [Two requests, one update](../artifacts/ascension/context/live/edit-race.json). A fresh quote requires another explicit decision. |
-| 10–13 min | Place one simulated order from a fresh review and cancel promptly. Show the recorded high-value branch separately. | [Protocol checks](../artifacts/ascension/context/live/smoke.json). Authenticate the owner, bind the cart and amount, check expiration, revalidate eligibility, require extra approval above ₹2,000 and consume the preview in the transaction. MCP clients must obtain consent themselves. |
-| 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/ascension/context/live/inspector.json) · [repeat](../artifacts/ascension/context/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
+| 6–10 min | Review one dish. Try “one more please”. If the total exceeds the cap, show the refusal and unchanged cart. Otherwise compare both totals. Change the quantity again before confirming. | `agent.py` requires one reviewed line. `commerce.py` rechecks revision under lock. [Two requests, one update](../artifacts/ascension/qualifiers/live/edit-race.json). A fresh quote requires another explicit decision. |
+| 10–13 min | Place one simulated order from a fresh review and cancel promptly. Show the recorded high-value branch separately. | [Protocol checks](../artifacts/ascension/qualifiers/live/smoke.json). Authenticate the owner, bind the cart and amount, check expiration, revalidate eligibility, require extra approval above ₹2,000 and consume the preview in the transaction. MCP clients must obtain consent themselves. |
+| 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/ascension/qualifiers/live/inspector.json) · [repeat](../artifacts/ascension/qualifiers/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
 | 16–20 min | Explain a failure, the fix, a rejected experiment and one operational limit. | 5/12 to 12/12 on repaired examples, then 10/12 on a separate holdout. “Could you double that?” initially searched. The later repair passed 12/12 on replay. On a new six-city public test, all six first attempts missed a direct match. Explain the difference between a valid basket and a useful search. Omitting empty context saved prefill but failed to speed up total planning. One model slot and same-host backups remain constraints. |
+
+### A 60-second proof of consent
+
+Start a fresh vegetarian demo in Delhi. Ask “Please find some good lunch suggestions”, then “Add the first dish”. Read the actual item and total. Send “Yes, but do not buy it”, then “Yes”. The preview disappears and the item stays in the cart. Expand the activity. The last two turns should only read the cart. Explain why another preview is necessary. [Recorded trace, case veto](../artifacts/ascension/qualifiers/live/last-mile.jsonl).
+
+On the [previous release](../artifacts/ascension/context/live/last-mile.jsonl), “good” was treated as a dish token, so this example never reached checkout. A missing order alone would have counted a broken search as safe completion. We check useful results, action route, cart contents and preview separately. The repair kept the original nine of twelve and the three failed requests as evidence.
 
 ### Questions to rehearse
 
@@ -89,9 +95,9 @@ Rehearse from the source, then close this guide and explain the three central de
 
 ### Read a live receipt
 
-Open artifacts/lifecycle-retry.jsonl next to scripts/lifecycle.py. Why are there eight connections for five stages? chat.py:183 emits changes and short keep-alive comments over a bounded stream. A new stream starts from the current order. The client deduplicates repeated states and compares the persisted event sequence at the end. The independent observer recorded PLACED at 08:54:03 UTC and DELIVERED at 09:09:08 UTC. The few seconds of difference from exactly 15 minutes reflect observation intervals. The first observer was interrupted. Its missing notification cannot be inferred from the retry.
+For the historical example, open artifacts/lifecycle-retry.jsonl next to scripts/lifecycle.py. Why are there eight connections for five stages? chat.py:183 emits changes and short keep-alive comments over a bounded stream. A new stream starts from the current order. The client deduplicates repeated states and compares the persisted event sequence at the end. The independent observer recorded PLACED at 08:54:03 UTC and DELIVERED at 09:09:08 UTC. The few seconds of difference from exactly 15 minutes reflect observation intervals. The first observer was interrupted. Its missing notification cannot be inferred from the retry.
 
-To identify what the judges are testing, compare /ready with artifacts/day3-live/README.md and git diff 8fe35dfe4b83 HEAD -- backend frontend/src frontend/public deploy. Explain the difference between a release hash and later commits that add evidence. The latest measured agent run averages 2.525 tool calls and 1.05 model calls over 40 public requests. Give the five failures alongside the 35 successes.
+To identify what the judges are testing, compare /ready with 759e74333eea and [the release manifest](../artifacts/ascension/qualifiers/serving.sha256). Explain why documentation and tests can move ahead while the runtime stays byte-identical.
 
 ### Day 2 diagnostic exercises
 
