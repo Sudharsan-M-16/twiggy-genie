@@ -187,6 +187,9 @@ class Planner:
             and len(text) <= 240
             and not any(context.get(k) for k in ("cart", "candidates", "previous"))
             and not _FULL_PLAN_LANGUAGE.search(text)
+            # Time windows resemble tracking. Keep compound statements
+            # and attributed preferences on the contextual planner.
+            and not re.search(r"[.!?;]\s+\S|\b\d+\s*min(?:utes?|s)?\b", text, re.I)
         ):
             return dict(
                 model=self.model,
@@ -477,6 +480,7 @@ def discovery_only(text: str) -> str | None:
     if cleaned == text and not (_REPORTED.search(text) or _VETO.search(text)):
         return None
     candidates = []
+    reminder = ""
     for clause in re.split(r"[;!?\n,]|\.(?!\d)|\bbut\b", cleaned):
         clause = clause.strip()
         if _REPORTED.search(clause):
@@ -491,7 +495,10 @@ def discovery_only(text: str) -> str | None:
         if re.fullmatch(
             r"(?:only|just) (?:show|list)(?: me)? (?:options|suggestions|choices)", part
         ):
+            reminder = part
             continue
         if _DISCOVER.search(part):
             candidates.append(part)
+    if not candidates:
+        return reminder
     return candidates[0] if len(candidates) == 1 else ""

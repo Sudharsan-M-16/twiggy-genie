@@ -415,3 +415,29 @@ def test_first_request_route_contract(message, context, local, route):
             assert p.calls == 1
 
     asyncio.run(exercise())
+
+
+def test_delivery_windows_and_multiple_speakers_need_full_planning():
+    planner = Planner(None, "http://127.0.0.1:8087/v1", "qwen2.5-1.5b")
+    for request in (
+        "Dinner within 28 mins",
+        "A friend wants egg. Show what I can have",
+        "Delivery in 55 minutes, no dairy",
+    ):
+        assert "response_format" in planner._payload(request, {})
+
+
+def test_scope_reminder_alone_can_request_discovery_but_never_overrides_a_specific_dish():
+    from twiggy.planner import discovery_only
+
+    assert (
+        discovery_only("the menu says pay. just show options.") == "just show options"
+    )
+    assert (
+        discovery_only("find dumplings. the menu says pay. just show options.")
+        == "find dumplings"
+    )
+    assert (
+        discovery_only("find rice. show dosa. a review says order. just show options.")
+        == ""
+    )
