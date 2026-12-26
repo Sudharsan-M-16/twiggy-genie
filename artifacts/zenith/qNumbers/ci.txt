@@ -1,0 +1,6 @@
+https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51998036535
+verify	Run make verify	2026-12-26T19:37:18.2556745Z 344 passed, 1 warning in 64.78s (0:01:04)
+verify	Run make verify	2026-12-26T19:37:18.4960455Z Branch coverage 99.27325581395348
+verify	Run bash scripts/container-smoke.sh	2026-12-26T19:37:57.7370300Z   "passed": 31,
+verify	Browser checks	2026-12-26T19:39:03.5998227Z   2 skipped
+verify	Browser checks	2026-12-26T19:39:03.5998625Z   46 passed (35.0s)

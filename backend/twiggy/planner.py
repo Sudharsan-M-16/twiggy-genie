@@ -58,6 +58,17 @@ EXCLUSION = re.compile(
 )
 
 
+# Share numeric spans between limit extraction and portion grounding.
+_MONEY_BEFORE = re.compile(
+    r"(?:(under|below|less than|budget(?: of)?|max(?:imum)?|up to|within|at most|not more than)\s*(?:₹|rs\.?|inr)?\s*|(?:₹|rs\.?|inr)\s*)(\d+(?:\.\d+)?)\b(?!\s*min)"
+)
+_MONEY_AFTER = re.compile(r"\b(\d+(?:\.\d+)?)\s*(?:rupees|rupay[ae]|rs\b|ke andar)")
+_MONEY_STRICT = re.compile(
+    r"\b(\d+(?:\.\d+)?)\s*(?:(?:rs\.?|rupay[ae]|rupees)\s*)?se kam\b"
+)
+_ETA = re.compile(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b")
+
+
 def extract(text: str) -> dict:
     s = EXCLUSION.sub("without", transliterate(text).casefold())
     out = {}
@@ -70,26 +81,19 @@ def extract(text: str) -> dict:
     elif "eggetarian" in s:
         out["diet"] = "eggetarian"
     prices = []
-    for m in re.finditer(
-        r"(?:(under|below|less than|budget(?: of)?|max(?:imum)?|up to|within|at most|not more than)\s*(?:₹|rs\.?|inr)?\s*|(?:₹|rs\.?|inr)\s*)(\d+(?:\.\d+)?)\b(?!\s*min)",
-        s.replace(",", ""),
-    ):
+    ungrouped = s.replace(",", "")
+    for m in _MONEY_BEFORE.finditer(ungrouped):
         prices.append(
             Decimal(m[2])
             - (Decimal(".01") if m[1] in ("under", "below", "less than") else 0)
         )
-    for m in re.finditer(
-        r"\b(\d+(?:\.\d+)?)\s*(?:rupees|rupay[ae]|rs\b|ke andar)", s.replace(",", "")
-    ):
+    for m in _MONEY_AFTER.finditer(ungrouped):
         prices.append(Decimal(m[1]))
-    for match in re.finditer(
-        r"\b(\d+(?:\.\d+)?)\s*(?:(?:rs\.?|rupay[ae]|rupees)\s*)?se kam\b",
-        s.replace(",", ""),
-    ):
+    for match in _MONEY_STRICT.finditer(ungrouped):
         prices.append(Decimal(match[1]) - Decimal(".01"))
     if prices:
         out["max_price"] = float(min(prices))
-    eta = re.findall(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b", s)
+    eta = _ETA.findall(s)
     if eta:
         out["max_eta_minutes"] = min(map(int, eta))
     known = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|moongfali|paneer|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|dairy|milk|whey|casein|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
@@ -288,11 +292,47 @@ _OTHER_DINER = re.compile(
 )
 
 
+# "My usual" can request history. "Your usual menu" describes the menu.
+# Consume only the modifier, leaving any actual cuisine and dish names intact.
+_MENU_SCOPE = re.compile(
+    r"\b(?:your|our|the)\s+(?:usual|regular|standard)\s+"
+    r"(?=(?:(?:breakfast|brunch|lunch|dinner|snack|meal)\s+)?(?:menu|options|suggestions)\b)"
+)
+_PERSONAL = re.compile(
+    r"\b(?:last|previous|before|again|past|reorder|repeat|usual|track|status|"
+    r"order|courier|delivery status|history|yesterday)\b"
+)
+_MISSING = re.compile(
+    r"(?:(?:please )?(?:find|show|suggest|recommend|list)(?: me)? )?"
+    r"(?:it|them|this|that|those|these|(?:this|that) one|one(?: of (?:these|those))?)"
+    r"(?: please)?[.!?]*"
+)
+_LOOKUP = re.compile(
+    r"^(?:(?:can|could|would) you )?(?:please )?(?:find|show|list|suggest|recommend|search|dikhao)\s+\S"
+    r"|\b(?:khana|khaana|food) chahiye\b"
+)
+
+
+def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
+    """Ground explicit lookups without inferring any permission to edit."""
+    if _MISSING.fullmatch(msg):
+        return "clarify"
+    plain = _MENU_SCOPE.sub("", msg)
+    if re.search(r"\b(?:usual|last meal|repeat my)\b", plain):
+        return "usual"
+    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(plain):
+        return None
+    if plain != msg or _LOOKUP.search(plain):
+        return "search"
+    return None
+
+
 def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
     raw = _OTHER_DINER.sub("", raw)
+    raw = _MENU_SCOPE.sub("", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))
@@ -302,7 +342,7 @@ def keywords(raw: str, limits: dict) -> str:
         # Consume a time qualifier only when its minutes already bound the search.
         # An unrelated name such as "Sky Limit" must still constrain retrieval.
         raw = re.sub(
-            r"\b\d+\s*(?:min(?:utes?)?|mins)\s+(?:delivery(?: time)? |time )?(?:cap|limit|maximum)\b",
+            r"\b\d+\s*(?:min(?:utes?)?|mins)\s+(?:(?:delivery(?: time)? |time )?(?:cap|limit|maximum)|or (?:less|fewer))\b",
             " ",
             raw,
             flags=re.I,
@@ -372,6 +412,11 @@ def amount(msg: str) -> int | None:
         return None
     if uncertain_count(msg):
         return None
+    # A number with a recognized monetary or time unit is never a serving.
+    # Keep a separator so the words on its two sides cannot join into an edit.
+    msg = re.sub(r"(?<=\d),(?=\d{2,3}\b)", "", msg)
+    for unit in (_ETA, _MONEY_BEFORE, _MONEY_STRICT, _MONEY_AFTER):
+        msg = unit.sub(" # ", msg)
     portions = re.search(rf"\b({_CARDINAL})\s+(?:portions?|servings?)\b", msg)
     if portions:
         return serving_number(portions[1])

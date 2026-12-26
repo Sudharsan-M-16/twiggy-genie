@@ -586,3 +586,112 @@ def test_explicit_scope_and_negated_recommendations(request_text, discovery):
     from twiggy.planner import discovery_only
 
     assert discovery_only(request_text) == discovery
+
+
+@pytest.mark.parametrize(
+    ("request_text", "proposal", "query", "spice"),
+    [
+        ("find vegetarian dinner without almonds", "clarify", "", "any"),
+        ("show your usual dinner menu", "usual", "", "any"),
+        ("list our regular lunch options", "track", "", "any"),
+        ("suggest juniper pizza", "clarify", "juniper pizza", "any"),
+        ("kuch tikha veg khana chahiye", "clarify", "", "spicy"),
+        ("show dosa in 42 mins or less", "search", "dosa", "any"),
+    ],
+)
+def test_explicit_discovery_can_recover_from_wrong_read_only_label(
+    request_text, proposal, query, spice
+):
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    state = {
+        "cart": {"items": [], "budget_paise": 70000, "total_paise": 0},
+        "limits": extract(request_text),
+    }
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.planner.propose.return_value = Plan(action=proposal)
+    bot.recent = AsyncMock()
+    bot.search = AsyncMock(return_value=[{"name": "test"}])
+    bot.mutate = AsyncMock()
+    asyncio.run(bot.reason(request_text))
+    bot.search.assert_awaited_once_with({"query": query, "cuisine": ""}, spice)
+    bot.recent.assert_not_awaited()
+    bot.mutate.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "request_text", ["find it", "show me that one", "suggest one of those"]
+)
+def test_unresolved_reference_must_not_disclose_history(request_text):
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    state = {"cart": {"items": [], "budget_paise": 70000, "total_paise": 0}}
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.planner.propose.return_value = Plan(action="usual")
+    bot.recent = AsyncMock()
+    bot.search = AsyncMock()
+    assert "?" in asyncio.run(bot.reason(request_text))
+    bot.recent.assert_not_awaited()
+    bot.search.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("text", "price", "eta", "portions"),
+    [
+        ("Lunch chahiye 315 rupaye ke andar", 315, None, None),
+        ("For 15 rupaya", 15, None, None),
+        ("Food chahiye 275 ke andar", 275, None, None),
+        ("Lunch for 160 se kam", 159.99, None, None),
+        ("Find food up to 325", 325, None, None),
+        ("Show dishes up to 310.75 for three", 310.75, None, 3),
+        ("Two portions for up to 410", 410, None, 2),
+        ("Food for 1 min", None, 1, None),
+        ("Food for 26 mins under 330", 329.99, 26, None),
+        ("Add 3 under 400", 399.99, None, 3),
+        ("1 chahiye 380 rupaye ke andar", 380, None, 1),
+        ("Change quantity to 4", None, None, 4),
+    ],
+)
+def test_price_time_and_quantity_have_distinct_units(text, price, eta, portions):
+    from twiggy.planner import amount
+
+    constraints = extract(text)
+    assert constraints.get("max_price") == price
+    assert constraints.get("max_eta_minutes") == eta
+    assert amount(text) == portions
+
+
+@pytest.mark.parametrize(
+    ("msg", "expected"),
+    [
+        ("my usual", "usual"),
+        ("repeat my dinner", "usual"),
+        ("find my last meal", "usual"),
+        ("my usual lunch menu", "usual"),
+        ("find my order", None),
+        ("show my delivery status", None),
+        ("suggest a swap", None),
+        ("show my cart", None),
+        ("please remove the second", None),
+        ("which one was it", None),
+        ("can you suggest udon?", "search"),
+        ("can i see your standard menu", "search"),
+    ],
+)
+def test_read_scope_does_not_grant_edit_or_payment_authority(msg, expected):
+    from twiggy.planner import read_scope
+
+    assert read_scope(msg) == expected
+
+
+def test_eta_scope_preserves_unrelated_name_and_count():
+    from twiggy.planner import amount, keywords
+
+    raw = "Find three servings of Sky Limit in 51 minutes or less"
+    assert amount(raw) == 3
+    assert keywords(raw, extract(raw)) == "sky limit"
+    assert keywords("Rice or Fewer", {}) == "rice or fewer"

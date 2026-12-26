@@ -1,3 +1,7 @@
+# Experiment branch · 1972116
+
+[Local results](artifacts/zenith/qualification.md). 10/18 baseline, 17/18 then 18/18 replays, fresh 17/18. Hindi beneficiary phrases need tokenization work. Keep production and submission on the verified release below pending further comparative gates.
+
 # Zenith promotion · 26 December 2026 UTC
 
 Production **79a7b27f42ea** · [Concierge](https://13.239.133.4/) · [Operations](docs/OPERATIONS.md) · [72 criteria](artifacts/zenith/promotion/criteria.csv) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md). Release CI [51978916061](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51978916061) passed. The data schema is unchanged. Direct rollback **dbaa5a4da2bf**, earlier fallback **759e74333eea**.

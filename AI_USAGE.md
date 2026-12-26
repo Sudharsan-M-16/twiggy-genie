@@ -81,3 +81,5 @@ Codex compared raw matching, recorded MCP calls and persisted state across the s
 Codex prepared the 79a7b27f42ea release evidence and updated the walkthrough and owner submission copy. The second promotion used the existing host and recovery workflow. [Transfer and operations receipts](artifacts/zenith/promotion/README.md) include the two latency trials and all known failures. Public replays remain distinct from internal first passes. Automated speech events cannot establish physical acceptance. The owner retains the final attestation and submission.
 
 Codex removed the redundant official-data skip on the browser cart-budget refusal test. Both public variants already passed, and the seeded desktop and phone suites passed 48/48 locally after enabling the same assertions. Serving code is unchanged.
+
+Codex authored and froze a post-release scope experiment at 4db9d41. Read-only route grounding and shared currency and ETA recognition were compared against the serving source. The initial 10/18 and the fresh 17/18 include failure evidence. [Local results](artifacts/zenith/qualification.md) are separate from the production release.
