@@ -24,6 +24,7 @@ def audit(path):
     # Fixed, committed case sets can be verified even in CI without organizer data.
     dataset = summary["dataset"]
     if dataset in {
+        "adversarial",
         "day4-frozen",
         "day6-frozen",
         "selection-frozen",

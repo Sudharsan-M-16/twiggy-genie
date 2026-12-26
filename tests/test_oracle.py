@@ -169,3 +169,29 @@ def test_release_receipts_reconcile_phase_timings(tmp_path):
     report.with_suffix(".jsonl").write_text("\n".join(rows))
     with pytest.raises(ValueError, match="phase timing"):
         audit(report)
+
+
+def test_frozen_transfer_suites_require_source_before_any_network(
+    monkeypatch, tmp_path
+):
+    """A frozen run must never silently omit its independent catalogue check."""
+    import sys
+    from pathlib import Path
+
+    import pytest
+
+    from evals import chat
+
+    root = Path("evals").resolve()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        chat.httpx, "Client", lambda **kw: pytest.fail("No source loaded")
+    )
+    for suite in ("ticket-frozen", "day5-transfer", "renewal", "menu-transfer"):
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["chat.py", "--model", "test", "--cases", str(root / f"{suite}.json")],
+        )
+        with pytest.raises(FileNotFoundError, match="catalogue"):
+            chat.main()

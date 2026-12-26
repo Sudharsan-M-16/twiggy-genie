@@ -443,12 +443,17 @@ def main():
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
+        "day5-transfer.json",
+        "menu-transfer.json",
+        "ticket-frozen.json",
+        "renewal.json",
         "closure.json",
         "transfer.json",
     }:
-        source = authoritative_rows(
-            next(Path("data/official").rglob("intents.json")).parent
-        )
+        intents = list(Path("data/official").rglob("intents.json"))
+        if len(intents) != 1:
+            raise FileNotFoundError("Expected one validated catalogue in data/official")
+        source = authoritative_rows(intents[0].parent)
     if official:
         source = authoritative_rows(args.cases.parent)
         if (
