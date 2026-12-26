@@ -1,5 +1,7 @@
 # Serving evidence · 26 December 2026 UTC
 
+[Latest public checks and guest journey](../../artifacts/diner/live/README.md) · [Seven additional peer reviews](../competition-review.md) · [Experimental evidence](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner). All 72 serving statuses remain tied to 66538c71df4c. Candidate-only approvals, purchase caps and retry protection earn no production credit.
+
 [66538c71df4c scorecard](../../artifacts/zenith/selection/README.md) · [72 current rows](../../artifacts/zenith/selection/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
 
 [Latest independent client and recovery checks](../../artifacts/apex/stable/README.md) · [Comparison](../competition-review.md). Reconciled all 72 IDs on the unchanged serving code, including 49 verified mandatory rows. No status upgrades from local trials, browser speech simulation or the five no-match checks.

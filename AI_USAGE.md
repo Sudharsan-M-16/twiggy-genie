@@ -99,3 +99,7 @@ Codex released 66538c71df4c on the existing host after CI and a fresh isolated r
 ### Assisted checkout candidate · December 26 UTC
 
 Codex authored the two internal frozen workloads and predicates, carried the earlier experimental changes into a separate branch, edited routing, built the scoped MCP and approval flow, retry ledger, browser controls, tests and documentation. Observed through self-hosted Qwen, PostgreSQL, real Streamable HTTP and Chromium, with mocked browser speech. The [reserve missed the selection threshold](artifacts/diner/README.md). No inference provider change, cloud migration, paid service or submission.
+
+### Final public source comparison · December 26 UTC
+
+Codex inspected seven public Git snapshots and opened the supplied landing pages in desktop and mobile Chromium. No competitor software was installed or accounts created there. It drove one simulated guest checkout and cancellation on the public release using typed Hinglish, recorded the browser, encoded a silent MP4 and ran the HTTPS probe. It revised GitHub metadata, this documentation and the [peer comparison](docs/competition-review.md). The separate [local candidate and rejected gate](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) remain outside the serving release. No new model provider, infrastructure or submission.

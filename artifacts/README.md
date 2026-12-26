@@ -4,6 +4,8 @@ Start with the [release decision](apex/stable/README.md). Public **66538c71df4c*
 
 | Question | Evidence |
 |---|---|
+| Can I watch an actual order? | [Delhi recording and transcript](diner/live/README.md) · [Live probes](diner/live/probe.jsonl) |
+| What changed after the freeze? | [Seven project comparison](../docs/competition-review.md) · [Unpromoted branch and reserve result](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) |
 | What should I try first? | [A real three-turn dinner request](zenith/selection/live/readme-demo.json) · [Screen gallery](zenith/selection/live/concierge/) · [Phone](zenith/selection/live/decision/pair-390.jpg) |
 | Why 35/40? | [Individual tasks](zenith/selection/live/official-repeat.jsonl) · [Catalogue counts](zenith/selection/live/catalogue.json) · [Five independent recovery checks](apex/stable/recovery.json) |
 | Did the tool calls work? | [External client](apex/stable/example.json) · [Schemas](apex/stable/inspector.json) · [Concurrent checkout, denial and replay](apex/stable/smoke.json) |

@@ -1326,3 +1326,7 @@ For 66538c71df4c compare the previous runtime and integrated candidate with one 
 ### Final evidence boundary · 26 December 2026 UTC
 
 Keep the [serving registry](../artifacts/zenith/selection/criteria.csv) pinned to 66538c71df4c. Require a useful absence explanation, a relevant follow-up, no attempted checkout and independently verified empty basket and order history for the separate [five-case recovery diagnostic](../artifacts/apex/stable/recovery.json). Preserve 35/40. The [challenger](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) missed the predeclared fresh threshold. Retain the serving build and the owner-controlled deadline.
+
+### December 26 selection rule and resulting hold
+
+The [paired local comparison](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) retained prior successes but missed its 19/20 reserve threshold. Keep 66538c71df4c as the competition build. Preserve the corresponding 72 criteria and original denominator. The [guest recording](../artifacts/diner/live/README.md) and [source review](competition-review.md) add evidence only.
