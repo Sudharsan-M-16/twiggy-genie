@@ -1,3 +1,5 @@
+> **Local candidate only** · [Connect an assistant](docs/assisted-checkout.md) · [Comparison and release hold](artifacts/diner/README.md). The public links and public numbers below describe the retained release.
+
 <div align="center">
 
 # <img src="frontend/public/genie.svg" width="32" alt=""> Twiggy Genie
