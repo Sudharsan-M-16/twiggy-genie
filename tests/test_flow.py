@@ -569,6 +569,15 @@ def test_model_boundary(service, monkeypatch):
                     Turn(text=text, version=0)
                 )
 
+            # The planner may propose editing an empty cart. Never create an item
+            # implicitly, or let the model control prices or returned sort order.
+            assert "?" in await say("could you revise my selection", "change")
+            assert not state["cart"]["items"]
+            await say("show cheapest vegetarian dishes", "search")
+            prices = [item["price_paise"] for item in state["candidates"]]
+            assert len(set(prices)) > 1 and prices == sorted(prices)
+            assert not state["cart"]["items"]
+            state.clear()
             # Empty references, named restaurants and party size all constrain discovery.
             assert "?" in await say("make it two", "change", quantity=9)
             assert "?" in await say("remove this", "remove")
@@ -2327,3 +2336,74 @@ def test_voice_never_grants_purchase_consent(service, phrase):
     assert "review" in held["history"][-1]["reply"].lower()
     placed, _ = turn(c, h, held["version"], action="approve")
     assert placed["order"]["total_paise"] == 15000
+
+
+def test_delegation_revoked_after_middleware_and_incomplete_results(
+    service, monkeypatch
+):
+    """A late revoke wins. Incomplete commerce results must abort the entire transaction."""
+    monkeypatch.setenv(
+        "DATABASE_URL", service[1].url.render_as_string(hide_password=False)
+    )
+    from twiggy import assistant
+    from twiggy.commerce import Refusal, digest, execute
+
+    c, db = service
+    h = delegate_owner(c, "interrupted")
+    key = issue_delegate(c, h)
+    secret = digest(key["Authorization"][7:])
+    with db.connect() as conn:
+        uid = conn.scalar(
+            text("select user_id from assistants where secret=:id"), {"id": secret}
+        )
+    assert uid
+
+    def run(name, **kw):
+        return delegate_run(c, key, name, **kw)
+
+    run("add_to_cart", dish_id="r1-1")
+
+    def incomplete(conn, owner, name, args):
+        response = execute(conn, owner, name, args)
+        return response.model_copy(update={"total_paise": None})
+
+    monkeypatch.setattr(assistant, "execute", incomplete)
+    with pytest.raises(Refusal, match="CONFIRMATION_REQUIRED"), db.begin() as conn:
+        assistant.delegated(conn, uid, secret, "preview_order", {})
+    with db.connect() as conn:
+        assert (
+            conn.scalar(
+                text("select count(*) from confirmations where user_id=:id"),
+                {"id": uid},
+            )
+            == 0
+        )
+    p = run("preview_order")
+    review = c.get("/api/assistant", headers=h).json()["review"]
+    assert (
+        c.post(
+            "/api/assistant/approve",
+            headers=h,
+            json=dict(review_id=review["id"], stage="confirm", total_paise=15000),
+        ).status_code
+        == 200
+    )
+    with pytest.raises(Refusal, match="CONFIRMATION_REQUIRED"), db.begin() as conn:
+        assistant.delegated(
+            conn, uid, secret, "place_order", dict(confirmation_id=p["confirmation_id"])
+        )
+    assert call(c, h, "view_cart")["total_paise"] == 15000
+    assert call(c, h, "recent_order")["error"] == "NOT_FOUND"
+    assert c.delete("/api/assistant", headers=h).status_code == 200
+    with pytest.raises(Refusal, match="AUTH_REQUIRED"), db.begin() as conn:
+        assistant.delegated(conn, uid, secret, "view_cart", {})
+
+
+def test_dictation_cannot_revive_stale_cart(service):
+    c, _ = service
+    h = user(c)
+    state, _ = turn(c, h, action="add", dish_id="r1-1")
+    call(c, h, "clear_cart")
+    held, tools = turn(c, h, state["version"], text="yes", input_mode="dictated")
+    assert not held["preview"] and tools == ["view_cart"]
+    assert not held["cart"]["items"]
