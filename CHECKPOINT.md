@@ -8,6 +8,10 @@ Production **66538c71df4c** · [Live demo](https://13.239.133.4/) · [MCP](https
 4. [Host](artifacts/zenith/selection/live/host.json) healthy, Free Plan active, USD 155.81 credits observed. Fresh same-host isolated restore and both manifests verified. Temporary SSH rule revoked. One unrelated existing rule unchanged. [Final checks](artifacts/zenith/selection/live/pre-freeze.jsonl) and [116 public assets](artifacts/zenith/selection/live/files-recheck.json). Check certificate expiry advances by Dec 29 before Dec 30 20:33:35 UTC. No off-host transfer without approved custody and retention. Preserve shutdown Feb 1 00:10 UTC.
 5. Owner acceptance **13/15**. Use the [two device exercises](docs/WALKTHROUGH_GUIDE.md#two-device-checks-for-the-owner), rehearse the 20-minute demo, verify links signed out and [submit personally](docs/submission.md) by Dec 27 at 23:59 IST. No competition submission by the agent.
 
+### Repository presentation · December 26 UTC
+
+[Evidence CI on dff0a2b](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52002883917) passed 373 backend checks at 99.43% branch coverage, 31 container checks and 48 browser checks. The README and [submission draft](docs/submission.md) now link a [real three-turn public demo](artifacts/zenith/selection/live/readme-demo.json). One ₹341 portion remained after a rejected second portion. No placement. [Sample quickstart](artifacts/zenith/selection/quickstart.json) 31/31 on an isolated local clone with the existing dependencies. [Historical measurements](docs/evaluation-history.md) retain the prior denominators. GitHub About was updated. Runtime, rollback and owner-only actions are unchanged.
+
 ## Historical checkpoints
 
 # Experiment branch · 1972116

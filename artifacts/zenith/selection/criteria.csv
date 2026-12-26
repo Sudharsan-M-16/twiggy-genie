@@ -59,7 +59,7 @@ E1,Public GitHub repository created after brief unlock,VERIFIED,GitHub,Public re
 E2,Genuine commits across development days,VERIFIED,git log origin/main,git log --date=iso-strict. Work across 21–26 December UTC.,66538c71df4c · Repository
 E3,Publicly accessible deployment,VERIFIED,deploy/,"probes.jsonl, files.json and certificate.txt",66538c71df4c · Bounded public and local checks
 E4,Deployment operational until January 31,IMPLEMENTED,deploy/,"restore.txt and host.json. Future uptime, renewal and credit balance require observation.",66538c71df4c · Ongoing
-E5,"README with setup, test logins and feature status",TESTED,README.md,README.md and desktop.txt. Use a new isolated demo session.,66538c71df4c · Repository
+E5,"README with setup, test logins and feature status",TESTED,README.md,README.md and desktop.txt. Local quickstart.json and public readme-demo.json.,66538c71df4c · Repository
 E6,.env.example,IMPLEMENTED,.env.example,.env.example tracked. No live credentials.,66538c71df4c · Repository
 E7,AI usage log,IMPLEMENTED,AI_USAGE.md,"AI_USAGE.md, owner review pending",66538c71df4c · Repository
 E8,"ARCHITECTURE.md with diagrams, data model and trade-offs",IMPLEMENTED,ARCHITECTURE.md,"ARCHITECTURE.md, owner review pending",66538c71df4c · Repository

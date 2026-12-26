@@ -1,0 +1,61 @@
+{
+  "release": "66538c71df4c",
+  "utc": "2026-12-26T20:51:19.835161+00:00",
+  "origin": "https://13.239.133.4",
+  "profile": {
+    "city": "Chennai",
+    "diet": "veg",
+    "allergens": [],
+    "budget": 500
+  },
+  "turns": [
+    {
+      "request": "Show vegetarian lunch under ₹400",
+      "reply": "Here are dishes that match your request.",
+      "tools": [
+        "view_cart",
+        "restrict_cart",
+        "search_restaurants"
+      ],
+      "first_suggestion": "Rava Upma",
+      "cart": [],
+      "total_paise": 0,
+      "preview": false
+    },
+    {
+      "request": "Add the first one",
+      "reply": "Check the items and total below. Place this simulated order?",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "first_suggestion": "Rava Upma",
+      "cart": [
+        {
+          "name": "Rava Upma",
+          "quantity": 1
+        }
+      ],
+      "total_paise": 34100,
+      "preview": true
+    },
+    {
+      "request": "Actually, make it two",
+      "reply": "Budget exceeded. At the last shown prices that would be ₹682.00, over the ₹399.99 limit. Try fewer portions or a lower-priced dish.",
+      "tools": [
+        "view_cart",
+        "update_cart_item"
+      ],
+      "first_suggestion": "Rava Upma",
+      "cart": [
+        {
+          "name": "Rava Upma",
+          "quantity": 1
+        }
+      ],
+      "total_paise": 34100,
+      "preview": false
+    }
+  ]
+}
