@@ -446,6 +446,8 @@ def main():
         "final-transfer.json",
         "diner.json",
         "diner-reserve.json",
+        "menu-language.json",
+        "menu-unseen.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",

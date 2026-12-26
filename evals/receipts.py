@@ -45,6 +45,8 @@ def audit(path):
         "final-transfer",
         "diner",
         "diner-reserve",
+        "menu-language",
+        "menu-unseen",
         "table-check",
         "composition",
         "assurance",
