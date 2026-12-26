@@ -1,3 +1,9 @@
+# Experimental branch only · 26 December 2026 UTC
+
+[Candidate report](artifacts/apex/README.md) · [Source comparison](docs/competition-review.md). Do not promote. Public 66538c71df4c and rollback 79a7b27f42ea remain unchanged. Last application commit 264886f. 17/18 on the predeclared unseen internal set at 564b18b missed 95%. The later receipt changes passed the same official and adversarial regressions, plus six desktop and mobile checkout workflows. Keep this branch separate from main. No off-host export, hosted inference, infrastructure changes or submission.
+
+Before a future trial, freeze new independent tasks and verify read-only menu comparisons, consent after multiple edits, post-commit disconnects and network tails. Leave the sealed result intact. Use main for the live checklist, device exercises and judging links.
+
 # Release freeze · 26 December 2026 UTC
 
 Production **66538c71df4c** · [Live demo](https://13.239.133.4/) · [MCP](https://13.239.133.4/mcp) · [Scorecard](artifacts/zenith/selection/README.md) · [72 rows](artifacts/zenith/selection/criteria.csv) · [Runbook](docs/OPERATIONS.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md).
