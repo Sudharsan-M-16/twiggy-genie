@@ -1,0 +1,1 @@
+Freeze before measurement. Two warm-up requests then A1 B1 B2 A2. Identical plans (all fields) for each synthetic context and no label regressions required before considering an application change. Require lower median and p95 in both pairs. Local only, two threads, one slot, no cache_prompt. This cost diagnostic cannot override the unseen gate.

@@ -10,11 +10,17 @@ Production **66538c71df4c** · [Live demo](https://13.239.133.4/) · [MCP](https
 
 ### Final comparative verification · 26 December 2026 UTC
 
-[Latest release decision and gaps](artifacts/apex/stable/README.md) · [Evidence index](artifacts/README.md) · [Peer implementation review](docs/competition-review.md). Main is the judging branch. The runtime and all 150 locally rebuilt manifest files match 66538c71df4c. Keep rollback 79a7b27f42ea. 391 tests passed locally with organizer files and 99.43% backend branch coverage. All 72 statuses remain pinned. No deployment or submission in this pass.
+[Latest release decision and gaps](artifacts/apex/stable/README.md) · [Evidence index](artifacts/README.md) · [Peer implementation review](docs/competition-review.md). Main is the judging branch. The runtime and all 150 locally rebuilt manifest files match 66538c71df4c. Keep rollback 79a7b27f42ea. The [client and recovery CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52012299201) passed 389 backend, 31 container and 48 browser checks before the four timing checks. All 72 statuses remain pinned. No deployment or submission in this pass.
 
 Run `uv run --locked python scripts/discover.py https://13.239.133.4 --example` for the new external client check. The [five fresh recovery sessions](artifacts/apex/stable/recovery.json) are separate from 35/40. If a checkout connection drops, inspect recent order and cart before any retry. See [operations](docs/OPERATIONS.md) and [owner checklist](docs/submission.md). The internal submission target is Dec 27 at 18:00 IST. The owner controls the final submission.
 
 Experimental branch `apex/grounded-table` at f9e332d, runtime 264886f, remains separate. [Candidate evidence](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) records improved development replays but a fresh 17/18 below the declared 95% gate. No tuning on the sealed result. Next independent work should compare price and language refinements under new tasks and exercise post-commit network loss before any release decision.
+
+### Timing clarification
+
+[Final local gate](artifacts/apex/stable/gate-latency.txt) passed 395 tests, 692/696 backend branches, policy 26/26. Two tests use local organizer files.
+
+[Rebuilt groups](artifacts/apex/stable/turns.json) put chat p95 at 5.778 s across all turns, 6.684 s for follow-ups only and 9.896 s for whole multi-turn tasks. The [local prompt experiment](artifacts/apex/stable/context.jsonl) changed two proposals per twelve synthetic cases in both paired runs. Keep production encoding. No new public workload or app changes.
 
 ### Repository presentation · December 26 UTC
 

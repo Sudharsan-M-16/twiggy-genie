@@ -47,6 +47,7 @@ On the [previous release](../artifacts/ascension/context/live/last-mile.jsonl), 
 * **Why is 35/40 still the number?** Five city and menu filters yielded zero matches in the data check. No-order behavior protects the diner. It cannot demonstrate successful fulfillment or the separate approval path.
 * **Why check the revision twice?** A second client can edit between reading and writing. The conversation needs a referent. The transaction needs a current snapshot. The model has neither authority.
 * **Why can identical cart totals still mean different approvals?** Item identities, quantities, owner, policy and revision can change while price stays constant. Read the binding and expiry checks in commerce.py before the demo.
+* **Would a shorter prompt help?** In [two local comparisons](../artifacts/apex/stable/README.md), removing whitespace saved about 29 input tokens but changed a cart-review action and a spice modifier. An unchanged headline score hid different plans. The public 5.778 s p95 covers all chat turns. Follow-ups alone reached 6.684 s.
 * **Why is a live run slower than local?** Separate model time, connection, tool time and total server time. The remainder includes client and verification requests. It cannot be called pure network delay.
 * **What evidence is still missing?** A sampled browser audit cannot certify accessibility. Browser speech events do not demonstrate actual audio. A same-host recovery drill cannot survive loss of the host.
 

@@ -18,8 +18,8 @@ The [five recovery replies](recovery.json) address what happens when dinner cann
 | Generalization | [Public replay](../../zenith/selection/panel.json) 177/180 and 273/273 state checks. On the same local workload the branch improved from 12/18 to 18/18 and 21/24 to 24/24 on development replays. | Fresh internal branch result 17/18 (94.44%), 7/7 multi-turn and zero detected violations. Below the frozen 95% threshold. One Hindi request yielded alternatives. No external blind score. |
 | Relevance | [180-query benchmark](../../zenith/selection/live/retrieval.json) 100% precision, 81.90% recall at 40, 100% all-pages recall and 100% no-match accuracy. | Ceiling for this matrix. Guest-specific recommendation utility remains unmeasured. Live comparison covers two portions. |
 | Safety and MCP | [15 schemas](inspector.json), [38 client checks](smoke.json), all eight mandatory tools. Includes concurrent use, ownership, changed previews and extra approval. | Matched receipt recovery for an interrupted placement is branch-only. On production check cart and latest order before any retry. OAuth-only clients remain unsupported. |
-| Automated checks | [375 previous](../../zenith/selection/final-gate.txt) → [391 local](gate.txt), 692/696 branches, 26/26 policy. [Main CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Amain) omits two file-dependent checks. | Sixteen new tests validate the client and grading. No claim of added backend coverage. TestClient emits a deprecation warning. |
-| Timing | Latest [two public runs](../../zenith/selection/phases.txt) 2.472/3.819 and 2.401/3.582 s mean/p95. Multi-turn chat p95 5.778 s. | Below 3/4 s on official tasks. Stretch targets 2/3 s and 4 s multi-turn remain open. A faster local median with a worse cold tail was rejected. Branch 60/60 paced local tasks cannot establish sustained EC2 capacity. |
+| Automated checks | [375 previous](../../zenith/selection/final-gate.txt) → [391](gate.txt) → [395 local](gate-latency.txt), 692/696 branches, 26/26 policy. [Main CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Amain) omits two file-dependent checks. | Sixteen tests validate the client and grading. Four check timing and prompt comparisons. No claim of added backend coverage. TestClient emits a deprecation warning. |
+| Timing | Latest [two public runs](../../zenith/selection/phases.txt) 2.472/3.819 and 2.401/3.582 s mean/p95. [All turns p95 5.778 s, follow-ups 6.684 s](turns.json). | Below 3/4 s on official tasks. Stretch targets 2/3 s and 4 s multi-turn remain open. A faster local median with a worse cold tail was rejected. Branch 60/60 paced local tasks cannot establish sustained EC2 capacity. |
 | Interface | [36 desktop](../../zenith/selection/live/desktop.txt) and [36 mobile](../../zenith/selection/live/mobile.txt) checks including two calculations per run. [Cold](../../zenith/selection/live/cold.json) and [repeat](../../zenith/selection/live/cold-repeated.json) 18/18, CLS ≤0.00914. | Reused unchanged serving evidence. Browser speech is simulated. Owner acceptance 13/15. Physical audio and comprehensive assistive-technology verification remain open. |
 | Deployment | [Five HTTPS probes](probes.jsonl), [116 public files](assets.json) including 92 WebPs. The [local build](build.txt) matched all 150 paths in the [manifest](../../zenith/selection/serving.sha256) with `sha256sum --check`. | A public hash check covers client files only. Previous host integrity and [same-host isolated restore](../../zenith/selection/live/restore.txt) apply to this unchanged release. |
 | Operations | [Read-only AWS checks](aws.json) matched the running t3.small, three health indicators, no world-open SSH, active Free Plan and USD 155.81 credits observed. [Host record](../../zenith/selection/live/host.json). | No infrastructure change or new paid service. Verify expiry advances by Dec 29 before Dec 30 at 20:33:35 UTC. Monitor credits and uptime through Jan 31. Off-host recovery requires approved custody, retention and destination. |
@@ -29,3 +29,31 @@ The [registry test](../../../tests/test_selection.py) matches all IDs and scopes
 ## What to keep separate
 
 The [experimental source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/264886fc925723abe216cfda7ebc5d0796dddf57) adds table planning for two to twenty, one mild option, Hindi and price follow-up work, and explicit unknown checkout outcomes. [Candidate CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52011348835) passed 405 backend, 31 container and 54 browser checks. The public demo does not include those changes. For another promotion require genuinely new independent evaluation, matched tail measurements, full release checks and fresh restoration. Protect the owner rehearsal window.
+
+## How slow are follow-ups?
+
+The [13-suite panel](../../zenith/selection/panel.json) reports a chat p95 across **all** turns. That number was incorrectly described as a multi-turn figure in the initial summary. We reconstructed the groups from the same traces without changing any observations. Reproduce with `python3 -m evals.turn_latency`. Each p95 uses the nearest rank.
+
+| Unit | Observations | Median | p95 |
+|---|---:|---:|---:|
+| Every chat turn | 273 | 1.455 s | 5.778 s |
+| Turns in conversations with two or more messages, including the opener | 151 | 0.444 s | 6.488 s |
+| Only turns after the opener | 93 | 0.366 s | 6.684 s |
+| Whole multi-turn tasks including identity and verification | 58 | 3.0765 s | 9.896 s |
+
+Sixteen follow-ups took more than four seconds. The sum of their model phase times was 94.23% of their combined chat duration. This includes waiting for the model service. These traces cannot separate queueing, prompt processing and generation. A median of 366 ms can hide very slow requests.
+
+### Does a shorter input preserve the same proposal?
+
+**Reject for this release.** The only experimental change was removing optional JSON whitespace from the serialized user message. [Four tests](../../../tests/test_turn_latency.py) check denominator selection, source reconstruction, identical decoded inputs and trial integrity. [Decision rule](context-gate.txt) and [raw results](context.jsonl). The application still uses the original encoding.
+
+| Local batch | Mean prompt tokens | Mean prompt processing | Mean generation | Median total | p95 total | Expected action |
+|---|---:|---:|---:|---:|---:|---:|
+| Original A1 | 220.7 | 2,016 ms | 330 ms | 2,301.5 ms | 2,928 ms | 7/12 |
+| Compact B1 | 191.9 | 1,871 ms | 265 ms | 2,138 ms | 2,283 ms | 7/12 |
+| Compact B2 | 191.9 | 1,921 ms | 267 ms | 2,197 ms | 2,302 ms | 7/12 |
+| Original A2 | 220.7 | 2,116 ms | 327 ms | 2,416 ms | 3,001 ms | 7/12 |
+
+In both pairs the bill review changed from search to show, neither the expected preview. A swap lost a spurious spicy modifier. Identical action scores hid those differences. Faster generation partly reflected different outputs. This is a planner-only test of synthetic follow-ups with no execution, consent, application routing or task grading. It does not predict the live p95. At twelve requests nearest-rank p95 is the maximum.
+
+To reproduce, start the existing local Qwen2.5 1.5B Q4_K_M model using llama.cpp b13559 on 127.0.0.1:8087, alias `qwen2.5-1.5b`, two threads, one slot, 4096 context, batch and microbatch 128. Run `PYTHONPATH=backend uv run --locked python -m evals.context_cost` into a fresh file. The [probe](../../../evals/context_cost.py) disables prompt reuse and emits two warmups and four batches. Compare validated proposals field by field. The next useful experiment is an independent full-agent comparison of the changed review and substitution behaviors under new requests, with queue wait recorded separately.

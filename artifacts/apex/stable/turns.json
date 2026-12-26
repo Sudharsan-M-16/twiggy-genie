@@ -1,0 +1,33 @@
+{
+  "release": "66538c71df4c",
+  "all_turns": {
+    "n": 273,
+    "mean_ms": 1657.42,
+    "median_ms": 1455,
+    "p95_ms": 5778,
+    "max_ms": 8832
+  },
+  "multi_turn_dialogue_turns": {
+    "n": 151,
+    "mean_ms": 1557.46,
+    "median_ms": 444,
+    "p95_ms": 6488,
+    "max_ms": 8832
+  },
+  "followups": {
+    "n": 93,
+    "mean_ms": 1473.38,
+    "median_ms": 366,
+    "p95_ms": 6684,
+    "max_ms": 8832
+  },
+  "followups_over_4s": 16,
+  "slow_followup_model_share_pct": 94.23,
+  "complete_multi_turn_tasks": {
+    "n": 58,
+    "mean_ms": 4551.22,
+    "median_ms": 3076.5,
+    "p95_ms": 9896,
+    "max_ms": 14388
+  }
+}
