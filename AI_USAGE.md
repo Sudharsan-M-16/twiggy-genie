@@ -103,3 +103,7 @@ Codex authored the two internal frozen workloads and predicates, carried the ear
 ### Final public source comparison · December 26 UTC
 
 Codex inspected seven public Git snapshots and opened the supplied landing pages in desktop and mobile Chromium. No competitor software was installed or accounts created there. It drove one simulated guest checkout and cancellation on the public release using typed Hinglish, recorded the browser, encoded a silent MP4 and ran the HTTPS probe. It revised GitHub metadata, this documentation and the [peer comparison](docs/competition-review.md). The separate [local candidate and rejected gate](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) remain outside the serving release. No new model provider, infrastructure or submission.
+
+### Planning costs · December 26 UTC
+
+Codex compared published rates against aggregate Qwen telemetry, implemented an [offline cost calculator](docs/inference-cost.md) and checked its arithmetic and telemetry guards. No external inference, credential, provider switch or production change.
