@@ -46,6 +46,12 @@ class Add(Limits):
 
 class Update(Item):
     quantity: Quantity
+    expected_revision: int | None = Field(
+        None,
+        strict=True,
+        ge=0,
+        description="Revision from view_cart. Reject a stale edit with CART_CONFLICT.",
+    )
 
 
 class Swap(Item):
@@ -125,7 +131,10 @@ TOOLS: dict[str, tuple[type[Input], str]] = {
         "Tighten constraints, even for an empty cart. Existing incompatible items stay blocked until removed.",
     ),
     "view_cart": (Input, "Read current cart and eligibility."),
-    "update_cart_item": (Update, "Set absolute quantity."),
+    "update_cart_item": (
+        Update,
+        "Set an absolute quantity (1–20). For relative edits read view_cart first and send expected_revision. Refresh on conflict.",
+    ),
     "remove_from_cart": (Item, "Remove one line."),
     "replace_cart_item": (Swap, "Swap one line atomically keeping quantity."),
     "clear_cart": (

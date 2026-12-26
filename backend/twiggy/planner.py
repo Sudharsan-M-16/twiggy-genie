@@ -245,7 +245,8 @@ def keywords(raw: str, limits: dict) -> str:
         raw,
         flags=re.I,
     )
-    raw = re.sub(r"\byour\b", " ", raw, flags=re.I)
+    raw = re.sub(r"\bfor (?:our|the|my) (?:table|group|family)\b", " ", raw, flags=re.I)
+    raw = re.sub(r"\b(?:your|choices)\b", " ", raw, flags=re.I)
     words = []
     for w in re.findall(r"[^\W\d_]+", normalize(raw)):
         if w in DESCRIPTORS:
@@ -254,6 +255,24 @@ def keywords(raw: str, limits: dict) -> str:
             continue
         words.append(w)
     return " ".join(words)[:64]
+
+
+_NUMBERS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "ek": 1,
+    "do": 2,
+    "teen": 3,
+}
+
+
+def serving_number(token: str) -> int:
+    """Convert a count already matched by a quantity grammar."""
+    return int(token) if token.isdigit() else _NUMBERS[token]
 
 
 def amount(msg: str) -> int | None:
@@ -271,27 +290,46 @@ def amount(msg: str) -> int | None:
         msg,
     ):
         return 2
-    words = {
-        "one": 1,
-        "two": 2,
-        "three": 3,
-        "four": 4,
-        "five": 5,
-        "six": 6,
-        "ek": 1,
-        "do": 2,
-        "teen": 3,
-    }
     hindi = re.search(r"\b(ek|do|teen|\d{1,2})\s+(?:kar do|chahiye|laga do)\b", msg)
     if hindi:
-        return int(hindi[1]) if hindi[1].isdigit() else words[hindi[1]]
+        return serving_number(hindi[1])
     match = re.search(
         r"\b(?:to|it|that|quantity|make|add|order|buy|chahiye|for)\s+(\d{1,2}|one|two|three|four|five|six|ek|do|teen)\b(?!\s*(?:rupees|rs\b|minutes|mins))",
         msg,
     )
     if not match:
         return None
-    return int(match[1]) if match[1].isdigit() else words[match[1]]
+    return serving_number(match[1])
+
+
+_COUNT = r"([1-9][0-9]?|one|two|three|four|five|six|ek|do|teen)"
+_RELATIVE = (
+    (1, re.compile(rf"(?:increase|raise) (?:it|that|the quantity) by {_COUNT}")),
+    (
+        -1,
+        re.compile(rf"(?:reduce|decrease|lower) (?:it|that|the quantity) by {_COUNT}"),
+    ),
+    (
+        1,
+        re.compile(
+            rf"(?:add |make (?:it|that) )?{_COUNT} (?:more|extra)(?: portions?)?(?: of (?:that|this|the same|those))?"
+        ),
+    ),
+    (-1, re.compile(rf"(?:take {_COUNT} off)")),
+    (-1, re.compile(rf"{_COUNT} (?:fewer|less)")),
+    (1, re.compile(rf"{_COUNT} aur (?:kar do|add|jodo)")),
+    (-1, re.compile(rf"{_COUNT} kam kar do")),
+)
+
+
+def portion_delta(msg: str) -> int | None:
+    """Only an entire relative edit can be interpreted without a proposal."""
+    clean = re.sub(r"^(?:(?:can|could|would) you )?(?:please )?", "", msg)
+    clean = re.sub(r"(?:,? please)?[.!?]*$", "", clean)
+    for sign, pattern in _RELATIVE:
+        if found := pattern.fullmatch(clean):
+            return sign * serving_number(found[1])
+    return None
 
 
 def position(msg: str) -> int | None:

@@ -17,7 +17,9 @@ from .planner import (
     extract,
     grounded_query,
     merge,
+    portion_delta,
     position,
+    serving_number,
 )
 from .policy import Input, Label
 from .retrieval import normalize, transliterate
@@ -206,6 +208,11 @@ class Agent:
             if "revision" in out:
                 self.s["cart"] = out
         if not out["ok"] and name != "view_cart":
+            if out["error"] == "CART_CONFLICT" and name == "update_cart_item":
+                await self.call("view_cart")
+                raise StopTurn(
+                    "Your cart changed. Check the new quantity before editing again."
+                )
             if out["error"] == "CART_CONFLICT" and name == "add_to_cart":
                 raise StopTurn(
                     "You can order from one restaurant at a time. Your cart is unchanged. "
@@ -469,12 +476,21 @@ class Agent:
             self.s.update(discovery=discovery, servings=previous_servings)
             return "Here are options within your revised budget."
         # Bare deictic edits apply only to a single, unchanged reviewed line.
-        if request := _PORTIONS.fullmatch(msg):
+        request = _PORTIONS.fullmatch(msg)
+        delta = portion_delta(msg)
+        if request or delta is not None:
             cart = self.s["cart"]
             if not p or len(cart["items"]) != 1 or p["revision"] != cart["revision"]:
                 return "Which dish should I change the quantity of?"
-            quantity = amount("make it " + request[1])
-            return await self.mutate("update", cart["items"][0]["dish_id"], quantity)
+            line = cart["items"][0]
+            quantity = (
+                serving_number(request[1])
+                if request
+                else line["quantity"] + (delta or 0)
+            )
+            if not 1 <= quantity <= 20:
+                return "That would be outside 1–20 servings. How many would you like instead?"
+            return await self.mutate("update", line["dish_id"], quantity)
         # An ordinal is relative to the cards the user could actually see.
         # A new restriction invalidates the old list. Never trust a supplied ID.
         if t.visible_ids is not None and position(msg) is not None:
@@ -537,7 +553,12 @@ class Agent:
             )
         if action == "remove":
             return await self.edit("remove_from_cart", dish_id=key)
-        return await self.edit("update_cart_item", dish_id=key, quantity=q)
+        return await self.edit(
+            "update_cart_item",
+            dish_id=key,
+            quantity=q,
+            expected_revision=self.s["cart"]["revision"],
+        )
 
     async def alternatives(self, params, spice, count):
         """Keep substitutes separate from matches. Never add or replace here."""

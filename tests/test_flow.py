@@ -1671,3 +1671,112 @@ def test_scoped_servings_updates_are_bound_to_review(ordinal_client):
     s, tools = turn(c, h, s["version"], text="I need two of those")
     assert "update_cart_item" not in tools and not s["preview"]
     assert s["history"][-1]["reply"].count("?") == 1
+
+
+def test_relative_changes_need_a_single_review_and_never_place(ordinal_client):
+    c = ordinal_client
+    h = user(c, allergens=[], budget=1800)
+    s, _ = turn(c, h, action="add", dish_id="r1-1", quantity=2)
+    for utterance, qty in [
+        ("Increase it by two", 4),
+        ("एक कम कर दो", 3),
+        ("ek aur kar do", 4),
+    ]:
+        s, calls = turn(c, h, s["version"], text=utterance)
+        assert s["cart"]["items"][0]["quantity"] == qty
+        assert s["preview"] and "update_cart_item" in calls and not s["model_calls"]
+        assert "place_order" not in calls
+    for utterance in ["reduce it by four", "one more", "yes"]:
+        s, calls = turn(c, h, s["version"], text=utterance)
+        assert not s["preview"] and "place_order" not in calls
+        assert "update_cart_item" not in calls and s["cart"]["total_paise"] == 60000
+
+
+def test_revision_checked_under_the_cart_lock(service):
+    c, _ = service
+    h = user(c, allergens=[], budget=1800)
+    previous = call(c, h, "add_to_cart", dish_id="r1-1")
+
+    def write(q):
+        return call(
+            c,
+            h,
+            "update_cart_item",
+            dish_id="r1-1",
+            quantity=q,
+            expected_revision=previous["revision"],
+        )
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(write, [2, 3]))
+    assert sum(r["ok"] for r in results) == 1
+    assert [r["error"] for r in results if not r["ok"]] == ["CART_CONFLICT"]
+    assert call(c, h, "view_cart")["revision"] == previous["revision"] + 1
+
+
+def test_table_is_context_and_dish_is_preserved():
+    from twiggy.planner import grounded_query
+
+    assert grounded_query("Vegetarian choices for our table", "", {}) == ""
+    assert grounded_query("Show paneer for the table", "paneer", {}) == "paneer"
+
+
+def test_cross_client_edit_returns_fresh_cart_after_precondition_failure(service):
+    from twiggy.agent import Agent, StopTurn
+
+    c, _ = service
+    h = user(c, allergens=[], budget=1800)
+    original = call(c, h, "add_to_cart", dish_id="r1-1")
+    other = call(c, h, "update_cart_item", dish_id="r1-1", quantity=4)
+    state = {"cart": original}
+
+    async def emit(event):
+        assert "confirmation_id" not in event.get("args", {})
+
+    async def scenario():
+        async with (
+            httpx.AsyncClient(headers=h) as http,
+            streamable_http_client(
+                str(c.base_url).rstrip("/") + "/mcp", http_client=http
+            ) as (r, w, _),
+            ClientSession(r, w) as session,
+        ):
+            await session.initialize()
+            agent = Agent(session, None, state, emit)
+            with pytest.raises(StopTurn, match="Your cart changed"):
+                await agent.mutate("update", "r1-1", 2)
+            assert state["cart"]["revision"] == other["revision"]
+            assert state["cart"]["items"][0]["quantity"] == 4
+            assert "pending" not in state
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "one or two more",
+        "do not increase it by one",
+        "increase it by 3 minutes",
+        "add one more and pay",
+        "yes, add one more",
+    ],
+)
+def test_compound_edit_never_binds_as_a_simple_delta(message):
+    from twiggy.planner import portion_delta
+
+    assert portion_delta(message) is None
+
+
+def test_persist_veg_on_open_profile_and_reject_overflow(service):
+    c, _ = service
+    h = user(c, diet="nonveg", allergens=[], budget=10000)
+    result = call(c, h, "add_to_cart", dish_id="r1-1", quantity=20, veg=True)
+    assert result["ok"]
+    assert call(c, h, "add_to_cart", dish_id="r1-1")["error"] == "INVALID_INPUT"
+    assert call(c, h, "view_cart")["revision"] == result["revision"]
+    all_dishes = call(c, h, "get_menu", restaurant_id="r1")["items"]
+    meat = next(x for x in all_dishes if x["kind"] == "meat")
+    assert (
+        call(c, h, "add_to_cart", dish_id=meat["dish_id"])["error"] == "DIET_CONFLICT"
+    )

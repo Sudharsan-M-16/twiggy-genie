@@ -312,6 +312,9 @@ def execute(conn: Connection, uid: str, name: str, args: dict) -> Result:
             )
         ).all()
     }
+    # Compare after the same owner lock as cart writes, never in a separate read.
+    if a.get("expected_revision") not in (None, cart.revision):
+        raise Refusal("CART_CONFLICT")
     limits = tighten(cart.limits, a)
     if name == "restrict_cart":
         conn.execute(
