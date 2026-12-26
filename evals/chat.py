@@ -443,6 +443,7 @@ def main():
         "qualification.json",
         "qualification-holdout.json",
         "polyglot.json",
+        "final-transfer.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",

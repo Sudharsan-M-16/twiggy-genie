@@ -42,6 +42,7 @@ def audit(path):
         "qualification",
         "qualification-holdout",
         "polyglot",
+        "final-transfer",
         "table-check",
         "composition",
         "assurance",
