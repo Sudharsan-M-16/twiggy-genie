@@ -1872,3 +1872,18 @@ def test_tracking_reconnect_uses_current_order_state_after_quiet_window(
         assert polls[-1] == "CANCELLED"
 
     asyncio.run(exercise())
+
+
+def test_comma_separated_budget_correction_reuses_only_empty_cart_discovery(
+    discovery_client,
+):
+    c = discovery_client
+    h = user(c, allergens=[], budget=800)
+    initial, _ = turn(c, h, text="Find lunch without eggs. Do not buy.")
+    assert initial["candidates"]
+    revised, tools = turn(c, h, initial["version"], text="Actually, under ₹360 please")
+    assert "search_restaurants" in tools and revised["candidates"]
+    assert revised["limits"]["max_price"] == 359.99
+    for item in revised["candidates"]:
+        assert item["price_paise"] < 36000 and "egg" not in item["allergens"]
+    assert not revised["cart"]["items"] and not revised["preview"]

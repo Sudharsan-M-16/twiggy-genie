@@ -225,7 +225,7 @@ DESCRIPTORS = set(
 # message still supplies safety constraints, vetoes and all action checks.
 _MEAL_CONTEXT = re.compile(
     r"\b(?:before|after) (?:the |my )?(?:work|class|train|flight|movie|concert|meeting|gym|lunch|dinner)\b"
-    r"|\b(?:early|late) (?=breakfast\b|brunch\b|lunch\b|dinner\b|snacks?\b)"
+    r"|\b(?:early|late|good|great|nice)\s+(?=(?:breakfast|brunch|lunch|dinner|snacks?|meals?|suggestions|options)\b)"
     r"|\b(?:just )?(?:what (?:(?:can|could) i|i (?:can|could)) (?:eat|have|get)|just|same (?:filters|restrictions|limits))\b"
     r"|\b(?:abhi )?sirf dekhna hai\b",
     re.I,
@@ -244,6 +244,14 @@ def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(r"\bi[’']m\b", "i am", raw, flags=re.I)
     raw = re.sub(r"\b(?:near me|around here|in my area)\b", " ", raw, flags=re.I)
     if limits.get("max_eta_minutes"):
+        # Consume a time qualifier only when its minutes already bound the search.
+        # An unrelated name such as "Sky Limit" must still constrain retrieval.
+        raw = re.sub(
+            r"\b\d+\s*(?:min(?:utes?)?|mins)\s+(?:delivery(?: time)? |time )?(?:cap|limit|maximum)\b",
+            " ",
+            raw,
+            flags=re.I,
+        )
         raw = re.sub(
             r"\b(?:which|takes?|taking|arriving|gets? here|delivered)\b",
             " ",

@@ -110,3 +110,16 @@ def test_embedded_wh_clause_preserves_real_food_words_and_exclusions():
     assert extract(msg)["allergens_to_exclude"] == ["peanut"]
     msg = "Show what I can get for lunch with pumpkin rice"
     assert grounded_query(msg, "", extract(msg)) == "pumpkin rice"
+
+
+def test_generic_praise_and_time_frames_do_not_erase_named_dishes():
+    for text, expected in (
+        ("Find a good lunch", ""),
+        ("Suggest some great dinner ideas", ""),
+        ("Find good earth curry", "good earth curry"),
+        ("Find good morning dosa", "good morning dosa"),
+        ("Dosa with a 45 minute delivery limit", "dosa"),
+        ("Show paneer with a 50 min time limit", "paneer"),
+        ("Find sky limit pasta", "sky limit pasta"),
+    ):
+        assert grounded_query(text, "", extract(text)) == expected, text

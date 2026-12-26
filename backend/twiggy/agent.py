@@ -461,7 +461,7 @@ class Agent:
             and not self.s["cart"]["items"]
             and set(limits) == {"max_price"}
             and re.fullmatch(
-                r"(?:actually |same (?:filters|restrictions|limits),? )?(?:(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| please)?[.!]?",
+                r"(?:(?:actually|same (?:filters|restrictions|limits)),?\s+)?(?:(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| please)?[.!]?",
                 msg,
             )
         ):
