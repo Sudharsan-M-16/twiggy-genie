@@ -176,6 +176,18 @@ _FULL_PLAN_LANGUAGE = re.compile(
 )
 
 
+# Time windows can refer to an existing delivery. A complete, explicit
+# lookup with a meal noun and a minute value is self-contained even after
+# browsing. Accept only slots the deterministic parser already understands.
+_TIMED_MENU = re.compile(
+    r"(?:show|find|list|suggest|recommend) (?:me )?(?:(?:veg|vegetarian|jain) )?"
+    r"(?:breakfast|lunch|dinner|food|meals?|dishes|snacks?)"
+    r" (?:within|in) [1-9]\d{0,2} (?:min(?:ute)?s?)(?: or (?:less|fewer))?"
+    r"(?: (?:under|below|up to) ₹?[1-9]\d{0,5})?"
+    r"(?: for (?:one|two|three|four|five|six|[1-9]))?[.!?]?"
+)
+
+
 class Planner:
     def __init__(self, http: httpx.AsyncClient, url: str, model: str):
         self.http = http
@@ -197,11 +209,18 @@ class Planner:
             self.model == "qwen2.5-1.5b"
             and urlsplit(self.url).hostname in ("localhost", "127.0.0.1")
             and len(text) <= 240
-            and not any(context.get(k) for k in ("cart", "candidates", "previous"))
+            and not context.get("cart")
             and not _FULL_PLAN_LANGUAGE.search(text)
-            # Time windows resemble tracking. Keep compound statements
-            # and attributed preferences on the contextual planner.
-            and not re.search(r"[.!?;]\s+\S|\b\d+\s*min(?:utes?|s)?\b", text, re.I)
+            and (
+                _TIMED_MENU.fullmatch(text)
+                or (
+                    not context.get("candidates")
+                    and not context.get("previous")
+                    and not re.search(
+                        r"[.!?;]\s+\S|\b\d+\s*min(?:utes?|s)?\b", text, re.I
+                    )
+                )
+            )
         ):
             return dict(
                 model=self.model,
