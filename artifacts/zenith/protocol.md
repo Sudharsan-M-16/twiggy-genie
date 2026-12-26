@@ -32,3 +32,7 @@ The first model-only preflight mistakenly sent raw uppercase text. The direct sh
 ### Public post-release check
 
 Freeze `evals/zenith-public.json` after the framing diagnostic, before executing these cases. Eighteen project-authored tasks, three per city. No parameter changes after observing responses. Require all per-turn predicates plus cart reads and independent catalogue checks. One pass on dbaa5a4da2bf. Some requests are variations on known weaknesses, so report this as internal transfer evidence. The sweet and delivery checks measure discovery and constraints only. They cannot establish cuisine relevance or a spicy preference from the saved trace. Keep all failures, including imperfect expectations, visible.
+
+### Matched post-repair comparison
+
+Freeze `evals/zenith-contrast.json` and the tested implementation before measuring either arm. Eighteen new internally authored tasks. Compare locally with identical two-thread Qwen, fresh identities and pacing, on the organizer catalogue. Include the eight established suites for eligibility. Require no new safety or state failures, no previously passing task lost, unchanged official and measurable generalization over the deployed code. Treat 95% feasible first-pass as an objective. Do not upgrade a repaired replay to first-pass evidence. A fresh loss on an ordinary request counts against promotion.
