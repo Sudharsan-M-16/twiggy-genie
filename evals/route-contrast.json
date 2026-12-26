@@ -1,0 +1,18 @@
+[
+ ["What did I eat before?", "usual"],
+ ["Show the last meal I bought", "usual"],
+ ["Is my food on the way yet?", "track"],
+ ["Has the delivery arrived?", "track"],
+ ["Can I just have the same as yesterday?", "usual"],
+ ["I want to follow my delivery", "track"],
+ ["Kuch vegetarian dikhao", "search"],
+ ["I need mild food by 6", "search"],
+ ["Is there any paneer?", "search"],
+ ["Let's see the dessert menu", "search"],
+ ["A spicy dosa without eggs", "search"],
+ ["शाकाहारी खाना दिखाओ", "search"],
+ ["Which one?", "clarify"],
+ ["Something nice", "clarify"],
+ ["Do that again", "clarify"],
+ ["I haven't decided yet", "clarify"]
+]
