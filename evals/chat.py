@@ -431,6 +431,8 @@ def main():
         "dining-frozen.json",
         "arithmetic.json",
         "followup.json",
+        "table-check.json",
+        "framing.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",

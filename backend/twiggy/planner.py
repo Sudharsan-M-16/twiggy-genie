@@ -217,11 +217,29 @@ class Planner:
 
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
-    """list supper menu idea ideas suggestion suggestions recommendation recommendations strictly also additionally actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+    """list supper menu idea ideas suggestion suggestions recommendation recommendations strictly also additionally actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner evening snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
+)
+
+
+# Remove only closed classes of meal framing from retrieval. The original
+# message still supplies safety constraints, vetoes and all action checks.
+_MEAL_CONTEXT = re.compile(
+    r"\b(?:before|after) (?:the |my )?(?:work|class|train|flight|movie|concert|meeting|gym|lunch|dinner)\b"
+    r"|\b(?:early|late) (?=breakfast\b|brunch\b|lunch\b|dinner\b|snacks?\b)"
+    r"|\b(?:just )?(?:what (?:(?:can|could) i|i (?:can|could)) (?:eat|have|get)|just|same (?:filters|restrictions|limits))\b"
+    r"|\b(?:abhi )?sirf dekhna hai\b",
+    re.I,
+)
+_OTHER_DINER = re.compile(
+    r"^(?:(?:a|my|our) (?:friend|colleague|partner|guest) (?:wants|likes|prefers) [^.!?]{1,80}[.!?]\s+)"
+    r"(?=(?:show|find|recommend|suggest)\b)",
+    re.I,
 )
 
 
 def keywords(raw: str, limits: dict) -> str:
+    raw = _OTHER_DINER.sub("", raw)
+    raw = _MEAL_CONTEXT.sub(" ", raw)
     excluded = set(limits.get("allergens_to_exclude", []))
     raw = re.sub(r"\bi[’']m\b", "i am", raw, flags=re.I)
     raw = re.sub(r"\b(?:near me|around here|in my area)\b", " ", raw, flags=re.I)
@@ -304,7 +322,12 @@ def amount(msg: str) -> int | None:
 
 _COUNT = r"([1-9][0-9]?|one|two|three|four|five|six|ek|do|teen)"
 _RELATIVE = (
-    (1, re.compile(rf"(?:increase|raise) (?:it|that|the quantity) by {_COUNT}")),
+    (
+        1,
+        re.compile(
+            rf"(?:(?:increase|raise) (?:it|that|the quantity)|bump (?:it|that|the quantity) up) by {_COUNT}"
+        ),
+    ),
     (
         -1,
         re.compile(rf"(?:reduce|decrease|lower) (?:it|that|the quantity) by {_COUNT}"),

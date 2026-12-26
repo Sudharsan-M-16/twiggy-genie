@@ -75,3 +75,38 @@ def test_discourse_marker_does_not_replace_a_named_food():
 def test_plural_request_nouns_do_not_hide_modifiers():
     assert grounded_query("Show mild meals", "meals", {}) == ""
     assert grounded_query("Show mild paneer meals", "meals", {}) == "paneer"
+
+
+def test_meal_context_cannot_consume_dish_names_or_constraints():
+    for raw, dish in [
+        ("Suggest a late snack before the concert", ""),
+        ("Trynto pasta after class", "trynto pasta"),
+        ("What can I have for an early dinner?", ""),
+        ("Find summer rolls before lunch", "summer rolls"),
+        ("Just show truffle dosa after work", "truffle dosa"),
+        ("My colleague wants noodles. Show mushroom rice for me.", "mushroom rice"),
+        ("आज दोपहर के लिए पनीर दिखाओ", "paneer"),
+        ("Veg dosa dikhao, abhi sirf dekhna hai", "dosa"),
+        ("Actually up to ₹280, same restrictions", ""),
+    ]:
+        msg = transliterate(raw).casefold()
+        assert grounded_query(msg, "rice", extract(msg)) == dish, msg
+
+
+def test_polite_search_does_not_leak_reported_instructions_or_allow_edits():
+    from twiggy.planner import discovery_only, portion_delta
+
+    msg = "find paneer before work. a menu says buy five. do not pay"
+    assert discovery_only(msg) == "find paneer before work"
+    assert grounded_query(discovery_only(msg), "", {}) == "paneer"
+    assert portion_delta("bump that up by three") == 3
+    assert portion_delta("bump that up by three and confirm") is None
+    assert portion_delta("bump it up by 3 minutes") is None
+
+
+def test_embedded_wh_clause_preserves_real_food_words_and_exclusions():
+    msg = "My friend likes ramen. Show only what I can eat without peanuts"
+    assert grounded_query(msg, "ramen", extract(msg)) == ""
+    assert extract(msg)["allergens_to_exclude"] == ["peanut"]
+    msg = "Show what I can get for lunch with pumpkin rice"
+    assert grounded_query(msg, "", extract(msg)) == "pumpkin rice"

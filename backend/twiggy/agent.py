@@ -33,9 +33,9 @@ _REFERENCE = re.compile(
 )
 _SELECTION = re.compile(
     r"(?:please )?(?:"
-    r"(?:add|get me|i(?: would|[’']d) like|i[’']ll (?:take|have)) (?:the )?"
+    r"(?:add|get me|i(?: would|[’']d) like|i[’']ll (?:take|have)) (?:(?:the|your) )?"
     + _REFERENCE.pattern
-    + r"(?: (?:one|dish|option|item|result))?(?: to my (?:cart|basket))?"
+    + r"(?: (?:one|dish|option|item|result|suggestion))?(?: to my (?:cart|basket))?"
     r"|(?:pehla|doosra|teesra)(?: wala)? add(?: karo)?"
     r")(?: please)?[.!]*"
 )
@@ -461,7 +461,7 @@ class Agent:
             and not self.s["cart"]["items"]
             and set(limits) == {"max_price"}
             and re.fullmatch(
-                r"(?:(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: now| please)?[.!]?",
+                r"(?:actually |same (?:filters|restrictions|limits),? )?(?:(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| please)?[.!]?",
                 msg,
             )
         ):
@@ -602,6 +602,10 @@ class Agent:
             return await self.preview() if cart else "Your cart is empty."
         ordinal = position(msg)
         serving = amount(msg)
+        doubling = re.fullmatch(
+            r"(?:(?:can|could|would) you )?(?:please )?double (?:it|that|the quantity)(?: please)?[.!?]*",
+            msg,
+        )
         editing = bool(
             re.search(r"\b(make|change|quantity|double|kar do|update)\b", msg)
         )
@@ -659,16 +663,7 @@ class Agent:
                 return "Which dish should I add to start your cart?"
 
             # Explicit edit verbs and ordinal references take precedence over a planner guessing search.
-            if (
-                editing
-                and cart
-                and (
-                    serving is not None
-                    or re.fullmatch(
-                        r"(?:please )?double (?:it|that)(?: please)?[.!?]*", msg
-                    )
-                )
-            ):
+            if editing and cart and (serving is not None or doubling):
                 action = "change"
             elif (
                 buy
@@ -756,7 +751,7 @@ class Agent:
                         new_dish_id=choices[0]["dish_id"],
                     )
                 if action == "change" and editing:
-                    if "double" in msg.split():
+                    if doubling:
                         serving = 2 * line["quantity"]
                     if not serving or serving > 20:
                         return "How many servings would you like (1–20)?"
