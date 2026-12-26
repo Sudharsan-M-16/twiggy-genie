@@ -156,9 +156,10 @@ _ROUTE_PROMPT = (
     " Food menu -> search. My previous meal -> usual. Where is the courier? -> track. "
     "Which is it? -> clarify."
 )
-_WRITE_LANGUAGE = re.compile(
+_FULL_PLAN_LANGUAGE = re.compile(
     r"\b(?:add|order|buy|get me|cart|mangao|laga do|pay|confirm|approve|cancel|place"
-    r"|remove|swap|replace|edit|change|modify|make|double|update|quantity|delete|instead)\b",
+    r"|remove|swap|replace|edit|change|modify|make|double|update|quantity|delete|instead"
+    r"|allerg\w*|intoleran\w*|tolerate|anaphyla\w*)\b",
     re.I,
 )
 
@@ -185,7 +186,7 @@ class Planner:
             and urlsplit(self.url).hostname in ("localhost", "127.0.0.1")
             and len(text) <= 240
             and not any(context.get(k) for k in ("cart", "candidates", "previous"))
-            and not _WRITE_LANGUAGE.search(text)
+            and not _FULL_PLAN_LANGUAGE.search(text)
         ):
             return dict(
                 model=self.model,

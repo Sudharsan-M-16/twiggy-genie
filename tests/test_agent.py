@@ -382,6 +382,9 @@ def test_context_markers_are_not_search_terms():
         ("Lunch", {"cart": [{"name": "rice"}]}, True, None),
         ("Light snack", {"candidates": [{"name": "fruit"}]}, True, None),
         ("Pulao", {}, False, None),
+        ("South Indian food, I have a peanut allergy", {}, True, None),
+        ("I am allergic to sesame", {}, True, None),
+        ("I cannot tolerate wheat", {}, True, None),
     ],
 )
 def test_first_request_route_contract(message, context, local, route):
