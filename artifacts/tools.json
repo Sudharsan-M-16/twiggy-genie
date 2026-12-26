@@ -418,6 +418,22 @@
           "default": null,
           "title": "Max Spice"
         },
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9._:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Unique per user and add. Reuse for the same retry to read the current cart. Changed arguments return REQUEST_CONFLICT.",
+          "title": "Request Id"
+        },
         "dish_id": {
           "maxLength": 64,
           "minLength": 1,

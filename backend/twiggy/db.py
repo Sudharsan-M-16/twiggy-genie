@@ -141,3 +141,10 @@ invitations = table(
     field("expires", utc),
     field("proposals", JSON),
 )
+
+cart_requests = table(
+    "cart_requests",
+    C("user_id", FK("users.id"), primary_key=True),
+    C("key_hash", S, primary_key=True),
+    field("payload_hash", S),
+)

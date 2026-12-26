@@ -227,7 +227,10 @@ def test_mcp(service):
             )
             assert r["items"][0]["dish_id"] == "r1-1" and "ignore" not in str(r).lower()
             assert (await run("get_menu", restaurant_id="r1"))["items"]
-            assert (await run("add_to_cart", dish_id="r1-1"))["ok"]
+            for _ in range(2):
+                assert (
+                    await run("add_to_cart", dish_id="r1-1", request_id="menu-item-1")
+                )["ok"]
             assert (await run("view_cart"))["total_paise"] == 15000
             assert (await session.call_tool("place_order", {})).isError
             assert (
@@ -2134,3 +2137,50 @@ def test_receipt_survives_refresh_failure_without_replaying_placement(
         assert "placed" in message and "retry" not in message
         assert not done.get("cart", {}).get("items")
     assert "internal refresh details" not in json.dumps(done)
+
+
+def test_concurrent_add_key_is_per_user_and_does_not_replay_after_checkout(service):
+    client, _ = service
+    a = user(client, budget=600)
+    b = user(client, budget=600)
+    args = dict(dish_id="r1-1", request_id="lunch-attempt-486")
+
+    def add(h):
+        return call(client, h, "add_to_cart", **args)
+
+    with ThreadPoolExecutor(2) as pool:
+        rows = list(pool.map(add, [a, a]))
+    assert all(
+        row["ok"] and row["total_paise"] == 15000 and row["revision"] == 1
+        for row in rows
+    )
+    assert add(b)["total_paise"] == 15000
+    assert (
+        call(client, a, "add_to_cart", **args, quantity=2)["error"]
+        == "REQUEST_CONFLICT"
+    )
+    assert (
+        call(client, a, "add_to_cart", **args, max_price=301)["error"]
+        == "REQUEST_CONFLICT"
+    )
+    assert call(client, a, "add_to_cart", dish_id="r1-1")["total_paise"] == 30000
+    assert add(a)["total_paise"] == 30000
+    preview = call(client, a, "preview_order")
+    assert call(client, a, "place_order", confirmation_id=preview["confirmation_id"])[
+        "ok"
+    ]
+    assert add(a)["items"] == []
+    assert call(client, b, "view_cart")["total_paise"] == 15000
+
+
+def test_failed_add_key_is_not_consumed(service):
+    c, _ = service
+    h = user(c)
+    args = dict(request_id="lunch-mobile-492")
+    assert call(c, h, "add_to_cart", dish_id="r1-4", **args)["error"] == "DIET_CONFLICT"
+    assert call(c, h, "add_to_cart", dish_id="r1-1", **args)["ok"]
+    for invalid in ("", "x" * 100, "bad key"):
+        assert (
+            call(c, h, "add_to_cart", dish_id="r1-1", request_id=invalid)["error"]
+            == "INVALID_INPUT"
+        )

@@ -315,6 +315,35 @@ def execute(conn: Connection, uid: str, name: str, args: dict) -> Result:
     # Compare after the same owner lock as cart writes, never in a separate read.
     if a.get("expected_revision") not in (None, cart.revision):
         raise Refusal("CART_CONFLICT")
+    # Serialize the check and insertion under the same profile lock as the edit.
+    # A replay observes the *current* cart, even after checkout or a policy edit.
+    if name == "add_to_cart" and (key := a.pop("request_id")):
+        request_key = digest(key)
+        payload = digest(
+            json.dumps(
+                a,
+                default=str,
+                sort_keys=True,
+            )
+        )
+        previous = conn.scalar(
+            select(d.cart_requests.c.payload_hash).where(
+                d.cart_requests.c.user_id == uid,
+                d.cart_requests.c.key_hash == request_key,
+            )
+        )
+        if previous is not None:
+            if previous != payload:
+                raise Refusal("REQUEST_CONFLICT")
+            return summary(
+                conn, p, quantities, tighten(cart.limits, {}), cart.revision
+            )[0]
+        # Refusals roll back the reservation together with the cart change.
+        conn.execute(
+            insert(d.cart_requests).values(
+                user_id=uid, key_hash=request_key, payload_hash=payload
+            )
+        )
     limits = tighten(cart.limits, a)
     if name == "restrict_cart":
         conn.execute(

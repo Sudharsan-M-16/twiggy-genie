@@ -40,6 +40,13 @@ class Item(Input):
 
 
 class Add(Limits):
+    request_id: str | None = Field(
+        None,
+        min_length=1,
+        max_length=64,
+        pattern=r"^[a-zA-Z0-9._:-]+$",
+        description="Unique per user and add. Reuse for the same retry to read the current cart. Changed arguments return REQUEST_CONFLICT.",
+    )
     dish_id: Label
     quantity: Quantity = 1
 
