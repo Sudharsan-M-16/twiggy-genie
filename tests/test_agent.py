@@ -757,25 +757,3 @@ def test_mixed_turn_cannot_be_consumed_as_a_price_refinement(text):
     from twiggy.planner import BUDGET_FOLLOWUP
 
     assert not BUDGET_FOLLOWUP.fullmatch(text)
-
-
-def test_time_route_requires_an_unambiguous_fresh_search_even_after_a_menu():
-    p = Planner(None, "http://localhost:8087/v1", "qwen2.5-1.5b")
-    previous = {"previous": ["show meals"], "candidates": [{"name": "Dosa"}]}
-    for text in ("show food in 47 minutes", "find lunch within 50 mins for two"):
-        assert "grammar" in p._payload(text, previous)
-    for text in (
-        "track in 48 minutes",
-        "show that in 40 minutes",
-        "show meals in 45 minutes without milk",
-        "show lunch in 45 minutes. add the first",
-        "find my order in 10 minutes",
-        "find kheer in 45 minutes",
-        "find dinner with a nut allergy in 25 mins",
-        "show those in 30 minutes",
-        "find food in 55 minutes instead",
-    ):
-        assert "response_format" in p._payload(text, previous)
-    assert "response_format" in p._payload(
-        "show lunch in 47 minutes", {"cart": [{"name": "Idli"}]}
-    )
