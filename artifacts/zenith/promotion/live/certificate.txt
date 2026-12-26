@@ -1,0 +1,5 @@
+notBefore=Dec 24 04:33:36 2026 GMT
+notAfter=Dec 30 20:33:35 2026 GMT
+issuer=C = US, O = Let's Encrypt, CN = YE2
+X509v3 Subject Alternative Name: critical
+    IP Address:13.239.133.4

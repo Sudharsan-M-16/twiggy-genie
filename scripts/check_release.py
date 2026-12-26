@@ -7,8 +7,10 @@ from pathlib import Path
 
 import httpx
 
-REVISION = "dbaa5a4da2bf"
-MANIFEST = Path(__file__).resolve().parents[1] / "artifacts/zenith/serving.sha256"
+REVISION = "79a7b27f42ea"
+MANIFEST = (
+    Path(__file__).resolve().parents[1] / "artifacts/zenith/promotion/serving.sha256"
+)
 
 
 def verify(client: httpx.Client, manifest: Path, revision: str) -> dict:

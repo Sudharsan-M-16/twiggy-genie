@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-26T17:06:31.861584+00:00",
+  "release": "79a7b27f42ea",
+  "previous": 1,
+  "outcomes": [
+    [
+      2,
+      null
+    ],
+    [
+      3,
+      "CART_CONFLICT"
+    ]
+  ],
+  "persisted": 2,
+  "revision": 2,
+  "cleared": true
+}

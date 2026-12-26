@@ -1,10 +1,10 @@
-# Personal concierge · public dbaa5a4da2bf
+# Personal concierge · public 79a7b27f42ea
 
-[Welcome](../artifacts/zenith/live/screens/welcome-1440.jpg) · [phone](../artifacts/zenith/live/screens/welcome-390.jpg) · [review](../artifacts/zenith/live/screens/checkout-390.jpg) · [receipt](../artifacts/zenith/live/screens/tracking-390.jpg)
+[Welcome](../artifacts/zenith/promotion/live/concierge/welcome-1440.jpg) · [phone](../artifacts/zenith/promotion/live/concierge/welcome-390.jpg) · [review](../artifacts/zenith/promotion/live/concierge/checkout-390.jpg) · [receipt](../artifacts/zenith/promotion/live/concierge/tracking-390.jpg)
 
 ### Two at one table
 
-[Pune on a phone](../artifacts/zenith/live/decision-loaded/pair-390.jpg) · [Bengaluru on desktop](../artifacts/zenith/live/decision-loaded/pair-1440.jpg) · [Chennai shortfall](../artifacts/zenith/live/decision-loaded/pair-360.jpg)
+[Pune on a phone](../artifacts/zenith/promotion/live/decision/pair-390.jpg) · [Bengaluru on desktop](../artifacts/zenith/promotion/live/decision/pair-1440.jpg) · [Chennai shortfall](../artifacts/zenith/promotion/live/decision/pair-360.jpg)
 
 Keep two decisions visually separate. Above the comparison table, show a mixed pair for two with its kitchen, total, money left and ingredient warnings. The compact table keeps visible ordinals and compares equal portions of individual dishes. The mix can span pages. Choosing a priority changes the suggestion and announces it politely. Keep the current selection visible and suppress suggestions while busy or presenting alternatives. A shortfall describes the filtered results and grants no permission to increase a limit.
 

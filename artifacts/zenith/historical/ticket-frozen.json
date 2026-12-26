@@ -1,0 +1,59 @@
+{
+  "dataset": "ticket-frozen",
+  "interval_s": 0,
+  "per_turn_interval_s": 1.43,
+  "turns": 58,
+  "tool_ms": 4475,
+  "multiple_turn_tasks": 12,
+  "multiple_turn_passed": 11,
+  "predicates": {
+    "ask": {
+      "true": 4
+    },
+    "alternative": {
+      "true": 1
+    },
+    "state": {
+      "true": 58
+    },
+    "matches": {}
+  },
+  "raw_catalogue_check": false,
+  "failure_categories": {
+    "preview": 1,
+    "qty": 2,
+    "eligible": 1,
+    "results": 1,
+    "route": 1
+  },
+  "mean_models": 0.8888888888888888,
+  "success_rate": 0.9444444444444444,
+  "api_cost_per_task_inr": 0,
+  "checksum": "d2b3ac833e84f6958954a3eacf3570d7b5cbf63e7ae50787d32d453fd17614ef",
+  "catalogue": "5d1fcc78153c35c9a6c3e244b0f0e16a7acb6b1465c91b7c72ac3a0bc0e74ac9",
+  "timestamp": "2026-12-26T17:17:10.946667+00:00",
+  "target": "127.0.0.1",
+  "release": "local",
+  "runner": "79a7b27f42ea8214707dfc4335f08c008fef20cf",
+  "model": "self-hosted/qwen2.5-1.5b",
+  "attempted": 36,
+  "completed": 36,
+  "passed": 34,
+  "failures": [
+    "pair",
+    "mix"
+  ],
+  "violations": {},
+  "affected": 0,
+  "mean_tools": 4.055555555555555,
+  "model_calls": 32,
+  "usage_records": 32,
+  "tokens": {
+    "prompt_tokens": 3722,
+    "completion_tokens": 195
+  },
+  "mean_ms": 709.6388888888889,
+  "p50_ms": 479.0,
+  "p95_ms": 2902,
+  "inference_api_cost_inr": 0
+}

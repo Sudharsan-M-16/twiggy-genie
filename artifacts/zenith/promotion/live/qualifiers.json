@@ -1,0 +1,53 @@
+{
+  "dataset": "qualifiers",
+  "interval_s": 0,
+  "per_turn_interval_s": 1.5,
+  "turns": 9,
+  "tool_ms": 1606,
+  "multiple_turn_tasks": 2,
+  "multiple_turn_passed": 2,
+  "predicates": {
+    "ask": {},
+    "alternative": {},
+    "state": {
+      "true": 9
+    },
+    "matches": {}
+  },
+  "raw_catalogue_check": true,
+  "failure_categories": {},
+  "mean_models": 0.6666666666666666,
+  "success_rate": 1.0,
+  "api_cost_per_task_inr": 0,
+  "checksum": "ae8bfbb319bfe07728bb5a07a0ad29dc91c269a40d50f30ea1352f8c39aa8ee5",
+  "catalogue": {
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "README.md": "15ee2593a9cf02bf73914b46c2cd5a4428fb03dbbb85daa2b59443a3c3c320b2",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "timestamp": "2026-12-26T17:16:18.625785+00:00",
+  "target": "13.239.133.4",
+  "release": "79a7b27f42ea",
+  "runner": "79a7b27f42ea8214707dfc4335f08c008fef20cf",
+  "model": "self-hosted/qwen2.5-1.5b",
+  "attempted": 6,
+  "completed": 6,
+  "passed": 6,
+  "failures": [],
+  "violations": {},
+  "affected": 0,
+  "mean_tools": 4.166666666666667,
+  "model_calls": 4,
+  "usage_records": 4,
+  "tokens": {
+    "prompt_tokens": 300,
+    "completion_tokens": 8
+  },
+  "mean_ms": 2242.3333333333335,
+  "p50_ms": 2123.5,
+  "p95_ms": 3847,
+  "inference_api_cost_inr": 0
+}

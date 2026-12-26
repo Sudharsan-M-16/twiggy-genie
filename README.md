@@ -2,17 +2,17 @@
 
 # Twiggy Genie
 
-**Personal AI food concierge** · [Measured results](artifacts/zenith/README.md) · [Voice](artifacts/zenith/live/screens/voice-simulated-390.jpg) · [Checkout](artifacts/zenith/live/screens/checkout-390.jpg) · [Tracking](artifacts/zenith/live/screens/tracking-390.jpg)
+**Personal AI food concierge** · [Measured results](artifacts/zenith/promotion/README.md) · [Voice](artifacts/zenith/promotion/live/concierge/voice-simulated-390.jpg) · [Checkout](artifacts/zenith/promotion/live/concierge/checkout-390.jpg) · [Tracking](artifacts/zenith/promotion/live/concierge/tracking-390.jpg)
 
 Two people, one kitchen, ₹500. Compare the cheapest, quickest and mildest combinations you can order together.
 
 **Tell Genie what you can eat. See what fits. You decide whether to order.**
 
-[Open the live concierge](https://13.239.133.4/) · [Connect an assistant](#connect-an-assistant) · [Architecture](ARCHITECTURE.md) · [Release evidence](artifacts/zenith/README.md)
+[Open the live concierge](https://13.239.133.4/) · [Connect an assistant](#connect-an-assistant) · [Architecture](ARCHITECTURE.md) · [Release evidence](artifacts/zenith/promotion/README.md)
 
 </div>
 
-![Public Twiggy Genie concierge with voice input, composer and Chennai suggestions](artifacts/zenith/live/screens/welcome-1440.jpg)
+![Public Twiggy Genie concierge with voice input, composer and Chennai suggestions](artifacts/zenith/promotion/live/concierge/welcome-1440.jpg)
 
 > Find something spicy and vegetarian under ₹300, no peanuts. Can it arrive in 30 minutes?
 
@@ -24,7 +24,7 @@ Try that in a private window after choosing a city. Ask **“Add the second one�
 
 Pick **Bengaluru**, open **Compare**, then choose **two portions**. Choose **Lowest total**, **Soonest** or **Mildest**. The suggestion pairs two different dishes from one kitchen. The table below it prices two servings of each visible dish. You can compare both without changing the cart, the spoken order of the cards or a pending approval.
 
-[Phone](artifacts/zenith/live/decision-loaded/pair-390.jpg) · [Desktop](artifacts/zenith/live/decision-loaded/pair-1440.jpg) · [When the budget falls short](artifacts/zenith/live/decision-loaded/pair-360.jpg) · [72 criteria](artifacts/zenith/criteria.csv)
+[Phone](artifacts/zenith/promotion/live/decision/pair-390.jpg) · [Desktop](artifacts/zenith/promotion/live/decision/pair-1440.jpg) · [When the budget falls short](artifacts/zenith/promotion/live/decision/pair-360.jpg) · [72 criteria](artifacts/zenith/promotion/criteria.csv)
 
 ## Two ways to order, one set of rules
 
@@ -32,21 +32,21 @@ Pick **Bengaluru**, open **Compare**, then choose **two portions**. Choose **Low
 | --- | --- |
 | Ask by text or voice, compare portions and follow live tool activity. | Connect over Streamable HTTP with a per-user bearer token. |
 | Review the exact total, confirm separately and follow delivery progress. | Discover 15 typed tools, including the eight required commerce operations. |
-| [Phone preview](artifacts/zenith/live/screens/welcome-390.jpg) · [Tablet preview](artifacts/zenith/live/layout/768.jpg) | [Inspector receipt](artifacts/zenith/live/inspector.json) · [HTTP checks](artifacts/zenith/live/smoke.json) |
+| [Phone preview](artifacts/zenith/promotion/live/concierge/welcome-390.jpg) · [Tablet preview](artifacts/zenith/promotion/live/visual/768.jpg) | [Inspector receipt](artifacts/zenith/promotion/live/inspector.json) · [HTTP checks](artifacts/zenith/promotion/live/smoke.json) |
 
 Genie uses a self-hosted Qwen planner. The React app and external assistants reach the same FastAPI commerce code over MCP. PostgreSQL binds a short-lived preview to its owner and cart. Placement rechecks eligibility and consumes the preview atomically. Orders above ₹2,000 require another approval. External clients are responsible for obtaining human consent.
 
 ## Release at a glance
 
-**dbaa5a4da2bf** · [Cross-kitchen recovery](artifacts/zenith/live/cart_recovery.json) · [Seven public implementations](artifacts/ascension/comparison.md)
+**79a7b27f42ea** · [Cross-kitchen recovery](artifacts/zenith/promotion/live/cart_recovery.json) · [Seven public implementations](artifacts/ascension/comparison.md)
 
 | Question | Measured answer |
 | --- | --- |
 | What's on the menu? | [120 restaurants, 3,000 dishes, six cities](artifacts/catalogue.json) with 92 illustrative food assets. |
-| How well does Genie handle organizer tasks? | [35 of 40 passed](artifacts/zenith/live/official.json), zero detected violations. [Five catalogue misses](artifacts/zenith/live/catalogue.json) remain in the denominator. |
-| How does it handle unfamiliar requests? | [5/12 first](artifacts/zenith/first.json), [12/12 repaired replay](artifacts/zenith/repaired.json), [12/12 separate local holdout](artifacts/zenith/holdout.json). [14/18 on fresh internal public tasks](artifacts/zenith/live/zenith-public.json), 55/56 on public replays. These suites were authored by the project. |
-| How fast is the public service? | Mean 2.999 s, p95 4.416 s on the supplied tasks. Cold LCP ≤2.5 s on [9/9](artifacts/zenith/live/cold.json) then [8/9](artifacts/zenith/live/cold-repeated.json). An [isolated repeat](artifacts/zenith/live/cold-isolated.json) passed 9/9. |
-| What has been exercised? | [284 local backend tests](artifacts/zenith/candidate/gate.txt) at promotion, [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51975337075), [public MCP checks](artifacts/zenith/live/smoke.json), [180 retrieval filters](artifacts/zenith/live/retrieval.json). Physical voice checks and sustained availability remain open. |
+| How well does Genie handle organizer tasks? | [35 of 40 passed](artifacts/zenith/promotion/live/official.json), zero detected violations. [Five catalogue misses](artifacts/zenith/promotion/live/catalogue.json) remain in the denominator. |
+| How does it handle unfamiliar requests? | [5/12 first](artifacts/zenith/first.json), [12/12 repaired replay](artifacts/zenith/repaired.json), [12/12 separate local holdout](artifacts/zenith/holdout.json). The [first public attempt](artifacts/zenith/live/zenith-public.json) scored 14/18. The current release scored [17/18 on replay](artifacts/zenith/promotion/live/zenith-public.json), [16/18 on the matched comparison](artifacts/zenith/promotion/live/zenith-contrast.json) and 56/56 across six earlier suites. Internally authored. |
+| How fast is the public service? | [During checks](artifacts/zenith/promotion/live/official.json) mean 3.277 s, p95 5.461 s. [Quieter repeat](artifacts/zenith/promotion/live/official-quiet.json) mean 3.026 s, p95 4.284 s. Cold LCP ≤2.5 s on [9/9](artifacts/zenith/promotion/live/cold.json) and [9/9 again](artifacts/zenith/promotion/live/cold-repeated.json). |
+| What has been exercised? | [295 local backend tests](artifacts/zenith/pairedB/gate.txt) at promotion, [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/51978916061), [public MCP checks](artifacts/zenith/promotion/live/smoke.json), [180 retrieval filters](artifacts/zenith/promotion/live/retrieval.json). Physical voice checks and sustained availability remain open. |
 
 [All 72 criteria](docs/requirements/README.md) · [Security and limitations](SECURITY.md) · [AI usage](AI_USAGE.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md) · [Earlier release notes](https://github.com/Sudharsan-M-16/twiggy-genie/blob/044c923/README.md)
 
@@ -142,13 +142,15 @@ uv run python scripts/smoke.py https://13.239.133.4
 |[First context repair](artifacts/ascension/context/live/official.json) at 324afdb84a5e|35/40|2.775|40|4024.1 / 4178.5 / 4807|
 |[Previous concierge](artifacts/ascension/qualifiers/live/official.json) at 759e74333eea|35/40|2.775|40|3689.75 / 3635.5 / 4410|
 |[Zenith](artifacts/zenith/live/official.json) at dbaa5a4da2bf|35/40|2.775|40|2999.125 / 2517 / 4416|
+|[Meal intent](artifacts/zenith/promotion/live/official.json) at 79a7b27f42ea|35/40|2.775|40|3277.1 / 2824 / 5461|
+|[Quieter repeat](artifacts/zenith/promotion/live/official-quiet.json) at 79a7b27f42ea|35/40|2.775|40|3026.125 / 2546.5 / 4284|
 
 <details>
 <summary>Historical measurements and reproduction notes</summary>
 
 [Day 2 follow-up](artifacts/day2-audit/README.md) covers visible-page references, profile refresh, local prompt comparisons and remaining latency gaps.
 
-Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/zenith/live/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
+Public coverage 40/40, 40 completed, 35 passed (87.5%), five failed, no timeouts. [Latest per-case traces](artifacts/zenith/promotion/live/official.jsonl) contain zero violations detected by the implemented checks. The CLI exits nonzero on failed tasks. Each timed task includes new identity, original chat turn, SSE, cart and order reads. Only MCP calls started by Genie count toward the average. Missing profile budgets default to ₹500. We check offered dishes or safe refusal, clarification, cart agreement and no premature placement. A recommendation awaiting a selection can pass without a checkout. The latest evaluator independently checks returned IDs, names, cuisine, city, availability, prep, rating, price, classification, spice and allergen labels against original JSON. These single-turn checks cannot establish every nuance of relevance, injection resistance or subsequent consent. Separate transaction and browser tests cover placement.
 
 Failures 5, 15, 20, 29 and 34 remain counted. A raw catalogue cross-check found no matching open paneer biryani for 5, chicken biryani for 15 and 29, or qualifying dessert kitchen for 20 and 34 under those city and profile filters. Case 5 also supplies a ₹400 cap while expecting a high-value challenge. The app kept the cap. The same five IDs failed on all recorded public official passes. [Independent city and menu counts](artifacts/retrieval-review.json) can be reproduced with `uv run python evals/diagnose.py artifacts/official-public.json`. We did not change the oracle to count these as successes.
 

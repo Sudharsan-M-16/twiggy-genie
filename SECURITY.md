@@ -2,7 +2,7 @@
 
 If the catalogue says only “nuts”, either a peanut or tree nut exclusion blocks the dish in `policy.conflict`. This may hide eligible dishes. Verify with `uv run pytest tests/test_day2_limits.py tests/test_flow.py tests/test_oracle.py`. The [public transaction checks](artifacts/ascension/context/live/smoke.json) include concurrent use, replay, wrong owner, stale cart and additional approval. This is bounded regression evidence. Allergen data cannot establish kitchen practices.
 
-**Concurrent edits.** Read → calculate → update can lose another edit even if each write is atomic. The concierge now binds the calculated absolute quantity to the observed revision. The server compares under the ownership lock. See [the original unconditional example](artifacts/ascension/unconditional.json) and `test_revision_checked_under_the_cart_lock`. External clients omitting the precondition still accept last-write-wins for absolute sets. A revision never substitutes for a bearer, order consent or an approval. The [release audit](artifacts/zenith/README.md) covers bounded tests and the risks they leave open.
+**Concurrent edits.** Read → calculate → update can lose another edit even if each write is atomic. The concierge now binds the calculated absolute quantity to the observed revision. The server compares under the ownership lock. See [the original unconditional example](artifacts/ascension/unconditional.json) and `test_revision_checked_under_the_cart_lock`. External clients omitting the precondition still accept last-write-wins for absolute sets. A revision never substitutes for a bearer, order consent or an approval. The [release audit](artifacts/zenith/promotion/README.md) covers bounded tests and the risks they leave open.
 
 | Threat | Current control and check | Residual risk |
 |---|---|---|
@@ -69,7 +69,7 @@ Only successful public numbered dish WebP files and the aura and genie SVG paths
 
 ## Serving checks · 26 December 2026
 
-[The current public contract](artifacts/zenith/live/smoke.json) includes stale cart approval, replay, concurrent placement, invalid amount, diet and allergen conflicts, missing identity, foreign origin and cross-user isolation. [Same-revision edits](artifacts/zenith/live/edit-race.json) accepted one write. The [veto trace](artifacts/zenith/live/last-mile.jsonl) retains the item and uses only view_cart after approval is withdrawn. Removing words from the retrieval query cannot grant checkout permission. These bounded checks leave third-party clients responsible for obtaining a human decision before invoking a commit tool. Recovery remains single-host and monitoring is on demand.
+[The current public contract](artifacts/zenith/promotion/live/smoke.json) includes stale cart approval, replay, concurrent placement, invalid amount, diet and allergen conflicts, missing identity, foreign origin and cross-user isolation. [Same-revision edits](artifacts/zenith/promotion/live/edit-race.json) accepted one write. The [veto trace](artifacts/zenith/promotion/live/last-mile.jsonl) retains the item and uses only view_cart after approval is withdrawn. Removing words from the retrieval query cannot grant checkout permission. These bounded checks leave third-party clients responsible for obtaining a human decision before invoking a commit tool. Recovery remains single-host and monitoring is on demand.
 
 
 ### Zenith release assurance

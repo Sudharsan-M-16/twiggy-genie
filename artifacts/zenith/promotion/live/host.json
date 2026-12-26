@@ -1,0 +1,78 @@
+{
+  "dateUTC": "2026-12-26",
+  "release": "79a7b27f42ea",
+  "operations": [
+    {
+      "service": "sts",
+      "operation": "GetCallerIdentity",
+      "status": "success"
+    },
+    {
+      "service": "ec2",
+      "operation": "DescribeInstances",
+      "status": "success",
+      "n_items": {
+        "Reservations": 1
+      }
+    },
+    {
+      "service": "ec2",
+      "operation": "DescribeSecurityGroups",
+      "status": "success",
+      "n_items": {
+        "SecurityGroups": 1
+      }
+    },
+    {
+      "service": "ec2",
+      "operation": "DescribeInstanceStatus",
+      "status": "success",
+      "n_items": {
+        "InstanceStatuses": 1
+      }
+    },
+    {
+      "service": "freetier",
+      "operation": "GetAccountPlanState",
+      "status": "success"
+    }
+  ],
+  "summary": {
+    "owners": [
+      true
+    ],
+    "servers": [
+      [
+        "13.239.133.4",
+        "running",
+        "t3.small"
+      ]
+    ],
+    "checks": [
+      [
+        "ok",
+        "ok"
+      ]
+    ],
+    "groups": 1,
+    "ssh": [
+      [
+        "32",
+        false
+      ]
+    ],
+    "plan": "FREE",
+    "state": "ACTIVE",
+    "credit": {
+      "amount": 155.813011,
+      "unit": "USD"
+    },
+    "expiry": "2027-06-09T20:25:22.435000+00:00"
+  },
+  "maintenance": {
+    "removed": 1,
+    "remaining": 0,
+    "otherSSH": 1
+  },
+  "scope": "AWS MCP read-only verification. SSH entries show prefix length and whether tagged for Zenith. No addresses except the public service. Prior single-address ingress unchanged."
+}

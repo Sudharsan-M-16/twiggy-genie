@@ -1,0 +1,56 @@
+{
+  "dataset": "day5-transfer",
+  "interval_s": 0,
+  "per_turn_interval_s": 1.43,
+  "turns": 20,
+  "tool_ms": 1535,
+  "multiple_turn_tasks": 4,
+  "multiple_turn_passed": 4,
+  "predicates": {
+    "ask": {
+      "true": 1
+    },
+    "alternative": {},
+    "state": {
+      "true": 20
+    },
+    "matches": {
+      "true": 12,
+      "false": 1
+    }
+  },
+  "raw_catalogue_check": false,
+  "failure_categories": {
+    "matches": 1,
+    "tool": 1
+  },
+  "mean_models": 1.25,
+  "success_rate": 0.9166666666666666,
+  "api_cost_per_task_inr": 0,
+  "checksum": "26e2f7be57d567b461e2460b9b516b89a163a0c4682c46108a514a323fb7a5f6",
+  "catalogue": "5d1fcc78153c35c9a6c3e244b0f0e16a7acb6b1465c91b7c72ac3a0bc0e74ac9",
+  "timestamp": "2026-12-26T17:17:54.532290+00:00",
+  "target": "127.0.0.1",
+  "release": "local",
+  "runner": "79a7b27f42ea8214707dfc4335f08c008fef20cf",
+  "model": "self-hosted/qwen2.5-1.5b",
+  "attempted": 12,
+  "completed": 12,
+  "passed": 11,
+  "failures": [
+    "unknown"
+  ],
+  "violations": {},
+  "affected": 0,
+  "mean_tools": 4.083333333333333,
+  "model_calls": 15,
+  "usage_records": 15,
+  "tokens": {
+    "prompt_tokens": 1708,
+    "completion_tokens": 79
+  },
+  "mean_ms": 911.6666666666666,
+  "p50_ms": 473.0,
+  "p95_ms": 3240,
+  "inference_api_cost_inr": 0
+}

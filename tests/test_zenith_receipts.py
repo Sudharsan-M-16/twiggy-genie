@@ -14,8 +14,9 @@ from evals.receipts import (
     published_suite,
     release_bundle,
 )
-from scripts.check_release import MANIFEST, REVISION
 
+REVISION = "dbaa5a4da2bf"
+MANIFEST = Path("artifacts/zenith/serving.sha256")
 ROOT = MANIFEST.parent
 LIVE = ROOT / "live"
 

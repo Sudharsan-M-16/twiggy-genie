@@ -1,6 +1,6 @@
 # Serving evidence · 26 December 2026 UTC
 
-[dbaa5a4da2bf scorecard](../../artifacts/zenith/README.md) · [72 current rows](../../artifacts/zenith/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
+[79a7b27f42ea scorecard](../../artifacts/zenith/promotion/README.md) · [72 current rows](../../artifacts/zenith/promotion/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
 
 ## Prior checkpoints
 
