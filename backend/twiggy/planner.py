@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 from decimal import Decimal
 from typing import Literal
 from urllib.parse import urlsplit
@@ -327,12 +328,30 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
     return None
 
 
+def _name_tokens(raw: str):
+    """Keep combining signs with their letters even for untranslated names."""
+    word = []
+    for ch in normalize(raw):
+        if ch.isalpha() or (word and unicodedata.category(ch).startswith("M")):
+            word.append(ch)
+        elif word:
+            yield "".join(word)
+            word.clear()
+    if word:
+        yield "".join(word)
+
+
 def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
     raw = _OTHER_DINER.sub("", raw)
     raw = _MENU_SCOPE.sub("", raw)
+    # After transliteration लिए becomes "for". Only consume the whole
+    # beneficiary phrase so a name such as Mere Palace stays searchable.
+    raw = re.sub(
+        r"(?<!\w)(?:मेरे|हमारे|mere|hama?re)\s+(?:for|liye)(?!\w)", " ", raw, flags=re.I
+    )
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))
@@ -369,10 +388,10 @@ def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(r"\bfor (?:our|the|my) (?:table|group|family)\b", " ", raw, flags=re.I)
     raw = re.sub(r"\b(?:your|choices)\b", " ", raw, flags=re.I)
     words = []
-    for w in re.findall(r"[^\W\d_]+", normalize(raw)):
+    for w in _name_tokens(raw):
         if w in DESCRIPTORS:
             continue
-        if excluded.intersection(allergens([w])):
+        if excluded and w.isalpha() and excluded.intersection(allergens([w])):
             continue
         words.append(w)
     return " ".join(words)[:64]

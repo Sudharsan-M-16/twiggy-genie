@@ -41,6 +41,7 @@ def audit(path):
         "zenith-contrast",
         "qualification",
         "qualification-holdout",
+        "polyglot",
         "table-check",
         "composition",
         "assurance",

@@ -695,3 +695,29 @@ def test_eta_scope_preserves_unrelated_name_and_count():
     assert amount(raw) == 3
     assert keywords(raw, extract(raw)) == "sky limit"
     assert keywords("Rice or Fewer", {}) == "rice or fewer"
+
+
+@pytest.mark.parametrize(
+    ("message", "query"),
+    [
+        ("मेरे लिए शाकाहारी खाना दिखाओ", ""),
+        ("हमारे लिए मसाला डोसा चाहिए", "masala dosa"),
+        ("हमारे लिये कढ़ी चाहिए", "कढ़ी"),
+        ("mere liye dal tadka dikhao", "dal tadka"),
+        ("mere liye moongphali ke bina rice", "rice"),
+        ("मेरे लिए चावल दिखाइए", "rice"),
+        ("मिर्च वाला पराठा", "मिर्च पराठा"),
+        ("find संतरा", "संतरा"),
+        ("find झील cafe", "झील cafe"),
+        ("find Mere Palace", "mere palace"),
+        ("कोफ्ता और दाल", "कोफ्ता dal"),
+        ("अचार बिना दूध के", "अचार"),
+        ("for my friend, show café dosa", "friend café dosa"),
+    ],
+)
+def test_preserve_indic_names_but_drop_address_phrases(message, query):
+    from twiggy.planner import grounded_query
+    from twiggy.retrieval import transliterate
+
+    msg = transliterate(message).casefold()
+    assert grounded_query(msg, "", extract(msg)) == query
