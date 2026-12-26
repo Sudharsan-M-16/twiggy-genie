@@ -3,12 +3,14 @@
 ### Three-line description
 
 ```text
-Twiggy Genie helps diners in six Indian cities choose meals in English, Hindi or Hinglish and compare two dishes from one kitchen.
-Self-hosted Qwen uses authenticated MCP tools. When a diner asks for a second ₹341 portion under ₹400, Genie explains the shortfall, keeps one portion and clears the previous checkout preview.
-The simulated service passed 35 of 40 supplied tasks with zero detected violations. All 40 state checks passed.
+Twiggy Genie helps diners in six Indian cities compare meals and simulate orders by text or voice in English, Hindi or Hinglish.
+Self-hosted Qwen plans. Authenticated MCP tools and PostgreSQL enforce dietary limits, budgets and single-use confirmation. It passed 35/40 tasks with zero detected violations.
+Next, I would improve Hindi follow-ups and test recovery when the network drops after checkout. All five misses had no city match and prompted a follow-up in separate checks.
 ```
 
 [Example conversation](../artifacts/zenith/selection/live/readme-demo.json) · [Supplied tasks](../artifacts/zenith/selection/live/official.json)
+
+[Five recovery checks](../artifacts/apex/stable/recovery.json) · [External client example](../artifacts/apex/stable/example.json)
 
 ### Owner checklist
 

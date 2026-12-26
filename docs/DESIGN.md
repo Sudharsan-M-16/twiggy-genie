@@ -47,3 +47,7 @@ The cream menu uses a forest-green cover, saffron italic emphasis, a layered tha
 ## Challenger · living ticket
 
 [Desktop](../artifacts/day8/cart-1440.png) · [Phone](../artifacts/day8/cart-390.png). Reserve navy ink for the transaction and rust for the changing state. Cart revision, kitchen link and remaining spend sit above line items. Tabular numerals keep totals aligned. A short stamp movement marks a changed status only when motion is allowed. The stamp describes review readiness, never customer consent. The rejection message is inside the sheet so a phone user can see why the quantity stayed unchanged. Approval disappears on expiry. The six-card menu and illustrations remain for comparison.
+
+### Comparison boundary · 26 December
+
+The live comparison prices two portions from one kitchen. The [experimental mobile and desktop screens](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) support more distinct dishes and a mild option under one profile. Those controls are absent from the judging build. Do not imply separate allergy clearance for multiple diners.

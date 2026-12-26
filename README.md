@@ -2,11 +2,17 @@
 
 # <img src="frontend/public/genie.svg" width="32" alt=""> Twiggy Genie
 
-**A personal food concierge for six Indian cities**
+**“Can we get two different dishes for ₹500?”**
 
-Ask in English, Hindi or Hinglish. Compare meals for two. Review the exact order before you say yes.
+In [one Bengaluru search](artifacts/zenith/selection/live/decision/pair-1440.jpg), Genie found a pair for **₹248** from one kitchen. Ask by text or voice in English, Hindi or Hinglish across six Indian cities.
 
 [**Try the live demo**](https://13.239.133.4/) · [Connect an MCP client](#connect-an-assistant) · [Run locally](#run-locally) · [See the results](#what-we-measured)
+
+[**35/40 organizer tasks**](artifacts/zenith/selection/live/official-repeat.json) · **0 detected violations** · [**5/5 no-match recoveries**](artifacts/apex/stable/recovery.json)
+
+Five requests had no matching dish in the selected city. In a separate check, Genie explained each miss, asked what to try next and left the basket empty. The score stays 35/40.
+
+[Evidence index](artifacts/README.md) · [Compare scoring methods](docs/competition-review.md) · [AI usage](AI_USAGE.md)
 
 </div>
 
@@ -59,14 +65,14 @@ Public release [`66538c71df4c`](https://github.com/Sudharsan-M-16/twiggy-genie/t
 | [13 internal replay suites](artifacts/zenith/selection/panel.json) | **177/180**, 273/273 state checks | 57/58 multi-turn tasks. Replays include cases seen during development. |
 | [Catalogue retrieval](artifacts/zenith/selection/live/retrieval.json) | **100% precision**, 100% all-pages recall | 180 labeled queries across six cities. Recall at 40 reached the measured 81.90% ceiling. |
 | [Public timing](artifacts/zenith/selection/phases.txt) | **2.472 s mean**, 3.819 s p95 | [Second pass](artifacts/zenith/selection/live/official-repeat.json) 2.401 s and 3.582 s. The broader replay panel had slower chat turns at 5.778 s p95. |
-| [Local](artifacts/zenith/selection/final-gate.txt) and [GitHub CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52002883917) | **375 local**, 373 CI, 99.43% branch coverage | Two tests require organizer data. Critical policy coverage 26/26. CI also passed 31 container and 48 browser checks. |
+| [Local gate](artifacts/apex/stable/gate.txt) and [CI history](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Amain) | **391 local**, 99.43% branch coverage | Critical policy coverage 26/26. Two checks require organizer files. [Earlier CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52007070983) passed 373 backend, 31 container and 48 browser checks before the 16 new evidence and client tests. |
 | [Desktop](artifacts/zenith/selection/live/desktop.txt) and [mobile](artifacts/zenith/selection/live/mobile.txt) | **36/36 each** | Each run contains 34 browser scenarios and two pairing calculations. [Cold loads](artifacts/zenith/selection/live/cold.json) and [repeat](artifacts/zenith/selection/live/cold-repeated.json) met LCP ≤2.5 s at all nine widths. |
 
-**Why 35/40?** The [catalogue audit](artifacts/zenith/selection/live/catalogue.json) found no matching options in the requested cities for cases 5, 15, 20, 29 and 34. Those five remain failures. A safe empty cart can still mean Genie failed to find dinner.
+**Which five requests missed?** The [catalogue audit](artifacts/zenith/selection/live/catalogue.json) found no matching options in the requested cities for cases 5, 15, 20, 29 and 34. Those five remain failures. A safe empty cart can still mean Genie failed to find dinner.
 
-The hardest remaining requests include a Hindi lunch phrase and a follow-up budget change. Browser tests simulate speech events. Physical audio, full assistive technology coverage and sustained production capacity remain open.
+The public release still misses a Hindi lunch phrase, one budget follow-up and a dessert request. A [separate experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) improved the first two locally and missed the release threshold on new internal cases. Browser tests simulate speech events. Physical audio, full assistive technology coverage and sustained production capacity remain open.
 
-[Complete scorecard](artifacts/zenith/selection/README.md) · [72 criteria](artifacts/zenith/selection/criteria.csv) · [Evaluation history](docs/evaluation-history.md) · [20-minute walkthrough](docs/WALKTHROUGH_GUIDE.md)
+[Current verification](artifacts/apex/stable/README.md) · [Release scorecard](artifacts/zenith/selection/README.md) · [72 criteria](artifacts/zenith/selection/criteria.csv) · [Evaluation history](docs/evaluation-history.md) · [20-minute walkthrough](docs/WALKTHROUGH_GUIDE.md)
 
 ## Run locally
 
@@ -110,21 +116,21 @@ This uses the separate `.pg-official` cluster. The [loader](backend/twiggy/offic
 
 ## Connect an assistant
 
-Use **Streamable HTTP** at `https://13.239.133.4/mcp` or `http://localhost:8000/mcp`. Your client must support custom authorization headers. For a quick connection check, [discover the schemas](scripts/discover.py) without printing credentials.
+Use **Streamable HTTP** at `https://13.239.133.4/mcp` or `http://localhost:8000/mcp`. Your client must support custom authorization headers. Run this [one-command demo](scripts/discover.py) from the repository root with uv. It obtains a private demo token, lists the tools, cross-checks a Chennai dish with the kitchen menu and confirms the empty cart revision stayed the same.
 
 ```sh
-uv run --locked python scripts/discover.py https://13.239.133.4
+uv run --locked python scripts/discover.py https://13.239.133.4 --example
 ```
+
+[Recorded result](artifacts/apex/stable/example.json) · 15 tools · Rava Upma at ₹341 · empty cart. Omit `--example` to see the schemas. No key or account setup is required for this demo.
 
 For your own client, send this JSON to **POST `/api/eval/token`** on the same host. Each request creates a fresh isolated demo identity. The default response is `{"token":"<private bearer>"}`. Set `Authorization: Bearer <token>` privately for the session. Tokens expire after 24 hours. Keep tokens and confirmation IDs out of chat, logs and screenshots.
 
-```sh
-curl -fsS https://13.239.133.4/api/eval/token \
-  -H 'Content-Type: application/json' \
-  -d '{"city":"Chennai","diet":"veg","allergens":["peanuts"],"budget":500}'
+```json
+{"city":"Chennai","diet":"veg","allergens":["peanuts"],"budget":500}
 ```
 
-Use a private terminal. `budget` is in rupees. `diet` accepts `veg`, `jain`, `eggetarian` or `nonveg`. [MCP Inspector](artifacts/zenith/selection/live/inspector.json) matched all 15 [tool schemas](artifacts/tools.json). The [Python client](scripts/smoke.py) exercised the eight required operations.
+Use a private terminal. `budget` is in rupees. `diet` accepts `veg`, `jain`, `eggetarian` or `nonveg`. [MCP Inspector](artifacts/apex/stable/inspector.json) matched all 15 [tool schemas](artifacts/tools.json). The [Python client](scripts/smoke.py) exercised [all eight required operations](artifacts/apex/stable/smoke.json). OAuth-only clients need a different integration.
 
 <details>
 <summary><strong>Tool sequence, example arguments and conflict recovery</strong></summary>
@@ -142,7 +148,7 @@ These example IDs belong to the local sample. Use the actual IDs returned by the
 | `track_order` | `{"order_id":"<from placement>"}` |
 | `cancel_order` | `{"order_id":"<from placement>"}` while eligible |
 
-For “one more”, read the cart, compute the absolute quantity and send the observed `expected_revision` to `update_cart_item`. On `CART_CONFLICT`, refresh and ask the diner to review. Never retry a write blindly. Use `replace_cart_item`, `remove_from_cart` or `clear_cart` for other edits. Use `recent_order` for history and `restrict_cart` for stricter constraints.
+For “one more”, read the cart, compute the absolute quantity and send the observed `expected_revision` to `update_cart_item`. On `CART_CONFLICT`, refresh and ask the diner to review. Never retry a write blindly. If a placement reply is lost, read `recent_order` and `view_cart` before deciding what happened. An earlier purchase alone cannot prove this attempt succeeded. Use `replace_cart_item`, `remove_from_cart` or `clear_cart` for other edits. Use `recent_order` for history and `restrict_cart` for stricter constraints.
 
 Show the exact preview and wait for consent. When `approval_required` is true, collect an additional explicit decision and call `approve_high_value` with the matching `confirmation_id` and `total_paise` before placement. Recheck the preview after changes. HTTP authentication failures return 401. Inspect MCP `isError` and the structured `error` field for refusals.
 
@@ -167,7 +173,9 @@ uv run --locked python evals/chat.py --base https://13.239.133.4 \
   --model self-hosted/qwen2.5-1.5b --out "$out/official"
 ```
 
-The evaluator exits nonzero when a task fails. Keep the JSON summary and JSONL traces together. For the original workload, task timing includes token issuance, the chat stream and independent state reads.
+Use `uv run --locked python -m evals.recovery` with the original organizer files to replay only the five no-match cases on the pinned public release. It checks the input checksum and never alters the official results.
+
+The full evaluator exits nonzero when a task fails. Keep the JSON summary and JSONL traces together. For the original workload, task timing includes token issuance, the chat stream and independent state reads.
 
 ## Deployment and source map
 

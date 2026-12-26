@@ -2,6 +2,8 @@
 
 [66538c71df4c scorecard](../../artifacts/zenith/selection/README.md) · [72 current rows](../../artifacts/zenith/selection/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
 
+[Latest independent client and recovery checks](../../artifacts/apex/stable/README.md) · [Comparison](../competition-review.md). Reconciled all 72 IDs on the unchanged serving code, including 49 verified mandatory rows. No status upgrades from local trials, browser speech simulation or the five no-match checks.
+
 ## Prior checkpoints
 
 [Day 10 comparison](../../artifacts/day10/README.md) · [72 public criteria](../../artifacts/day10/criteria.csv). Live db95fdfe666c, local concierge 2d5fc2b. Hold promotion pending device and comparative checks.

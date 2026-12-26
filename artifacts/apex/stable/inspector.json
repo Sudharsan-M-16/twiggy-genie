@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-26T21:14:23.104340+00:00",
+  "url": "https://13.239.133.4",
+  "release": "66538c71df4c",
+  "client": "MCP Inspector CLI",
+  "names": [
+    "search_restaurants",
+    "get_menu",
+    "add_to_cart",
+    "recent_order",
+    "restrict_cart",
+    "view_cart",
+    "update_cart_item",
+    "remove_from_cart",
+    "replace_cart_item",
+    "clear_cart",
+    "preview_order",
+    "approve_high_value",
+    "place_order",
+    "track_order",
+    "cancel_order"
+  ],
+  "schemas_match": true,
+  "empty_cart": true
+}

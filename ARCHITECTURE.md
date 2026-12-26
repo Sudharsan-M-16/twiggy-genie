@@ -2,6 +2,10 @@
 
 [Release measurements](artifacts/zenith/selection/README.md) · [Transaction checks](artifacts/zenith/selection/live/smoke.json)
 
+[External client example](scripts/discover.py) uses the same authenticated endpoint. With `--example` it reads the cart, queries one eligible dish, compares the complete row with the filtered menu and reads the cart again. A missing row, tool error or changed revision fails the example.
+
+The [comparative trial](docs/competition-review.md) is separate from the serving code. Production still uses one configured planner. A remote URL does not configure a local failover model.
+
 ### Decisions in the serving path
 
 [Planner._payload](backend/twiggy/planner.py) sends a short grammar only to the configured loopback Qwen 1.5B when the turn is short, has no cart, history or candidate context and passes the language guards. The four outputs are search, track, usual and clarify. They supply no identity, price or dish ID. Prior state, known edit and allergy language, numerical delivery windows and multiple sentences use the bounded typed plan. Rule-based operations can avoid inference. One proposal is usual on the organizer tasks. See [phase measurements](artifacts/zenith/selection/README.md).

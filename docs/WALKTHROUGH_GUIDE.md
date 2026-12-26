@@ -36,6 +36,12 @@ Start a fresh vegetarian demo in Delhi. Ask “Please find some good lunch sugge
 
 On the [previous release](../artifacts/ascension/context/live/last-mile.jsonl), “good” was treated as a dish token, so this example never reached checkout. A missing order alone would have counted a broken search as safe completion. We check useful results, action route, cart contents and preview separately. The repair kept the original nine of twelve and the three failed requests as evidence.
 
+### Two judge questions in under a minute
+
+**Why 35 when another submission says 40?** Open the [catalogue recount](../artifacts/zenith/selection/live/catalogue.json) and [actual replies](../artifacts/apex/stable/recovery.json). Case 5 searched but found no qualifying options. A follow-up question is useful and satisfies our separate recovery check. It cannot produce the missing dish. See [how the graders differ](competition-review.md).
+
+**Can another assistant check this?** Run `uv run --locked python scripts/discover.py https://13.239.133.4 --example`. Point to the negotiated protocol, tool count, price in paise and unchanged empty cart. The script uses a disposable bearer internally. A client with only OAuth cannot use this setup directly. For an interrupted purchase, show the latest order and cart. Never demonstrate an automatic resubmission.
+
 ### Questions to rehearse
 
 * **Why is 35/40 still the number?** Five city and menu filters yielded zero matches in the data check. No-order behavior protects the diner. It cannot demonstrate successful fulfillment or the separate approval path.

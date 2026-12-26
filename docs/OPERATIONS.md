@@ -2,6 +2,8 @@
 
 Sydney, 26 December 2026 UTC. [Public service](https://13.239.133.4/) · [preflight and restore](../artifacts/zenith/selection/live/restore.txt) · [cloud checks](../artifacts/zenith/selection/live/host.json) · [runtime checks](../artifacts/zenith/selection/live/probes.jsonl). Earlier dates in the [operations guide](../deploy/ops/README.md) are historical.
 
+[26 December recheck](../artifacts/apex/stable/README.md) covers instance health, credit balance, public asset parity, TLS, model readiness and rejection of unsigned MCP calls. This was read-only infrastructure verification. The latest restore rehearsal still belongs to the serving deployment. No SSH rule was opened for this recheck.
+
 ## Before each judging session
 
 Run `uv run --locked python scripts/probe.py https://13.239.133.4 66538c71df4c` and `uv run --locked python scripts/check_release.py`. Expect five successful checks of the IP certificate, the right build, a ready database, a separately available model, rejection of unsigned MCP calls, and 116 matching public files including 92 WebPs. A successful static page alone says nothing about the planner. The probe is on demand. No external alert service was added.

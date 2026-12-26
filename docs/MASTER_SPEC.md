@@ -1322,3 +1322,7 @@ Use [the serving ledger](../artifacts/zenith/selection/README.md), [all 72 origi
 ### Qualified discovery freeze · 26 December 2026 UTC
 
 For 66538c71df4c compare the previous runtime and integrated candidate with one evaluator. Distinguish the selection comparison from repeat public trials. Preserve history-access failures separately from successful empty-cart assertions. Verify the [internal replay panel](../artifacts/zenith/selection/panel.json) from individual traces with `python3 -m evals.release_summary artifacts/zenith/selection/live`. Keep the supplied 40, fresh 24, internal replay panel and task-versus-turn latency distributions distinct. The [current scorecard](../artifacts/zenith/selection/README.md) and its 72 rows supersede earlier release decisions. Submission and physical audio remain owner actions.
+
+### Final evidence boundary · 26 December 2026 UTC
+
+Keep the [serving registry](../artifacts/zenith/selection/criteria.csv) pinned to 66538c71df4c. Require a useful absence explanation, a relevant follow-up, no attempted checkout and independently verified empty basket and order history for the separate [five-case recovery diagnostic](../artifacts/apex/stable/recovery.json). Preserve 35/40. The [challenger](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) missed the predeclared fresh threshold. Retain the serving build and the owner-controlled deadline.
