@@ -1,6 +1,10 @@
-# Personal concierge · local 2d5fc2b
+# Personal concierge · public 324afdb84a5e
 
-[Welcome](../artifacts/day10/screens/welcome-1440.jpg) · [phone](../artifacts/day10/screens/welcome-390.jpg) · [review](../artifacts/day10/screens/checkout-390.jpg) · [receipt](../artifacts/day10/screens/tracking-390.jpg)
+[Welcome](../artifacts/ascension/context/live/screens/welcome-1440.jpg) · [phone](../artifacts/ascension/context/live/screens/welcome-390.jpg) · [review](../artifacts/ascension/context/live/screens/checkout-390.jpg) · [receipt](../artifacts/ascension/context/live/screens/tracking-390.jpg)
+
+[Compare on phone](../artifacts/ascension/current-390.png) · [Desktop](../artifacts/ascension/current-1440.png) · [Previous layout](../artifacts/ascension/before-390.png)
+
+The portion control changes the comparison only. It leaves card order, cart, composer and checkout alone. Subtract the cart from the lower of the two limits before comparing prices. Explain separate kitchens, a cart error and the twenty-portion limit in text. Mark the cheapest and quickest among compatible visible choices. A polite status announces the portion count, available balance and matches. A second press on a speaking reply stops it. Cancellation must prevent late transcripts from changing the draft.
 
 The voice button, question and composer form the first reading path. An amber and rose glass sphere over fine waves marks the microphone control. The dark plum text, ivory panels and warm accent continue into review and tracking. The waveform is decorative. It conveys no measured volume. Keep permission, listening and editable draft distinct. Disable movement under reduced motion.
 

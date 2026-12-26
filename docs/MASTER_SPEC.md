@@ -1306,3 +1306,7 @@ Use artifacts/day6/README.md and criteria.csv alongside the registry. Retain fir
 ### Day 10 evidence boundary · 25 December UTC
 
 Use artifacts/day10/README.md and criteria.csv for the current comparison. Preserve the 8/18 first pass and separate 17/18 and 18/18 development replays. Keep HTTP failures visible. Space multi-turn workloads according to planned requests without modifying application limits. Preserve the public Day 7 rollback and distinguish local concierge measurements from public evidence.
+
+## Competition release evidence · 26 December 2026 UTC
+
+Use [the current measured scorecard](../artifacts/ascension/README.md), [72 criteria](../artifacts/ascension/criteria.csv) and [operations handoff](OPERATIONS.md) before archived ledgers. Keep original utility misses, rate-limited trials, rejected inference experiments and fresh results separate from repairs. Require a full unchanged official denominator and all recorded cold sweeps. A price comparison has no write authority. Bind calculated quantity writes to the reviewed revision under the existing cart lock. Keep the entire turn for safety checks even when discarding conversational material from food search. The owner handles real-device acceptance and submission.

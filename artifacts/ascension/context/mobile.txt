@@ -1,0 +1,110 @@
+
+Running 29 tests using 1 worker
+
+(node:405216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [mobile] › tests/concierge.spec.ts:3:1 › orb distinguishes permission, active microphone, and editable Hindi transcription (204ms)
+  ✓   2 [mobile] › tests/concierge.spec.ts:57:1 › only static artwork gets a short cache lifetime (34ms)
+  ✓   3 [mobile] › tests/concierge.spec.ts:67:1 › comparison retains visible order, price and restaurant identity (251ms)
+  ✓   4 [mobile] › tests/concierge.spec.ts:98:1 › tracking shows the actual purchase instead of an empty-cart balance (788ms)
+  ✓   5 [mobile] › tests/concierge.spec.ts:113:1 › interrupted and denied voice input cannot replace a draft or grant consent (681ms)
+  ✓   6 [mobile] › tests/concierge.spec.ts:187:1 › portion comparison prices visible rows without changing the cart (212ms)
+  ✘   7 [mobile] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (13.0s)
+(node:405412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   8 [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (10.3s)
+(node:405571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   9 [mobile] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (10.5s)
+(node:405755) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [mobile] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (1.1s)
+  ✓  11 [mobile] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (2.9s)
+  ✓  12 [mobile] › tests/official.spec.ts:106:3 › keyboard fallback without speech APIs never submits a draft (353ms)
+  ✓  13 [mobile] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision (2.3s)
+  ✓  14 [mobile] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (598ms)
+  ✓  15 [mobile] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (346ms)
+  ✓  16 [mobile] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (2.2s)
+  ✓  17 [mobile] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (1.7s)
+  ✓  18 [mobile] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (1.8s)
+menu []
+login []
+  ✓  19 [mobile] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (567ms)
+  ✓  20 [mobile] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (2.0s)
+  ✓  21 [mobile] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (172ms)
+  ✓  22 [mobile] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (524ms)
+  ✓  23 [mobile] › tests/product.spec.ts:163:1 › the orb follows a mouse but stays still with reduced motion (285ms)
+  ✓  24 [mobile] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (230ms)
+  ✓  25 [mobile] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (154ms)
+  ✓  26 [mobile] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (655ms)
+  ✓  27 [mobile] › tests/ticket.spec.ts:3:1 › ticket binds kitchen, line total, remaining spend and local expiry to the review (383ms)
+  ✓  28 [mobile] › tests/ticket.spec.ts:38:1 › a refused quantity change explains the limit inside the ticket (480ms)
+  ✓  29 [mobile] › tests/ticket.spec.ts:57:1 › built demo overlaps session discovery with the application bundle (509ms)
+
+
+  1) [mobile] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice ───
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('preview')
+    Expected substring: "peanut"
+    Timeout: 12000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('preview') with timeout 12000ms
+      - waiting for getByTestId('preview')
+
+
+      14 |     await expect(page.getByTestId("preview")).toHaveCount(0);
+      15 |     await page.locator("article button[aria-label^='Add ']").first().click();
+    > 16 |     await expect(page.getByTestId("preview")).toContainText("peanut", {
+         |                                               ^
+      17 |       timeout: 12000,
+      18 |     });
+      19 |     await page.getByRole("button", { name: "Not now" }).click();
+        at ./frontend/tests/day2.spec.ts:16:47
+
+    Error Context: ../../../../.../mobileout/day2-alternatives-are-explicit-and-require-a-separate-choice-mobile/error-context.md
+
+  2) [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent
+
+    TimeoutError: locator.click: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Read reply' }).last()
+
+
+      67 |   await box.fill("no");
+      68 |   await box.press("Enter");
+    > 69 |   await page.getByRole("button", { name: "Read reply" }).last().click();
+         |                                                                 ^
+      70 |   await expect(page.getByText(/Voice playback unavailable/)).toBeVisible();
+      71 |   await expect(page.getByTestId("tracking")).toHaveCount(0);
+      72 | });
+        at ./frontend/tests/day2.spec.ts:69:65
+
+    Error Context: ../../../../.../mobileout/day2-voice-failures-preser-02a82-ption-cannot-submit-consent-mobile/error-context.md
+
+  3) [mobile] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out
+
+    TimeoutError: locator.click: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Not now' })
+
+
+      84 |   if (!process.env.OFFICIAL) expect(price).toBe("₹150");
+      85 |   await first.locator('[aria-label^="Add "]').click();
+    > 86 |   await guest.getByRole("button", { name: "Not now" }).click();
+         |                                                        ^
+      87 |   await guest.getByRole("button", { name: "Share cart with host" }).click();
+      88 |   await expect(guest.getByText(/Shared with host/)).toBeVisible();
+      89 |   await button("Refresh guests").click();
+        at ./frontend/tests/flow.spec.ts:86:56
+
+    Error Context: ../../../../.../mobileout/flow-host-reviews-a-guest--b4172-ost-combines-and-checks-out-mobile/error-context.md
+
+  3 failed
+    [mobile] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice ────
+    [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent
+    [mobile] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out
+  26 passed (56.7s)

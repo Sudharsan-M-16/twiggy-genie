@@ -1,6 +1,8 @@
 # Security boundaries for the simulation
 
-If the catalogue says only “nuts”, either a peanut or tree nut exclusion blocks the dish in `policy.conflict`. This may hide eligible dishes. Verify with `uv run pytest tests/test_day2_limits.py tests/test_flow.py tests/test_oracle.py`. The [public transaction checks](artifacts/closure/smoke.json) include concurrent use, replay, wrong owner, stale cart and additional approval. This is bounded regression evidence. Allergen data cannot establish kitchen practices.
+If the catalogue says only “nuts”, either a peanut or tree nut exclusion blocks the dish in `policy.conflict`. This may hide eligible dishes. Verify with `uv run pytest tests/test_day2_limits.py tests/test_flow.py tests/test_oracle.py`. The [public transaction checks](artifacts/ascension/context/live/smoke.json) include concurrent use, replay, wrong owner, stale cart and additional approval. This is bounded regression evidence. Allergen data cannot establish kitchen practices.
+
+**Concurrent edits.** Read → calculate → update can lose another edit even if each write is atomic. The concierge now binds the calculated absolute quantity to the observed revision. The server compares under the ownership lock. See [the original unconditional example](artifacts/ascension/unconditional.json) and `test_revision_checked_under_the_cart_lock`. External clients omitting the precondition still accept last-write-wins for absolute sets. A revision never substitutes for a bearer, order consent or an approval. The [release audit](artifacts/ascension/README.md) covers bounded tests and the risks they leave open.
 
 | Threat | Current control and check | Residual risk |
 |---|---|---|

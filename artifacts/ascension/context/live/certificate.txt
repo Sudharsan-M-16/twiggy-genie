@@ -1,0 +1,6 @@
+notBefore=Dec 24 04:33:36 2026 GMT
+notAfter=Dec 30 20:33:35 2026 GMT
+X509v3 Subject Alternative Name: critical
+    IP Address:13.239.133.4
+issuer=C = US, O = Let's Encrypt, CN = YE2
+sha256 Fingerprint=C2:02:D1:49:78:54:F3:5B:7D:BE:F3:48:0F:63:18:CC:86:D0:CE:4F:BA:1D:55:BD:3F:68:60:40:1B:0B:8C:86

@@ -1,3 +1,9 @@
+# Serving evidence · 26 December 2026 UTC
+
+[324afdb84a5e scorecard](../../artifacts/ascension/README.md) · [72 current rows](../../artifacts/ascension/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
+
+## Prior checkpoints
+
 [Day 10 comparison](../../artifacts/day10/README.md) · [72 public criteria](../../artifacts/day10/criteria.csv). Live db95fdfe666c, local concierge 2d5fc2b. Hold promotion pending device and comparative checks.
 
 [Day 8 local challenger](../../artifacts/day8/README.md) · [72 serving statuses](../../artifacts/day8/criteria.csv). No promotion or status upgrades.
@@ -18,7 +24,7 @@
 
 The supplied IDs enumerate 49 mandatory criteria despite a stated count of 46. Retain all 49 plus 23 additional IDs. M1–M6 and E carry 10, 15, 20, 20, 15, 10 and 10 category points respectively. M and E are release priorities. W and S require owner review. G and B follow the core. No inferred per-item scores.
 
-VERIFIED identifies a public check on the recorded release (earlier live-chat and live-mcp refer to synthetic data). TESTED is local. The matrix uses the strongest recorded evidence for each individual criterion. See the [live client](../../artifacts/smoke.json), [chat suite](../../artifacts/live-chat.json), [live MCP tasks](../../artifacts/live-mcp.json) and [local holdout](../../artifacts/independent-first.json). IMPLEMENTED may have pending acceptance stages. BLOCKED means missing inputs for full acceptance even where partial tooling exists.
+In this historical table VERIFIED identifies a public check on the recorded release (earlier live-chat and live-mcp refer to synthetic data). TESTED is local. The matrix uses the strongest recorded evidence for each individual criterion. See the [live client](../../artifacts/smoke.json), [chat suite](../../artifacts/live-chat.json), [live MCP tasks](../../artifacts/live-mcp.json) and [local holdout](../../artifacts/independent-first.json). IMPLEMENTED may have pending acceptance stages. BLOCKED means missing inputs for full acceptance even where partial tooling exists.
 
 |Category|Verified|Tested|Implemented|Unstarted|Blocked|Failed|
 |---|---:|---:|---:|---:|---:|---:|

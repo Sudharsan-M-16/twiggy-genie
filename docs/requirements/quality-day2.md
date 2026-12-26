@@ -1,3 +1,9 @@
+# Serving evidence · 26 December 2026 UTC
+
+[324afdb84a5e scorecard](../../artifacts/ascension/README.md) · [72 current rows](../../artifacts/ascension/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
+
+## Prior checkpoints
+
 [Day 10 comparison](../../artifacts/day10/README.md) · [72 public criteria](../../artifacts/day10/criteria.csv). Live db95fdfe666c, local concierge 2d5fc2b. Hold promotion pending device and comparative checks.
 
 [Day 8 local challenger](../../artifacts/day8/README.md) · [72 serving statuses](../../artifacts/day8/criteria.csv). No promotion or status upgrades.

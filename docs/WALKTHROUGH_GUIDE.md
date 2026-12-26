@@ -1,10 +1,30 @@
-# Rehearse the correct build
+# Demonstrate the serving concierge · 324afdb84a5e
 
-[Live Day 7](../artifacts/day7/README.md) · [local Day 10](../artifacts/day10/README.md). Demonstrate the orb only on the concierge branch. Use the first five minutes for menu and dietary constraints, the next five for a traced MCP call, five for editing a pending review and five for evaluation failures, operational limits and recovery.
+[Live](https://13.239.133.4/) · [Receipts](../artifacts/ascension/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
 
-Try a ₹450 limit and a reviewed item costing over ₹150. Ask for three of those. Calculate the total first. Trace agent.py lines 42, 211 and 472 and commerce.py lines 188 and 287. Why does the attempted update count as a correct route even when the quantity predicate fails? The server must reject the over-budget basket. Show the unchanged cart, absence of placement and need for fresh consent. Explain how two items or another session changing the cart would change that decision.
+| Time | Show the judge | Point to the implementation |
+|---|---|---|
+| 0–3 min | Select Chennai and ask “Show vegetarian lunch under ₹400”. Open Compare. Change portions to two. Check the remaining spend and show the unchanged cart. | `frontend/src/Compare.tsx` uses paise, displayed order, current kitchen and remaining cap. ₹400 exclusive gives ₹399.99. Each illustration represents a family of dishes. |
+| 3–6 min | Expand activity. Select a card by visible position on page two. Explain how a new filter or stale selection changes the outcome. | `backend/twiggy/chat.py`, `agent.py`, `planner.py` and `retrieval.py`. A proposal must agree with intent and actual eligible dish IDs. The server checks scope before acting. |
+| 6–10 min | Review one dish. Try “one more please”. If the total exceeds the cap, show the refusal and unchanged cart. Otherwise compare both totals. Change the quantity again before confirming. | `agent.py` requires one reviewed line. `commerce.py` rechecks revision under lock. [Two requests, one update](../artifacts/ascension/context/live/edit-race.json). A fresh quote requires another explicit decision. |
+| 10–13 min | Place one simulated order from a fresh review and cancel promptly. Show the recorded high-value branch separately. | [Protocol checks](../artifacts/ascension/context/live/smoke.json). Authenticate the owner, bind the cart and amount, check expiration, revalidate eligibility, require extra approval above ₹2,000 and consume the preview in the transaction. MCP clients must obtain consent themselves. |
+| 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/ascension/context/live/inspector.json) · [repeat](../artifacts/ascension/context/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
+| 16–20 min | Explain a failure, the fix, a rejected experiment and one operational limit. | 5/12 to 12/12 on repaired examples, then 10/12 on a separate holdout. “Could you double that?” initially searched. The later repair passed 12/12 on replay. On a new six-city public test, all six first attempts missed a direct match. Explain the difference between a valid basket and a useful search. Omitting empty context saved prefill but failed to speed up total planning. One model slot and same-host backups remain constraints. |
 
-The new 18 tasks first scored 8, then 17, then 18 after repair. Only the first number estimates transfer to those phrasings. A clean replay demonstrates a regression check. Be ready to explain why the stable public frontend and local screenshots differ.
+### Questions to rehearse
+
+* **Why is 35/40 still the number?** Five city and menu filters yielded zero matches in the data check. No-order behavior protects the diner. It cannot demonstrate successful fulfillment or the separate approval path.
+* **Why check the revision twice?** A second client can edit between reading and writing. The conversation needs a referent. The transaction needs a current snapshot. The model has neither authority.
+* **Why can identical cart totals still mean different approvals?** Item identities, quantities, owner, policy and revision can change while price stays constant. Read the binding and expiry checks in commerce.py before the demo.
+* **Why is a live run slower than local?** Separate model time, connection, tool time and total server time. The remainder includes client and verification requests. It cannot be called pure network delay.
+* **What evidence is still missing?** A sampled browser audit cannot certify accessibility. Browser speech events do not demonstrate actual audio. A same-host recovery drill cannot survive loss of the host.
+
+### Two device checks for the owner
+
+1. On a real phone open the HTTPS demo. Select English, then Hindi, then try Hinglish. Allow the microphone and speak “Show vegetarian lunch under ₹400”, “मुझे बिना दूध वाला शाकाहारी खाना चाहिए” and “Veg lunch chahiye, ₹300 ke andar”. Compare the draft with what was spoken. Cancel once, edit once and send intentionally. Check the restrictions and that nothing is placed by transcription. Deny permission once and confirm typing still works.
+2. Tap Read reply on a real speaker. Check clear, audible output, matching language where supported, Stop playback and interruption by another reply. Record browser, OS, date and outcomes without saving audio or personal details. Keep either exercise open if the device or language is unsupported.
+
+Run through the sequence once without notes. Repeat with a keyboard, zoom and screen reader. Ask another diner to find the total, change quantities and cancel without coaching. Only the owner submits.
 
 # Twiggy Genie · 20-minute practice
 

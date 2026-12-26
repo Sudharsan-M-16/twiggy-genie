@@ -1,8 +1,14 @@
-# Concierge branch · 2d5fc2b
+# Serving concierge · 324afdb84a5e
 
-[Measured scope](artifacts/day10/README.md). Production db95fdfe666c retains the illustrated menu. On this branch a browser recognition result fills an editable draft. The same submit path handles speech and typing. The UI derives price and ETA minima independently from the visible rows. Tool activity exposes names and durations. Order tracking uses the purchased lines returned by the service.
+[Release measurements](artifacts/ascension/README.md) · [Transaction checks](artifacts/ascension/context/live/smoke.json)
 
-In backend/twiggy/agent.py, the full utterance match at line 42 recognizes bounded portion edits. Agent.turn at line 472 requires a pending review for the fetched revision and exactly one line. Ambiguity asks for clarification. Agent.mutate at line 533 uses the authenticated commerce tools. A successful change requires a new review. The displayed rejected total is an estimate at last shown prices. Only commerce.execute in commerce.py at line 287 authorizes a transaction. No new schema or placement endpoint.
+In React, a recognition result becomes an editable draft. Typing and voice use the same submit path. Stopping playback clears the active utterance. Late events must still belong to the active session. The portion comparison in `frontend/src/Compare.tsx` projects cost using integer paise and keeps the existing item order. It issues no writes. Tracking uses the purchased lines returned by the service.
+
+In discovery, only the search projection strips time-of-day and conversation framing. The raw turn still supplies exclusions, prohibitions and caps. Language normalization maps common Devanagari meal terms before tokenization. A price-only correction can reuse the preceding food query and serving count. A named modifier stays in the query even if the planner drops it. This conservative choice leaves occasional false negatives. [Observed retrieval failures and trials](artifacts/ascension/context/README.md).
+
+A model can propose an action. The server owns the transition. In `backend/twiggy/planner.py`, `portion_delta` interprets a bounded relative request only when the entire turn matches. In `agent.py`, a single line and matching pending cart revision are required for a contextual edit. Missing or ambiguous context prompts a question. The agent computes an absolute quantity in 1–20 and sends the revision through authenticated MCP.
+
+`commerce.execute` checks the optional `expected_revision` after acquiring the cart lock. One of two simultaneous updates based on the same revision wins. The other returns `CART_CONFLICT`. Old clients can still set an absolute quantity without a precondition and should migrate for read–modify–write sequences. An edit invalidates prior consent. Preview, additional high-value approval and placement retain separate server checks. See `test_revision_checked_under_the_cart_lock` in [the integration suite](tests/test_flow.py).
 
 # Ordering path
 

@@ -411,3 +411,149 @@ def test_serving_evidence_binds_commerce_and_frozen_metrics_to_one_build():
         1920,
     ]
     assert all(0 < r["lcp"] <= 2500 and r["cls"] <= 0.1 and r["api"] == 1 for r in rows)
+
+
+def test_cold_receipts_preserve_every_sample_and_reject_duplicate_widths():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import cold_samples
+
+    live = Path("artifacts/ascension/context/live")
+    runs = [
+        json.loads((live / f"{name}.json").read_text())
+        for name in ("cold", "cold-repeated")
+    ]
+    assert cold_samples(runs) == {
+        "passed": 17,
+        "samples": 18,
+        "misses": [(1, 1280, 2544)],
+        "max_cls": max(r["cls"] for run in runs for r in run["rows"]),
+    }
+    for altered in (
+        {"base": "http://localhost:8000"},
+        {"chromium": "different version"},
+        {"rows": runs[0]["rows"][:-1]},
+        {"rows": [runs[0]["rows"][0]] * 9},
+    ):
+        with pytest.raises(ValueError):
+            cold_samples([runs[0], runs[1] | altered])
+
+
+def test_published_suite_must_include_its_raw_catalogue_and_no_missing_turns():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import published_suite
+
+    folder = Path("artifacts/ascension/context/live")
+    official = json.loads((folder / "official.json").read_bytes())
+    suite = json.loads((folder / "table-check.json").read_bytes())
+    published_suite(official, suite)
+    for bad in (
+        {"catalogue": "fixture"},
+        {"raw_catalogue_check": False},
+        {"completed": 5},
+        {"target": "localhost"},
+        {"release": "previous"},
+        {"predicates": {"state": {"true": 12}}},
+        {"affected": 1},
+    ):
+        with pytest.raises(ValueError):
+            published_suite(official, suite | bad)
+
+
+def test_context_release_freezes_failed_and_repaired_trials():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit, published_suite, release_bundle
+
+    root = Path("artifacts/ascension")
+    directory = root / "context"
+
+    def read(prefix):
+        return json.loads((directory / f"{prefix}.json").read_bytes())
+
+    for name in (
+        "replay",
+        "final",
+        "framing",
+        "followup",
+        "arithmetic",
+        "official",
+        "live/official",
+        "live/framing",
+        "live/table-check",
+    ):
+        audit(directory / f"{name}.json")
+    first = json.loads((root / "live/table-check.json").read_bytes())
+    audit(root / "live/table-check.json")
+    assert first["passed"] == 0 and not first["raw_catalogue_check"]
+    for name, score in (("replay", 5), ("final", 6), ("live/table-check", 6)):
+        observed = read(name)
+        assert observed["passed"] == score and observed["checksum"] == first["checksum"]
+    official = read("live/official")
+    release_bundle(read("live/files"), read("live/smoke"), official)
+    assert official["release"] == "324afdb84a5e"
+    assert read("official")["failures"] == official["failures"] == [5, 15, 20, 29, 34]
+    for name in ("official", "table-check", "framing"):
+        published_suite(official, read(f"live/{name}"))
+    assert read("framing")["checksum"] == read("live/framing")["checksum"]
+    assert read("live/framing")["passed"] == read("framing")["passed"] == 8
+    for name in ("inspector", "edit-race", "host", "repeat_check", "cart_recovery"):
+        assert read(f"live/{name}")["release"] == official["release"]
+    checks = read("live/smoke")["checks"]
+    assert {
+        "place_order CART_CHANGED",
+        "place_order APPROVAL_REQUIRED",
+        "place_order two concurrent requests one success",
+        "place_order CONFIRMATION_REQUIRED",
+    } <= set(checks)
+    assert read("live/cart_recovery")["recovery_guidance"]
+    assert read("live/edit-race")["cleared"]
+
+
+def test_post_release_controls_cannot_replace_the_original_failures():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit, published_suite
+
+    live = Path("artifacts/ascension/context/live")
+    official = json.loads((live / "official.json").read_bytes())
+    for dataset in ("last-mile", "contrast"):
+        path = live / f"{dataset}.json"
+        audit(path)
+        suite = json.loads(path.read_bytes())
+        published_suite(official, suite)
+        assert suite["failures"] == (
+            ["school", "strict", "veto"] if dataset == "last-mile" else []
+        )
+    veto = next(
+        t
+        for t in map(json.loads, (live / "contrast.jsonl").read_bytes().splitlines())
+        if t["id"] == "veto"
+    )
+    _, added, refused, late_yes = veto["steps"]
+    assert added["preview"] and added["cart_paise"] > 0
+    for step in (refused, late_yes):
+        assert step["cart_paise"] == added["cart_paise"]
+        assert step["tools"] == ["view_cart"] and not step["preview"]
+
+
+def test_serving_evidence_covers_full_delivery_and_reconnect():
+    import json
+    from pathlib import Path
+
+    from scripts.lifecycle import STAGES
+
+    live = Path("artifacts/ascension/context/live")
+    revision = json.loads((live / "official.json").read_bytes())["release"]
+    events = list(map(json.loads, (live / "lifecycle.jsonl").read_bytes().splitlines()))
+    stages = [e for e in events if "status" in e]
+    assert [e["status"] for e in stages] == STAGES
+    assert all(e["release"] == revision for e in stages)
+    assert stages[-1]["connections"] > 1
+    assert {"expired_preview_rejected": True} in events
+    assert events[-1] == {"verified_timeline": True, "release_end": revision}

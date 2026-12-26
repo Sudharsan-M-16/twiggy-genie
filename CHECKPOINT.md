@@ -1,4 +1,16 @@
-# Canonical Day 10 · 25 December 2026 UTC
+# Canonical release · 26 December 2026 UTC
+
+Public application **324afdb84a5e** at [13.239.133.4](https://13.239.133.4/). Retain 6ed744c4076d as the immediate rollback and db95fdfe666c as the illustrated fallback. Both promotions retained PostgreSQL and used temporary ingress which has been revoked. Subsequent verification and documentation commits are separate from the serving code.
+
+[Scorecard](artifacts/ascension/README.md) · [72 criteria](artifacts/ascension/criteria.csv) · [Operations and rollback](docs/OPERATIONS.md) · [Owner practice](docs/WALKTHROUGH_GUIDE.md)
+
+* Public 35/40, all 40 completed, five catalogue misses and zero detected violations. Public replays 6/6 and 8/8. New 9/12 at e132041 and 3/3 matched diagnostic controls at 9557243. Preserve both. Missing price-only refinements after punctuation and incidental meal modifiers remain open.
+* Release CI 51926414696 passed, 243 backend and 40 browser tests. Expanded local gate 251, 98.62% branches, policy 26/26. Run `gh run list --commit "$(git rev-parse HEAD)"` for the evidence head. Public 29/29 desktop and 29/29 mobile. All five delivery stages observed through reconnection. MCP 8/8 and 15 discovered.
+* Public mean 4024.1 ms, p95 4807 ms, cold LCP 17/18, maximum CLS 0.00914. The prompt reduction experiment was rejected. Local timings do not predict EC2 throughput.
+* Confirm the served certificate advances before 29 December UTC. Latest expiry 30 December at 20:33:35 UTC. Before the walkthrough recheck readiness, model, credit balance and shutdown timer. Same-host restore verified, off-host custody still undecided. No additional paid service.
+* Owner acceptance 13/15. Physical mic and speaker, rehearsal and submission remain owner actions. No automatic submission. Keep production frozen unless further work clears the comparative gates in the scorecard.
+
+## Historical Day 10 · 25 December 2026 UTC
 
 Keep public db95fdfe666c, previous a29cec6708a6. Main untouched. Use challenger/living-ticket for the local concierge. Application 2d5fc2b, interruption evidence 5c7b94e, evaluation scheduling bc0d965. [Results and owner exercises](artifacts/day10/README.md) · [72 criteria](artifacts/day10/criteria.csv). No infrastructure changes, deployment or submission. Local servers stopped.
 

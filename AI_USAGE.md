@@ -59,3 +59,7 @@ Codex authored and froze 36 local scenarios before implementation, compared prom
 ## 25 December 2026 UTC · concierge branch
 
 Codex helped design the SVG/CSS orb, voice draft workflow, visible-set comparison, tracking and portion resolver. It wrote the frozen scenarios before the repair, ran local Qwen evaluations, reviewed rendered Chromium states and checked the existing public infrastructure. The authored cases are independent of subsequent code changes but share an author with them. First pass 8/18. Replays 17/18 and 18/18. Browser events simulate audio. Physical acceptance and submission remain owner tasks. [Receipts](artifacts/day10/README.md).
+
+## 26 December 2026 UTC · Ascension
+
+Codex reviewed seven pinned implementations and existing study materials, authored the frozen cases and regression tests, changed contextual quantity handling, query framing, speech controls and portion comparison, and operated the authorized reversible release workflow. The model used by the live app remains the existing self-hosted Qwen2.5-1.5B. The planner does not grant transaction authority. The [ledger](artifacts/ascension/README.md) records failures as well as repaired runs. Evaluation cases authored during this effort are not organizer tests or outside independent judging. No credential, speech recording or real user data is included. No paid inference service was added. Physical audio and competition submission belong to the owner.

@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:406492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [mobile] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (1.2s)
+  ✓  2 [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (347ms)
+  ✓  3 [mobile] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (1.3s)
+
+  3 passed (3.3s)

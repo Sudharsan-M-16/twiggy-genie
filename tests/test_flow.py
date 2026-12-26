@@ -1829,3 +1829,46 @@ def test_mcp_needs_http_identity_even_for_read_only_tools(service, monkeypatch):
     )
     with pytest.raises(api.Refusal, match="AUTH_REQUIRED"):
         asyncio.run(api.invoke("view_cart", {}))
+
+
+def test_tracking_reconnect_uses_current_order_state_after_quiet_window(
+    service, monkeypatch
+):
+    """Do not infer delivery just because an SSE response reached its lifetime."""
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import chat
+
+    async def exercise():
+        status = "PREPARING"
+        polls = []
+
+        async def check(name, args):
+            assert name == "track_order" and args == {"order_id": "mine"}
+            polls.append(status)
+            return SimpleNamespace(isError=False, structuredContent={"status": status})
+
+        @asynccontextmanager
+        async def connect(request):
+            yield SimpleNamespace(call_tool=check)
+
+        async def sleep(seconds):
+            assert seconds == 10
+
+        monkeypatch.setattr(chat, "connect", connect)
+        monkeypatch.setattr(chat, "asyncio", SimpleNamespace(sleep=sleep))
+        response = await chat.events(None, "mine")
+        frames = [e async for e in response.body_iterator]
+        assert frames == [chat.sse({"status": "PREPARING"})] + [": alive\n\n"] * 11
+        assert len(polls) >= 12
+        status = "CANCELLED"
+        reconnect = await chat.events(None, "mine")
+        assert [e async for e in reconnect.body_iterator] == [
+            chat.sse({"status": "CANCELLED"})
+        ]
+        assert polls[-1] == "CANCELLED"
+
+    asyncio.run(exercise())

@@ -34,7 +34,7 @@ def verify(client: httpx.Client, manifest: Path, revision: str) -> dict:
             food += 1
         matches.append(name)
     if "index.html" not in matches or len(set(matches)) != len(matches) or food != 92:
-        raise ValueError("Incomplete or duplicate Day 3 manifest")
+        raise ValueError("Incomplete or duplicate frontend manifest")
     check_revision()
     return {
         "checked_utc": datetime.now(UTC).isoformat(),
@@ -51,8 +51,8 @@ if __name__ == "__main__":
             json.dumps(
                 verify(
                     public,
-                    Path("artifacts/ascension/serving.sha256"),
-                    "6ed744c4076d",
+                    Path("artifacts/ascension/context/serving.sha256"),
+                    "324afdb84a5e",
                 ),
                 indent=2,
             )

@@ -1,0 +1,75 @@
+{
+  "dateUTC": "2026-12-26",
+  "release": "324afdb84a5e",
+  "awsMcp": [
+    {
+      "stage": "initial",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32']",
+        "FREE ACTIVE {'amount': 156.080488, 'unit': 'USD'} 2027-06-09 20:25:22.435000+00:00"
+      ]
+    },
+    {
+      "stage": "1authorize",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState",
+        "AuthorizeSecurityGroupIngress"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32']",
+        "FREE ACTIVE {'amount': 156.080488, 'unit': 'USD'} 2027-06-09 20:25:22.435000+00:00",
+        "Temporary operator rule added"
+      ]
+    },
+    {
+      "stage": "1cleanup",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "DescribeSecurityGroupRules",
+        "RevokeSecurityGroupIngress",
+        "DescribeSecurityGroupRules"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32', '32']",
+        "owned rules remaining 0"
+      ]
+    },
+    {
+      "stage": "post",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32']",
+        "FREE ACTIVE {'amount': 156.080488, 'unit': 'USD'} 2027-06-09 20:25:22.435000+00:00",
+        "temporary-rule-count 0"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+
+Running 29 tests using 1 worker
+
+(node:408622) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop] › tests/concierge.spec.ts:3:1 › orb distinguishes permission, active microphone, and editable Hindi transcription (2.1s)
+  ✓   2 [desktop] › tests/concierge.spec.ts:57:1 › only static artwork gets a short cache lifetime (2.0s)
+  ✓   3 [desktop] › tests/concierge.spec.ts:67:1 › comparison retains visible order, price and restaurant identity (2.6s)
+  ✓   4 [desktop] › tests/concierge.spec.ts:98:1 › tracking shows the actual purchase instead of an empty-cart balance (4.5s)
+  ✓   5 [desktop] › tests/concierge.spec.ts:113:1 › interrupted and denied voice input cannot replace a draft or grant consent (3.2s)
+  ✓   6 [desktop] › tests/concierge.spec.ts:187:1 › portion comparison prices visible rows without changing the cart (2.4s)
+  ✓   7 [desktop] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (8.3s)
+  ✓   8 [desktop] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (3.0s)
+  ✓   9 [desktop] › tests/flow.spec.ts:63:1 › host reviews a guest contribution but only host combines and checks out (9.2s)
+  ✓  10 [desktop] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (5.6s)
+  ✓  11 [desktop] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (13.6s)
+  ✓  12 [desktop] › tests/official.spec.ts:106:3 › keyboard fallback without speech APIs never submits a draft (2.9s)
+  ✓  13 [desktop] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision (11.3s)
+  ✓  14 [desktop] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (6.2s)
+  ✓  15 [desktop] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (2.2s)
+  ✓  16 [desktop] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (8.6s)
+  ✓  17 [desktop] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (6.3s)
+  ✓  18 [desktop] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (8.7s)
+menu []
+login []
+  ✓  19 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (2.3s)
+  ✓  20 [desktop] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (7.6s)
+  ✓  21 [desktop] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (2.1s)
+  ✓  22 [desktop] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (4.3s)
+  ✓  23 [desktop] › tests/product.spec.ts:163:1 › the orb follows a mouse but stays still with reduced motion (2.2s)
+  ✓  24 [desktop] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (2.1s)
+  ✓  25 [desktop] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (2.2s)
+  ✓  26 [desktop] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (3.4s)
+  ✓  27 [desktop] › tests/ticket.spec.ts:3:1 › ticket binds kitchen, line total, remaining spend and local expiry to the review (3.5s)
+  ✓  28 [desktop] › tests/ticket.spec.ts:38:1 › a refused quantity change explains the limit inside the ticket (4.2s)
+  ✓  29 [desktop] › tests/ticket.spec.ts:57:1 › built demo overlaps session discovery with the application bundle (2.6s)
+
+  29 passed (2.3m)
