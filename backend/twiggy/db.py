@@ -148,3 +148,16 @@ cart_requests = table(
     C("key_hash", S, primary_key=True),
     field("payload_hash", S),
 )
+
+# One active connection per account. Rotation keeps today's spend.
+assistants = table(
+    "assistants",
+    C("user_id", FK("users.id"), primary_key=True),
+    C("secret", S, unique=True),
+    field("expires", utc),
+    field("per_order", I),
+    field("per_day", I),
+    field("spent", I),
+    field("day", sa.Date),
+    C("review", JSON),
+)

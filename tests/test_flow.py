@@ -2184,3 +2184,133 @@ def test_failed_add_key_is_not_consumed(service):
             call(c, h, "add_to_cart", dish_id="r1-1", request_id=invalid)["error"]
             == "INVALID_INPUT"
         )
+
+
+def delegate_owner(c, tag):
+    response = c.post(
+        "/api/signup",
+        json=dict(
+            email=f"assistant-{tag}@example.org",
+            password="local-fixture-delegate",
+            profile=profile | dict(address="Practice", budget=5000),
+        ),
+    )
+    return {"Authorization": "Bearer " + response.raise_for_status().json()["token"]}
+
+
+def issue_delegate(c, owner, limit=300, day=300):
+    r = c.post(
+        "/api/assistant", headers=owner, json={"per_order": limit, "per_day": day}
+    )
+    return {"Authorization": "Bearer " + r.raise_for_status().json()["token"]}
+
+
+def delegate_run(c, header, name, **kw):
+    r = c.post(
+        "/mcp",
+        headers=header | {"Accept": "application/json, text/event-stream"},
+        json={
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": kw},
+        },
+    )
+    return r.raise_for_status().json()["result"]["structuredContent"]
+
+
+def test_delegate_scope_and_human_consent(service):
+    c, _ = service
+    h = delegate_owner(c, "one")
+    other = delegate_owner(c, "two")
+    assert (
+        c.post(
+            "/api/assistant", headers=user(c), json={"per_order": 300, "per_day": 300}
+        ).status_code
+        == 403
+    )
+    key = issue_delegate(c, h)
+    assert c.get("/api/profile", headers=key).status_code == 401
+    assert delegate_run(c, key, "add_to_cart", dish_id="r1-1")["total_paise"] == 15000
+    preview = delegate_run(c, key, "preview_order")
+    code = dict(confirmation_id=preview["confirmation_id"])
+    assert "#assistant" in preview["message"]
+    assert (
+        delegate_run(c, key, "place_order", **code)["error"]
+        == "OWNER_APPROVAL_REQUIRED"
+    )
+    assert (
+        delegate_run(c, key, "cancel_order", order_id="unknown")["error"]
+        == "OWNER_ONLY"
+    )
+    status = c.get("/api/assistant", headers=h)
+    review = status.json()["review"]
+    assert key["Authorization"][7:] not in status.text
+    assert review["cart"]["total_paise"] == 15000
+    approval = dict(review_id=review["id"], stage="confirm", total_paise=15000)
+    for token, expected in ((key, 401), (other, 409), (h, 200), (h, 409)):
+        assert (
+            c.post("/api/assistant/approve", headers=token, json=approval).status_code
+            == expected
+        )
+    with ThreadPoolExecutor(2) as pool:
+        results = list(
+            pool.map(lambda _: delegate_run(c, key, "place_order", **code), range(2))
+        )
+    assert sum(bool(r["ok"]) for r in results) == 1
+    assert c.get("/api/assistant", headers=h).json()["spent_paise"] == 15000
+    delegate_run(c, key, "add_to_cart", dish_id="r1-1", quantity=2)
+    assert delegate_run(c, key, "preview_order")["error"] == "DAILY_LIMIT"
+    replacement = issue_delegate(c, h, limit=200)
+    assert c.post("/mcp", headers=key).status_code == 401
+    assert delegate_run(c, replacement, "preview_order")["error"] == "ORDER_LIMIT"
+    assert c.get("/api/assistant", headers=h).json()["spent_paise"] == 15000
+    assert c.delete("/api/assistant", headers=h).status_code == 200
+    assert c.post("/mcp", headers=replacement).status_code == 401
+    assert not c.get("/api/assistant", headers=h).json()["active"]
+
+
+def test_delegate_stale_and_high_value(service):
+    c, _ = service
+    h = delegate_owner(c, "high")
+    key = issue_delegate(c, h, 3000, 3000)
+
+    def run(name, **kw):
+        return delegate_run(c, key, name, **kw)
+
+    def prompt():
+        p = run("preview_order")
+        review = c.get("/api/assistant", headers=h).json()["review"]
+        return {"confirmation_id": p["confirmation_id"]}, dict(
+            review_id=review["id"], stage="confirm", total_paise=210000
+        )
+
+    run("add_to_cart", dish_id="r1-1", quantity=14)
+    old, first = prompt()
+    run("update_cart_item", dish_id="r1-1", quantity=13)
+    assert c.post("/api/assistant/approve", headers=h, json=first).status_code == 409
+    assert c.get("/api/assistant", headers=h).json()["review"] is None
+    run("update_cart_item", dish_id="r1-1", quantity=14)
+    code, a = prompt()
+    assert (
+        run("approve_high_value", **code, total_paise=210000)["error"]
+        == "OWNER_APPROVAL_REQUIRED"
+    )
+    assert (
+        c.post(
+            "/api/assistant/approve", headers=h, json=a | dict(total_paise=240000)
+        ).status_code
+        == 409
+    )
+    assert c.post("/api/assistant/approve", headers=h, json=a).status_code == 200
+    assert run("place_order", **code)["error"] == "OWNER_APPROVAL_REQUIRED"
+    assert (
+        c.post(
+            "/api/assistant/approve", headers=h, json=a | dict(stage="extra")
+        ).status_code
+        == 200
+    )
+    assert not run("place_order", **old)["ok"]
+    assert run("place_order", **code)["error"] == "APPROVAL_REQUIRED"
+    assert run("approve_high_value", **code, total_paise=210000)["ok"]
+    assert run("place_order", **code)["ok"]

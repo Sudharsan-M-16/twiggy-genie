@@ -19,9 +19,10 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
+from . import assistant
 from .auth import engine, identify, router
 from .chat import router as chat_router
-from .commerce import Refusal, execute
+from .commerce import Refusal, digest, execute
 from .contracts import TOOLS, Result
 from .db import dishes
 from .group import router as group_router
@@ -41,13 +42,15 @@ manager = StreamableHTTPSessionManager(
 )
 
 
-def perform(uid, name, args):
+def perform(uid, name, args, secret=None):
     if not uid:
         return Result(ok=False, error="AUTH_REQUIRED")
     if name not in TOOLS:
         return Result(ok=False, error="INVALID_INPUT")
     try:
         with engine.begin() as conn:
+            if secret:
+                return assistant.delegated(conn, uid, secret, name, args)
             return execute(conn, uid, name, args)
     except Refusal as e:
         return Result(ok=False, error=str(e))
@@ -75,7 +78,13 @@ async def invoke(name: str, arguments: dict):
     request = server.request_context.request
     if not isinstance(request, Request):
         raise Refusal("AUTH_REQUIRED")
-    result = await run_in_threadpool(perform, request.state.uid, name, arguments)
+    result = await run_in_threadpool(
+        perform,
+        request.state.uid,
+        name,
+        arguments,
+        getattr(request.state, "assistant", None),
+    )
     return types.CallToolResult(
         content=[
             types.TextContent(
@@ -96,6 +105,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(router)
+app.include_router(assistant.router)
 app.include_router(chat_router)
 app.include_router(group_router)
 
@@ -189,9 +199,20 @@ class Boundary:
                 return await reject(401, "AUTH_REQUIRED")
             # Identity checks precede FastAPI's exception handlers.
             try:
-                r.state.uid = await run_in_threadpool(
-                    identify, r.headers["authorization"]
-                )
+                auth = r.headers["authorization"]
+                scheme, _, token = auth.partition(" ")
+                if (
+                    mcp
+                    and scheme.lower() == "bearer"
+                    and token.startswith("tg_")
+                    and len(token) == 46
+                ):
+                    r.state.assistant = digest(token)
+                    r.state.uid = await run_in_threadpool(
+                        assistant.lookup, r.state.assistant
+                    )
+                else:
+                    r.state.uid = await run_in_threadpool(identify, auth)
             except SQLAlchemyError:
                 return await reject(503, "SERVICE_UNAVAILABLE")
             if not r.state.uid:

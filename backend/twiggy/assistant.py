@@ -1,0 +1,210 @@
+"""Optional MCP delegation. Only a signed-in owner can release a purchase."""
+
+import os
+import secrets
+from datetime import timedelta
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import Field
+from sqlalchemy import insert, select, update
+
+from . import db as d
+from .auth import engine
+from .commerce import Refusal, digest, execute, now
+from .db import assistants as grants
+from .policy import Input, Label, Money, paise
+
+router = APIRouter(prefix="/api/assistant")
+link = os.getenv("PUBLIC_ORIGIN", "http://localhost:8000").rstrip("/") + "/#assistant"
+
+
+class Limits(Input):
+    per_order: Money
+    per_day: Money
+
+
+class Approval(Input):
+    review_id: Label
+    stage: Literal["confirm", "extra"]
+    total_paise: int = Field(gt=0, strict=True)
+
+
+def today():
+    return (now() + timedelta(hours=5, minutes=30)).date()
+
+
+def spent(row):
+    return row.spent if row and row.day == today() else 0
+
+
+def lookup(secret):
+    with engine.connect() as conn:
+        return conn.scalar(
+            select(grants.c.user_id).where(
+                grants.c.secret == secret, grants.c.expires > now()
+            )
+        )
+
+
+def lock(conn, uid):
+    # Same lock order as commerce, including rotation and simultaneous approvals.
+    version = conn.scalar(
+        select(d.profiles.c.revision)
+        .where(d.profiles.c.user_id == uid)
+        .with_for_update()
+    )
+    row = conn.execute(select(grants).where(grants.c.user_id == uid)).one_or_none()
+    return version, row
+
+
+def active(row):
+    return bool(row and row.secret and row.expires > now())
+
+
+def change(conn, uid, **fields):
+    conn.execute(update(grants).where(grants.c.user_id == uid).values(**fields))
+
+
+@router.post("")
+def issue(request: Request, body: Limits):
+    uid = request.state.uid
+    token = "tg_" + secrets.token_urlsafe(32)
+    with engine.begin() as conn:
+        _, row = lock(conn, uid)
+        if not conn.scalar(select(d.users.c.email).where(d.users.c.id == uid)):
+            raise HTTPException(403, "SIGN_IN_REQUIRED")
+        values = dict(
+            secret=digest(token),
+            expires=now() + timedelta(hours=24),
+            per_order=paise(body.per_order),
+            per_day=paise(body.per_day),
+            review=None,
+        )
+        if row:
+            change(conn, uid, **values)
+        else:
+            conn.execute(
+                insert(grants).values(user_id=uid, day=today(), spent=0, **values)
+            )
+    return {"token": token}
+
+
+@router.delete("")
+def revoke(request: Request):
+    uid = request.state.uid
+    with engine.begin() as conn:
+        lock(conn, uid)
+        change(conn, uid, secret=None, review=None)
+    return {"active": False}
+
+
+def current(conn, uid, row, version):
+    if not active(row) or not (review := row.review) or review["version"] != version:
+        return None
+    table = d.confirmations.c
+    expires = conn.scalar(
+        select(table.expires).where(
+            table.user_id == uid,
+            table.id == review["id"],
+            table.used.is_(False),
+            table.expires > now(),
+        )
+    )
+    cart = execute(conn, uid, "view_cart", {})
+    if (
+        not expires
+        or not cart.ok
+        or cart.revision != review["revision"]
+        or cart.total_paise != review["amount"]
+    ):
+        return None
+    return dict(id=review["id"], stage=review["stage"], cart=cart, expires=expires)
+
+
+@router.get("")
+def status(request: Request):
+    uid = request.state.uid
+    with engine.begin() as conn:
+        version, row = lock(conn, uid)
+        if row is None or not active(row):
+            return {"active": False}
+        return dict(
+            active=True,
+            expires=row.expires,
+            per_order=row.per_order,
+            per_day=row.per_day,
+            spent_paise=spent(row),
+            review=current(conn, uid, row, version),
+        )
+
+
+@router.post("/approve")
+def approve(request: Request, body: Approval):
+    uid = request.state.uid
+    with engine.begin() as conn:
+        version, row = lock(conn, uid)
+        review = current(conn, uid, row, version)
+        if (
+            row is None
+            or not review
+            or review["id"] != body.review_id
+            or review["stage"] != body.stage
+            or review["cart"].total_paise != body.total_paise
+        ):
+            raise HTTPException(409, "REVIEW_CHANGED")
+        extra = body.stage == "confirm" and body.total_paise > 200000
+        stage = "extra" if extra else "approved"
+        change(conn, uid, review=row.review | dict(stage=stage))
+        return {"stage": stage}
+
+
+def check_limit(row, amount):
+    if amount > row.per_order:
+        raise Refusal("ORDER_LIMIT")
+    if spent(row) + amount > row.per_day:
+        raise Refusal("DAILY_LIMIT")
+
+
+def delegated(conn, uid, secret, name, args):
+    version, row = lock(conn, uid)
+    if not active(row) or row.secret != secret:
+        raise Refusal("AUTH_REQUIRED")
+    if name == "cancel_order":
+        raise Refusal("OWNER_ONLY")
+    if name in ("place_order", "approve_high_value"):
+        confirmation = args.get("confirmation_id")
+        pending = row.review
+        if (
+            not pending
+            or pending["stage"] != "approved"
+            or not isinstance(confirmation, str)
+            or digest(confirmation) != pending["id"]
+        ):
+            raise Refusal("OWNER_APPROVAL_REQUIRED")
+        check_limit(row, pending["amount"])
+    # The ordinary fingerprint, expiry, high-value and one-use checks still run.
+    result = execute(conn, uid, name, args)
+    if name == "preview_order":
+        if not result.confirmation_id or result.total_paise is None:
+            raise Refusal("CONFIRMATION_REQUIRED")
+        check_limit(row, result.total_paise)
+        change(
+            conn,
+            uid,
+            review=dict(
+                id=digest(result.confirmation_id),
+                stage="confirm",
+                version=version,
+                revision=result.revision,
+                amount=result.total_paise,
+            ),
+        )
+        result.message = f"Open {link} in the signed-in owner's browser to approve. Keep this preview until approved."
+    if name == "place_order":
+        if result.total_paise is None:
+            raise Refusal("CONFIRMATION_REQUIRED")
+        change(
+            conn, uid, spent=spent(row) + result.total_paise, day=today(), review=None
+        )
+    return result
