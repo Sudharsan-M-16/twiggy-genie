@@ -146,6 +146,23 @@ def configured():
     )
 
 
+# Closed output alphabet on our llama.cpp deployment. A first-turn route
+# cannot provide parameters, permissions or an edit. All limits and the full
+# name still come from the original request before any tool call.
+_READ_ROUTES = ("search", "clarify", "track", "usual")
+_ROUTE_PROMPT = (
+    "Choose search for food options, clarify for unclear requests, track for delivery "
+    "status, usual to repeat a past meal. Answer with the route only."
+    " Food menu -> search. My previous meal -> usual. Where is the courier? -> track. "
+    "Which is it? -> clarify."
+)
+_WRITE_LANGUAGE = re.compile(
+    r"\b(?:add|order|buy|get me|cart|mangao|laga do|pay|confirm|approve|cancel|place"
+    r"|remove|swap|replace|edit|change|modify|make|double|update|quantity|delete|instead)\b",
+    re.I,
+)
+
+
 class Planner:
     def __init__(self, http: httpx.AsyncClient, url: str, model: str):
         self.http = http
@@ -162,7 +179,24 @@ class Planner:
         finally:
             self.elapsed_ms += round((time.monotonic() - start) * 1000)
 
-    async def _request(self, text: str, context: dict) -> Plan:
+    def _payload(self, text: str, context: dict) -> dict:
+        if (
+            self.model == "qwen2.5-1.5b"
+            and urlsplit(self.url).hostname in ("localhost", "127.0.0.1")
+            and len(text) <= 240
+            and not any(context.get(k) for k in ("cart", "candidates", "previous"))
+            and not _WRITE_LANGUAGE.search(text)
+        ):
+            return dict(
+                model=self.model,
+                messages=[
+                    dict(role="system", content=_ROUTE_PROMPT),
+                    dict(role="user", content=text),
+                ],
+                temperature=0,
+                max_tokens=4,
+                grammar="root ::= " + " | ".join(map(json.dumps, _READ_ROUTES)),
+            )
         messages = [
             dict(role="system", content=PROMPT),
             dict(
@@ -174,7 +208,7 @@ class Planner:
         ]
         if len(json.dumps(messages)) > 10000:
             raise ValueError("context limit")
-        data = dict(
+        return dict(
             model=self.model,
             messages=messages,
             temperature=0,
@@ -184,6 +218,9 @@ class Planner:
                 "json_schema": {"name": "plan", "schema": Plan.model_json_schema()},
             },
         )
+
+    async def _request(self, text: str, context: dict) -> Plan:
+        data = self._payload(text, context)
         headers = {}
         if os.getenv("GENIE_MODEL_KEY"):
             headers["Authorization"] = "Bearer " + os.environ["GENIE_MODEL_KEY"]
@@ -208,9 +245,12 @@ class Planner:
                             for k in ("prompt_tokens", "completion_tokens")
                         }
                     )
-                    return Plan.model_validate_json(
-                        body["choices"][0]["message"]["content"]
-                    )
+                    content = body["choices"][0]["message"]["content"]
+                    if "grammar" in data:
+                        if content not in _READ_ROUTES:
+                            raise ValueError("Invalid read-only model route")
+                        return Plan.model_validate({"action": content})
+                    return Plan.model_validate_json(content)
             await asyncio.sleep(0.25)
         raise ValueError("No plan")
 

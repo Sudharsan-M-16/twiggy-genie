@@ -368,3 +368,47 @@ def test_context_markers_are_not_search_terms():
     ]:
         msg = transliterate(raw)
         assert grounded_query(msg, "", extract(msg)) == dish
+
+
+@pytest.mark.parametrize(
+    ("message", "context", "local", "route"),
+    [
+        ("Is my lunch on its way?", {}, True, "track"),
+        ("My previous meal please", {}, True, "usual"),
+        ("Show vegetarian food", {}, True, "search"),
+        ("Suggest lunch", {}, True, "add"),
+        ("Get me dumplings", {}, True, None),
+        ("Show anything without sesame", {"previous": ["Earlier"]}, True, None),
+        ("Lunch", {"cart": [{"name": "rice"}]}, True, None),
+        ("Light snack", {"candidates": [{"name": "fruit"}]}, True, None),
+        ("Pulao", {}, False, None),
+    ],
+)
+def test_first_request_route_contract(message, context, local, route):
+    async def exercise():
+        def provider(request):
+            data = json.loads(request.content)
+            if route:
+                assert "grammar" in data and "add" not in data["grammar"]
+                assert data["max_tokens"] == 4
+                assert data["messages"][-1]["content"] == message
+                content = route
+            else:
+                assert "response_format" in data
+                content = '{"action":"search"}'
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": content}}]}
+            )
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(provider)) as http:
+            url = "http://127.0.0.1:8087/v1" if local else "https://other.example/v1"
+            p = Planner(http, url, "qwen2.5-1.5b")
+            if route == "add":
+                with pytest.raises(ValueError):
+                    await p.propose(message, context)
+            else:
+                plan = await p.propose(message, context)
+                assert plan.action == (route or "search")
+            assert p.calls == 1
+
+    asyncio.run(exercise())

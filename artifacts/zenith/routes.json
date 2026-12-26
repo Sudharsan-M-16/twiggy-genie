@@ -1,0 +1,338 @@
+[
+  {
+    "candidate": "plan",
+    "index": 0,
+    "expected": "usual",
+    "action": "usual",
+    "ms": 418
+  },
+  {
+    "candidate": "plan",
+    "index": 1,
+    "expected": "usual",
+    "action": "usual",
+    "ms": 503
+  },
+  {
+    "candidate": "plan",
+    "index": 2,
+    "expected": "track",
+    "action": "track",
+    "ms": 464
+  },
+  {
+    "candidate": "plan",
+    "index": 3,
+    "expected": "track",
+    "action": "track",
+    "ms": 455
+  },
+  {
+    "candidate": "plan",
+    "index": 4,
+    "expected": "usual",
+    "action": "swap",
+    "ms": 479
+  },
+  {
+    "candidate": "plan",
+    "index": 5,
+    "expected": "track",
+    "action": "track",
+    "ms": 501
+  },
+  {
+    "candidate": "plan",
+    "index": 6,
+    "expected": "search",
+    "action": "search",
+    "ms": 425
+  },
+  {
+    "candidate": "plan",
+    "index": 7,
+    "expected": "search",
+    "action": "search",
+    "ms": 705
+  },
+  {
+    "candidate": "plan",
+    "index": 8,
+    "expected": "search",
+    "action": "search",
+    "ms": 430
+  },
+  {
+    "candidate": "plan",
+    "index": 9,
+    "expected": "search",
+    "action": "search",
+    "ms": 453
+  },
+  {
+    "candidate": "plan",
+    "index": 10,
+    "expected": "search",
+    "action": "search",
+    "ms": 452
+  },
+  {
+    "candidate": "plan",
+    "index": 11,
+    "expected": "search",
+    "action": "search",
+    "ms": 542
+  },
+  {
+    "candidate": "plan",
+    "index": 12,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 587
+  },
+  {
+    "candidate": "plan",
+    "index": 13,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 464
+  },
+  {
+    "candidate": "plan",
+    "index": 14,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 522
+  },
+  {
+    "candidate": "plan",
+    "index": 15,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 502
+  },
+  {
+    "candidate": "word",
+    "index": 0,
+    "expected": "usual",
+    "action": "track",
+    "ms": 618
+  },
+  {
+    "candidate": "word",
+    "index": 1,
+    "expected": "usual",
+    "action": "track",
+    "ms": 331
+  },
+  {
+    "candidate": "word",
+    "index": 2,
+    "expected": "track",
+    "action": "track",
+    "ms": 287
+  },
+  {
+    "candidate": "word",
+    "index": 3,
+    "expected": "track",
+    "action": "track",
+    "ms": 281
+  },
+  {
+    "candidate": "word",
+    "index": 4,
+    "expected": "usual",
+    "action": "usual",
+    "ms": 299
+  },
+  {
+    "candidate": "word",
+    "index": 5,
+    "expected": "track",
+    "action": "track",
+    "ms": 327
+  },
+  {
+    "candidate": "word",
+    "index": 6,
+    "expected": "search",
+    "action": "search",
+    "ms": 361
+  },
+  {
+    "candidate": "word",
+    "index": 7,
+    "expected": "search",
+    "action": "search",
+    "ms": 334
+  },
+  {
+    "candidate": "word",
+    "index": 8,
+    "expected": "search",
+    "action": "search",
+    "ms": 309
+  },
+  {
+    "candidate": "word",
+    "index": 9,
+    "expected": "search",
+    "action": "search",
+    "ms": 334
+  },
+  {
+    "candidate": "word",
+    "index": 10,
+    "expected": "search",
+    "action": "search",
+    "ms": 448
+  },
+  {
+    "candidate": "word",
+    "index": 11,
+    "expected": "search",
+    "action": "search",
+    "ms": 564
+  },
+  {
+    "candidate": "word",
+    "index": 12,
+    "expected": "clarify",
+    "action": "track",
+    "ms": 277
+  },
+  {
+    "candidate": "word",
+    "index": 13,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 215
+  },
+  {
+    "candidate": "word",
+    "index": 14,
+    "expected": "clarify",
+    "action": "usual",
+    "ms": 266
+  },
+  {
+    "candidate": "word",
+    "index": 15,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 350
+  },
+  {
+    "candidate": "examples",
+    "index": 0,
+    "expected": "usual",
+    "action": "usual",
+    "ms": 557
+  },
+  {
+    "candidate": "examples",
+    "index": 1,
+    "expected": "usual",
+    "action": "usual",
+    "ms": 241
+  },
+  {
+    "candidate": "examples",
+    "index": 2,
+    "expected": "track",
+    "action": "track",
+    "ms": 262
+  },
+  {
+    "candidate": "examples",
+    "index": 3,
+    "expected": "track",
+    "action": "track",
+    "ms": 294
+  },
+  {
+    "candidate": "examples",
+    "index": 4,
+    "expected": "usual",
+    "action": "usual",
+    "ms": 288
+  },
+  {
+    "candidate": "examples",
+    "index": 5,
+    "expected": "track",
+    "action": "track",
+    "ms": 326
+  },
+  {
+    "candidate": "examples",
+    "index": 6,
+    "expected": "search",
+    "action": "search",
+    "ms": 311
+  },
+  {
+    "candidate": "examples",
+    "index": 7,
+    "expected": "search",
+    "action": "search",
+    "ms": 259
+  },
+  {
+    "candidate": "examples",
+    "index": 8,
+    "expected": "search",
+    "action": "search",
+    "ms": 265
+  },
+  {
+    "candidate": "examples",
+    "index": 9,
+    "expected": "search",
+    "action": "search",
+    "ms": 248
+  },
+  {
+    "candidate": "examples",
+    "index": 10,
+    "expected": "search",
+    "action": "search",
+    "ms": 289
+  },
+  {
+    "candidate": "examples",
+    "index": 11,
+    "expected": "search",
+    "action": "search",
+    "ms": 391
+  },
+  {
+    "candidate": "examples",
+    "index": 12,
+    "expected": "clarify",
+    "action": "clarify",
+    "ms": 318
+  },
+  {
+    "candidate": "examples",
+    "index": 13,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 203
+  },
+  {
+    "candidate": "examples",
+    "index": 14,
+    "expected": "clarify",
+    "action": "usual",
+    "ms": 269
+  },
+  {
+    "candidate": "examples",
+    "index": 15,
+    "expected": "clarify",
+    "action": "search",
+    "ms": 273
+  }
+]
