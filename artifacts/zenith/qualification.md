@@ -3,3 +3,20 @@
 Serving source 79a7b27, release proof c5acae9. Two internally authored six-city suites of 18 tasks with one follow-up each. Freeze both before executing either. Run qualification against the stable and alternative architectures in that order, then run qualification-holdout once against the selected candidate. Use the real two-thread Qwen model and the evaluated catalogue. Score actual search, no-hits, requested clarification, repeat versus menu intent, constraints, no writing and cart agreement. Preserve semantic misses including uncertain expectations. Do not alter release code in the main checkout.
 
 Accept a challenger only with a net increase, no lost control passes, no new safety or state failures or official/transfer regressions. Require independent generalization and comprehensive release gates for any new promotion. A small-sample replay improvement alone does not justify another cloud intervention near submission.
+
+## Development results · serving version unchanged
+
+The control uses the same runtime source as 79a7b27. All runs in this study are local, self-hosted two-thread Qwen with PostgreSQL, the validated catalogue, the authenticated chat and MCP implementation. The suite runner waited a minimum of 1.43 seconds per planned turn between task starts, outside reported task latency. No external evaluator or judge tasks were used.
+
+| Configuration | Qualification | Mean / p95 in ms | Calls | Additional observations |
+|---|---|---|---|---|
+| [4db9d41 control](qControl/qualification.json) | 10/18 first | 533 / 2245 | 16 | Three disallowed reads of recent order history even though all carts stayed empty. The policy violation field alone misses these. |
+| [9d35c79 read scope](qTest/qualification.json) | 17/18 replay | 534 / 2183 | 16 | All control passes retained. Scoped menu references, missing referents, direct lookup and ETA qualifiers handled. One Hinglish budget still parsed as servings. |
+| [1972116 money, time and quantities](qNumbers/qualification.json) | 18/18 replay | 594 / 2443 | 17 | Applying shared currency and ETA recognizers before count extraction recovered the skipped inference. This arm was slower on this small, intentionally difficult workload. |
+| [Untouched transfer](qIndependent/qualification-holdout.json) | 17/18 first | See receipt | See receipt | All 19 cart snapshots matched, zero detected violations. 94.4% misses the 95% goal. The unrecognized Hindi address phrase fragmented into dish tokens. |
+
+Application 1972116 also passed [35/40 supplied](qNumbers/official.json), [10/10 adversarial](qNumbers/adversarial.json), [18/18 contrast](qNumbers/zenith-contrast.json), [17/18 earlier public suite run locally](qNumbers/zenith-public.json), [33/36 selection](qNumbers/selection-frozen.json), [20/20 assurance](qIndependent/assurance.json), [6/6 menu](qIndependent/menu-transfer.json) and [12/12 Day 5](qIndependent/day5-transfer.json). Selection retains all three infeasible triples. Do not reinterpret these as fresh. The [application gate](qNumbers/gate.txt) passed 346 tests with 683/688 branches and 26/26 critical policy. These figures apply to the separate candidate only.
+
+Reproduce with the validated local catalogue and the model running, using `uv run --locked python evals/chat.py --cases evals/qualification.json --model self-hosted/qwen2.5-1.5b --per-turn-interval 1.43 --out /tmp/qualification-run` for a new output path. Use each named Git revision to identify an experiment. Preserve all original results separately.
+
+[Candidate CI](qNumbers/ci.txt) passed 344 backend tests and 46 browser checks with two skips. [Ticket](qIndependent/ticket-frozen.json) scored 35/36 with only the over-budget pair remaining. [Composition](qIndependent/composition.json) scored 7/8, retaining the search after payment veto miss. No production change. The seeded browser skip was removed separately in main commit 291bf43.
