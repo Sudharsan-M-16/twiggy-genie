@@ -30,6 +30,7 @@ def audit(path):
         "dining-frozen",
         "arithmetic",
         "followup",
+        "table-check",
         "composition",
         "assurance",
         "ticket-frozen",

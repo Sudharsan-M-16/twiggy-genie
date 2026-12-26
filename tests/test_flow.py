@@ -1780,3 +1780,52 @@ def test_persist_veg_on_open_profile_and_reject_overflow(service):
     assert (
         call(c, h, "add_to_cart", dish_id=meat["dish_id"])["error"] == "DIET_CONFLICT"
     )
+
+
+def test_local_health_distinguishes_warming_up_from_ready(service, monkeypatch):
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import app as api
+
+    monkeypatch.setenv("GENIE_MODEL", "fixture")
+    monkeypatch.setenv("GENIE_MODEL_URL", "http://127.0.0.1:8087/v1")
+    replies = iter([503, 200])
+
+    def booting(url, *, timeout, trust_env):
+        assert url == "http://127.0.0.1:8087/health"
+        assert timeout <= 2 and not trust_env
+        return httpx.Response(next(replies))
+
+    monkeypatch.setattr(api.httpx, "get", booting)
+    for phase in ("unavailable", "available"):
+        state = json.loads(api.ready().body)
+        assert state["ready"] and state["model"] == phase
+
+
+def test_missing_account_cannot_create_session_via_dummy_hash(service, monkeypatch):
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import auth
+
+    # Even an accepting timing pad must never become an identity.
+    body = auth.Login(
+        email="absent@example.invalid", password="dummy verification example"
+    )
+    monkeypatch.setattr(auth, "dummy", auth.hasher.hash(body.password))
+    with pytest.raises(auth.HTTPException) as exc:
+        auth.login(body)
+    assert exc.value.status_code == 401 and exc.value.detail == "AUTH_REQUIRED"
+
+
+def test_mcp_needs_http_identity_even_for_read_only_tools(service, monkeypatch):
+    from types import SimpleNamespace
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import app as api
+
+    monkeypatch.setattr(
+        api, "server", SimpleNamespace(request_context=SimpleNamespace(request=None))
+    )
+    with pytest.raises(api.Refusal, match="AUTH_REQUIRED"):
+        asyncio.run(api.invoke("view_cart", {}))

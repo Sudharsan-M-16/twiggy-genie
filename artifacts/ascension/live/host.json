@@ -1,0 +1,78 @@
+{
+  "dateUTC": "2026-12-26",
+  "release": "6ed744c4076d",
+  "awsMcp": [
+    {
+      "stage": "restatus",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32']",
+        "FREE ACTIVE {'amount': 156.080488, 'unit': 'USD'} 2027-06-09 20:25:22.435000+00:00",
+        "already False"
+      ]
+    },
+    {
+      "stage": "1authorize",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState",
+        "AuthorizeSecurityGroupIngress"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32']",
+        "FREE ACTIVE {'amount': 156.080488, 'unit': 'USD'} 2027-06-09 20:25:22.435000+00:00",
+        "already False",
+        "Temporary operator rule added"
+      ]
+    },
+    {
+      "stage": "1cleanup",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "DescribeSecurityGroupRules",
+        "RevokeSecurityGroupIngress",
+        "DescribeSecurityGroupRules"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32', '32']",
+        "owned rules remaining 0"
+      ]
+    },
+    {
+      "stage": "post",
+      "status": "success",
+      "operations": [
+        "DescribeInstances",
+        "GetCallerIdentity",
+        "DescribeInstanceStatus",
+        "DescribeSecurityGroups",
+        "GetAccountPlanState"
+      ],
+      "summary": [
+        "t3.small running ok ok",
+        "groups 1 SSH ranges ['32']",
+        "FREE ACTIVE {'amount': 156.080488, 'unit': 'USD'} 2027-06-09 20:25:22.435000+00:00",
+        "existing-volume-count 1",
+        "temporary-rule-count 0"
+      ]
+    }
+  ]
+}

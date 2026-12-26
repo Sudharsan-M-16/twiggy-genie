@@ -51,8 +51,8 @@ if __name__ == "__main__":
             json.dumps(
                 verify(
                     public,
-                    Path("artifacts/day7/serving.sha256"),
-                    "db95fdfe666c",
+                    Path("artifacts/ascension/serving.sha256"),
+                    "6ed744c4076d",
                 ),
                 indent=2,
             )

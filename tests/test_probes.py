@@ -331,3 +331,83 @@ def test_task_spacing_accounts_for_multiturn_load():
     assert task_spacing(2, 1.25, 3) == 3.75
     with pytest.raises(ValueError):
         task_spacing(0, -1, 2)
+
+
+def test_mcp_race_receipt_requires_one_committed_winner():
+    from scripts.compare_edits import verify
+
+    outcomes = [(2, None), (3, "CART_CONFLICT")]
+    state = {"revision": 4, "items": [{"dish_id": "demo", "quantity": 2}]}
+    assert verify(3, "demo", outcomes, state) == 2
+    for responses, actual in [
+        ([(2, None), (3, None)], state),
+        ([(2, None), (3, "BUDGET_EXCEEDED")], state),
+        (outcomes, {**state, "revision": 5}),
+        (outcomes, {**state, "items": [{"dish_id": "demo", "quantity": 3}]}),
+    ]:
+        with pytest.raises(ValueError):
+            verify(3, "demo", responses, actual)
+
+
+def test_serving_evidence_binds_commerce_and_frozen_metrics_to_one_build():
+    import json
+    from pathlib import Path
+
+    from evals.receipts import audit, release_bundle
+    from scripts.compare_edits import verify
+
+    root = Path("artifacts/ascension")
+
+    def read(name):
+        return json.loads((root / f"{name}.json").read_bytes())
+
+    for name in (
+        "first",
+        "replay",
+        "holdout",
+        "official",
+        "live/official",
+        "live/arithmetic",
+    ):
+        audit(root / f"{name}.json")
+    assert [read(k)["passed"] for k in ("first", "replay", "holdout")] == [5, 12, 10]
+    for name in ("first", "replay", "live/arithmetic"):
+        assert read(name)["checksum"] == read("first")["checksum"]
+    live = read("live/official")
+    release_bundle(read("live/files"), read("live/smoke"), live)
+    assert live["failures"] == [5, 15, 20, 29, 34] and not live["affected"]
+    assert live["predicates"]["state"] == {"true": 40}
+    for name in (
+        "inspector",
+        "edit-race",
+        "cart_recovery",
+        "repeat_check",
+        "arithmetic",
+    ):
+        assert read(f"live/{name}")["release"] == live["release"] == "6ed744c4076d"
+    assert read("live/arithmetic")["passed"] == 12
+    assert read("live/cart_recovery")["recovery_guidance"]
+    race = read("live/edit-race")
+    assert race["cleared"]
+    state = {
+        "revision": race["revision"],
+        "items": [{"dish_id": "redacted", "quantity": race["persisted"]}],
+    }
+    assert (
+        verify(race["previous"], "redacted", race["outcomes"], state)
+        == race["persisted"]
+    )
+    assert len(read("live/inspector")["names"]) == 15
+    rows = read("live/cold")["rows"]
+    assert [r["width"] for r in rows] == [
+        320,
+        360,
+        390,
+        430,
+        768,
+        1024,
+        1280,
+        1440,
+        1920,
+    ]
+    assert all(0 < r["lcp"] <= 2500 and r["cls"] <= 0.1 and r["api"] == 1 for r in rows)
