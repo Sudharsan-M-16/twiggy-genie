@@ -444,6 +444,8 @@ def main():
         "qualification-holdout.json",
         "polyglot.json",
         "final-transfer.json",
+        "diner.json",
+        "diner-reserve.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
