@@ -37,6 +37,7 @@ def audit(path):
         "zenith",
         "zenith-holdout",
         "zenith-public",
+        "zenith-contrast",
         "table-check",
         "composition",
         "assurance",
