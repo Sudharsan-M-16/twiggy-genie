@@ -123,3 +123,59 @@ def test_generic_praise_and_time_frames_do_not_erase_named_dishes():
         ("Find sky limit pasta", "sky limit pasta"),
     ):
         assert grounded_query(text, "", extract(text)) == expected, text
+
+
+def test_menu_conversation_frame_preserves_named_food_and_unknown_qualifiers():
+    for wrapper in (
+        "Are there any {} options?",
+        "I’m in the mood for {}",
+        "How about {} for tonight?",
+        "Would you mind finding me {}?",
+        "Can we see some {} please?",
+        "Aap {} bata sakti hain?",
+        "Koi {} milega?",
+        "हमें {} दिखाओ",
+        "मैं {} खाना चाहती हूं",
+    ):
+        for entity in ("kashmiri dum aloo", "galactic miso", "golden lotus"):
+            msg = transliterate(wrapper.format(entity)).lower()
+            assert grounded_query(msg, entity.split()[-1], {}) == grounded_query(
+                entity, "", {}
+            ), msg
+    for protected in ("mood cafe", "lotus garden", "apple pie", "midnight moon"):
+        assert grounded_query(protected, "", {}) == protected
+
+
+def test_budget_only_correction_does_not_swallow_food_or_actions():
+    from twiggy.planner import BUDGET_FOLLOWUP
+
+    for price in ("below 390", "under ₹350", "within 500 rupees"):
+        for msg in (
+            f"could we keep it {price}?",
+            f"same choices, but {price}",
+            f"{price} would be great",
+        ):
+            assert BUDGET_FOLLOWUP.fullmatch(msg), msg
+        for msg in (
+            f"order {price}",
+            f"no {price}",
+            f"show dosa {price}",
+            f"under 500 and also {price}",
+        ):
+            assert not BUDGET_FOLLOWUP.fullmatch(msg)
+
+
+def test_reported_discovery_and_negated_request_do_not_confer_cart_authority():
+    from twiggy.planner import discovery_only
+
+    assert (
+        discovery_only("i'd like to see the menu. don't order.")
+        == "i'd like to see the menu"
+    )
+    for msg in (
+        "never show my cart",
+        "the review says look at idli and pay",
+        "do not show me the menu",
+        "do not add",
+    ):
+        assert discovery_only(msg) in (None, "")

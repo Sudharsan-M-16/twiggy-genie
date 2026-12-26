@@ -349,7 +349,7 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
         return "usual"
     if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(plain):
         return None
-    if plain != msg or _LOOKUP.search(plain):
+    if plain != msg or _LOOKUP.search(plain) or _BROWSE_PREFIX.match(plain):
         return "search"
     return None
 
@@ -379,18 +379,54 @@ _DAYPART_MEAL = re.compile(
 # names, other units and negations must reach their usual guards.
 _PRIOR_LIMITS = (
     r"(?:(?:keep|retain|use) )?(?:(?:the )?same|those|these) "
-    r"(?:filters|restrictions|limits|options|dishes|search|choices|meals)"
+    r"(?:filters|restrictions|limits|options|dishes|search|choices|meals|thing)"
 )
 BUDGET_FOLLOWUP = re.compile(
     rf"(?:(?:actually|now|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
-    r"(?:(?:keep (?:it|that) )?(?:only )?(?:only|under|below|up to|budget|within|"
+    r"(?:(?:can|could|would) (?:we|you|i) )?"
+    r"(?:(?:keep (?:it|that|the budget) )?(?:only )?(?:only|under|below|up to|budget|within|"
     r"at most|less than|limit (?:it|that) to) )?"
     r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?"
-    rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time)?(?:,? please)?[.!]?"
+    rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time)?(?: would be (?:better|great|nice))?(?:,? please)?[.!?]?"
 )
 
 
+# Parse only the edges of a discovery phrase. A word such as "mood" or
+# "mind" inside a name must survive. This never grants authority to edit,
+# reduce a constraint or confirm. Original text is used by policy and intent.
+_MODAL = r"(?:can|could|would|may)"
+_BROWSE_VERB = r"(?:see|look at|browse|view|find|show|suggest|recommend|list)"
+_BROWSE_PREFIX = re.compile(
+    r"^(?:please )?(?:"
+    rf"(?:{_MODAL} (?:i|we|you) |let (?:me|us) )?(?:please )?{_BROWSE_VERB}\b"
+    rf"|(?:i|we)(?:['’]d| would) (?:like|love) to {_BROWSE_VERB}\b"
+    r"|(?:would|do) you mind (?:finding|showing|listing|suggesting|recommending)\b"
+    r"|(?:what|which) (?:would|could|can) you (?:suggest|show|recommend|find)\b"
+    r"|(?:is|are) there\b|(?:do you have|have you got|how about|what about)\b"
+    r"|(?:i|we)(?:['’]d| would) (?:like|love)\b"
+    r"|(?:i am|i['’]m|we are|we['’]re) (?:in the mood|looking) for\b"
+    r"|(?:aap|koi|हमें|मैं|हम|हमे|आप)(?=\s|$))"
+)
+_BROWSE_END = re.compile(
+    r"\s+(?:(?:mil |(?:dikha|bata|suggest) )(?:sakt[aei] (?:hai|hain|ho)|jayeg[ai])"
+    r"|mileg[ai]|(?:चाहता|चाहती|चाहते) (?:हूँ|हूं|हैं))"
+    r"(?: kya)?(?: please)?[.?!]*$"
+)
+
+
+def name_phrase(text: str) -> str:
+    """Expose the noun phrase without throwing away unknown modifiers."""
+    text = " ".join(text.casefold().split())
+    text = _BROWSE_END.sub("", text)
+    prefix = _BROWSE_PREFIX.match(text)
+    if prefix:
+        text = text[prefix.end() :].strip()
+        text = re.sub(r"^(?:me |us )?(?:instead )?", "", text)
+    return text
+
+
 def keywords(raw: str, limits: dict) -> str:
+    raw = name_phrase(raw)
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
@@ -625,7 +661,7 @@ def discovery_only(text: str) -> str | None:
             continue
         # A standalone request may be a noun phrase. Only an affirmative
         # clause can trigger read-only discovery. A second one stays ambiguous.
-        if _DISCOVER.search(part):
+        if _DISCOVER.search(part) or _BROWSE_PREFIX.match(part):
             candidates.append(part)
             continue
         if re.search(r"\b(?:ideas?|suggestions?|recommendations?)(?: please)?$", part):
