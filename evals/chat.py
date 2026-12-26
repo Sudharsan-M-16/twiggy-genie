@@ -442,6 +442,7 @@ def main():
         "zenith-contrast.json",
         "qualification.json",
         "qualification-holdout.json",
+        "polyglot.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
