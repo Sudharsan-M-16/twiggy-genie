@@ -559,3 +559,10 @@ def test_desire_introduction_keeps_concrete_dish_name():
         grounded_query("We feel like palak paneer after work", "", {}) == "palak paneer"
     )
     assert grounded_query("I am craving tofu", "", {}) == "tofu"
+
+
+def test_polite_request_noun_is_not_dropped_by_a_scope_reminder():
+    from twiggy.planner import discovery_only
+
+    assert discovery_only("snack ideas please. just browsing.") == "snack ideas please"
+    assert discovery_only("please no snack ideas. just browsing.") == ""

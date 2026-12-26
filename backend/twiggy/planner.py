@@ -509,7 +509,9 @@ def discovery_only(text: str) -> str | None:
             continue
         # A standalone request may be a noun phrase. Only an affirmative
         # clause can trigger read-only discovery. A second one stays ambiguous.
-        nominal = re.search(r"\b(?:ideas?|suggestions?|recommendations?)$", part)
+        nominal = re.search(
+            r"\b(?:ideas?|suggestions?|recommendations?)(?: please)?$", part
+        )
         if nominal and re.search(r"\b(?:no|not|never|without|don['’]t)\b", part):
             return ""
         if _DISCOVER.search(part) or nominal:
