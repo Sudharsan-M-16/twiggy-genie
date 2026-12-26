@@ -1,5 +1,7 @@
 > **Local candidate only** · [Connect an assistant](docs/assisted-checkout.md) · [Comparison and release hold](artifacts/diner/README.md). The public links and public numbers below describe the retained release.
 
+**Discovery experiment** · [23/24 on development replay and 14/24 on a fresh internal set](artifacts/diner/README.md#discovery-results--26-december-utc). Prior experimental code scored 9/24 on the same fresh set. Keep the public version.
+
 <div align="center">
 
 # <img src="frontend/public/genie.svg" width="32" alt=""> Twiggy Genie

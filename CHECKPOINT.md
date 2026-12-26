@@ -1,5 +1,11 @@
 # Release freeze · 26 December 2026 UTC
 
+## Assisted checkout branch · local only
+
+**Hold this candidate.** [Evidence](artifacts/diner/README.md#discovery-results--26-december-utc). Freeze 5b4baf6, experimental application d46848f, main [79995dc and passing CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52020480211) merged here at 8732c9d. Local 23/24 development replay, 9/24 control and 14/24 fresh against 23 required. Earlier 11/20 also missed. All 199 state checks passed across six d46848f suites. Subsequent missing-reference repair passed 459 tests and the scope comparison. No release credit. Retain 66538c71df4c, rollback 79a7b27f42ea.
+
+Next, preflight new frozen expectations against the licensed menu, make quantity tests conditional on actual first-card prices, and independently evaluate multilingual follow-ups with verified end states. Preserve first passes. Rehearse the two migrations and restore on a disposable clone before any release decision. Never submit automatically.
+
 [Offline cost scenarios](docs/inference-cost.md) use aggregate release telemetry. Self-hosted Qwen remains active. No hosted provider trial or grant usage.
 
 Production **66538c71df4c** · [Live demo](https://13.239.133.4/) · [MCP](https://13.239.133.4/mcp) · [Scorecard](artifacts/zenith/selection/README.md) · [72 rows](artifacts/zenith/selection/criteria.csv) · [Runbook](docs/OPERATIONS.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md).

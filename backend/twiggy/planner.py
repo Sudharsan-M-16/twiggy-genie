@@ -354,6 +354,8 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
         plain, prefix.end() if prefix else 0
     ):
         return None
+    if prefix and _MISSING.fullmatch(name_phrase(plain)):
+        return "clarify"
     if plain != msg or _LOOKUP.search(plain) or prefix:
         return "search"
     return None

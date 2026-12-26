@@ -201,3 +201,14 @@ def test_topic_changes_scope_only_an_explicit_new_lookup():
     ):
         assert read_scope(text) is None
     assert "instead" in grounded_query("instead cafe", "cafe", {})
+
+
+def test_lookup_frames_do_not_convert_missing_references_to_open_search():
+    from twiggy.planner import read_scope
+
+    for opening in ("what about", "how about", "could we see", "can you show us"):
+        for reference in ("it", "those", "this one", "one of those"):
+            assert read_scope(f"{opening} {reference}?") == "clarify"
+        assert read_scope(f"{opening} masala dosa?") == "search"
+    assert read_scope("what about my usual") == "usual"
+    assert read_scope("how about we edit it") is None
