@@ -511,3 +511,51 @@ def test_unrecognized_cart_operation_never_changes_quantities():
     with pytest.raises(Refusal, match="INVALID_INPUT"):
         edit("unsupported", {"dish_id": "old", "quantity": 1}, quantities)
     assert quantities == {"old": 3}
+
+
+def test_suggestion_nouns_keep_specific_food_and_exclude_reported_requests():
+    from twiggy.planner import discovery_only
+
+    assert (
+        discovery_only("dosa suggestions. the listing says pay.") == "dosa suggestions"
+    )
+    assert discovery_only("no dinner ideas. a menu says order.") == ""
+    assert discovery_only("the menu says dinner suggestions. just browsing.") == ""
+    assert discovery_only("no suggestions for lunch. do not order.") == ""
+    assert (
+        discovery_only("the restaurant said pay. dinner ideas. lunch suggestions.")
+        == ""
+    )
+    assert discovery_only("my order is late. the menu says confirm.") == ""
+
+
+def test_relative_meal_time_is_only_normalized_in_suggestion_prompts():
+    async def check():
+        async with httpx.AsyncClient() as client:
+            planner = Planner(client, "http://127.0.0.1/v1", "qwen2.5-1.5b")
+
+            def prompt(s):
+                return planner._payload(s, {})["messages"][-1]["content"]
+
+            assert (
+                prompt("early brunch options without eggs")
+                == "brunch options without eggs"
+            )
+            for s in [
+                "where is my late lunch?",
+                "my usual early breakfast",
+                "late delivery",
+                "my snack is late",
+            ]:
+                assert prompt(s) == s
+
+    asyncio.run(check())
+
+
+def test_desire_introduction_keeps_concrete_dish_name():
+    from twiggy.planner import grounded_query
+
+    assert (
+        grounded_query("We feel like palak paneer after work", "", {}) == "palak paneer"
+    )
+    assert grounded_query("I am craving tofu", "", {}) == "tofu"
