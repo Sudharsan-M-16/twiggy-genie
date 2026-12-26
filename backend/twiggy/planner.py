@@ -347,9 +347,14 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
     plain = _MENU_SCOPE.sub("", msg)
     if re.search(r"\b(?:usual|last meal|repeat my)\b", plain):
         return "usual"
-    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(plain):
+    prefix = _BROWSE_PREFIX.match(plain)
+    # A leading "instead" can introduce a new lookup. Keep checking the
+    # entire remainder for substitution, safety and transaction language.
+    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(
+        plain, prefix.end() if prefix else 0
+    ):
         return None
-    if plain != msg or _LOOKUP.search(plain) or _BROWSE_PREFIX.match(plain):
+    if plain != msg or _LOOKUP.search(plain) or prefix:
         return "search"
     return None
 
@@ -396,8 +401,10 @@ BUDGET_FOLLOWUP = re.compile(
 # reduce a constraint or confirm. Original text is used by policy and intent.
 _MODAL = r"(?:can|could|would|may)"
 _BROWSE_VERB = r"(?:see|look at|browse|view|find|show|suggest|recommend|list)"
+# A topic change has scope only when followed by a complete browse frame.
+# Keep "instead of X" and "now add two" outside this read-only shortcut.
 _BROWSE_PREFIX = re.compile(
-    r"^(?:please )?(?:"
+    r"^(?:(?:instead|actually|now|okay),? )?(?:please )?(?:"
     rf"(?:{_MODAL} (?:i|we|you) |let (?:me|us) )?(?:please )?{_BROWSE_VERB}\b"
     rf"|(?:i|we)(?:['’]d| would) (?:like|love) to {_BROWSE_VERB}\b"
     r"|(?:would|do) you mind (?:finding|showing|listing|suggesting|recommending)\b"

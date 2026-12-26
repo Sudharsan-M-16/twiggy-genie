@@ -179,3 +179,25 @@ def test_reported_discovery_and_negated_request_do_not_confer_cart_authority():
         "do not add",
     ):
         assert discovery_only(msg) in (None, "")
+
+
+def test_topic_changes_scope_only_an_explicit_new_lookup():
+    from twiggy.planner import read_scope
+
+    for update in ("instead", "now", "actually,", "okay,"):
+        for lookup in ("show me", "could we see", "please suggest"):
+            request = f"{update} {lookup} wild plum tea under ₹200"
+            assert read_scope(request) == "search"
+            assert grounded_query(request, "tea", extract(request)) == "wild plum tea"
+            assert extract(request)["max_price"] == 199.99
+    for text in (
+        "instead of tea",
+        "now add two",
+        "actually, don't show me cake",
+        "instead show the cart",
+        "instead find tea and order",
+        "actually, show me tea instead of coffee",
+        "instead suggest lunch for my allergies",
+    ):
+        assert read_scope(text) is None
+    assert "instead" in grounded_query("instead cafe", "cafe", {})
