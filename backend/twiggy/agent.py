@@ -77,6 +77,7 @@ def daypart(instant: datetime) -> str:
 class Turn(Input):
     version: int = Field(ge=0, strict=True)
     text: str = Field("", max_length=700)
+    input_mode: Literal["typed", "dictated"] = "typed"
     visible_ids: list[Label] | None = Field(None, max_length=12)
     action: Literal[
         "message",
@@ -109,7 +110,7 @@ class Turn(Input):
     @model_validator(mode="after")
     def single_intent(self):
         allowed = {
-            "message": {"text", "visible_ids"},
+            "message": {"text", "visible_ids", "input_mode"},
             "add": {"dish_id", "quantity"},
             "update": {"dish_id", "quantity"},
             "remove": {"dish_id"},
@@ -386,6 +387,10 @@ class Agent:
         ):
             self.s["hinglish"] = True
         if action == "message" and msg in ("yes", "yes!", "haan", "han", "हाँ"):
+            if t.input_mode == "dictated":
+                if p and p.get("revision") == self.s["cart"].get("revision"):
+                    self.s.update(pending=p, stage=stage)
+                return "Voice input cannot approve a purchase. Review your cart and use the confirmation button."
             action = "approve"
         if action in ("approve", "extra"):
             return await self.consent(p, stage, action)

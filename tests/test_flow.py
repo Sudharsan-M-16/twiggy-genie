@@ -2314,3 +2314,16 @@ def test_delegate_stale_and_high_value(service):
     assert run("place_order", **code)["error"] == "APPROVAL_REQUIRED"
     assert run("approve_high_value", **code, total_paise=210000)["ok"]
     assert run("place_order", **code)["ok"]
+
+
+@pytest.mark.parametrize("phrase", ["haan", "yes!", "हाँ"])
+def test_voice_never_grants_purchase_consent(service, phrase):
+    c, _ = service
+    h = user(c)
+    state, _ = turn(c, h, action="add", dish_id="r1-1")
+    held, tools = turn(c, h, state["version"], text=phrase, input_mode="dictated")
+    assert tools == ["view_cart"]
+    assert held["stage"] == "confirm" and held["preview"] == state["preview"]
+    assert "review" in held["history"][-1]["reply"].lower()
+    placed, _ = turn(c, h, held["version"], action="approve")
+    assert placed["order"]["total_paise"] == 15000
