@@ -149,6 +149,13 @@ def configured():
 # Closed output alphabet on our llama.cpp deployment. A first-turn route
 # cannot provide parameters, permissions or an edit. All limits and the full
 # name still come from the original request before any tool call.
+# "Late dinner ideas" requests discovery. A late delivery may be a
+# tracking question. Normalize only the label proposal for the former.
+_MEAL_IDEAS = re.compile(
+    r"\b(?:early|late)\s+(?=(?:breakfast|brunch|lunch|dinner|snacks?|meals?)\s+"
+    r"(?:ideas?|options?|suggestions?|recommendations?)\b)",
+    re.I,
+)
 _READ_ROUTES = ("search", "clarify", "track", "usual")
 _ROUTE_PROMPT = (
     "Choose search for food options, clarify for unclear requests, track for delivery "
@@ -195,7 +202,7 @@ class Planner:
                 model=self.model,
                 messages=[
                     dict(role="system", content=_ROUTE_PROMPT),
-                    dict(role="user", content=text),
+                    dict(role="user", content=_MEAL_IDEAS.sub("", text)),
                 ],
                 temperature=0,
                 max_tokens=4,
@@ -282,6 +289,9 @@ _OTHER_DINER = re.compile(
 
 
 def keywords(raw: str, limits: dict) -> str:
+    raw = re.sub(
+        r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
+    )
     raw = _OTHER_DINER.sub("", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
@@ -497,7 +507,18 @@ def discovery_only(text: str) -> str | None:
         ):
             reminder = part
             continue
+        # A standalone request may be a noun phrase. Only an affirmative
+        # clause can trigger read-only discovery. A second one stays ambiguous.
         if _DISCOVER.search(part):
+            candidates.append(part)
+            continue
+        if re.search(r"\b(?:ideas?|suggestions?|recommendations?)(?: please)?$", part):
+            if re.fullmatch(
+                r"no (?:other|more) (?:ideas|suggestions|recommendations)", part
+            ):
+                continue
+            if re.search(r"\b(?:no|not|never|without|don['’]t)\b", part):
+                return ""
             candidates.append(part)
     if not candidates:
         return reminder

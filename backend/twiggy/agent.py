@@ -54,7 +54,7 @@ _BARE_PORTIONS = re.compile(
     r" (?:portions?|servings?)(?: please)?[.!?]*"
 )
 _SAME_KITCHEN = re.compile(
-    r"(?:what else (?:is available|can i (?:get|have))|(?:show|find|list)(?: me)? (?:other|more) (?:dishes|options))"
+    r"(?:what else (?:is available|can i (?:get|have))|(?:(?:show|find|list)(?: me)?|any) (?:other|more) (?:dishes|options))"
     r" (?:at|from) (?:the same|this|that) (?:restaurant|kitchen)(?: please)?[.!?]*"
 )
 
@@ -485,7 +485,7 @@ class Agent:
             and not self.s["cart"]["items"]
             and set(limits) == {"max_price"}
             and re.fullmatch(
-                r"(?:(?:actually|same (?:filters|restrictions|limits)),?\s+)?(?:(?:keep (?:it|that) )?(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| this time| please)?[.!]?",
+                r"(?:(?:actually|same (?:filters|restrictions|limits)(?: but)?),?\s+)?(?:(?:keep (?:it|that) )?(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| this time| please)?[.!]?",
                 msg,
             )
         ):
