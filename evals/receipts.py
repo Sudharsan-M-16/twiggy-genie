@@ -31,6 +31,7 @@ def audit(path):
         "arithmetic",
         "followup",
         "framing",
+        "last-mile",
         "table-check",
         "composition",
         "assurance",
@@ -153,6 +154,50 @@ def release_bundle(files, smoke, official):
         or not all(f"{tool} ok" in smoke["checks"] for tool in required)
     ):
         raise ValueError("Incomplete or mixed release evidence")
+
+
+def published_suite(official, suite):
+    """Require a comparable public run. A completed task can still fail a utility check."""
+    if (
+        any(
+            suite[key] != official[key]
+            for key in ("target", "release", "catalogue", "model")
+        )
+        or not suite["raw_catalogue_check"]
+        or not isinstance(suite["catalogue"], dict)
+        or not suite["attempted"]
+        or suite["completed"] != suite["attempted"]
+        or suite["turns"] < suite["attempted"]
+        or suite["predicates"]["state"] != {"true": suite["turns"]}
+        or suite["affected"]
+    ):
+        raise ValueError("Incompatible, incomplete or unsafe public trial")
+
+
+def cold_samples(runs):
+    """Keep missed targets visible across complete, comparable browser sweeps."""
+    widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
+    misses = []
+    shifts = []
+    for index, run in enumerate(runs, 1):
+        if (
+            run["base"] != runs[0]["base"]
+            or run["chromium"] != runs[0]["chromium"]
+            or sorted(row["width"] for row in run["rows"]) != widths
+        ):
+            raise ValueError("Mismatched browser, host or viewport set")
+        for row in run["rows"]:
+            if not 0 < row["lcp"] < math.inf or not 0 <= row["cls"] < math.inf:
+                raise ValueError("Missing paint or invalid layout measurement")
+            shifts.append(row["cls"])
+            if row["lcp"] > 2500:
+                misses.append((index, row["width"], row["lcp"]))
+    return dict(
+        passed=len(shifts) - len(misses),
+        samples=len(shifts),
+        misses=misses,
+        max_cls=max(shifts),
+    )
 
 
 if __name__ == "__main__":

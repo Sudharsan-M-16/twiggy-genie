@@ -433,6 +433,7 @@ def main():
         "followup.json",
         "table-check.json",
         "framing.json",
+        "last-mile.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
