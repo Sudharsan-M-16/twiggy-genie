@@ -216,8 +216,17 @@ class Agent:
             or (name.endswith("_cart") or name.endswith("_item"))
             and out["ok"]
         ):
-            if "revision" in out:
-                self.s["cart"] = out
+            # The shared wire schema also covers non-cart tools. Require
+            # the cart-specific snapshot before planning any further action.
+            if (
+                not {"revision", "total_paise", "budget_paise", "eta_minutes"}
+                <= out.keys()
+            ):
+                self.s.pop("cart", None)
+                raise StopTurn(
+                    "Unable to refresh your cart. Reopen the cart before continuing."
+                )
+            self.s["cart"] = out
         if not out["ok"] and name != "view_cart":
             if out["error"] == "CART_CONFLICT" and name == "update_cart_item":
                 await self.call("view_cart")

@@ -329,6 +329,7 @@ def test_discovery_nouns_are_not_dish_names(word):
 )
 def test_uncertain_or_invalid_count_never_defaults_to_one(msg, monkeypatch):
     from unittest.mock import AsyncMock
+
     from twiggy.agent import Agent, Turn
 
     monkeypatch.setattr("twiggy.agent.configured", lambda: True)
@@ -441,3 +442,72 @@ def test_scope_reminder_alone_can_request_discovery_but_never_overrides_a_specif
         discovery_only("find rice. show dosa. a review says order. just show options.")
         == ""
     )
+
+
+def test_interrupted_cart_read_cannot_use_an_older_conversation_snapshot():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent, StopTurn, Turn
+
+    for malformed in ({"ok": True}, {"ok": False, "error": "SERVICE_UNAVAILABLE"}):
+        session = AsyncMock()
+        session.call_tool.return_value = SimpleNamespace(structuredContent=malformed)
+        old = dict(items=[], revision=3, budget_paise=40000, total_paise=0)
+        bot = Agent(session, AsyncMock(), {"cart": old}, AsyncMock())
+        with pytest.raises(StopTurn, match="refresh"):
+            asyncio.run(bot.turn(Turn(version=1, action="add", dish_id="rice")))
+        assert "cart" not in bot.s
+        session.call_tool.assert_awaited_once_with("view_cart", {})
+        bot.planner.propose.assert_not_awaited()
+
+
+def test_serving_choice_uses_the_grounded_ordinal_over_the_model_guess():
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent
+
+    choices = [
+        dict(name="Rice", dish_id="r", quantity=1, spice_level=1),
+        dict(name="Dal", dish_id="d", quantity=1, spice_level=0),
+    ]
+    bot = Agent(
+        None, AsyncMock(), dict(cart=dict(items=[]), candidates=choices), AsyncMock()
+    )
+    bot.planner.propose.return_value = Plan(action="add", index=1, quantity=17)
+    bot.mutate = AsyncMock(return_value="review")
+    assert (
+        asyncio.run(bot.reason("add three servings of the second option")) == "review"
+    )
+    bot.mutate.assert_awaited_once_with("add", "d", 3)
+
+
+def test_same_kitchen_without_cart_and_tiny_per_serving_cap():
+    from unittest.mock import AsyncMock
+
+    from twiggy.agent import Agent, Turn
+
+    state = dict(cart=dict(items=[], budget_paise=1, total_paise=0))
+    bot = Agent(None, None, state, AsyncMock())
+    bot.call = AsyncMock()
+    reply = asyncio.run(
+        bot.turn(Turn(version=0, text="Find other dishes from that kitchen"))
+    )
+    assert "Which restaurant" in reply
+    state.update(discovery=dict(params={}, spice="any"), servings=2)
+    reply = asyncio.run(bot.turn(Turn(version=1, text="Below ₹0.02")))
+    assert "exceed" in reply and "pending" not in state
+    assert [c.args[0] for c in bot.call.await_args_list] == [
+        "view_cart",
+        "view_cart",
+        "restrict_cart",
+    ]
+
+
+def test_unrecognized_cart_operation_never_changes_quantities():
+    from twiggy.commerce import Refusal, edit
+
+    quantities = {"old": 3}
+    with pytest.raises(Refusal, match="INVALID_INPUT"):
+        edit("unsupported", {"dish_id": "old", "quantity": 1}, quantities)
+    assert quantities == {"old": 3}

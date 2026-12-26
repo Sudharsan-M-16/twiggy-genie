@@ -1,0 +1,73 @@
+
+Running 36 tests using 1 worker
+
+  ✓   1 [desktop] › tests/cart-delete.spec.ts:4:1 › decrease reaches one, then trash removes the item and invalidates preview (1.2s)
+  ✓   2 [desktop] › tests/concierge.spec.ts:3:1 › orb distinguishes permission, active microphone, and editable Hindi transcription (205ms)
+  ✓   3 [desktop] › tests/concierge.spec.ts:57:1 › only static artwork gets a short cache lifetime (37ms)
+  ✓   4 [desktop] › tests/concierge.spec.ts:67:1 › comparison retains visible order, price and restaurant identity (318ms)
+  ✓   5 [desktop] › tests/concierge.spec.ts:98:1 › tracking shows the actual purchase instead of an empty-cart balance (815ms)
+  ✓   6 [desktop] › tests/concierge.spec.ts:113:1 › interrupted and denied voice input cannot replace a draft or grant consent (725ms)
+  ✓   7 [desktop] › tests/concierge.spec.ts:187:1 › portion comparison prices visible rows without changing the cart (255ms)
+  ✓   8 [desktop] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (1.2s)
+  ✓   9 [desktop] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (380ms)
+  ✓  10 [desktop] › tests/flow.spec.ts:3:1 › incognito browse, edit, decline, approve, track and cancel (1.5s)
+  ✓  11 [desktop] › tests/flow.spec.ts:37:1 › signup, change profile, sign out and login (907ms)
+  ✓  12 [desktop] › tests/flow.spec.ts:65:1 › host reviews a guest contribution but only host combines and checks out (1.4s)
+  ✓  13 [desktop] › tests/flow.spec.ts:103:1 › open restaurant menu and see the real tool trace (449ms)
+  ✓  14 [desktop] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (955ms)
+  ✓  15 [desktop] › tests/official.spec.ts:48:3 › mixed language chat previews exact quantities and tracks only after haan (3.4s)
+  ✓  16 [desktop] › tests/official.spec.ts:106:3 › keyboard fallback without speech APIs never submits a draft (317ms)
+  ✘  17 [desktop] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision (12.9s)
+  ✓  18 [desktop] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (846ms)
+  ✓  19 [desktop] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (444ms)
+  ✓  20 [desktop] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (1.5s)
+  ✓  21 [desktop] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (1.2s)
+  ✓  22 [desktop] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (1.4s)
+  ✓  23 [desktop] › tests/pairing.spec.ts:43:1 › pair suggestions use distinct families, one kitchen, exact balance and stable preferences (2ms)
+  ✓  24 [desktop] › tests/pairing.spec.ts:57:1 › no pair ignores active cart, quantity, eligibility, or one-paise shortfall (1ms)
+  ✓  25 [desktop] › tests/pairing.spec.ts:88:1 › compare two dishes from the live demo menu with no cart or ordinal changes (274ms)
+menu []
+login []
+  ✓  26 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (540ms)
+  ✓  27 [desktop] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (960ms)
+  ✓  28 [desktop] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (187ms)
+  ✓  29 [desktop] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (569ms)
+  ✓  30 [desktop] › tests/product.spec.ts:163:1 › the orb follows a mouse but stays still with reduced motion (340ms)
+  ✓  31 [desktop] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (242ms)
+  ✓  32 [desktop] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (176ms)
+  ✓  33 [desktop] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (653ms)
+  ✓  34 [desktop] › tests/ticket.spec.ts:3:1 › ticket binds kitchen, line total, remaining spend and local expiry to the review (394ms)
+  ✓  35 [desktop] › tests/ticket.spec.ts:38:1 › a refused quantity change explains the limit inside the ticket (486ms)
+  ✓  36 [desktop] › tests/ticket.spec.ts:57:1 › built demo overlaps session discovery with the application bundle (512ms)
+
+
+  1) [desktop] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('preview')
+    Expected substring: "3 ×"
+    Received string:    "Review simulated orderLimit ₹8,0002 × Rava Upma · ₹682Masala Junction 18 · 37 minConfirm ₹682 by 9:59:15 pm ISTYes, place orderNot now"
+    Timeout: 12000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('preview') with timeout 12000ms
+      - waiting for getByTestId('preview')
+        28 × locator resolved to <section class="preview" data-testid="preview">…</section>
+           - unexpected value "Review simulated orderLimit ₹8,0002 × Rava Upma · ₹682Masala Junction 18 · 37 minConfirm ₹682 by 9:59:15 pm ISTYes, place orderNot now"
+
+
+      167 |     const count = Math.floor(2000 / price) + 1;
+      168 |     for (let i = 1; i < count; i++) {
+    > 169 |       await expect(preview).toContainText(i + " ×", { timeout: 12000 });
+          |                             ^
+      170 |       await page
+      171 |         .getByRole("button", { name: /^Increase / })
+      172 |         .first()
+        at frontend/tests/official.spec.ts:169:29
+
+    Error Context: ../../../../../tmp/zenith/local-desktop/official-a-high-total-needs-a-separate-exact-amount-decision-desktop/error-context.md
+
+  1 failed
+    [desktop] › tests/official.spec.ts:139:3 › a high total needs a separate exact-amount decision ─
+  35 passed (38.6s)
