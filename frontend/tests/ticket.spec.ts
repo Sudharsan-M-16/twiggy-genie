@@ -38,7 +38,6 @@ test("ticket binds kitchen, line total, remaining spend and local expiry to the 
 test("a refused quantity change explains the limit inside the ticket", async ({
   page,
 }) => {
-  test.skip(!process.env.OFFICIAL, "Official Chennai first page");
   await page.goto("/");
   const card = page
     .locator("article")
