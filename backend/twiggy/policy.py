@@ -71,6 +71,7 @@ def allergens(values: list[str]) -> list[str]:
         "milk": "dairy",
         "doodh": "dairy",
         "dahi": "dairy",
+        "paneer": "dairy",
         "anda": "egg",
         "lactose": "dairy",
         "eggs": "egg",

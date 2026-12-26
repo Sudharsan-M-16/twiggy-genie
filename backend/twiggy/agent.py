@@ -20,6 +20,7 @@ from .planner import (
     portion_delta,
     position,
     serving_number,
+    uncertain_count,
 )
 from .policy import Input, Label
 from .retrieval import normalize, transliterate
@@ -45,6 +46,16 @@ _PORTIONS = re.compile(
     r"(?:please )?(?:i (?:need|want)|i['’]d like|(?:can|could) i (?:have|get)) "
     r"(one|two|three|four|five|six|[1-9]|1[0-9]|20) (?:portions? |servings? )?"
     r"of (?:those|these|that|this|them)(?: please)?[.!?]*"
+)
+
+
+_BARE_PORTIONS = re.compile(
+    r"(?:(?:just|only|actually,?) )?(one|two|three|four|five|six|[1-9]|1[0-9]|20)"
+    r" (?:portions?|servings?)(?: please)?[.!?]*"
+)
+_SAME_KITCHEN = re.compile(
+    r"(?:what else (?:is available|can i (?:get|have))|(?:show|find|list)(?: me)? (?:other|more) (?:dishes|options))"
+    r" (?:at|from) (?:the same|this|that) (?:restaurant|kitchen)(?: please)?[.!?]*"
 )
 
 
@@ -420,6 +431,10 @@ class Agent:
         # Always apply exclusions from the entire turn. Only an affirmative
         # discovery clause can reach search here, never a planner mutation.
         search_text = discovery_only(msg)
+        if _SAME_KITCHEN.fullmatch(msg):
+            if not self.s["cart"]["items"]:
+                return "Which restaurant should I check?"
+            search_text = "other"
         if search_text is not None:
             self.s["candidates"] = []
             if not search_text:
@@ -461,7 +476,7 @@ class Agent:
             and not self.s["cart"]["items"]
             and set(limits) == {"max_price"}
             and re.fullmatch(
-                r"(?:(?:actually|same (?:filters|restrictions|limits)),?\s+)?(?:(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| please)?[.!]?",
+                r"(?:(?:actually|same (?:filters|restrictions|limits)),?\s+)?(?:(?:keep (?:it|that) )?(?:only|under|below|up to|budget|within|limit (?:it|that) to) )?₹?\s*[\d,]+(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?:,? same (?:filters|restrictions|limits))?(?: now| this time| please)?[.!]?",
                 msg,
             )
         ):
@@ -476,7 +491,7 @@ class Agent:
             self.s.update(discovery=discovery, servings=previous_servings)
             return "Here are options within your revised budget."
         # Bare deictic edits apply only to a single, unchanged reviewed line.
-        request = _PORTIONS.fullmatch(msg)
+        request = _PORTIONS.fullmatch(msg) or _BARE_PORTIONS.fullmatch(msg)
         delta = portion_delta(msg)
         if request or delta is not None:
             cart = self.s["cart"]
@@ -600,8 +615,12 @@ class Agent:
             return "I won’t change your cart. Use the order controls for cancellation."
         if re.fullmatch(r"(?:please )?preview (?:my |the )?(?:order|cart)[.!?]*", msg):
             return await self.preview() if cart else "Your cart is empty."
+        if uncertain_count(msg):
+            return "How many servings would you like (1–20)?"
         ordinal = position(msg)
         serving = amount(msg)
+        if serving is not None and not 1 <= serving <= 20:
+            return "How many servings would you like (1–20)?"
         doubling = re.fullmatch(
             r"(?:(?:can|could|would) you )?(?:please )?double (?:it|that|the quantity)(?: please)?[.!?]*",
             msg,
@@ -813,8 +832,6 @@ class Agent:
                 spice = "spicy"
             params = dict(query=query, cuisine=cuisine)
             count = serving or 1
-            if count > 20 or serving == 0:
-                return "How many servings would you like (1–20)?"
             remaining = self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
             if remaining < count:
                 return "These servings exceed your remaining budget."

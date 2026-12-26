@@ -92,7 +92,7 @@ def extract(text: str) -> dict:
     eta = re.findall(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b", s)
     if eta:
         out["max_eta_minutes"] = min(map(int, eta))
-    known = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|moongfali|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|dairy|milk|whey|casein|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
+    known = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|moongfali|paneer|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|dairy|milk|whey|casein|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
     known += "|" + "|".join(nut + "s?" for nut in sorted(TREE_NUTS))
     labels = []
     for phrase in re.split(r"[.;\n]", s):
@@ -240,6 +240,7 @@ _OTHER_DINER = re.compile(
 def keywords(raw: str, limits: dict) -> str:
     raw = _OTHER_DINER.sub("", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
+    raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))
     raw = re.sub(r"\bi[’']m\b", "i am", raw, flags=re.I)
     raw = re.sub(r"\b(?:near me|around here|in my area)\b", " ", raw, flags=re.I)
@@ -301,16 +302,25 @@ def serving_number(token: str) -> int:
     return int(token) if token.isdigit() else _NUMBERS[token]
 
 
+_CARDINAL = r"(?:one|two|three|four|five|six|ek|do|teen|\d+)"
+_RANGE = re.compile(rf"\b{_CARDINAL}\s*(?:or|ya|to|[-–])\s*{_CARDINAL}\b")
+
+
+def uncertain_count(msg: str) -> bool:
+    """Never let a quantity choice silently fall through to a default add."""
+    return bool(_RANGE.search(msg))
+
+
 def amount(msg: str) -> int | None:
     msg = transliterate(msg).casefold()
     msg = re.split(r"\b(?:actually|instead make|actually make)\b", msg)[-1].strip()
     if re.search(r"\b(?:never|not|don.t|nahi)\b", msg):
         return None
-    if re.search(
-        r"\b(?:one|two|three|four|five|six|\d+)\s+(?:or|ya)\s+(?:one|two|three|four|five|six|\d+)\b",
-        msg,
-    ):
+    if uncertain_count(msg):
         return None
+    portions = re.search(rf"\b({_CARDINAL})\s+(?:portions?|servings?)\b", msg)
+    if portions:
+        return serving_number(portions[1])
     if re.fullmatch(
         r"(?:(?:can|could|would) you )?(?:please )?make (?:it|that) a pair(?: please)?[.!?]*",
         msg,
@@ -320,7 +330,7 @@ def amount(msg: str) -> int | None:
     if hindi:
         return serving_number(hindi[1])
     match = re.search(
-        r"\b(?:to|it|that|quantity|make|add|order|buy|chahiye|for)\s+(\d{1,2}|one|two|three|four|five|six|ek|do|teen)\b(?!\s*(?:rupees|rs\b|minutes|mins))",
+        r"\b(?:to|it|that|quantity|make|add|order|buy|chahiye|for)\s+(\d+|one|two|three|four|five|six|ek|do|teen)\b(?!\s*(?:rupees|rs\b|minutes|mins))",
         msg,
     )
     if not match:
@@ -436,6 +446,11 @@ def discovery_only(text: str) -> str | None:
         ):
             return ""
         part = _VETO.split(clause, maxsplit=1)[0].strip()
+        # A scope reminder after a reported instruction is not another dish request.
+        if re.fullmatch(
+            r"(?:only|just) (?:show|list)(?: me)? (?:options|suggestions|choices)", part
+        ):
+            continue
         if _DISCOVER.search(part):
             candidates.append(part)
     return candidates[0] if len(candidates) == 1 else ""

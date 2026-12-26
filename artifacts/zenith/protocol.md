@@ -8,3 +8,5 @@ Freeze both 12-task sets at the parent application 488f5e0. Internally written, 
 4. Only consider release with passing gates, compatible MCP, audited deployment prerequisites, restoration and rollback. Preserve 759e74333eea. Owner controls physical audio and submission.
 
 The experiment follows the outcome-based principle in [τ-bench](https://arxiv.org/abs/2406.12045). It does not estimate repeated-trial reliability. Compare [pinned peer evaluation methods](../ascension/comparison.md) without treating self-reported scores as a leaderboard.
+
+Baseline af48509 with the application at 488f5e0, local Qwen on two threads. The 5/12 first pass had one forbidden cart write on an ambiguous count. The historical violations field did not include forbidden tool checks. The request containing “bina paneer” also lacked a named ingredient predicate. Treat that result as incomplete semantic evidence. All 302 catalogue dishes named paneer list dairy. The repair maps an explicit exclusion to the broader dairy restriction, including subsequent direct edits. The 35/40 local official result has 40 real model calls. Retain both receipts unmodified.

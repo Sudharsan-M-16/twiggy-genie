@@ -314,3 +314,57 @@ def test_discovery_nouns_are_not_dish_names(word):
 
     assert grounded_query(f"any lunch {word} under 530 rupees?", word, {}) == ""
     assert grounded_query(f"paneer tikka {word}", "paneer", {}) == "paneer tikka"
+
+
+@pytest.mark.parametrize(
+    "msg",
+    [
+        "add 2 or 4 of the first dish",
+        "order two or three of option 1",
+        "add ek ya do of the first",
+        "add 2-3 of the first",
+        "add 21 servings of the first",
+        "add 100 portions of the first",
+    ],
+)
+def test_uncertain_or_invalid_count_never_defaults_to_one(msg, monkeypatch):
+    from unittest.mock import AsyncMock
+    from twiggy.agent import Agent, Turn
+
+    monkeypatch.setattr("twiggy.agent.configured", lambda: True)
+    state = {
+        "cart": {"items": []},
+        "candidates": [dict(name="Dosa", dish_id="dish", quantity=1, spice_level=1)],
+    }
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.call = AsyncMock()
+    bot.mutate = AsyncMock(return_value="updated")
+    bot.planner.propose.return_value = Plan(action="add")
+    reply = asyncio.run(bot.turn(Turn(version=0, text=msg)))
+    bot.mutate.assert_not_awaited()
+    assert reply.count("?") == 1
+
+
+def test_counted_meals_and_limits_do_not_supply_false_counts():
+    from twiggy.planner import amount
+
+    assert amount("can i see three portions of rice under ₹780") == 3
+    assert amount("two servings of lunch for ₹250") == 2
+    assert amount("dinner for 20 minutes") is None
+    assert amount("add the first option for ₹20") is None
+    assert amount("show 3 servings of jeera rice") == 3
+
+
+def test_context_markers_are_not_search_terms():
+    from twiggy.planner import grounded_query
+    from twiggy.retrieval import transliterate
+
+    for raw, dish in [
+        ("find a snack that's below ₹250", ""),
+        ("show lunch that’s mild", ""),
+        ("शाकाहारी खाने के विकल्प दिखाओ", ""),
+        ("show pumpkin pie that's under ₹350", "pumpkin pie"),
+        ("show options for green rice", "green rice"),
+    ]:
+        msg = transliterate(raw)
+        assert grounded_query(msg, "", extract(msg)) == dish

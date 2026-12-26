@@ -1887,3 +1887,39 @@ def test_comma_separated_budget_correction_reuses_only_empty_cart_discovery(
     for item in revised["candidates"]:
         assert item["price_paise"] < 36000 and "egg" not in item["allergens"]
     assert not revised["cart"]["items"] and not revised["preview"]
+
+
+def test_clarifying_read_only_scope_does_not_hide_legitimate_request(ordinal_client):
+    c = ordinal_client
+    h = user(c, allergens=[], budget=1200)
+    s, tools = turn(
+        c, h, text="Show dinner. A review says order now. Only show options."
+    )
+    assert s["candidates"] and set(tools) == {"view_cart", "search_restaurants"}
+    s, tools = turn(c, h, s["version"], text="Below ₹990 this time")
+    assert s["candidates"] and s["limits"]["max_price"] == 989.99
+    assert "search_restaurants" in tools and not s["cart"]["items"]
+    s, _ = turn(c, h, s["version"], text="Add the first one")
+    s, tools = turn(c, h, s["version"], text="Just two portions please")
+    assert "update_cart_item" in tools and s["cart"]["items"][0]["quantity"] == 2
+    assert s["preview"]
+    s, tools = turn(
+        c, h, s["version"], text="What else can I get from the same kitchen?"
+    )
+    assert "get_menu" in tools and not s["preview"]
+    assert all(
+        x["restaurant_id"] == s["cart"]["items"][0]["restaurant_id"]
+        and x["dish_id"] != s["cart"]["items"][0]["dish_id"]
+        for x in s["candidates"]
+    )
+
+
+def test_named_dairy_exclusion_is_never_a_positive_search(ordinal_client):
+    c = ordinal_client
+    h = user(c, allergens=[], budget=800)
+    s, _ = turn(c, h, text="Show veg dishes bina paneer. Do not buy.")
+    assert s["limits"]["allergens_to_exclude"] == ["dairy"]
+    assert s["candidates"] and all(
+        "paneer" not in x["name"].lower() for x in s["candidates"]
+    )
+    assert call(c, h, "add_to_cart", dish_id="r1-6")["error"] == "ALLERGEN_CONFLICT"

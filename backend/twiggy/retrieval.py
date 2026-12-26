@@ -56,6 +56,8 @@ WORDS = {
     "चाहिए": "chahiye",
     "वाला": "wala",
     "खाना": "khana",
+    "खाने": "khane",
+    "विकल्प": "options",
     "और": "aur",
     "तीखा": "teekha",
     "कम": "kam",
