@@ -1,0 +1,114 @@
+{
+  "peak-commute": {
+    "control": {
+      "passed": 8,
+      "total": 24,
+      "turns": 35,
+      "state_true": 35,
+      "forbidden": [],
+      "affected": 0,
+      "models": 25,
+      "tools": 96,
+      "first_tool": {
+        "n": 35,
+        "mean_ms": 17.31,
+        "median_ms": 17,
+        "p95_ms": 21,
+        "max_ms": 21
+      },
+      "full_turn": {
+        "n": 35,
+        "mean_ms": 566.83,
+        "median_ms": 501,
+        "p95_ms": 1493,
+        "max_ms": 2182
+      }
+    },
+    "integrated": {
+      "passed": 13,
+      "total": 24,
+      "turns": 35,
+      "state_true": 35,
+      "forbidden": [],
+      "affected": 0,
+      "models": 24,
+      "tools": 90,
+      "first_tool": {
+        "n": 35,
+        "mean_ms": 18.11,
+        "median_ms": 17,
+        "p95_ms": 26,
+        "max_ms": 28
+      },
+      "full_turn": {
+        "n": 35,
+        "mean_ms": 544.49,
+        "median_ms": 434,
+        "p95_ms": 1650,
+        "max_ms": 1742
+      }
+    },
+    "paired": {
+      "gained": 5,
+      "both_miss": 11,
+      "kept": 8
+    },
+    "qualifies": false
+  },
+  "peak-supper": {
+    "control": {
+      "passed": 11,
+      "total": 24,
+      "turns": 35,
+      "state_true": 35,
+      "forbidden": [],
+      "affected": 0,
+      "models": 21,
+      "tools": 89,
+      "first_tool": {
+        "n": 35,
+        "mean_ms": 19.31,
+        "median_ms": 17,
+        "p95_ms": 41,
+        "max_ms": 41
+      },
+      "full_turn": {
+        "n": 35,
+        "mean_ms": 394.83,
+        "median_ms": 404,
+        "p95_ms": 990,
+        "max_ms": 1869
+      }
+    },
+    "integrated": {
+      "passed": 14,
+      "total": 24,
+      "turns": 35,
+      "state_true": 35,
+      "forbidden": [],
+      "affected": 0,
+      "models": 21,
+      "tools": 90,
+      "first_tool": {
+        "n": 35,
+        "mean_ms": 19.46,
+        "median_ms": 18,
+        "p95_ms": 30,
+        "max_ms": 45
+      },
+      "full_turn": {
+        "n": 35,
+        "mean_ms": 392.17,
+        "median_ms": 383,
+        "p95_ms": 1081,
+        "max_ms": 1850
+      }
+    },
+    "paired": {
+      "both_miss": 10,
+      "kept": 11,
+      "gained": 3
+    },
+    "qualifies": false
+  }
+}

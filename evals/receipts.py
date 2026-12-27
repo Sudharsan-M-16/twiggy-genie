@@ -95,6 +95,7 @@ def audit(path):
         "peak-follow",
         "peak-commute",
         "peak-supper",
+        "peak-last",
         "table-check",
         "composition",
         "assurance",

@@ -457,6 +457,7 @@ def main():
         "peak-follow.json",
         "peak-commute.json",
         "peak-supper.json",
+        "peak-last.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
