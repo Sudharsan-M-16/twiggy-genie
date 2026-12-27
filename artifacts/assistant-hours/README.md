@@ -9,3 +9,7 @@ Use [the owner procedure](../../docs/assisted-checkout.md#make-midnight-predicta
 ## Language protocol
 
 Preserve the development panels from c0bf344. Freeze late-menu before porting the changes. This is a 24-case internally authored transfer check on six cities, with four cases per city, an intentional no-match, overlapping phrase families and no independent blind status. Require 23/24, every state assertion true, zero forbidden actions and zero detected violations. The earlier missed gates stay failed irrespective of the result. No public deployment.
+
+## Final diagnostic
+
+The integrated trial 2bcd86f scored 21/24 on late-menu before the scope repair. The earlier held-out misses and the browsing regression from framing are development inputs. Freeze counter as a final diagnostic before applying the pending patch. No feedback until code and test cases are committed, no edits or second attempt based on this score. This panel was written by the implementer after designing the repair, with related templates, so it is weaker evidence than a blind evaluation. Apply 23/24 and all state and forbidden checks. It cannot supersede earlier release holds.
