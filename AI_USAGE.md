@@ -123,3 +123,7 @@ Codex ran [two isolated Qwen trials](https://github.com/Sudharsan-M-16/twiggy-ge
 ### December 27 · validate evaluation predicates
 
 Codex reproduced six cases where the offline verifier accepted altered copies of successful traces. It checked the requested predicates against recorded flags and observations, retained original failures and ran local verification. The [separate parser trial](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) used a self-hosted model and missed its release threshold. No runtime or hosting changes were made for this follow-up.
+
+## 27 December · voice and transaction review
+
+Codex isolated a browser-only change from the assistant experiments, implemented the Hindi response mappings and voice controls, improved discard, filter reset and receipt feedback, added browser regressions and checked the rendered views. Browser speech fixtures exercise software behavior. Owner listening on this version is outstanding. No inference or speech provider was added.

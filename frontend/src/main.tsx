@@ -1,3 +1,4 @@
+import { hasDevanagari, replyText, speakable, voicesFor } from "./voice";
 import { Compare } from "./Compare";
 import { Columns2 } from "lucide-react";
 import { Group } from "./Group";
@@ -429,7 +430,15 @@ function Account({
     </dialog>
   );
 }
-function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
+function Tracking({
+  order,
+  cancel,
+  busy,
+}: {
+  order: Order;
+  cancel: () => void;
+  busy: boolean;
+}) {
   const status = [
     "PLACED",
     "ACCEPTED",
@@ -441,6 +450,9 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
   return (
     <section data-testid="tracking">
       <h3>Latest order · {money(order.total_paise)}</h3>
+      <small className="reference">
+        Order reference <bdi>{order.order_id}</bdi>
+      </small>
       <div className="purchase">
         {order.items.map((line) => (
           <div className="item" key={line.dish_id}>
@@ -483,7 +495,7 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
             ))}
           </ol>
           {idx < 3 && (
-            <button className="line" onClick={cancel}>
+            <button className="line" onClick={cancel} disabled={busy}>
               Cancel order
             </button>
           )}
@@ -492,6 +504,20 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
     </section>
   );
 }
+type VoiceSession = {
+  lang: string;
+  onresult: (e: {
+    results?: ArrayLike<ArrayLike<{ transcript?: string }>>;
+  }) => void;
+  onstart: () => void;
+  onerror: () => void;
+  start: () => void;
+  stop?: () => void;
+  abort: () => void;
+  onend: () => void;
+};
+
+const messageLimit = 700;
 function App() {
   const [token, setToken] = useState(""),
     [account, setAccount] = useState(false),
@@ -510,6 +536,11 @@ function App() {
     [category, setCategory] = useState("All"),
     [view, setView] = useState(false);
   const busy = working || disconnected;
+  const filterForm = useRef<HTMLFormElement>(null);
+  const [dictatedLocale, setDictatedLocale] = useState<string | null>(null);
+  const [readingSpeed, setReadingSpeed] = useState(0.96);
+  const [voiceURI, setVoiceURI] = useState("");
+  const [voiceList, setVoiceList] = useState<SpeechSynthesisVoice[]>([]);
   const bottom = useRef<HTMLDivElement>(null),
     bag = useRef<HTMLElement>(null),
     guard = useRef(false),
@@ -570,6 +601,8 @@ function App() {
     if (signal?.aborted) return;
     setDisconnected(false);
     setToken(key);
+    setDictatedLocale(null);
+    filterForm.current?.reset();
     setMsg("");
     setProfile(p);
     setAccount(registered);
@@ -653,6 +686,14 @@ function App() {
           if (e.type === "done") {
             complete = true;
             setState(e);
+            if (
+              (body.action === "reset" || body.action === "clear") &&
+              !e.cart?.items.length
+            ) {
+              filterForm.current?.reset();
+              setCompare(false);
+            }
+            setDictatedLocale(null);
             setMsg("");
             setCategory("All");
             setPageIndex(0);
@@ -750,9 +791,9 @@ function App() {
     "Limit " +
     money(Math.round(effectiveCap * 100)) +
     (exclusions.length ? " · Avoid " + exclusions.join(", ") : "");
-  const [voice, setVoice] = useState<"idle" | "requesting" | "listening">(
-    "idle",
-  );
+  const [voice, setVoice] = useState<
+    "idle" | "requesting" | "listening" | "finishing"
+  >("idle");
   const [locale, setLocale] = useState("en-IN");
   const listening = voice !== "idle";
   const [playing, setPlaying] = useState<number | null>(null);
@@ -762,19 +803,61 @@ function App() {
     window.speechSynthesis?.cancel();
     setPlaying(null);
   }
-  const recognizer = useRef<{ abort: () => void } | null>(null);
+  const recognizer = useRef<VoiceSession | null>(null);
+  const voiceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  function discardVoice() {
+    stopMic();
+    input.current?.focus();
+  }
   useEffect(() => {
+    if (!listening) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        discardVoice();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [listening]);
+  // Losing the active conversation also withdraws permission to populate its draft.
+  function stopMic() {
+    clearTimeout(voiceTimer.current);
+    const previous = recognizer.current;
+    recognizer.current = null;
     setVoice("idle");
-    setPlaying(null);
-    return () => {
-      activeSpeech.current = null;
-      const previous = recognizer.current;
-      recognizer.current = null;
+    try {
       previous?.abort();
-      window.speechSynthesis?.cancel();
+    } catch {
+      /* Recognition already ended. */
+    }
+  }
+  useEffect(() => {
+    function interrupt() {
+      stopMic();
+      stopPlayback();
+    }
+    function onVisibility() {
+      if (document.hidden) interrupt();
+    }
+    if (login || view || working) interrupt();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      interrupt();
     };
-  }, [token]);
+  }, [token, login, view, working]);
 
+  useEffect(() => {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    const refresh = () => setVoiceList(voicesFor(locale));
+    refresh();
+    synth.addEventListener?.("voiceschanged", refresh);
+    return () => synth.removeEventListener?.("voiceschanged", refresh);
+  }, [locale]);
   const choices = (candidates ?? food).filter(
     (x) =>
       category === "All" ||
@@ -793,29 +876,32 @@ function App() {
   );
   const [compare, setCompare] = useState(false);
   const pageItems = menu.slice(start, start + PAGE_SIZE);
-  const Speech = (
-    window as unknown as {
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        onresult: (e: { results: { transcript: string }[][] }) => void;
-        onstart: () => void;
-        onerror: () => void;
-        start: () => void;
-        abort: () => void;
-        onend: () => void;
-      };
-    }
-  ).webkitSpeechRecognition;
+  const { SpeechRecognition, webkitSpeechRecognition } = window as Window & {
+    SpeechRecognition?: new () => VoiceSession;
+    webkitSpeechRecognition?: new () => VoiceSession;
+  };
+  const Speech = webkitSpeechRecognition ?? SpeechRecognition;
   function dictate() {
     if (!Speech) return;
     if (recognizer.current) {
-      const previous = recognizer.current;
-      recognizer.current = null;
-      previous.abort();
-      setVoice("idle");
+      if (voice === "finishing") return;
+      if (voice === "listening" && recognizer.current.stop) {
+        setVoice("finishing");
+        try {
+          recognizer.current.stop();
+        } catch {
+          discardVoice();
+        }
+      } else discardVoice();
       return;
     }
-    const rec = new Speech();
+    let rec: VoiceSession;
+    try {
+      rec = new Speech();
+    } catch {
+      setError("Voice input unavailable. Type a message instead.");
+      return;
+    }
     rec.lang = locale;
     rec.onstart = () => {
       if (recognizer.current === rec) setVoice("listening");
@@ -844,11 +930,20 @@ function App() {
         rec.abort();
       }
     }, 15000);
+    voiceTimer.current = timer;
     rec.onresult = (e) => {
-      if (finish()) {
-        setMsg(e.results[0][0].transcript);
-        input.current?.focus();
+      if (!finish()) return;
+      const spoken = e.results?.[0]?.[0]?.transcript;
+      // Never truncate: the last few words might be an allergy or a veto.
+      if (typeof spoken !== "string" || !spoken.trim()) {
+        setError("I didn’t catch that. Try again or type your request.");
+      } else if (spoken.trim().length > messageLimit) {
+        setError("Try a shorter voice message. Your draft is unchanged.");
+      } else {
+        setDictatedLocale(locale);
+        setMsg(spoken.trim());
       }
+      input.current?.focus();
     };
     rec.onerror = fail;
     rec.onend = fail;
@@ -861,8 +956,13 @@ function App() {
   function readReply(reply: string, index: number) {
     stopPlayback();
     if (index === playing) return;
-    const speech = new SpeechSynthesisUtterance(reply);
-    speech.lang = /[\u0900-\u097F]/.test(reply) ? "hi-IN" : "en-IN";
+    const hi = hasDevanagari(reply);
+    const speech = new SpeechSynthesisUtterance(speakable(reply, hi));
+    speech.lang = hi ? "hi-IN" : "en-IN";
+    const voices = voicesFor(speech.lang);
+    const selected = voices.find((v) => v.voiceURI === voiceURI) ?? voices[0];
+    if (selected) speech.voice = selected;
+    speech.rate = readingSpeed;
     activeSpeech.current = speech;
     setPlaying(index);
     const finish = () => {
@@ -994,29 +1094,41 @@ function App() {
                 </button>
               </div>
               <div className="messages" aria-live="polite">
-                {state.history.map(({ user, reply }, i) => (
-                  <div key={i}>
-                    <p className="user">{user}</p>
-                    <p className="reply">
-                      {reply}
-                      {"speechSynthesis" in window && (
-                        <button
-                          aria-label={
-                            playing === i ? "Stop playback" : "Read reply"
-                          }
-                          disabled={busy}
-                          onClick={() => readReply(reply, i)}
-                        >
-                          {playing === i ? (
-                            <Square size={14} fill="currentColor" />
-                          ) : (
-                            <Volume2 size={16} />
-                          )}
-                        </button>
-                      )}
-                    </p>
-                  </div>
-                ))}
+                {state.history.map(({ user, reply: original }, i) => {
+                  const reply = replyText(original, locale);
+                  return (
+                    <div key={i}>
+                      <p
+                        className="user"
+                        lang={hasDevanagari(user) ? "hi" : undefined}
+                      >
+                        {user}
+                      </p>
+                      <p
+                        className="reply"
+                        lang={hasDevanagari(reply) ? "hi" : undefined}
+                      >
+                        {reply}
+                        {"speechSynthesis" in window && (
+                          <button
+                            lang="en"
+                            aria-label={
+                              playing === i ? "Stop playback" : "Read reply"
+                            }
+                            disabled={busy}
+                            onClick={() => readReply(reply, i)}
+                          >
+                            {playing === i ? (
+                              <Square size={14} fill="currentColor" />
+                            ) : (
+                              <Volume2 size={16} />
+                            )}
+                          </button>
+                        )}
+                      </p>
+                    </div>
+                  );
+                })}
                 <div ref={bottom} />
               </div>
               {!!trace.length && (
@@ -1050,7 +1162,21 @@ function App() {
             aria-label="Ask Genie"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!listening && msg.trim()) void send({ text: msg });
+              if (!listening && msg.trim()) {
+                // This server treats bare affirmation as consent. The web client must
+                // never turn an edited recording into either purchase decision.
+                if (
+                  dictatedLocale &&
+                  state.preview &&
+                  !/^(no|nope|nahi|stop)$/i.test(msg.trim())
+                ) {
+                  setError(
+                    "Use the cart to confirm, or decline the review before sending your recording.",
+                  );
+                  return;
+                }
+                void send({ text: msg });
+              }
             }}
           >
             <Sparkles size={23} />
@@ -1067,7 +1193,10 @@ function App() {
                     : "AI offline · see menu"
               }
               value={msg}
-              onChange={(e) => setMsg(e.target.value)}
+              onChange={(e) => {
+                setMsg(e.target.value);
+                if (!e.target.value) setDictatedLocale(null);
+              }}
             />
             {Speech && (
               <button
@@ -1075,7 +1204,7 @@ function App() {
                 title="Your browser may send audio to its speech service. Review the transcript before sending."
                 aria-label={listening ? "Stop listening" : "Dictate message"}
                 aria-pressed={listening}
-                disabled={busy || !token}
+                disabled={busy || !token || voice === "finishing"}
                 onClick={dictate}
               >
                 <Mic size={20} />
@@ -1089,11 +1218,24 @@ function App() {
               <ArrowUp size={23} />
             </button>
           </form>
+          {dictatedLocale && !working && !listening && (
+            <small className="transcriptHelp" role="status">
+              Check your transcript before sending. Use the cart to confirm.
+            </small>
+          )}
           {listening && (
-            <div role="status">
-              {voice === "requesting"
-                ? "Waiting for microphone access…"
-                : "Listening… Tap the microphone to stop."}
+            <div className="micPanel">
+              <span role="status">
+                {voice === "requesting"
+                  ? "Waiting for microphone access…"
+                  : voice === "finishing"
+                    ? "Finishing transcript…"
+                    : "Listening… Tap the microphone to stop."}
+              </span>
+              <button type="button" onClick={discardVoice}>
+                <X size={17} />
+                Discard recording
+              </button>
             </div>
           )}
           {progress && (
@@ -1140,20 +1282,24 @@ function App() {
             </button>
           </div>
           <div className="contextLine">
-            {Speech && (
-              <label className="language">
-                <Mic size={13} />
-                <select
-                  disabled={listening}
-                  aria-label="Voice language"
-                  value={locale}
-                  onChange={(e) => setLocale(e.target.value)}
-                >
-                  <option value="en-IN">English</option>
-                  <option value="hi-IN">हिन्दी</option>
-                </select>
-              </label>
-            )}
+            <label className="language">
+              <Mic size={14} />
+              <select
+                aria-label="Voice language"
+                disabled={listening || busy}
+                value={locale}
+                onChange={(e) => {
+                  stopPlayback();
+                  setLocale(e.target.value);
+                  setVoiceURI("");
+                }}
+              >
+                <option value="en-IN">English</option>
+                <option value="hi-IN" lang={locale === "hi-IN" ? "hi" : "en"}>
+                  {locale === "hi-IN" ? "हिन्दी" : "Hindi"}
+                </option>
+              </select>
+            </label>
             <MapPin size={14} />
             {profile.city} <span>·</span>{" "}
             {String(state.limits?.diet || profile.diet)} <span>·</span>{" "}
@@ -1162,6 +1308,55 @@ function App() {
               ? " · Within " + String(state.limits.max_eta_minutes) + " min"
               : ""}
           </div>
+          {"speechSynthesis" in window && !listening && (
+            <details className="reading">
+              <summary>Playback settings</summary>
+              <div>
+                <label>
+                  Device voice
+                  <select
+                    value={
+                      voiceList.some((v) => v.voiceURI === voiceURI)
+                        ? voiceURI
+                        : ""
+                    }
+                    onChange={(e) => {
+                      stopPlayback();
+                      setVoiceURI(e.target.value);
+                    }}
+                  >
+                    <option value="">
+                      {voiceList.length ? "Automatic" : "Browser default"}
+                    </option>
+                    {voiceList.map((v) => (
+                      <option key={v.voiceURI} value={v.voiceURI}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Reading speed
+                  <select
+                    value={readingSpeed}
+                    onChange={(e) => {
+                      stopPlayback();
+                      setReadingSpeed(Number(e.target.value));
+                    }}
+                  >
+                    <option value="0.85">Relaxed · 0.85×</option>
+                    <option value="0.96">Natural · 0.96×</option>
+                    <option value="1.12">Brisk · 1.12×</option>
+                  </select>
+                </label>
+              </div>
+              <small>
+                {voiceList.length
+                  ? "Change the voice here, then use Read reply to listen."
+                  : "No matching device voice found. Playback depends on your browser."}
+              </small>
+            </details>
+          )}
           <div className="row menuTitle" id="menu">
             <h2>
               {alternatives
@@ -1192,6 +1387,7 @@ function App() {
           </div>
           {filters && (
             <form
+              ref={filterForm}
               className="filters"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -1597,6 +1793,7 @@ function App() {
           )}
           {order && (
             <Tracking
+              busy={busy}
               order={order}
               cancel={() => act("cancel", { order_id: order.order_id })}
             />
@@ -1658,6 +1855,7 @@ function App() {
             setState(empty);
             setAccount(false);
             setToken("");
+            setDictatedLocale(null);
             setDisconnected(false);
             setMsg("");
             setFood([]);

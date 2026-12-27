@@ -9,7 +9,8 @@
   --print: Georgia, "Times New Roman", serif;
   background: #fffaf6;
   color: var(--ink);
-  font-family: "DM Sans Variable", system-ui, sans-serif;
+  font-family:
+    "DM Sans Variable", "Noto Sans Devanagari", system-ui, sans-serif;
 }
 body {
   color: var(--ink);
@@ -1128,4 +1129,94 @@ main .left :is(button, input, select, a, [tabindex]) {
     flex-basis: 72px;
     height: 72px;
   }
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./noto-sans-devanagari.woff2") format("woff2");
+  unicode-range: U+0900-097F, U+A8E0-A8FF;
+}
+.micPanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto;
+  column-gap: 18px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink);
+}
+.micPanel button {
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ticket .reference,
+.ticket .resetNote {
+  display: block;
+  margin-top: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.reference bdi {
+  display: block;
+  font-family: ui-monospace, monospace;
+  user-select: all;
+}
+
+.transcriptHelp {
+  display: block;
+  text-align: center;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.contextLine {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.language select {
+  min-height: 40px;
+}
+.reading {
+  margin: -10px auto 0;
+  max-width: 480px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.reading summary {
+  cursor: pointer;
+  padding: 10px;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 600;
+  list-style-position: inside;
+}
+.reading > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 14px;
+}
+.reading label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.reading select {
+  width: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 8px;
+  border: 1px solid #93776d;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.reading small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
 }
