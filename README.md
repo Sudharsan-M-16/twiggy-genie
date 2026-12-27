@@ -1,3 +1,5 @@
+> **Research branch on hold** · [Spoken qualifiers](artifacts/diner/qualifiers/README.md) improved 5/24 → 21/24 against the earlier language candidate in a new first pass. The threshold was 23/24. The public release remains fabf1850ced1.
+
 > **Experimental branch** · [Meal questions](artifacts/diner/questions/README.md) improved from 12 to 23 of 24 in paired local tests. The live demo and results below describe the [public release](https://github.com/Sudharsan-M-16/twiggy-genie/tree/2197f50), which remains the judging build.
 
 <div align="center">

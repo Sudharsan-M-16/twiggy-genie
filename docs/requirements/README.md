@@ -1,3 +1,5 @@
+**Hold** · [New local trial](../../artifacts/diner/qualifiers/README.md) 21/24, below 23. No change to any public requirement status.
+
 **Local experiment only** · [Occasion and meal questions](../../artifacts/diner/questions/README.md) improved 12/24 → 23/24 while retaining 37/37 state checks. Independent catalogue-name transformations passed five of eight sentence patterns. Public statuses and the 72-criterion denominator below are unchanged.
 
 # Serving evidence · December 27, 2026 UTC

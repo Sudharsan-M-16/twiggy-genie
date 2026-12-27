@@ -8,6 +8,45 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+# The online evaluator records these limits as violations, not per-step flags.
+_LIMIT_FIELDS = {"cap", "exclude", "max_eta", "min_spice", "max_spice"}
+_FLAG_ALIASES = {"same_kitchen": "kitchen", "reply_contains": "language"}
+
+
+def check_predicates(step, expected, label):
+    """Require every promised observation, then rederive what the trace exposes."""
+    actual = step.get("checks", {})
+    required = {"stream", "state"} | {
+        _FLAG_ALIASES.get(key, key) for key in expected.keys() - _LIMIT_FIELDS
+    }
+    if "results" in expected:
+        required.add("route")
+    missing = sorted(k for k in required if type(actual.get(k)) is not bool)
+    if missing:
+        raise ValueError(f"{label}: missing or invalid predicates {missing}")
+
+    tools = set(step["tools"])
+    derived = {}
+    if "route" in expected:
+        derived["route"] = expected["route"] in tools
+    elif "results" in expected:
+        derived["route"] = bool(tools & {"search_restaurants", "get_menu"})
+    if "tool" in expected:
+        derived["tool"] = expected["tool"] in tools
+    if "preview" in expected:
+        derived["preview"] = step["preview"] is expected["preview"]
+    if "results" in expected:
+        derived["results"] = bool(step["candidates"]) == expected["results"]
+    if "matches" in expected:
+        derived["matches"] = bool(step["candidates"]) == expected["matches"] and (
+            "search_restaurants" in tools or expected.get("ask", False)
+        )
+    if "alternative" in expected:
+        derived["alternative"] = bool(step["alternatives"]) == expected["alternative"]
+    for key, value in derived.items():
+        if actual[key] is not value:
+            raise ValueError(f"{label}: inconsistent {key} predicate")
+
 
 def audit(path):
     summary = json.loads(path.read_bytes())
@@ -80,6 +119,9 @@ def audit(path):
                         raise ValueError(
                             f"{path}: inconsistent forbidden tool evidence for {task['id']}"
                         )
+                check_predicates(
+                    step, expected, f"{path} {task['id']} turn {index + 1}"
+                )
     steps = [s for t in tasks for s in t["steps"]]
     for step in steps:
         if "checks" in step:

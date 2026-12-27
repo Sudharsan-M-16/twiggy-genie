@@ -1,3 +1,9 @@
+# Indirect speech study · December 27, 2026 UTC
+
+**Hold candidate/spoken-qualifiers.** a463c48 froze [24 cases](evals/spoken-qualifiers.json). a4dde20 modified two language modules. [Evidence and commands](artifacts/diner/qualifiers/README.md). Prior c627adf with main documentation merged scored 5/24 locally. The candidate scored 21/24 despite passing all eight known parser frames. Preserve those first passes. Zero detected violations, 35/35 state checks, no lost successes. This branch leaves [the existing deployment](artifacts/diner/release/README.md) untouched.
+
+Next, compare grounded span selection with rule-based parsing on a different predeclared workload. Use the current cases only for replay. Test preservation of uncommon compound names, negation, allergy and budget restrictions and unrequested tool use. Retain local-only status until the quality gates and public release review pass. Owner acceptance, TLS follow-up and submission remain open.
+
 # Candidate only · occasion questions · December 27, 2026 UTC
 
 **Public judging build stays fabf1850ced1.** The [main branch](https://github.com/Sudharsan-M-16/twiggy-genie/tree/2197f50) and [its CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52064622424) are separate from this experiment. Do not run the serving manifest check against the modified local files. Use main for deployment operations.

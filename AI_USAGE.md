@@ -119,3 +119,7 @@ Codex wrote the internal 24-task set, two language-module changes, regression te
 ### December 27 · follow-up language evaluation
 
 Codex ran [two isolated Qwen trials](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) on a new internal suite and used eight ways of asking about each distinct menu name to examine query preservation. The latter was a deterministic diagnostic. Codex recorded rate limiting separately and checked the five public readiness responses. No new external model, credits, customer data or promotion were involved in this follow-up.
+
+### December 27 · local speech test
+
+Codex wrote an internal first-pass suite, extended the English and Hindi request parser, exercised the real local Qwen model, ran generated checks and strengthened saved evidence verification. The [new 24-task result](artifacts/diner/qualifiers/README.md) missed its threshold. No outside provider or new production release.

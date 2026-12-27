@@ -17,3 +17,7 @@ The old reason() veto caught “do not” anywhere and stopped even a standalone
 ### Candidate 0153f72 · scope and qualification
 
 An inverted question can put a request verb between two meaningful spans. Remove only the recognized predicate after a leading question, preserve both spans and test action words against the original request. Share the bounded occasion matcher between history routing and keyword extraction. Bare “before” can still mean history. [Paired local results](../../artifacts/diner/questions/README.md) retained all controls and gained eleven tasks. Indirect speech and modifiers following a Hinglish verb still need evaluation. No changes to writes, authentication, transaction checks or model settings.
+
+### December 27 · retain both sides of a Hindi request verb
+
+The [language candidate](../../artifacts/diner/qualifiers/README.md) retains names before the verb and limits following it. Indirect English verbs are interpreted only at the beginning of a clause. All eight known framing checks passed on all 230 distinct names. Three new indirect phrasings still failed in real conversations. End-to-end evidence takes precedence, so keep this research branch outside the release.
