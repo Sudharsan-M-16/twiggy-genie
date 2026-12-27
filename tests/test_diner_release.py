@@ -267,3 +267,35 @@ def test_healthy_simulator_before_and_after_concurrent_tasks():
             and s["tls_expiry"]
             for s in samples
         )
+
+
+@pytest.mark.parametrize(
+    "change", ["route", "name", "cap", "preview", "results", "search"]
+)
+def test_receipt_rejects_dropped_checks_and_contradictory_observations(
+    tmp_path, change
+):
+    # A successful budget refinement under the published two-turn protocol.
+    report = tmp_path / "market-table.json"
+    metadata = read(LIVE / report.name)
+    traces = rows(LIVE / "market-table.jsonl")
+    step = traces[0]["steps"][1]
+    assert traces[0]["passed"] and step["checks"]["active_cap"]
+    if change == "cap":
+        del step["checks"]["active_cap"]
+    elif change == "preview":
+        step["preview"] = True
+    elif change == "results":
+        step["candidates"] = 0
+    elif change == "search":
+        step["tools"][step["tools"].index("search_restaurants")] = "view_cart"
+    else:
+        # Removing a pacing field must never disable the evidence checks.
+        metadata.pop("per_turn_interval_s")
+        del step["checks"][change]
+    report.write_text(json.dumps(metadata))
+    report.with_suffix(".jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in traces)
+    )
+    with pytest.raises(ValueError, match="predicate"):
+        audit(report)

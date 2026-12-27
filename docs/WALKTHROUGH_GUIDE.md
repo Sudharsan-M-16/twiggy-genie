@@ -20,6 +20,8 @@
 
 **If asked how you would fix it**, explain that “would you recommend” sits between the food and the occasion. [The local experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) kept the words on both sides and returned five direct options. Its 23/24 score measures a separate set of new questions. On the earlier tasks it reached 48/48 in a development replay. Only the 47/48 result was repeated in production.
 
+**Can the evaluation itself be wrong?** Yes. In a copy of a two-turn trace we removed the search call while keeping the tool count and old success flags. The original audit accepted that change. Show the [regression cases](../tests/test_diner_release.py) and the [new checker](../evals/receipts.py). Also explain why passing eight known parser patterns did not predict [the next first pass](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers). It scored 21/24, so it stayed off the public build.
+
 ### Follow one decision from source to evidence
 
 1. In [the browser](../frontend/src/main.tsx), use a disposable demo. Set exclusions in the profile. Confirm spoken words become an editable draft. Do not project the network inspector or bearer.

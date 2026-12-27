@@ -115,3 +115,7 @@ Codex deployed fabf1850ced1 through the existing reversible process, with a fres
 ### December 27 · follow-up language evaluation
 
 Codex ran [two isolated Qwen trials](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) on a new internal suite and used eight ways of asking about each distinct menu name to examine query preservation. The latter was a deterministic diagnostic. Codex recorded rate limiting separately and checked the five public readiness responses. No new external model, credits, customer data or promotion were involved in this follow-up.
+
+### December 27 · validate evaluation predicates
+
+Codex reproduced six cases where the offline verifier accepted altered copies of successful traces. It checked the requested predicates against recorded flags and observations, retained original failures and ran local verification. The [separate parser trial](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) used a self-hosted model and missed its release threshold. No runtime or hosting changes were made for this follow-up.
