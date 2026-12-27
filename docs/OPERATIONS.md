@@ -1,5 +1,11 @@
 # Current handoff · fabf1850ced1
 
+### December 27 decision
+
+[Five external probes](../artifacts/peak/production-check.jsonl) matched the serving revision, TLS identity, model readiness and unsigned MCP rejection. Keep fabf1850ced1 and rollback 66538c71df4c. Confirm a **later** presented expiry by December 29 and inspect the renewal journal and Nginx reload if unchanged. Keep the February 1 shutdown. No host change is needed for the local research branch.
+
+Before any future connected-assistant deployment, repeat a fresh isolated restore, test schema 25a5d989163a and exercise both the deployed fallback and the new code. [Local recovery tests](../tests/test_candidate_migrations.py) use synthetic data and a previous application. Preserve assistant, spending and request records. Do not downgrade tables as a rollback shortcut. No external backup, alert destination or new domain has been authorized.
+
 Sydney, 27 December 2026 UTC. [Public service](https://13.239.133.4/) · [preflight and restore](../artifacts/diner/release/live/restore.txt) · [cloud checks](../artifacts/diner/release/live/host.json) · [runtime checks](../artifacts/diner/release/live/probe.jsonl). Earlier dates in the [operations guide](../deploy/ops/README.md) are historical.
 
 The December 27 change updates four backend modules. The catalogue, migrations, static bundle, Nginx rules and model are unchanged. Release source lives on `candidate/grounded-discovery`. The `candidate/connected` prototype requires separate migration and consent review. Keep it off this deployment.
@@ -32,15 +38,13 @@ Run public browser journeys sequentially with one worker. Set `APP_URL=https://1
 
 [Five samples](../artifacts/diner/release/live/pre-freeze.jsonl) still presented the Dec 30 certificate. This verifies the current endpoint only. Require an externally observed later expiry by Dec 29, with the IP identity and expected serving revision. If the date has not advanced, inspect renewal service logs, challenge delivery and web server reload on the authorized host. Do not wait for expiry. No new monitoring destination or off-host copy has been enabled. Keep the deployment and restore scripts from the matching release. The connected-assistant branch has four additional migration files. Never use that schema for this rollback.
 
-[Five samples](../artifacts/diner/live/probe.jsonl) still presented the Dec 30 certificate. This verifies the current endpoint only. Require an externally observed later expiry by Dec 29, with the IP identity and expected serving revision. If the date has not advanced, inspect renewal service logs, challenge delivery and web server reload on the authorized host. Do not wait for expiry. No new monitoring destination or off-host copy has been enabled. Keep the deployment and restore scripts from the matching release. The experimental assistant branch has two additional migrations.
+## Candidate only · preserve history during rollback
 
-## Candidate only · preserving retry history during a rollback
+Run [the rehearsal](../tests/test_candidate_migrations.py) with `CHECK_PREVIOUS_RELEASE=1 uv run --locked pytest -q tests/test_candidate_migrations.py` in a full clone containing fabf1850ced1 and 66538c71df4c. The shallow CI path exercises database recovery alone. This test always uses synthetic data and disposable PostgreSQL.
 
-[Rehearsal](../tests/test_candidate_migrations.py) · [local result](../artifacts/diner/menu-final/restore.txt). From a full Git checkout containing 66538c71df4c use `CHECK_PREVIOUS_RELEASE=1 uv run --locked pytest -q tests/test_candidate_migrations.py`. The regular shallow CI checkout exercises the database path alone. Both use an ephemeral PostgreSQL cluster, synthetic data and a separate restore database. Neither accepts a production URL. No credentials or database exports belong in evidence.
+1. Seed ab130c93cb00 with a user, profile, order, cart and previews. Upgrade through all four migrations. Compare legacy rows and populate retry, grant, spend and attribution records. Dump and restore to a separate database. Verify every application row.
+2. Run the two archived backends in turn against the upgraded copy. Each authenticates the restored session, reads quantity two and reads the previous order. Compare every table again. These checks cover read compatibility. Neither binary enforces new assistant limits.
+3. The candidate must recognize a retried add, refuse a consumed preview and reject a preview invalidated by a cart change.
+4. Only on this disposable copy, downgrade and re-upgrade. Prove legacy rows survive while cart_requests, assistants and assistant_orders return empty. A schema downgrade **loses retry history, grants, spending and order attribution**. Preserve the database and review intervening writes before any real recovery.
 
-1. Populate ab130c93cb00 with synthetic data including a user, token, dietary profile, order, active cart and previews. Run both migrations. Compare the original rows, add a request ledger entry and spending record, and perform a custom-format dump and restore. Check all application tables.
-2. With the flag enabled, run the previous application from the exact pinned Git tree against the upgraded copy. Require readiness and the original session to see the two portions and earlier order. On the candidate require that a retried add has no further effect and both used and invalidated confirmations are rejected.
-3. **For an application rollback, preserve the expanded schema.** The old application reads its existing tables. Do not invoke the old migration runner on a newer revision. Drain writes before changing versions, disable connected clients and reconcile pending requests before resuming. The older code cannot enforce new assistant or retry contracts. Never resend an uncertain write through it. Revalidate the full public release separately.
-4. Only the disposable restore goes through the destructive schema downgrade test. The two new tables are dropped. Upgrading again would create empty tables and lose retry history, spending records and grants. The test verifies old rows survive. Production recovery requires an independently verified current backup and operator review of intervening writes.
-
-Scope is a local compatibility and recovery exercise with one simulated order. The live server uses ab130c93cb00, with 79a7b27f42ea as the documented rollback. No production migration, disaster simulation, independent off-host copy or checkout on the previous binary was performed here.
+[Local gate](../artifacts/peak/engineering.txt). The judging deployment remains on ab130c93cb00. This exercise does not establish off-host recovery or a live rollback.

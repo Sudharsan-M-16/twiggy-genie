@@ -17,9 +17,8 @@ from twiggy.commerce import Refusal, digest, execute, now
 from twiggy.policy import Profile
 
 
-def verify_old_api(path, database_url, token, order_id):
+def verify_old_api(stable, path, database_url, token, order_id):
     """Full checkout only. Exercise the pinned application against the restored copy."""
-    stable = "66538c71df4c9301c4c34aa0bc6d5ba995c455c5"
     archive = subprocess.check_output(
         ["git", "archive", stable, "backend/twiggy"], timeout=10
     )
@@ -121,6 +120,13 @@ def test_upgrade_restore_and_schema_rollback(tmp_path):
                     spent=15000,
                 )
             )
+            # Seed an attribution record on the synthetic order so recovery
+            # checks real row contents even for the last additive migration.
+            c.execute(
+                db.assistant_orders.insert().values(
+                    order_id=order.order_id, client="manual"
+                )
+            )
         archive = tmp_path / "copy.dump"
         subprocess.run(
             [tools / "pg_dump", "-Fc", "-f", archive, server.get_uri()],
@@ -140,15 +146,30 @@ def test_upgrade_restore_and_schema_rollback(tmp_path):
         )
         assert snapshot(restored, db.meta.tables) == snapshot(live, db.meta.tables)
         if os.getenv("CHECK_PREVIOUS_RELEASE") == "1":
-            verify_old_api(
-                tmp_path / "stable", str(restored.url), token, order.order_id
-            )
+            for revision in (
+                "fabf1850ced18295134e91f5882819c4d385987c",  # judging build
+                "66538c71df4c9301c4c34aa0bc6d5ba995c455c5",  # fallback
+            ):
+                verify_old_api(
+                    revision,
+                    tmp_path / revision,
+                    str(restored.url),
+                    token,
+                    order.order_id,
+                )
+                # An old application must not damage records it cannot read.
+                assert snapshot(restored, db.meta.tables) == snapshot(
+                    live, db.meta.tables
+                )
         with restored.begin() as c:
             assert execute(c, uid, "add_to_cart", retry).items[0].quantity == 2
         for code, error in ((used, "CONFIRMATION_REQUIRED"), (pending, "CART_CHANGED")):
             with pytest.raises(Refusal, match=error), restored.begin() as c:
                 execute(c, uid, "place_order", dict(confirmation_id=code))
-        # Schema downgrade drops the two ledgers. Only exercise it on the copy.
+        # Schema downgrade drops all three ledgers. Only exercise it on the copy.
+        ledgers = set(db.meta.tables) - legacy
+        assert ledgers == {"assistants", "cart_requests", "assistant_orders"}
+        assert all(snapshot(restored, ledgers).values())
         after = snapshot(restored, legacy)
         migrate(restored, "alembic", "downgrade", original)
         assert set(inspect(restored).get_table_names()) == legacy | {"alembic_version"}
@@ -156,6 +177,8 @@ def test_upgrade_restore_and_schema_rollback(tmp_path):
         assert len(after["orders"]) == 1
         migrate(restored, "alembic", "upgrade", "head")
         assert snapshot(restored, legacy) == after
+        # Reapplying DDL cannot reconstruct spend, replay history or attribution.
+        assert snapshot(restored, ledgers) == {name: [] for name in ledgers}
     finally:
         restored.dispose()
         live.dispose()
