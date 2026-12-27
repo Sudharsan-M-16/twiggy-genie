@@ -1,3 +1,7 @@
+## December 27 · reliability follow-up
+
+Codex authored two local wording panels, diagnosed the skipped catalogue and frozen-case checks, revised parsing, lookup ranking and follow-up routing, measured both planner variants and edited the guide and README. The new requests were authored internally with prior failure context. [First passes and repairs](artifacts/continuity/field/README.md) are separate. The second set was frozen before edits, run once and retained with five misses. The real model ran locally. No additional inference provider, public application change, owner attestation or submission.
+
 ## December 27 · owner follow-up on assurance/continuity
 
 The owner provided the [14 observations](artifacts/owner/2026-12-27.md), including physical microphone, speaker, phone, login and order checks. They also supplied separate billing, session, certificate, repository and MCP observations. These statements belong to the owner. Earlier automated speech tests remain simulations.

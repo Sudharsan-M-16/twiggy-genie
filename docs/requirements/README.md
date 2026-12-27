@@ -1,3 +1,7 @@
+## Development evidence only · December 27
+
+[Language, retrieval, policy and speed](../../artifacts/continuity/field/README.md) cover local a8519d1. Both new first-pass gates failed. The [serving ledger](../../artifacts/continuity/criteria.csv) stays at 59 verified, 3 tested, 9 implemented and 1 blocked. No extra live credit for local fixes. The owner controls S2.
+
 # December 27 · owner acceptance and continuity
 
 [Public release ledger after the owner checks](../../artifacts/continuity/criteria.csv) · [Evidence and scope](../../artifacts/continuity/README.md) · [Organizer comparison](../owner-compliance.md).

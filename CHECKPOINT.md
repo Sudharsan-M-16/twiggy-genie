@@ -1,3 +1,11 @@
+# December 27 · local language and follow-up comparison
+
+**Freeze production fabf1850ced1, main b9f78eb and fallback 66538c71df4c.** The development application is a8519d1344e8 on assurance/continuity. [New evidence](artifacts/continuity/field/README.md) · [live safety demonstration](docs/WALKTHROUGH_GUIDE.md#show-the-safety-checks-in-90-seconds) · [operator checklist](docs/OPERATIONS.md). No deployment, provider changes, account migration or submission. The owner checks the signed-in portal and keeps the receipt. Confirm a later served certificate by January 1, 03:03 UTC.
+
+Local first pass 10/24 serving source and 14/24 prior candidate, then 24/24 development replay. Reserved first pass 19/24 missed 23/24. Preserve the five misses. Do not tune on the reserve. Price-only reuse and short independent lookups passed both paired speed checks. Existing public performance and [72 criteria](artifacts/continuity/criteria.csv) are unchanged. Earlier owner-transfer traces did not run the raw catalogue check. Separate verified replays still scored 22/24.
+
+Resume with `git status -sb`, `git log -6 --oneline`, `uv run --locked python -m evals.owner_evidence` and `uv run --locked python -m evals.field_results | diff - artifacts/continuity/field/summary.json`. Review any new owner evidence, CI and the portal freeze. Keep development isolated. The next investigation should separate incidental speech from new ingredients and item edits using a disjoint, independently specified panel. Avoid further public changes without owner approval and fresh eligibility, restoration and rollback checks.
+
 # December 27, 2026 · owner acceptance and operational freeze
 
 **Public fabf1850ced1 · main b9f78eb · fallback 66538c71df4c · isolated application e251e96 on assurance/continuity.** No application promotion, provider activation or submission. [Current report](artifacts/continuity/README.md) · [physical owner checks](artifacts/owner/2026-12-27.md) · [72 criteria](artifacts/continuity/criteria.csv) · [submission](docs/submission.md) · [walkthrough](docs/WALKTHROUGH_GUIDE.md).

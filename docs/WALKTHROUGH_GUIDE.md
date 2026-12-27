@@ -15,6 +15,18 @@
 | 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/diner/release/live/inspector.json) · [repeat](../artifacts/diner/release/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
 | 16–20 min | Explain a failure, a rejected design and an operational limit. | An ambiguous “two or three” originally added one item. Use the [first trace](../artifacts/zenith/first.jsonl), then [replay](../artifacts/zenith/repaired.jsonl). The short-route prototype lost allergy discovery. Explain the full-plan guard and the original Pune miss and the repair. Show [phase timing](../artifacts/diner/release/phases.txt) and [the restore drill](../artifacts/diner/release/live/restore.txt). |
 
+### Show the safety checks in 90 seconds
+
+Use this during the cart segment. Keep the [recorded public MCP checks](../artifacts/continuity/live/smoke.json) open beside the guest app. The receipt uses separate disposable users for the allergy and checkout tests. Never copy an actual token or confirmation into a presentation.
+
+1. **Show an exclusion, 30 seconds.** In Chennai ask “I have a tree nut and peanut allergy. Find me vegetarian food under 300 rupees.” Point out both exclusions and the ₹299.99 effective cap. Check a dish label. Explain that the catalogue cannot establish cross-contact safety. For server enforcement, show [checks 7–9](../artifacts/continuity/live/smoke.json#L19-L21). A walnut exclusion rejected a dish labelled with the broader tree nut family, and the [client read the empty cart](../scripts/smoke.py#L192-L209).
+2. **Change a decision, 35 seconds.** Start a fresh guest session with a cap that covers two portions. Add one item, open **Review order** and read the quantity and total. Back out and change the quantity to two. Check the cart and reopen review. Do not confirm either order. If the budget blocks the change, explain the refusal and select a lower-priced dish.
+3. **Prove the server check, 25 seconds.** The browser alone cannot prove a stale code would fail. Show [checks 26–28](../artifacts/continuity/live/smoke.json#L38-L40) and the [client calls](../scripts/smoke.py#L256-L261). An SDK client saved a preview, changed quantity and sent the old code. The server returned `CART_CHANGED`. Open [the deployed transaction](https://github.com/Sudharsan-M-16/twiggy-genie/blob/fabf1850ced1/backend/twiggy/commerce.py#L335-L381) and find the fingerprint comparison before consumption.
+
+From a full local clone of the evidence branch, run `uv run --locked python -m evals.owner_evidence` to check the recorded sequence offline before presenting. It never sends a request.
+
+**Judge follow-up.** What if two requests race without changing the basket? The [concurrent trial](../artifacts/continuity/live/smoke.json#L28-L30) recorded one successful placement. The second request sees an already used preview under the confirmation lock. A regular bearer client must still obtain human permission. Its possession of a code alone cannot prove the person saw the total.
+
 ### A one-minute failure demonstration
 
 1. In a disposable session pick Hyderabad, vegetarian, peanut exclusion, ₹650. Type “क्या आप थाली दिखा सकते हैं?” Open activity. Look for a restaurant search and an unchanged cart.

@@ -1,0 +1,58 @@
+uv sync --locked
+Resolved 61 packages in 5ms
+Checked 57 packages in 11ms
+uv pip check
+Checked 57 packages in 1ms
+All installed packages are compatible
+uv run --locked ruff format --check .
+192 files already formatted
+uv run --locked ruff check .
+All checks passed!
+uv run --locked pyright
+0 errors, 0 warnings, 0 informations
+uv run --locked pytest -q --cov --cov-report=term-missing --cov-report=json:.coverage.json
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+......................................................................   [100%]
+=============================== warnings summary ===============================
+tests/test_flow.py::test_database_outage_and_reconnect
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                             Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------
+backend/twiggy/agent.py            552      5    302      6    99%   442, 508->515, 566, 574, 942, 1002
+backend/twiggy/app.py              162      0     42      0   100%
+backend/twiggy/assistant.py        136      0     38      0   100%
+backend/twiggy/auth.py             108      0     18      0   100%
+backend/twiggy/browser.py           28      0      4      0   100%
+backend/twiggy/chat.py             126      0     22      0   100%
+backend/twiggy/commerce.py         231      0    134      0   100%
+backend/twiggy/contracts.py         79      0      0      0   100%
+backend/twiggy/db.py                37      0      0      0   100%
+backend/twiggy/discovery.py        105      0     46      1    99%   198->204
+backend/twiggy/google_login.py      90      0     12      0   100%
+backend/twiggy/group.py             95      0     38      0   100%
+backend/twiggy/oauth.py            137      0     34      0   100%
+backend/twiggy/official.py          82      0     24      0   100%
+backend/twiggy/origin.py            15      0      4      0   100%
+backend/twiggy/planner.py          316      1    138      1    99%   335
+backend/twiggy/policy.py            74      0     26      0   100%
+backend/twiggy/retrieval.py         42      0     18      0   100%
+backend/twiggy/seed.py              83      0     26      0   100%
+----------------------------------------------------------------------------
+TOTAL                             2498      6    926      8    99%
+Coverage JSON written to file .coverage.json
+646 passed, 1 warning in 76.49s (0:01:16)
+python3 -c "import json; print('Branch coverage', json.load(open('.coverage.json'))['totals']['percent_branches_covered'])"
+Branch coverage 99.13606911447084

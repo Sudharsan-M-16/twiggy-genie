@@ -89,6 +89,21 @@ for name in [
     "cancel_order",
 ]:
     assert name + " ok" in smoke["checks"]
+# These positions are cited in the owner walkthrough. A count or a tool
+# name alone cannot distinguish a rejected write from an accepted one.
+checks = smoke["checks"]
+assert checks[6:9] == [
+    "add_to_cart ALLERGEN_CONFLICT",
+    "view_cart ok",
+    "walnuts excluded generic tree nut label",
+]
+assert checks[25:28] == [
+    "preview_order ok",
+    "update_cart_item ok",
+    "place_order CART_CHANGED",
+]
+assert checks[17] == "place_order two concurrent requests one success"
+print("Recorded MCP checks", smoke["release"], "·", checks[6], "·", checks[27])
 assert read("live/assets.json")["matched_files"] == 116
 assert read("live/discovery.json")["example"]["empty_cart"]
 devices = read("verified/cold.json")["rows"]

@@ -1,5 +1,7 @@
 # Twiggy Genie · owner acceptance and release decision
 
+**Latest local comparison** · [Two language panels, follow-up timings and the release hold](field/README.md). The later development build a8519d1 also remains isolated.
+
 **27 December 2026 UTC. Keep [fabf1850ced1](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) serving. Hold [e251e96](https://github.com/Sudharsan-M-16/twiggy-genie/tree/e251e96) on assurance/continuity.** The live application, public IP, data and shutdown schedule remain unchanged. The certificate rotated and a local delivery check now follows the existing renewal service. No competition submission. The authenticated portal, declaration and final links belong to the owner.
 
 [Owner observations](../owner/2026-12-27.md) · [72 criteria](criteria.csv) · [Portal and contract audit](../../docs/owner-compliance.md) · [Practice](../../docs/owner-practice.md) · [Operations](../../docs/OPERATIONS.md) · [Application CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52104853206)

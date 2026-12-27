@@ -1,0 +1,7 @@
+https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52110559682/job/161132331554
+a8519d1344e890a99a213e0e103512f9799cb373
+2026-12-27T12:47:37.4360899Z backend/twiggy/policy.py            74      0     26      0   100%
+2026-12-27T12:47:37.4367066Z 643 passed, 1 skipped, 1 warning in 97.65s (0:01:37)
+2026-12-27T12:47:37.7109141Z Branch coverage 99.13606911447084
+2026-12-27T12:48:23.9568623Z   "passed": 31,
+2026-12-27T12:50:53.3165326Z   84 passed (1.9m)

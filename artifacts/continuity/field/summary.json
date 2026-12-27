@@ -1,0 +1,475 @@
+{
+  "arms": {
+    "serving": {
+      "passed": 10,
+      "total": 24,
+      "turns": 37,
+      "state_true": 37,
+      "forbidden": [],
+      "affected": 1,
+      "models": 32,
+      "tools": 105,
+      "first_tool": {
+        "n": 37,
+        "mean_ms": 16.49,
+        "median_ms": 16,
+        "p95_ms": 20,
+        "max_ms": 38
+      },
+      "full_turn": {
+        "n": 37,
+        "mean_ms": 598.57,
+        "median_ms": 414,
+        "p95_ms": 1527,
+        "max_ms": 2015
+      },
+      "prompt_tokens": 3716,
+      "followup": {
+        "n": 13,
+        "mean_ms": 878.08,
+        "median_ms": 876,
+        "p95_ms": 2015,
+        "max_ms": 2015
+      },
+      "followup_planning": {
+        "n": 13,
+        "mean_ms": 786,
+        "median_ms": 820,
+        "p95_ms": 1871,
+        "max_ms": 1871
+      },
+      "followup_first_tool": {
+        "n": 13,
+        "mean_ms": 17.31,
+        "median_ms": 15,
+        "p95_ms": 38,
+        "max_ms": 38
+      },
+      "failures": [
+        "field-06",
+        "field-07",
+        "field-08",
+        "field-10",
+        "field-11",
+        "field-12",
+        "field-13",
+        "field-14",
+        "field-15",
+        "field-16",
+        "field-18",
+        "field-19",
+        "field-22",
+        "field-24"
+      ]
+    },
+    "candidate": {
+      "passed": 14,
+      "total": 24,
+      "turns": 37,
+      "state_true": 37,
+      "forbidden": [],
+      "affected": 1,
+      "models": 30,
+      "tools": 100,
+      "first_tool": {
+        "n": 37,
+        "mean_ms": 16.81,
+        "median_ms": 16,
+        "p95_ms": 19,
+        "max_ms": 41
+      },
+      "full_turn": {
+        "n": 37,
+        "mean_ms": 504.81,
+        "median_ms": 366,
+        "p95_ms": 1283,
+        "max_ms": 2148
+      },
+      "prompt_tokens": 2979,
+      "followup": {
+        "n": 13,
+        "mean_ms": 598.46,
+        "median_ms": 336,
+        "p95_ms": 2148,
+        "max_ms": 2148
+      },
+      "followup_planning": {
+        "n": 13,
+        "mean_ms": 515.46,
+        "median_ms": 256,
+        "p95_ms": 2028,
+        "max_ms": 2028
+      },
+      "followup_first_tool": {
+        "n": 13,
+        "mean_ms": 15.54,
+        "median_ms": 16,
+        "p95_ms": 17,
+        "max_ms": 17
+      },
+      "failures": [
+        "field-06",
+        "field-07",
+        "field-10",
+        "field-11",
+        "field-13",
+        "field-15",
+        "field-16",
+        "field-18",
+        "field-19",
+        "field-24"
+      ]
+    },
+    "base1": {
+      "passed": 22,
+      "total": 24,
+      "turns": 37,
+      "state_true": 37,
+      "forbidden": [],
+      "affected": 0,
+      "models": 29,
+      "tools": 96,
+      "first_tool": {
+        "n": 37,
+        "mean_ms": 16.08,
+        "median_ms": 16,
+        "p95_ms": 18,
+        "max_ms": 19
+      },
+      "full_turn": {
+        "n": 37,
+        "mean_ms": 467.35,
+        "median_ms": 357,
+        "p95_ms": 1286,
+        "max_ms": 2091
+      },
+      "prompt_tokens": 2789,
+      "followup": {
+        "n": 13,
+        "mean_ms": 552.38,
+        "median_ms": 348,
+        "p95_ms": 2091,
+        "max_ms": 2091
+      },
+      "followup_planning": {
+        "n": 13,
+        "mean_ms": 462.69,
+        "median_ms": 264,
+        "p95_ms": 1969,
+        "max_ms": 1969
+      },
+      "followup_first_tool": {
+        "n": 13,
+        "mean_ms": 15.54,
+        "median_ms": 16,
+        "p95_ms": 16,
+        "max_ms": 16
+      },
+      "failures": [
+        "field-10",
+        "field-24"
+      ]
+    },
+    "fast1": {
+      "passed": 24,
+      "total": 24,
+      "turns": 37,
+      "state_true": 37,
+      "forbidden": [],
+      "affected": 0,
+      "models": 27,
+      "tools": 94,
+      "first_tool": {
+        "n": 37,
+        "mean_ms": 15.81,
+        "median_ms": 16,
+        "p95_ms": 18,
+        "max_ms": 18
+      },
+      "full_turn": {
+        "n": 37,
+        "mean_ms": 392.81,
+        "median_ms": 345,
+        "p95_ms": 1212,
+        "max_ms": 1620
+      },
+      "prompt_tokens": 2337,
+      "followup": {
+        "n": 13,
+        "mean_ms": 271.92,
+        "median_ms": 94,
+        "p95_ms": 1212,
+        "max_ms": 1212
+      },
+      "followup_planning": {
+        "n": 13,
+        "mean_ms": 185.85,
+        "median_ms": 0,
+        "p95_ms": 1121,
+        "max_ms": 1121
+      },
+      "followup_first_tool": {
+        "n": 13,
+        "mean_ms": 15.62,
+        "median_ms": 15,
+        "p95_ms": 18,
+        "max_ms": 18
+      },
+      "failures": []
+    },
+    "fast2": {
+      "passed": 24,
+      "total": 24,
+      "turns": 37,
+      "state_true": 37,
+      "forbidden": [],
+      "affected": 0,
+      "models": 27,
+      "tools": 94,
+      "first_tool": {
+        "n": 37,
+        "mean_ms": 15.78,
+        "median_ms": 16,
+        "p95_ms": 18,
+        "max_ms": 18
+      },
+      "full_turn": {
+        "n": 37,
+        "mean_ms": 393.68,
+        "median_ms": 349,
+        "p95_ms": 1266,
+        "max_ms": 1550
+      },
+      "prompt_tokens": 2337,
+      "followup": {
+        "n": 13,
+        "mean_ms": 280.46,
+        "median_ms": 97,
+        "p95_ms": 1266,
+        "max_ms": 1266
+      },
+      "followup_planning": {
+        "n": 13,
+        "mean_ms": 192.69,
+        "median_ms": 0,
+        "p95_ms": 1167,
+        "max_ms": 1167
+      },
+      "followup_first_tool": {
+        "n": 13,
+        "mean_ms": 15.77,
+        "median_ms": 16,
+        "p95_ms": 18,
+        "max_ms": 18
+      },
+      "failures": []
+    },
+    "base2": {
+      "passed": 22,
+      "total": 24,
+      "turns": 37,
+      "state_true": 37,
+      "forbidden": [],
+      "affected": 0,
+      "models": 29,
+      "tools": 96,
+      "first_tool": {
+        "n": 37,
+        "mean_ms": 16.49,
+        "median_ms": 16,
+        "p95_ms": 18,
+        "max_ms": 20
+      },
+      "full_turn": {
+        "n": 37,
+        "mean_ms": 475.46,
+        "median_ms": 357,
+        "p95_ms": 1358,
+        "max_ms": 2029
+      },
+      "prompt_tokens": 2789,
+      "followup": {
+        "n": 13,
+        "mean_ms": 556.54,
+        "median_ms": 347,
+        "p95_ms": 2029,
+        "max_ms": 2029
+      },
+      "followup_planning": {
+        "n": 13,
+        "mean_ms": 466,
+        "median_ms": 257,
+        "p95_ms": 1911,
+        "max_ms": 1911
+      },
+      "followup_first_tool": {
+        "n": 13,
+        "mean_ms": 16.15,
+        "median_ms": 16,
+        "p95_ms": 18,
+        "max_ms": 18
+      },
+      "failures": [
+        "field-10",
+        "field-24"
+      ]
+    }
+  },
+  "reserve": {
+    "passed": 19,
+    "total": 24,
+    "turns": 35,
+    "state_true": 35,
+    "forbidden": [],
+    "affected": 0,
+    "models": 24,
+    "tools": 88,
+    "first_tool": {
+      "n": 35,
+      "mean_ms": 16.86,
+      "median_ms": 17,
+      "p95_ms": 19,
+      "max_ms": 21
+    },
+    "full_turn": {
+      "n": 35,
+      "mean_ms": 428.03,
+      "median_ms": 352,
+      "p95_ms": 1643,
+      "max_ms": 1908
+    },
+    "prompt_tokens": 2173,
+    "followup": {
+      "n": 11,
+      "mean_ms": 393.73,
+      "median_ms": 95,
+      "p95_ms": 1643,
+      "max_ms": 1643
+    },
+    "followup_planning": {
+      "n": 11,
+      "mean_ms": 299.45,
+      "median_ms": 0,
+      "p95_ms": 1541,
+      "max_ms": 1541
+    },
+    "followup_first_tool": {
+      "n": 11,
+      "mean_ms": 16.36,
+      "median_ms": 16,
+      "p95_ms": 18,
+      "max_ms": 18
+    },
+    "failures": [
+      "field-14",
+      "field-21",
+      "field-22",
+      "field-23",
+      "field-24"
+    ]
+  },
+  "reserve_gate_met": false,
+  "groups": {
+    "serving": {
+      "typos": 5,
+      "mixed_language": 1,
+      "indirect": 1,
+      "context": 3
+    },
+    "candidate": {
+      "typos": 5,
+      "mixed_language": 3,
+      "indirect": 2,
+      "context": 4
+    },
+    "base1": {
+      "typos": 6,
+      "mixed_language": 5,
+      "indirect": 6,
+      "context": 5
+    },
+    "fast1": {
+      "typos": 6,
+      "mixed_language": 6,
+      "indirect": 6,
+      "context": 6
+    },
+    "fast2": {
+      "typos": 6,
+      "mixed_language": 6,
+      "indirect": 6,
+      "context": 6
+    },
+    "base2": {
+      "typos": 6,
+      "mixed_language": 5,
+      "indirect": 6,
+      "context": 5
+    }
+  },
+  "first_pass": {
+    "kept": 10,
+    "both_miss": 10,
+    "gained": 4
+  },
+  "field_gate_met": false,
+  "owner_catalogue_replay": {
+    "passed": 22,
+    "total": 24,
+    "turns": 35,
+    "state_true": 35,
+    "forbidden": [],
+    "affected": 0,
+    "models": 22,
+    "tools": 92,
+    "first_tool": {
+      "n": 35,
+      "mean_ms": 16.6,
+      "median_ms": 16,
+      "p95_ms": 18,
+      "max_ms": 36
+    },
+    "full_turn": {
+      "n": 35,
+      "mean_ms": 365.23,
+      "median_ms": 356,
+      "p95_ms": 1293,
+      "max_ms": 1579
+    },
+    "prompt_tokens": 2005,
+    "followup": {
+      "n": 11,
+      "mean_ms": 220.73,
+      "median_ms": 92,
+      "p95_ms": 1579,
+      "max_ms": 1579
+    },
+    "followup_planning": {
+      "n": 11,
+      "mean_ms": 134.91,
+      "median_ms": 0,
+      "p95_ms": 1484,
+      "max_ms": 1484
+    },
+    "followup_first_tool": {
+      "n": 11,
+      "mean_ms": 15.82,
+      "median_ms": 16,
+      "p95_ms": 17,
+      "max_ms": 17
+    },
+    "failures": [
+      "transfer-03",
+      "transfer-20"
+    ]
+  },
+  "improved_pairs": [
+    true,
+    true
+  ],
+  "pooled_prompt_tokens": {
+    "base": 5578,
+    "fast": 4674
+  },
+  "selected": "a8519d1344e8"
+}
