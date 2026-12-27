@@ -26,6 +26,13 @@ _OPEN = re.compile(
     r"|(?:(?:kya|क्या) )?(?:aap|koi|mujhe|हमें|मैं|हम|हमे|आप|कोई)(?= |$))"
 )
 _QUESTION = re.compile(r"^(?:what|which) (?:(?:sorts?|kinds?|types?) of )?")
+# A question can insert its predicate between the dish and qualifiers.
+# Keep both sides, including unknown modifiers, restrictions and action verbs.
+_INVERSION = re.compile(
+    rf" (?:{_MODAL} you {_VERB}(?: (?:to )?(?:me|us))?"
+    r"|(?:could|can|may|might) (?:i|we) (?:have|see|get|try)"
+    r"|do you (?:serve|have)|(?:is |are )?on (?:your |the )?menu)(?= |$)"
+)
 _ENGLISH_END = re.compile(
     rf" (?:{_MODAL} you {_VERB}(?: me| us)?|do you (?:serve|have)|(?:is |are )?on (?:your |the )?menu)$"
 )
@@ -57,6 +64,13 @@ def parse_request(text: str) -> Request:
         text = text[opening.end() :].strip()
         text = re.sub(r"^(?:me |us )?(?:instead (?!of ))?", "", text)
         text = text.removesuffix(" instead").strip()
+    question = _QUESTION.match(text)
+    if question:
+        predicate = _INVERSION.search(text, question.end())
+        if predicate:
+            food = text[question.end() : predicate.start()]
+            text = (food + text[predicate.end() :]).strip()
+            return Request(text, True)
     end = _ENGLISH_END.search(text) or _HINDI_END.search(text)
     if end:
         text = _QUESTION.sub("", text[: end.start()])

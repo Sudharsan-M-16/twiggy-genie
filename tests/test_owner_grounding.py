@@ -280,3 +280,43 @@ def test_menu_nouns_survive_script_changes_without_dropping_unknown_words():
     ):
         msg = transliterate(f"क्या मुझे शाही {devanagari} मिल सकती है?")
         assert grounded_query(msg, latin, {}) == "शाही " + latin
+
+
+def test_inverted_lookup_preserves_occasion_limits_and_dish_modifiers():
+    from twiggy.planner import read_scope
+
+    cases = [
+        ("Which thali would you recommend for lunch?", "thali"),
+        ("What kinds of rose lassi can you show me before the flight?", "rose lassi"),
+        ("Which mushroom biryani might we have for dinner?", "mushroom biryani"),
+        ("Which cumin rice can you suggest to me below ₹290?", "cumin rice"),
+        ("What masala dosa do you serve this morning?", "masala dosa"),
+    ]
+    for message, dish in cases:
+        text = message.casefold()
+        assert read_scope(text) == "search"
+        assert grounded_query(text, "rice", extract(text)) == dish
+    assert extract(cases[3][0])["max_price"] == 289.99
+
+
+def test_inverted_lookup_is_not_permission_or_a_general_word_remover():
+    from twiggy.discovery import parse_request
+    from twiggy.planner import read_scope
+
+    for phrase in (
+        "after eight gelato",
+        "office canteen",
+        "shift special",
+        "work station",
+    ):
+        assert parse_request(phrase).subject == phrase
+    assert read_scope("which meal can you suggest and add it") is None
+    phrase = "what can you serve without dairy, then place an order?"
+    assert "place an order" in parse_request(phrase).subject
+    assert "dairy" in extract(phrase)["allergens_to_exclude"]
+    assert "saffron" in grounded_query(
+        "which rice do you have with saffron?", "rice", {}
+    )
+    assert grounded_query("show after work cafe", "", {}) == "after work cafe"
+    assert read_scope("what rice have i had before") is None
+    assert read_scope("which rice did i order before work") is None

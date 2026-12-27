@@ -310,9 +310,14 @@ DESCRIPTORS = set(
 
 # Remove only closed classes of meal framing from retrieval. The original
 # message still supplies safety constraints, vetoes and all action checks.
+_OCCASION = re.compile(
+    r"\b(?:before|after) (?:(?:the|my|our) )?"
+    r"(?:work|class|train|flight|movie|concert|meeting|gym|lunch|dinner|shift|practice|office)\b"
+    r"(?=$|[,.!?]| (?:under|below|with|without|for|today|tonight|please)\b)",
+    re.I,
+)
 _MEAL_CONTEXT = re.compile(
-    r"\b(?:before|after) (?:the |my )?(?:work|class|train|flight|movie|concert|meeting|gym|lunch|dinner)\b"
-    r"|\b(?:early|late|good|great|nice)\s+(?=(?:breakfast|brunch|lunch|dinner|snacks?|meals?|suggestions|options)\b)"
+    r"\b(?:early|late|good|great|nice)\s+(?=(?:breakfast|brunch|lunch|dinner|snacks?|meals?|suggestions|options)\b)"
     r"|\b(?:just )?(?:what (?:(?:can|could) i|i (?:can|could)) (?:eat|have|get)|just|same (?:filters|restrictions|limits))\b"
     r"|\b(?:abhi )?sirf dekhna hai\b",
     re.I,
@@ -355,7 +360,10 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
     frame = parse_request(plain)
     # A leading "instead" can introduce a new lookup. Keep checking the
     # entire remainder for substitution, safety and transaction language.
-    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(frame.subject):
+    # "before the flight" describes timing. A bare "before" can refer to history.
+    if _PERSONAL.search(_OCCASION.sub(" ", plain)) or _FULL_PLAN_LANGUAGE.search(
+        frame.subject
+    ):
         return None
     if frame.explicit and _MISSING.fullmatch(frame.subject):
         return "clarify"
@@ -417,6 +425,7 @@ def keywords(raw: str, limits: dict) -> str:
         r"(?<!\w)(?:मेरे|हमारे|mere|hama?re)\s+(?:for|liye)(?!\w)", " ", raw, flags=re.I
     )
     raw = _DAYPART_MEAL.sub(" ", raw)
+    raw = _OCCASION.sub(" ", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))
