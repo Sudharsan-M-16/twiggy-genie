@@ -51,6 +51,8 @@ import "./style.css";
 import "./ticket.css";
 import "./concierge.css";
 
+const hasDevanagari = (text: string) => /[\u0900-\u097F]/.test(text);
+
 const isConnection = () =>
   location.hash === "#assistant" || location.hash.startsWith("#connect?");
 const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
@@ -600,7 +602,15 @@ function Account({
     </dialog>
   );
 }
-function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
+function Tracking({
+  order,
+  cancel,
+  busy,
+}: {
+  order: Order;
+  cancel: () => void;
+  busy: boolean;
+}) {
   const status = [
     "PLACED",
     "ACCEPTED",
@@ -657,7 +667,7 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
             ))}
           </ol>
           {idx < 3 && (
-            <button className="line" onClick={cancel}>
+            <button className="line" onClick={cancel} disabled={busy}>
               Cancel order
             </button>
           )}
@@ -693,7 +703,7 @@ function App() {
     [working, setBusy] = useState(false),
     [disconnected, setDisconnected] = useState(false),
     [error, setError] = useState(""),
-    [dictated, setDictated] = useState(false),
+    [dictatedLocale, setDictatedLocale] = useState<string | null>(null),
     [msg, setMsg] = useState(""),
     [trace, setTrace] = useState<Trace[]>([]),
     [progress, setProgress] = useState(""),
@@ -825,7 +835,7 @@ function App() {
     setDisconnected(false);
     setToken(key);
     setMsg("");
-    setDictated(false);
+    setDictatedLocale(null);
     if (p.city !== profile.city || key !== token) {
       filterForm.current?.reset();
       setCompare(false);
@@ -960,7 +970,7 @@ function App() {
             complete = true;
             setState(e);
             setMsg("");
-            setDictated(false);
+            setDictatedLocale(null);
             setCategory("All");
             setPageIndex(0);
             if (
@@ -1231,7 +1241,7 @@ function App() {
       } else if (spoken.trim().length > messageLimit) {
         setError("Try a shorter voice message. Your draft is unchanged.");
       } else {
-        setDictated(true);
+        setDictatedLocale(locale);
         setMsg(spoken.trim());
       }
       input.current?.focus();
@@ -1248,7 +1258,7 @@ function App() {
     stopPlayback();
     if (index === playing) return;
     const speech = new SpeechSynthesisUtterance(reply);
-    speech.lang = /[\u0900-\u097F]/.test(reply) ? "hi-IN" : "en-IN";
+    speech.lang = hasDevanagari(reply) ? "hi-IN" : "en-IN";
     // Prefer an installed local Indian voice. The browser keeps its
     // default when none is available. Never initiate a provider request.
     const voice = window.speechSynthesis
@@ -1428,11 +1438,20 @@ function App() {
               <div className="messages" aria-live="polite">
                 {state.history.map(({ user, reply }, i) => (
                   <div key={i}>
-                    <p className="user">{user}</p>
-                    <p className="reply">
+                    <p
+                      className="user"
+                      lang={hasDevanagari(user) ? "hi" : undefined}
+                    >
+                      {user}
+                    </p>
+                    <p
+                      className="reply"
+                      lang={hasDevanagari(reply) ? "hi" : undefined}
+                    >
                       {reply}
                       {"speechSynthesis" in window && (
                         <button
+                          lang="en"
                           aria-label={
                             playing === i ? "Stop playback" : "Read reply"
                           }
@@ -1485,7 +1504,9 @@ function App() {
               if (!listening && msg.trim())
                 void send({
                   text: msg,
-                  ...(dictated ? { input_mode: "dictated" } : {}),
+                  ...(dictatedLocale
+                    ? { input_mode: "dictated", voice_locale: dictatedLocale }
+                    : {}),
                 });
             }}
           >
@@ -1505,7 +1526,7 @@ function App() {
               value={msg}
               onChange={(e) => {
                 setMsg(e.target.value);
-                if (!e.target.value) setDictated(false);
+                if (!e.target.value) setDictatedLocale(null);
               }}
             />
             {Speech && (
@@ -1528,7 +1549,7 @@ function App() {
               <ArrowUp size={23} />
             </button>
           </form>
-          {dictated && !working && !listening && (
+          {dictatedLocale && !working && !listening && (
             <small className="transcriptHelp" role="status">
               Check your transcript before sending. Use the cart to confirm.
             </small>
@@ -1603,7 +1624,9 @@ function App() {
                   onChange={(e) => setLocale(e.target.value)}
                 >
                   <option value="en-IN">English</option>
-                  <option value="hi-IN">हिन्दी</option>
+                  <option value="hi-IN" lang={locale === "hi-IN" ? "hi" : "en"}>
+                    {locale === "hi-IN" ? "हिन्दी" : "Hindi"}
+                  </option>
                 </select>
               </label>
             )}
@@ -2088,6 +2111,7 @@ function App() {
           {order && (
             <Tracking
               order={order}
+              busy={busy}
               cancel={() => act("cancel", { order_id: order.order_id })}
             />
           )}
@@ -2203,7 +2227,7 @@ function App() {
             setToken("");
             setDisconnected(false);
             setMsg("");
-            setDictated(false);
+            setDictatedLocale(null);
             setFood([]);
             setTrace([]);
             setProfile(initial);

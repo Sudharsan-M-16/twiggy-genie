@@ -1,3 +1,9 @@
+# December 27 · Hindi dictation and cancellation on assurance/continuity
+
+**Keep main f1773f3 and public fabf1850ced1 separate from this branch.** [Defect status and reproduction](artifacts/continuity/voice/README.md) · [Seven source comparisons](docs/competition-review.md) · [Owner practice for the public version](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f1773f3/docs/owner-practice.md). Development passed 651 backend tests and 122 browser checks after the cancellation failure and font repair. Five public probes passed at 15:36–15:37 UTC. Public model available. No release action.
+
+Resume with `git status -sb`, `gh run list --branch assurance/continuity --limit 1` and `git diff --exit-code fabf1850ced1 origin/main -- backend frontend deploy`. Earlier app-tree comparisons below describe earlier commits. Keep the failed 19/24 reserve. No release without new qualifying evidence, migration and recovery checks, explicit owner authorization and permission under the submission rules. The owner checks the authenticated portal and completes the walkthrough personally. Next certificate check due January 1 by 03:03 UTC. For a later physical candidate check, select Hindi, dictate a Roman-script request, edit the price, check the reply script, listen and interrupt. Verify the cart stays unchanged before adding. Do not claim full localization or judge naturalness from browser mocks.
+
 # December 27 · city switching on assurance/continuity
 
 [Live city verification and candidate changes](artifacts/continuity/city/README.md). Production stays fabf1850ced1. All six guest menu responses matched on the public domain. This branch adds signed-in header access, guest form cleanup, larger targets and an in-cart city warning. Local production build, lint and 116 browser checks passed. No server deployment. Keep the release and candidate migrations separate. No fresh language change. The previous 19/24 reserve remains a hold.

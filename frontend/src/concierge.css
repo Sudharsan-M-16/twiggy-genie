@@ -9,7 +9,8 @@
   --print: Georgia, "Times New Roman", serif;
   background: #fffaf6;
   color: var(--ink);
-  font-family: "DM Sans Variable", system-ui, sans-serif;
+  font-family:
+    "DM Sans Variable", "Noto Sans Devanagari", system-ui, sans-serif;
 }
 body {
   color: var(--ink);
@@ -896,6 +897,13 @@ main .working,
   main .grid {
     grid-template-columns: 1fr;
   }
+}
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./noto-sans-devanagari.woff2") format("woff2");
+  unicode-range: U+0900-097F, U+A8E0-A8FF;
 }
 @font-face {
   font-family: "DM Sans Variable";

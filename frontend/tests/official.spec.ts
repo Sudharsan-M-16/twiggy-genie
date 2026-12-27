@@ -45,6 +45,63 @@ if (process.env.OFFICIAL === "1") {
 }
 
 if (process.env.OFFICIAL === "1" && process.env.TEST_MODEL === "1") {
+  for (const [dish, text, ceiling] of [
+    ["Jain", "Mujhe Rs 300 ke andar Jain khana dikhao.", 300],
+    ["Paneer", "Bhai Mujhe Rs 200 ke andar spicy Paneer dishes dikhao.", 200],
+  ] as const) {
+    test(`Hindi microphone with a Roman transcript returns eligible ${dish} results`, async ({
+      page,
+    }) => {
+      await page.addInitScript((transcript) => {
+        class Recognition {
+          onresult!: (e: { results: { transcript: string }[][] }) => void;
+          start() {
+            this.onresult({ results: [[{ transcript }]] });
+          }
+          abort() {}
+        }
+        Object.defineProperty(window, "webkitSpeechRecognition", {
+          value: Recognition,
+        });
+      }, text);
+      await page.goto("/");
+      await expect(page.getByLabel("Demo city")).toHaveValue("Chennai");
+      await page.getByLabel("Voice language").selectOption("hi-IN");
+      await page.getByRole("button", { name: "Dictate message" }).click();
+      const box = page.getByLabel("Message Genie");
+      await expect(box).toHaveValue(text);
+      const result = page.waitForResponse(
+        (r) => r.url().endsWith("/api/chat") && r.request().method() === "POST",
+      );
+      await box.press("Enter");
+      const response = await result;
+      expect(response.status()).toBe(200);
+      const events = (await response.text())
+        .split("\n")
+        .filter((s) => s.startsWith("data: "))
+        .map((s) => JSON.parse(s.slice(6)));
+      expect(
+        events.filter((e) => e.type === "start").map((e) => e.name),
+      ).toEqual(["view_cart", "restrict_cart", "search_restaurants"]);
+      const state = events.at(-1);
+      expect(state.type).toBe("done");
+      expect(state.cart.items).toEqual([]);
+      expect(state.cart.budget_paise).toBe(ceiling * 100);
+      expect(state.candidates.length).toBeGreaterThan(0);
+      for (const item of state.candidates) {
+        expect(item.price_paise).toBeLessThanOrEqual(ceiling * 100);
+        if (dish === "Jain") expect(item.kind).toBe("jain");
+        else {
+          expect(item.name).toMatch(/paneer/i);
+          expect(["veg", "jain"]).toContain(item.kind);
+          expect(item.spice_level).toBeGreaterThanOrEqual(4);
+        }
+      }
+      await expect(page.locator(".reply").last()).toContainText("मेल खाते हैं");
+      await expect(page.getByText("Your matches")).toBeVisible();
+    });
+  }
+
   test("mixed language chat previews exact quantities and tracks only after haan", async ({
     page,
   }) => {
@@ -193,7 +250,13 @@ if (process.env.OFFICIAL === "1") {
       "₹" + (count * price).toLocaleString("en-IN"),
       { timeout: 12000 },
     );
+    const cancelled = page.waitForResponse(
+      (r) => r.url().endsWith("/api/chat") && r.request().method() === "POST",
+    );
     await page.getByRole("button", { name: "Cancel order" }).click();
+    const response = await cancelled;
+    expect(response.request().postDataJSON().action).toBe("cancel");
+    expect(response.status(), "Cancellation transport status").toBe(200);
     await expect(page.getByTestId("tracking")).toContainText("Cancelled", {
       timeout: 12000,
     });

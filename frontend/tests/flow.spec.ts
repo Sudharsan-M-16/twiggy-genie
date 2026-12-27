@@ -23,10 +23,43 @@ test("incognito browse, edit, decline, approve, track and cancel", async ({
   await expect(btn("Yes, place order")).toHaveCount(0);
   await btn(`Increase ${dish}`).click();
   await expect(page.getByTestId("preview")).toContainText(twice);
+  // Deliver the real confirmation events but hold the end of the stream.
+  // A visible action must never silently drop a click while the guard is held.
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.fetch = async (input, options) => {
+      const response = await original(input, options);
+      if (input !== "/api/chat" || options?.method !== "POST") return response;
+      window.fetch = original;
+      const closed = new Promise<void>((resolve) => {
+        window.addEventListener("finish-receipt", () => resolve(), {
+          once: true,
+        });
+      });
+      const body = new TransformStream({ flush: () => closed });
+      return new Response(response.body!.pipeThrough(body), response);
+    };
+  });
+  const receipt = page.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().endsWith("/api/chat"),
+  );
   await btn("Yes, place order").click();
   await expect(btn("Cancel order")).toBeVisible();
+  const events = (await (await receipt).text())
+    .split("\n")
+    .filter((line) => line.startsWith("data: "))
+    .map((line) => JSON.parse(line.slice(6)));
+  const placed = events.at(-1)?.order;
+  expect(placed?.order_id).toBeTruthy();
+  const reference = page.getByTestId("tracking").locator(".reference bdi");
+  await expect(reference).toBeVisible();
+  await expect(reference).toHaveText(placed.order_id);
+  await expect(btn("Cancel order")).toBeDisabled({ timeout: 1500 });
+  await page.evaluate(() => window.dispatchEvent(new Event("finish-receipt")));
+  await expect(btn("Cancel order")).toBeEnabled();
   await btn("Cancel order").click();
   await expect(page.getByTestId("tracking")).toContainText(/cancelled/i);
+  await expect(reference).toHaveText(placed.order_id);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

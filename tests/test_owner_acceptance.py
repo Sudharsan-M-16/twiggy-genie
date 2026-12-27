@@ -183,3 +183,40 @@ def test_modal_checkout_remains_preview_only(subject, action, monkeypatch):
     asyncio.run(bot.turn(Turn(version=1, text=f"Can {subject} {action} now?")))
     assert bot.call.await_args_list == [call("view_cart"), call("preview_order")]
     assert bot.s["stage"] == "confirm"
+
+
+def test_hindi_voice_hint_preserves_roman_draft_checkout_and_consent(monkeypatch):
+    bot = diner(monkeypatch)
+    voice = {"input_mode": "dictated", "voice_locale": "hi-IN"}
+    review = asyncio.run(bot.turn(Turn(version=1, text="Place my order now.", **voice)))
+    assert "ऑर्डर" in review and bot.s["stage"] == "confirm"
+    reply = asyncio.run(bot.turn(Turn(version=2, text="haan", **voice)))
+    assert "बटन" in reply and bot.s["stage"] == "confirm"
+    assert bot.call.await_args_list == [
+        call("view_cart"),
+        call("preview_order"),
+        call("view_cart"),
+    ]
+    # A subsequent English recording should not inherit Hindi output.
+    reply = asyncio.run(
+        bot.turn(
+            Turn(version=3, text="no", input_mode="dictated", voice_locale="en-IN")
+        )
+    )
+    assert "No order placed" in reply and "pending" not in bot.s
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"text": "yes", "voice_locale": "hi-IN"},
+        {"action": "approve", "voice_locale": "hi-IN", "input_mode": "dictated"},
+        {"action": "extra", "voice_locale": "hi-IN"},
+        {"text": "yes", "voice_locale": "bad", "input_mode": "dictated"},
+    ],
+)
+def test_voice_hint_is_only_metadata_for_a_dictated_message(fields):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        Turn(version=1, **fields)

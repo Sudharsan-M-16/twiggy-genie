@@ -1,5 +1,7 @@
 # Twiggy Genie · owner acceptance and release decision
 
+[Eight reported issues, Hindi dictation, order references and cancellation](voice/README.md) · Development only. The [latest public probes](voice/probes.jsonl) still identify fabf1850ced1.
+
 [Public city verification and later local interface](city/README.md) · [Judging materials](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f1773f3)
 
 **Latest local comparison** · [Two language panels, follow-up timings and the release hold](field/README.md). The later development build a8519d1 also remains isolated.

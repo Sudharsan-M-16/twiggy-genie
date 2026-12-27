@@ -1,0 +1,2 @@
+{"text": "Mujhe Rs 300 ke andar Jain khana dikhao.", "reply": "ये व्यंजन आपकी पसंद से मेल खाते हैं।", "matches": 12, "limits": {"diet": "jain", "max_price": 300.0}, "tools": ["view_cart", "restrict_cart", "search_restaurants"], "empty": true}
+{"text": "Bhai Mujhe Rs 200 ke andar spicy Paneer dishes dikhao.", "reply": "ये व्यंजन आपकी पसंद से मेल खाते हैं।", "matches": 5, "limits": {"max_price": 200.0}, "tools": ["view_cart", "restrict_cart", "search_restaurants"], "empty": true}

@@ -100,6 +100,7 @@ class Turn(RevisionCheck):
     version: int = Field(ge=0, strict=True)
     text: str = Field("", max_length=700)
     input_mode: Literal["typed", "dictated"] = "typed"
+    voice_locale: Literal["hi-IN", "en-IN"] | None = None
     visible_ids: list[Label] | None = Field(None, max_length=12)
     action: Literal[
         "message",
@@ -131,8 +132,10 @@ class Turn(RevisionCheck):
 
     @model_validator(mode="after")
     def single_intent(self):
+        if self.voice_locale is not None and self.input_mode != "dictated":
+            raise ValueError("A voice locale requires a dictated message")
         allowed = {
-            "message": {"text", "visible_ids", "input_mode"},
+            "message": {"text", "visible_ids", "input_mode", "voice_locale"},
             "add": {"dish_id", "quantity"},
             "update": {"dish_id", "quantity", "expected_revision"},
             "remove": {"dish_id", "expected_revision"},
@@ -420,13 +423,19 @@ class Agent:
         discovery = self.s.pop("discovery", None)
         previous_servings = self.s.pop("servings", 1)
         await self.call("view_cart")
-        if action == "message" and re.search(r"[अ-ह]", t.text):
+        # Recognition can return a Roman transcript even for Hindi dictation.
+        # The selected locale only affects replies, never consent or tool choice.
+        if action == "message" and (
+            t.voice_locale == "hi-IN" or re.search(r"[अ-ह]", t.text)
+        ):
             self.s.update(hindi=True, hinglish=False)
         elif action == "message" and re.search(
             r"\b(mujhe|dikhao|chahiye|teekha|tikha|bina|andar|pehla|doosra|kar do|karo|mangao|haan|doodh)\b",
             msg,
         ):
             self.s.update(hindi=False, hinglish=True)
+        elif t.voice_locale == "en-IN":
+            self.s.update(hindi=False, hinglish=False)
         if action == "message" and msg in ("yes", "yes!", "haan", "han", "हाँ"):
             if t.input_mode == "dictated":
                 if p and p.get("revision") == self.s["cart"].get("revision"):

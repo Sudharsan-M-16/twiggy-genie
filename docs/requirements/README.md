@@ -1,3 +1,7 @@
+# December 27 · voice, orders and accessibility
+
+[Candidate coverage and eight owner issues](../../artifacts/continuity/voice/README.md) include Hindi rendering, dictation without consent, reference visibility and cancellation while a receipt closes. Public criteria stay at 59 verified, 3 tested, 9 implemented and 1 owner-controlled submission. The earlier physical evidence applies only to the public version.
+
 # December 27 · city selector
 
 [Live and candidate scope](../../artifacts/continuity/city/README.md). All six public guest sessions returned dishes from the selected city. A local change improves findability on signed-in accounts. No new public release or criterion upgrade.

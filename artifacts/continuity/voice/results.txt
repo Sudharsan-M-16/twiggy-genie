@@ -1,0 +1,160 @@
+target
+40 passed in 0.39s
+
+gate
+0 errors, 0 warnings, 0 informations
+backend/twiggy/policy.py            74      0     26      0   100%
+TOTAL                             2503      6    930      8    99%
+651 passed, 1 warning in 75.50s (0:01:15)
+Branch coverage 99.13978494623656
+
+all
+✘   95 [mobile] › tests/official.spec.ts:140:3 › a high total needs a separate exact-amount decision (14.4s)
+Error: expect(locator).toContainText(expected) failed
+1 failed
+117 passed (3.6m)
+
+cancelred
+Error: expect(locator).toBeDisabled() failed
+Expected: disabled
+Received: enabled
+1 failed
+
+fontgreen
+Expected: false
+Received: true
+Expected: false
+Received: true
+2 failed
+
+final-target
+6 passed (44.1s)
+
+owner-cases
+4 passed (6.2s)
+
+final-browser
+Running 122 tests using 1 worker
+✓    1 [desktop] › tests/acceptance.spec.ts:3:1 › reset clears the submitted form and menu but keeps the profile (2.7s)
+✓    2 [desktop] › tests/acceptance.spec.ts:24:1 › an active microphone can finish, discard or escape without sending (401ms)
+✓    3 [desktop] › tests/acceptance.spec.ts:73:1 › reload restores the account, then logout survives reload (907ms)
+✓    4 [desktop] › tests/acceptance.spec.ts:120:1 › Google sign-in is gated, keeps email as a fallback and rejects unexpected redirects (375ms)
+✓    5 [desktop] › tests/acceptance.spec.ts:139:1 › Hindi dictation keeps its language through edits and plays the reviewed reply without ordering (2.7s)
+✓    6 [desktop] › tests/assistant.spec.ts:5:1 › guest continues without signing up and dictated consent is held for review (2.7s)
+✓    7 [desktop] › tests/assistant.spec.ts:44:1 › registered owner reviews one external order then revokes the connection (1.4s)
+✓    8 [desktop] › tests/assistant.spec.ts:124:1 › home screen launch icons work without a private response cache (138ms)
+✓    9 [desktop] › tests/assistant.spec.ts:155:1 › OAuth shows verified destination and requires a separate review (1.7s)
+✓   10 [desktop] › tests/cart-delete.spec.ts:4:1 › decrease reaches one, then trash removes the item and invalidates preview (5.4s)
+✓   11 [desktop] › tests/city.spec.ts:22:1 › a guest sees the city control and starts with a clean menu in each city (408ms)
+✓   12 [desktop] › tests/city.spec.ts:57:1 › signed-in city opens the saved city field and changing it retains the account (822ms)
+✓   13 [desktop] › tests/city.spec.ts:84:1 › declining a city switch retains the guest cart and its review (1.4s)
+✓   14 [desktop] › tests/city.spec.ts:111:1 › a saved city cannot silently strand items in a different city (1.4s)
+✓   15 [desktop] › tests/concierge.spec.ts:3:1 › orb distinguishes permission, active microphone, and editable Hindi transcription (187ms)
+✓   16 [desktop] › tests/concierge.spec.ts:57:1 › only static artwork gets a short cache lifetime (29ms)
+✓   17 [desktop] › tests/concierge.spec.ts:67:1 › comparison retains visible order, price and restaurant identity (236ms)
+✓   18 [desktop] › tests/concierge.spec.ts:98:1 › tracking shows the actual purchase instead of an empty-cart balance (4.1s)
+✓   19 [desktop] › tests/concierge.spec.ts:113:1 › interrupted and denied voice input cannot replace a draft or grant consent (1.4s)
+✓   20 [desktop] › tests/concierge.spec.ts:187:1 › portion comparison prices visible rows without changing the cart (289ms)
+✓   21 [desktop] › tests/concierge.spec.ts:227:1 › an interrupted mic cannot listen behind sign-in or insert a late approval (250ms)
+✓   22 [desktop] › tests/concierge.spec.ts:270:1 › empty and overlong transcripts leave an editable draft intact (221ms)
+✓   23 [desktop] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (4.1s)
+✓   24 [desktop] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (1.4s)
+✓   25 [desktop] › tests/flow.spec.ts:3:1 › incognito browse, edit, decline, approve, track and cancel (6.8s)
+✓   26 [desktop] › tests/flow.spec.ts:70:1 › signup, change profile, sign out and login (982ms)
+✓   27 [desktop] › tests/flow.spec.ts:98:1 › host reviews a guest contribution but only host combines and checks out (2.7s)
+✓   28 [desktop] › tests/flow.spec.ts:136:1 › open restaurant menu and see the real tool trace (1.4s)
+✓   29 [desktop] › tests/mobile.spec.ts:3:1 › menu surfaces food and preserves touch targets through filtering (368ms)
+✓   30 [desktop] › tests/mobile.spec.ts:51:1 › responsive cart keeps review at hand without submitting an order (1.4s)
+✓   31 [desktop] › tests/mobile.spec.ts:87:1 › cards explain the kitchen boundary and return to review without writing (1.4s)
+✓   32 [desktop] › tests/mobile.spec.ts:112:1 › an extra portion over the remaining budget shows the shortfall before a tap (1.4s)
+✓   33 [desktop] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (5.4s)
+✓   34 [desktop] › tests/official.spec.ts:52:5 › Hindi microphone with a Roman transcript returns eligible Jain results (1.4s)
+✓   35 [desktop] › tests/official.spec.ts:52:5 › Hindi microphone with a Roman transcript returns eligible Paneer results (1.4s)
+✓   36 [desktop] › tests/official.spec.ts:105:3 › mixed language chat previews exact quantities and tracks only after haan (6.8s)
+✓   37 [desktop] › tests/official.spec.ts:163:3 › keyboard fallback without speech APIs never submits a draft (1.4s)
+✓   38 [desktop] › tests/official.spec.ts:197:3 › a high total needs a separate exact-amount decision (12.2s)
+✓   39 [desktop] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (858ms)
+✓   40 [desktop] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (381ms)
+✓   41 [desktop] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (8.1s)
+✓   42 [desktop] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (4.1s)
+✓   43 [desktop] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (1.4s)
+✓   44 [desktop] › tests/pairing.spec.ts:43:1 › pair suggestions use distinct families, one kitchen, exact balance and stable preferences (2ms)
+✓   45 [desktop] › tests/pairing.spec.ts:57:1 › no pair ignores active cart, quantity, eligibility, or one-paise shortfall (2ms)
+✓   46 [desktop] › tests/pairing.spec.ts:88:1 › compare two dishes from the live demo menu with no cart or ordinal changes (266ms)
+✓   47 [desktop] › tests/pairing.spec.ts:141:1 › a mixed table matches exhaustive selections at every attainable threshold (396ms)
+✓   48 [desktop] › tests/pairing.spec.ts:210:1 › one mild portion respects the active cart, cap and meal ETA (1ms)
+✓   49 [desktop] › tests/pairing.spec.ts:244:1 › a third diner can ask for one mild dish without posting or reordering results (213ms)
+✓   50 [desktop] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (606ms)
+✓   51 [desktop] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (4.1s)
+✓   52 [desktop] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (191ms)
+✓   53 [desktop] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (1.4s)
+✓   54 [desktop] › tests/product.spec.ts:163:1 › the orb follows a mouse but stays still with reduced motion (379ms)
+✓   55 [desktop] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (1.4s)
+✓   56 [desktop] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (241ms)
+✓   57 [desktop] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (755ms)
+✓   58 [desktop] › tests/ticket.spec.ts:4:1 › ticket binds kitchen, line total, remaining spend and local expiry to the review (1.4s)
+✓   59 [desktop] › tests/ticket.spec.ts:39:1 › a refused quantity change explains the limit inside the ticket (2.7s)
+✓   60 [desktop] › tests/ticket.spec.ts:57:1 › built demo overlaps session discovery with the application bundle (554ms)
+✓   61 [desktop] › tests/ticket.spec.ts:82:1 › a second client changing a displayed cart prevents stale clearing (2.7s)
+✓   62 [mobile] › tests/acceptance.spec.ts:3:1 › reset clears the submitted form and menu but keeps the profile (2.7s)
+✓   63 [mobile] › tests/acceptance.spec.ts:24:1 › an active microphone can finish, discard or escape without sending (407ms)
+✓   64 [mobile] › tests/acceptance.spec.ts:73:1 › reload restores the account, then logout survives reload (775ms)
+✓   65 [mobile] › tests/acceptance.spec.ts:120:1 › Google sign-in is gated, keeps email as a fallback and rejects unexpected redirects (227ms)
+✓   66 [mobile] › tests/acceptance.spec.ts:139:1 › Hindi dictation keeps its language through edits and plays the reviewed reply without ordering (2.7s)
+✓   67 [mobile] › tests/assistant.spec.ts:5:1 › guest continues without signing up and dictated consent is held for review (2.7s)
+✓   68 [mobile] › tests/assistant.spec.ts:44:1 › registered owner reviews one external order then revokes the connection (886ms)
+✓   69 [mobile] › tests/assistant.spec.ts:124:1 › home screen launch icons work without a private response cache (146ms)
+✓   70 [mobile] › tests/assistant.spec.ts:155:1 › OAuth shows verified destination and requires a separate review (1.3s)
+✓   71 [mobile] › tests/cart-delete.spec.ts:4:1 › decrease reaches one, then trash removes the item and invalidates preview (5.4s)
+✓   72 [mobile] › tests/city.spec.ts:22:1 › a guest sees the city control and starts with a clean menu in each city (384ms)
+✓   73 [mobile] › tests/city.spec.ts:57:1 › signed-in city opens the saved city field and changing it retains the account (702ms)
+✓   74 [mobile] › tests/city.spec.ts:84:1 › declining a city switch retains the guest cart and its review (1.4s)
+✓   75 [mobile] › tests/city.spec.ts:111:1 › a saved city cannot silently strand items in a different city (1.4s)
+✓   76 [mobile] › tests/concierge.spec.ts:3:1 › orb distinguishes permission, active microphone, and editable Hindi transcription (170ms)
+✓   77 [mobile] › tests/concierge.spec.ts:57:1 › only static artwork gets a short cache lifetime (31ms)
+✓   78 [mobile] › tests/concierge.spec.ts:67:1 › comparison retains visible order, price and restaurant identity (256ms)
+✓   79 [mobile] › tests/concierge.spec.ts:98:1 › tracking shows the actual purchase instead of an empty-cart balance (4.1s)
+✓   80 [mobile] › tests/concierge.spec.ts:113:1 › interrupted and denied voice input cannot replace a draft or grant consent (1.4s)
+✓   81 [mobile] › tests/concierge.spec.ts:187:1 › portion comparison prices visible rows without changing the cart (253ms)
+✓   82 [mobile] › tests/concierge.spec.ts:227:1 › an interrupted mic cannot listen behind sign-in or insert a late approval (224ms)
+✓   83 [mobile] › tests/concierge.spec.ts:270:1 › empty and overlong transcripts leave an editable draft intact (205ms)
+✓   84 [mobile] › tests/day2.spec.ts:3:3 › alternatives are explicit and require a separate choice (4.1s)
+✓   85 [mobile] › tests/day2.spec.ts:24:1 › voice failures preserve the draft and transcription cannot submit consent (1.4s)
+✓   86 [mobile] › tests/flow.spec.ts:3:1 › incognito browse, edit, decline, approve, track and cancel (6.8s)
+✓   87 [mobile] › tests/flow.spec.ts:70:1 › signup, change profile, sign out and login (704ms)
+✓   88 [mobile] › tests/flow.spec.ts:98:1 › host reviews a guest contribution but only host combines and checks out (2.7s)
+✓   89 [mobile] › tests/flow.spec.ts:136:1 › open restaurant menu and see the real tool trace (1.4s)
+✓   90 [mobile] › tests/mobile.spec.ts:3:1 › menu surfaces food and preserves touch targets through filtering (294ms)
+✓   91 [mobile] › tests/mobile.spec.ts:51:1 › responsive cart keeps review at hand without submitting an order (1.4s)
+✓   92 [mobile] › tests/mobile.spec.ts:87:1 › cards explain the kitchen boundary and return to review without writing (1.4s)
+✓   93 [mobile] › tests/mobile.spec.ts:112:1 › an extra portion over the remaining budget shows the shortfall before a tap (1.4s)
+✓   94 [mobile] › tests/official.spec.ts:3:3 › official menu, trace, consent, tracking stream and repeat (5.4s)
+✓   95 [mobile] › tests/official.spec.ts:52:5 › Hindi microphone with a Roman transcript returns eligible Jain results (1.4s)
+✓   96 [mobile] › tests/official.spec.ts:52:5 › Hindi microphone with a Roman transcript returns eligible Paneer results (1.4s)
+✓   97 [mobile] › tests/official.spec.ts:105:3 › mixed language chat previews exact quantities and tracks only after haan (6.8s)
+✓   98 [mobile] › tests/official.spec.ts:163:3 › keyboard fallback without speech APIs never submits a draft (1.4s)
+✓   99 [mobile] › tests/official.spec.ts:197:3 › a high total needs a separate exact-amount decision (12.2s)
+✓  100 [mobile] › tests/owner.spec.ts:22:3 › owner account retains saved preferences after a fresh login (676ms)
+✓  101 [mobile] › tests/owner.spec.ts:36:3 › discovery pages fit narrow screens and show labelled artwork (372ms)
+✓  102 [mobile] › tests/owner.spec.ts:73:3 › two different cart lines need a focused quantity clarification (8.1s)
+✓  103 [mobile] › tests/owner.spec.ts:100:3 › page two spoken ordinal selects the first visible recommendation (4.1s)
+✓  104 [mobile] › tests/owner.spec.ts:127:3 › profile edit removes earlier substitutes and refreshes eligible menu (1.4s)
+✓  105 [mobile] › tests/pairing.spec.ts:43:1 › pair suggestions use distinct families, one kitchen, exact balance and stable preferences (2ms)
+✓  106 [mobile] › tests/pairing.spec.ts:57:1 › no pair ignores active cart, quantity, eligibility, or one-paise shortfall (1ms)
+✓  107 [mobile] › tests/pairing.spec.ts:88:1 › compare two dishes from the live demo menu with no cart or ordinal changes (268ms)
+✓  108 [mobile] › tests/pairing.spec.ts:141:1 › a mixed table matches exhaustive selections at every attainable threshold (404ms)
+✓  109 [mobile] › tests/pairing.spec.ts:210:1 › one mild portion respects the active cart, cap and meal ETA (1ms)
+✓  110 [mobile] › tests/pairing.spec.ts:244:1 › a third diner can ask for one mild dish without posting or reordering results (224ms)
+✓  111 [mobile] › tests/product.spec.ts:9:1 › product journey with keyboard, contrast and reflow checks (590ms)
+✓  112 [mobile] › tests/product.spec.ts:55:3 › page two second dish, preview and return to keyboard (4.1s)
+✓  113 [mobile] › tests/product.spec.ts:107:1 › fresh demo uses one authoritative menu snapshot and a compact hero (179ms)
+✓  114 [mobile] › tests/product.spec.ts:125:1 › lost response and failed refresh recover the same cart without replay (1.4s)
+✓  115 [mobile] › tests/product.spec.ts:163:1 › the orb follows a mouse but stays still with reduced motion (276ms)
+✓  116 [mobile] › tests/product.spec.ts:182:1 › rate-limited message keeps the draft without a second chat request (1.4s)
+✓  117 [mobile] › tests/product.spec.ts:200:1 › the menu's font faces comply with same-origin delivery (154ms)
+✓  118 [mobile] › tests/product.spec.ts:215:3 › opening artwork is requested before menu data on two-column layouts (663ms)
+✓  119 [mobile] › tests/ticket.spec.ts:4:1 › ticket binds kitchen, line total, remaining spend and local expiry to the review (1.4s)
+✓  120 [mobile] › tests/ticket.spec.ts:39:1 › a refused quantity change explains the limit inside the ticket (2.7s)
+✓  121 [mobile] › tests/ticket.spec.ts:57:1 › built demo overlaps session discovery with the application bundle (517ms)
+✓  122 [mobile] › tests/ticket.spec.ts:82:1 › a second client changing a displayed cart prevents stale clearing (2.7s)
+122 passed (3.7m)

@@ -1,5 +1,7 @@
 # Twiggy Genie · development
 
+[Eight owner issues and the cancellation fix](artifacts/continuity/voice/README.md) · [Source comparison](docs/competition-review.md) · [Practice the live version](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f1773f3/docs/owner-practice.md)
+
 **For judging** use [main](https://github.com/Sudharsan-M-16/twiggy-genie/tree/main) and the public build below. This branch has a separate database schema, session handling and assistant experiments. Keep its database separate.
 
 [**Try the live demo**](https://13.239.133.4/) · [Watch a 28-second order](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Judging source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) · [Evidence](artifacts/continuity/README.md)

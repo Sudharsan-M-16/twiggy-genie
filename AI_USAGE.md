@@ -1,3 +1,7 @@
+## December 27 · voice, rendering and order controls
+
+Codex reproduced the Roman-script issue on development, added a validated locale hint, bundled the licensed Devanagari font and marked language changes. It investigated a mobile cancellation failure, reproduced an enabled button during the prior response and disabled it while the request is active. Codex wrote and ran [regressions and browser checks](artifacts/continuity/voice/README.md), reviewed seven pinned public implementations, and assembled owner practice materials. No competitor code was imported. The new voice checks simulate browser APIs. The owner’s [physical observations](artifacts/owner/2026-12-27.md) concern the earlier public application. No new inference provider, submission, or public deployment.
+
 December 27 · Codex checked each public guest menu, reproduced inaccessible signed-in header navigation and stale filter values, implemented the separate development controls and tested mobile and desktop. [Evidence and limitations](artifacts/continuity/city/README.md). No claim of human testing of this candidate.
 
 ## December 27 · reliability follow-up

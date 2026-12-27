@@ -1,5 +1,21 @@
 # Comparing India AI Open food agents
 
+## December 27 · what the code actually does
+
+These are source observations at the linked commits. No other service was exercised against the owner’s cases. The links identify specific mechanisms, not production test results. [Our public source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) and [the working branch](../artifacts/continuity/voice/README.md) have different capabilities.
+
+| Project and source | Observed behavior | What to verify or improve here |
+|---|---|---|
+| [Dabba](https://github.com/Ivan825/dabba/blob/a4e3d1f1bc913356c4c6b87906741daa4616e9d5/src/lib/commerce/delegation.ts#L53-L72) | Per-order ceiling, permitted hours and rolling 24-hour spend excluding cancelled orders. | Live bearer access lacks delegated limits. The candidate uses an account ledger and owner review. Test midnight, rotation and refunds under each definition. |
+| [Lakshay](https://github.com/lakshaysharmaug22-crypto/twiggy-genie/blob/6c264013ed33c15e2c7a985c1f8bdd4b52dea3d2/app/oauth.py#L128-L141) | One conditional database update consumes an authorization code before issuing tokens. | Our OAuth code exchange is experimental. A real client callback, revocation and a second redemption attempt would be stronger evidence than screenshots. |
+| [Baris](https://github.com/BarisPrespects-23849/twiggy-genie/blob/1075d57730df33fa9c320e97f9566f54cc6e0465/frontend/src/lib/voice/listen.ts#L74-L88) | Tears down recognition callbacks and timers on close and handles abort. | Our candidate discards late transcripts and preserves the prior draft. Compare the same interrupted recording on a physical phone. |
+| [Decent](https://github.com/Decent-hacker/twiggy-genie/blob/49be5234bac65bf6886ccabfd9c7044492ef47fd/backend/app/api/voice.py#L149-L165) | Server authenticates audio requests, checks the language and selects speech providers under a deadline. | Our browser path avoids sending audio to an additional Twiggy provider. Actual support depends on the browser. Test native speakers before claiming additional languages. |
+| [Anvesha](https://github.com/anveshaayushi/twiggy-genie/blob/1661bfb191be10138a7347c2f19d7e4f669ad5ee/app/agent/loop.py#L424-L435) | A generic suggestion uses city weather and passes it to a three-result recommender. | We use India time and verified catalogue attributes. Compare accepted meals and safety with the same constraints before adding an external feed. |
+| [Ozee](https://github.com/OzeeP-Git/twiggy-genie/blob/25e9c4dc7e6fee9d9c07d50cf7f3f4e1de748b33/src/oauth/service.ts#L140-L158) | Checks registered return addresses, code flow, S256 and resource before granting access. | The judged endpoint accepts bearer headers. Evaluate the isolated candidate with a real hosted assistant before claiming parity. |
+| [Likhith](https://github.com/likhith1253/twiggy/blob/6c054642a6685d37682971031f667ff294eeb4d9/app/oauth.py#L176-L186) | Refresh updates the existing token row to retain spending history. | Our development branch retains daily spend on rotation. Test a token swap after using part of the allowance. |
+
+For a comparable test, use isolated accounts, the same city, catalogue and price rules. Count direct matches separately from safe alternatives. Inspect the cart after a stale preview, try concurrent confirmation and report time to first tool separately from full reply latency. Keep the [public 38-check receipt](../artifacts/continuity/live/smoke.json) beside the [unseen wording misses](../artifacts/continuity/field/README.md). There is no shared workload here that supports an ordinal ranking.
+
 ### December 27 · decisions after testing
 
 The seven source reviews below remain pinned to the versions inspected. No competitor ran our frozen requests. Scores reported under different acceptance rules cannot establish a ranking.
