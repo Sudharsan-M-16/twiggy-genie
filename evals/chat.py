@@ -452,6 +452,8 @@ def main():
         "market-table.json",
         "dining-questions.json",
         "spoken-qualifiers.json",
+        "peak-challenge.json",
+        "peak-reserve.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
