@@ -14,4 +14,10 @@ Genie passed 47/48 internally frozen multilingual tasks. An open-ended thali que
 
 ### Owner checklist
 
-Review the [14 physical observations](../artifacts/owner/2026-12-27.md) and [portal checklist](owner-compliance.md). The owner confirmed public GitHub access, microphone capture and speaker playback. Recheck the live links and rehearse the [20-minute demo](WALKTHROUGH_GUIDE.md). Paste only the three lines above. Check the signed-in portal immediately. The [rules](https://acciojob.com/aiopen/rules) say December 26 at 23:59 IST while the [event timeline](https://acciojob.com/aiopen) lists December 27. Confirm the actual cutoff, form fields and walkthrough before making your own attestation. Use the verified main branch and its live link. Keep the integrated candidate out of claims about the public demo. Never include a bearer token, deployment key, database snapshot or organizer dataset.
+The signed-in Round 2 form shared by the owner on 27 December gives a **27 December 2026, 11:59 PM IST** deadline. It showed both links as valid. It displayed a blank description and the personal declaration. That is a pre-submission check. No submission receipt was supplied.
+
+1. Reopen both links in a private window. Test a guest search and **Review order**. For account persistence, sign in again after refresh.
+2. Copy just the three lines above (474 characters with LF). Recheck the links before submitting because they lock. Keep **11 PM IST** as the owner's target.
+3. Read the [AI disclosure](../AI_USAGE.md), [owner observations](../artifacts/owner/2026-12-27.md) and [walkthrough](WALKTHROUGH_GUIDE.md). Make the authorship and understanding declaration personally only if true. Save the confirmation after submitting. The owner-supplied form showed no separate video field.
+
+Never include a bearer token, deployment key, database snapshot or organizer dataset.

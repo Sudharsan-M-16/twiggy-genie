@@ -2,6 +2,8 @@
 
 **Public dcf657784711** · [Release evidence](artifacts/voice-review/README.md) · [72 criteria](artifacts/voice-review/criteria.csv) · [Submission copy](docs/submission.md) · [Owner practice](docs/owner-practice.md)
 
+The signed-in portal excerpt confirms **27 December 2026, 23:59 IST**. The owner's target is 23:00 IST. Both links passed form validation. [Submission text](docs/submission.md) and [portal checks](docs/owner-compliance.md) are ready for personal review. Keep the declaration and submission with the owner. [Conversation experiments](https://github.com/Sudharsan-M-16/twiggy-genie/tree/candidate/conversation-review) are separate.
+
 The browser-only update passed release CI, all 82 local browser journeys, 18 targeted public checks, 38 MCP checks and 118 asset checks. Retain fabf1850ced1 for rollback. The owner controls submission. No new backend or billing changes. Earlier checkpoints below are historical.
 
 Verify with `git diff --exit-code dcf657784711 HEAD -- backend frontend deploy`, `uv run --locked python scripts/probe.py https://13.239.133.4 dcf657784711` and `uv run --locked python scripts/check_release.py`. Recheck automated issuance by January 1 at 03:03 UTC. Keep the instance running. [Development 391722f](https://github.com/Sudharsan-M-16/twiggy-genie/tree/391722f4eff1) includes delegated spending, OAuth SDK and consent tests. Keep it separate until fresh language, migration and hosted integration gates pass.

@@ -14,6 +14,8 @@ Ask by voice or text in English, Hindi or Hinglish across six Indian cities. Ord
 
 ## Try it in a minute
 
+**Test access.** Open the demo as a guest for an isolated cart. To save preferences and orders, choose **Sign in → Create account** and use unique test details. No shared password is needed.
+
 **Switch cities.** Guests can tap **Chennai ▾** in the header to start a fresh demo in Bengaluru, Mumbai, Delhi, Hyderabad or Pune. The header shows the current city. Switching discards access to the guest cart. Signed in? Finish or clear the cart first, then open **My profile → City → Save changes**. [Six-city browser check](artifacts/voice-review/live/cities.json).
 
 1. In a fresh Chennai demo, ask “I have a tree nut and peanut allergy. Find me vegetarian food under 300 rupees.” Check the restrictions and expand the tool activity.
@@ -36,6 +38,8 @@ Ask by voice or text in English, Hindi or Hinglish across six Indian cities. Ord
 | [MCP](artifacts/voice-review/live/mcp.json) | 38 checks, 15 tools, all eight mandatory operations exercised. |
 | [Public browser flows](artifacts/voice-review/live/browser.txt) | 18 targeted public checks and 82 local browser workflows. [Physical voice checks](artifacts/owner/2026-12-27.md) were performed by the owner on the preceding version. |
 | [Earlier retrieval](artifacts/diner/release/live/retrieval.json) | 100% precision, 81.90% recall at 40, 100% across all pages on 180 labelled queries. |
+
+**Where Genie struggles.** On a harder [six-city phrasing test](https://github.com/Sudharsan-M-16/twiggy-genie/blob/391722f4eff1/artifacts/continuity/field/README.md) the live backend scored **10/24 locally**. An informal greeting can become part of the dish name, and a budget change can lose the previous dish. Repeat the dish and cap together if needed. The 47/48 result above used different questions.
 
 **Release boundary.** The [development build](https://github.com/Sudharsan-M-16/twiggy-genie/blob/4fe945f/artifacts/continuity/field/README.md) reached 24/24 on replay and **19/24** on a reserved internal test. We required 23/24 fresh, so its planner and account changes stayed off the live site. Only the separately tested browser patch shipped. Google sign-in and [delegated checkout](https://github.com/Sudharsan-M-16/twiggy-genie/blob/391722f4eff1/docs/assisted-checkout.md) remain experimental. [Feature status](artifacts/voice-review/README.md) · [72 criteria](artifacts/voice-review/criteria.csv) · [Test evidence](artifacts/README.md)
 

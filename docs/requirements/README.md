@@ -2,6 +2,8 @@
 
 [Scope and methods](../owner-compliance.md) · [72 individual statuses](../../artifacts/voice-review/criteria.csv) · [Owner observations](../../artifacts/owner/2026-12-27.md) · [City check](../../artifacts/voice-review/live/cities.json). As of December 27, 59 verified including 49 mandatory within scope, 3 tested, 9 implemented and 1 blocked. Device evidence relates to the earlier release. The new controls have browser evidence. See the [release checks](../../artifacts/voice-review/README.md) for the distinction. The guest selector showed all six menus. A signed-in user changes city via their profile. The portal declaration remains with the owner.
 
+The December 27 [owner-supplied portal text](../owner-compliance.md#before-the-links-lock) confirms the deadline and the 50/50 project and walkthrough split. Link validation does not close the owner submission row. Experimental assistant and language branches receive no credit here.
+
 ## Earlier decisions
 
 # Serving evidence · December 27, 2026 UTC
