@@ -1,3 +1,9 @@
+# Current judging release · fabf1850ced1
+
+[Scope and methods](../owner-compliance.md) · [72 individual statuses](../../artifacts/continuity/criteria.csv) · [Owner observations](../../artifacts/owner/2026-12-27.md) · [City check](../../artifacts/continuity/live/cities.json). As of December 27, 59 verified including 49 mandatory within scope, 3 tested, 9 implemented and 1 blocked. Owner-reported voice functionality supersedes the pending device status below. The guest selector showed all six menus. A signed-in user changes city via their profile. The portal declaration remains with the owner.
+
+## Earlier decisions
+
 # Serving evidence · December 27, 2026 UTC
 
 **fabf1850ced1** · [All 72 criteria](../../artifacts/diner/release/criteria.csv) · [Public scorecard](../../artifacts/diner/release/README.md) · [Fourteen competitive gaps](../competition-review.md) · [Walkthrough](../WALKTHROUGH_GUIDE.md).

@@ -1,3 +1,7 @@
+# December 27 · submission handoff
+
+The owner reported personal voice, phone, checkout and infrastructure observations. [The complete record](artifacts/owner/2026-12-27.md) describes what was actually tried. Codex compared the branches, wrote and exercised the [guest city check](scripts/cities.mjs), reconciled the receipts and prepared the README, setup, walkthrough and operations updates. Codex also worked on unreleased changes in [development](https://github.com/Sudharsan-M-16/twiggy-genie/tree/assurance/continuity). Those experiments do not change the public feature claims. These checks do not establish independent human review of the entire codebase. No declaration or competition form was submitted by the assistant.
+
 # AI usage log
 
 23 December 2026 UTC · Codex authored and froze eight follow-up tasks, measured the miss and replay, strengthened nut handling and strict rupee bounds, labelled cart actions, instrumented timings, compared prompts, exercised local bursts and deployed 2f3cda1b0035 on the existing host. [Receipts and limitations](artifacts/closure/README.md). Physical audio and owner comprehension require human review.

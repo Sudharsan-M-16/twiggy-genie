@@ -1,0 +1,39 @@
+Sun Dec 27 12:01:26 UTC 2026
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+<6>twiggy-tls {"disk_matches": true, "expires": "2026-12-30T20:33:35+00:00", "remaining_seconds": 289928, "sha256": "c202d1497854f35b7dbef3480f6318cc86d0ce4fba1d55bd3f6860401b0b8c86", "status": "ok"}
+Two previous archived leaves. Current leaf and timer preflight confirmed. Requesting one renewal.
+Saving debug log to /var/log/letsencrypt/letsencrypt.log
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Processing /etc/letsencrypt/renewal/13.239.133.4.conf
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Renewing an existing certificate for 13.239.133.4
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Congratulations, all renewals succeeded:
+  /etc/letsencrypt/live/13.239.133.4/fullchain.pem (success)
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Sun Dec 27 12:01:36 UTC 2026
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+notBefore=Dec 27 11:03:02 2026 GMT
+notAfter=Jan  3 03:03:01 2027 GMT
+issuer=C = US, O = Let's Encrypt, CN = YE2
+sha256 Fingerprint=36:CA:BC:CD:31:92:00:4A:8A:D9:5B:B1:44:D2:02:75:0B:80:EA:DD:86:DF:FA:C3:3D:9B:CF:FB:FE:41:CC:78
+X509v3 Subject Alternative Name: critical
+    IP Address:13.239.133.4
+2026-12-27 12:01:36,873:INFO:certbot.compat.misc:Running deploy-hook command: /usr/bin/systemctl reload nginx
+2026-12-27T12:01:36+00:00 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+2026-12-27T12:01:36+00:00 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+<6>twiggy-tls {"disk_matches": true, "expires": "2027-01-03T03:03:01+00:00", "remaining_seconds": 572483, "sha256": "36cabccd3192004a8ad95bb144d202750b80eadd86dffac33d9bcffbfe41cc78", "status": "ok"}
+active
+active
+active
+active
+active
+active
+active
+Sun 2026-12-27 18:00:00 UTC       5h 58min Sun 2026-12-27 12:00:07 UTC 1min 29s ago twiggy-renew.timer             twiggy-renew.service
+Sun 2026-12-27 20:00:00 UTC             7h Sat 2026-12-26 20:00:07 UTC      16h ago twiggy-backup.timer            twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 5 days -                                      - twiggy-stop.timer              poweroff.target

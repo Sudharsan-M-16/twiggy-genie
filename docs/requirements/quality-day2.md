@@ -1,3 +1,9 @@
+# December 27 · latest public check
+
+[Current results](../../artifacts/continuity/README.md) supplement the earlier release. All six guest menus passed initial retrieval and empty-cart checks on a mobile Chromium viewport. The [phone and voice report](../../artifacts/owner/2026-12-27.md) separates physical results from automation. The public build still has the documented checkout, filter, paneer and session issues. Future availability remains open.
+
+## Historical measurements
+
 # Serving evidence · December 27, 2026 UTC
 
 **fabf1850ced1** · [All 72 criteria](../../artifacts/diner/release/criteria.csv) · [Public scorecard](../../artifacts/diner/release/README.md) · [Fourteen competitive gaps](../competition-review.md) · [Walkthrough](../WALKTHROUGH_GUIDE.md).

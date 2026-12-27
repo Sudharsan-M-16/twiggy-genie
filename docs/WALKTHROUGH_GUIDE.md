@@ -4,12 +4,24 @@
 
 | Time | Show the judge | Point to the implementation |
 |---|---|---|
-| 0–3 min | Pick Bengaluru, vegetarian, ₹500. Open Compare, set two portions and switch between Lowest total, Soonest and Mildest. Read the kitchen and balance. Show that the cart remains empty. | [The released comparison](../artifacts/zenith/selection/live/decision/pair-1440.jpg) found a ₹248 pair. Explain why [choosePair](../frontend/src/pairing.ts) checks the maximum ETA and one kitchen, and why two servings in the table differ from two distinct dishes. |
+| 0–3 min | In a guest window, click Chennai in the header and select Bengaluru. Keep vegetarian and ₹500. Open Compare, set two portions and switch between Lowest total, Soonest and Mildest. Read the kitchen and balance. Show that the cart remains empty. | [The released comparison](../artifacts/zenith/selection/live/decision/pair-1440.jpg) found a ₹248 pair. Explain why [choosePair](../frontend/src/pairing.ts) checks the maximum ETA and one kitchen, and why two servings in the table differ from two distinct dishes. |
 | 3–6 min | Expand activity. Select a card by visible position on page two. Explain how a new filter or stale selection changes the outcome. | `backend/twiggy/chat.py`, `agent.py`, `planner.py` and `retrieval.py`. A proposal must agree with intent and actual eligible dish IDs. The server checks scope before acting. |
 | 6–10 min | Review one dish. Try “one more please”. If the total exceeds the cap, show the refusal and unchanged cart. Otherwise compare both totals. Change the quantity again before confirming. | `agent.py` requires one reviewed line. `commerce.py` rechecks revision under lock. [Two requests, one update](../artifacts/diner/release/live/edit-race.json). A fresh quote requires another explicit decision. |
 | 10–13 min | Place one simulated order from a fresh review and cancel promptly. Show the recorded high-value branch separately. | [Protocol checks](../artifacts/diner/release/live/smoke.json). Authenticate the owner, bind the cart and amount, check expiration, revalidate eligibility, require extra approval above ₹2,000 and consume the preview in the transaction. MCP clients must obtain consent themselves. |
 | 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/diner/release/live/inspector.json) · [repeat](../artifacts/diner/release/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
 | 16–20 min | Explain a failure, a rejected design and an operational limit. | An ambiguous “two or three” originally added one item. Use the [first trace](../artifacts/zenith/first.jsonl), then [replay](../artifacts/zenith/repaired.jsonl). The short-route prototype lost allergy discovery. Explain the full-plan guard and the original Pune miss and the repair. Show [phase timing](../artifacts/diner/release/phases.txt) and [the restore drill](../artifacts/diner/release/live/restore.txt). |
+
+### Show the safety checks in 90 seconds
+
+Use this during the cart segment. Keep the [recorded public MCP checks](../artifacts/continuity/live/smoke.json) open beside the guest app. The receipt uses separate disposable users for the allergy and checkout tests. Never copy an actual token or confirmation into a presentation.
+
+1. **Show an exclusion, 30 seconds.** In Chennai ask “I have a tree nut and peanut allergy. Find me vegetarian food under 300 rupees.” Point out both exclusions and the ₹299.99 effective cap. Check a dish label. Explain that the catalogue cannot establish cross-contact safety. For server enforcement, show [checks 7–9](../artifacts/continuity/live/smoke.json#L19-L21). A walnut exclusion rejected a dish labelled with the broader tree nut family, and the [client read the empty cart](../scripts/smoke.py#L85-L103).
+2. **Change a decision, 35 seconds.** Start a fresh guest session with a cap that covers two portions. Add one item, open **Review order** and read the quantity and total. Back out and change the quantity to two. Check the cart and reopen review. Do not confirm either order. If the budget blocks the change, explain the refusal and select a lower-priced dish.
+3. **Prove the server check, 25 seconds.** The browser alone cannot prove a stale code would fail. Show [checks 26–28](../artifacts/continuity/live/smoke.json#L38-L40) and the [client calls](../scripts/smoke.py#L150-L155). An SDK client saved a preview, changed quantity and sent the old code. The server returned `CART_CHANGED`. Open [the deployed transaction](https://github.com/Sudharsan-M-16/twiggy-genie/blob/fabf1850ced1/backend/twiggy/commerce.py#L335-L381) and find the fingerprint comparison before consumption.
+
+For the extended offline check, use a separate full checkout of [the evidence branch at 4fe945f](https://github.com/Sudharsan-M-16/twiggy-genie/tree/4fe945f). Run `uv run --locked python -m evals.owner_evidence` there. It reads saved traces without placing an order.
+
+**Judge follow-up.** What if two requests race without changing the basket? The [concurrent trial](../artifacts/continuity/live/smoke.json#L28-L30) recorded one successful placement. The second request sees an already used preview under the confirmation lock. A regular bearer client must still obtain human permission. Its possession of a code alone cannot prove the person saw the total.
 
 ### A one-minute failure demonstration
 
@@ -39,7 +51,7 @@
 
 * **First pass, 10 minutes.** Draw the request path without notes. In the files above find where an incomplete cart aborts, where the planner is bypassed for consent and where a single preview is consumed. Explain why the same total can bind a different basket.
 * **Second pass, 20 minutes.** Use the timed table. Demonstrate one refusal, one recovery, an editable voice draft and the mixed pair without opening any credentials. If the live model is slow, show actual activity and label any saved examples as recordings.
-* **Final pass, 5 minutes.** Open the public repository signed out and compare the release hash using [the operations checks](OPERATIONS.md). Verify microphone and speaker below, then review [the submission copy](submission.md).
+* **Final pass, 5 minutes.** Open the public repository signed out and compare the release hash using [the operations checks](OPERATIONS.md). Review the owner microphone and speaker observations below, then review [the submission copy](submission.md).
 
 ### A 60-second proof of consent
 
@@ -63,6 +75,8 @@ On the [previous release](../artifacts/ascension/context/live/last-mile.jsonl), 
 * **What evidence is still missing?** A sampled browser audit cannot certify accessibility. Browser speech events do not demonstrate actual audio. A same-host recovery drill cannot survive loss of the host.
 
 ### Two device checks for the owner
+
+[December 27 device results](../artifacts/owner/2026-12-27.md) cover real microphone capture and playback. These are repeatable exercises. Use [the code-reading questions](owner-practice.md) to rehearse what happened to the ₹684 cart.
 
 1. On a real phone open the HTTPS demo. Select English, then Hindi, then try Hinglish. Allow the microphone and speak “Show vegetarian lunch under ₹400”, “मुझे बिना दूध वाला शाकाहारी खाना चाहिए” and “Veg lunch chahiye, ₹300 ke andar”. Compare the draft with what was spoken. Cancel once, edit once and send intentionally. Check the restrictions and that nothing is placed by transcription. Deny permission once and confirm typing still works.
 2. Tap Read reply on a real speaker. Check clear, audible output, matching language where supported, Stop playback and interruption by another reply. Record browser, OS, date and outcomes without saving audio or personal details. Keep either exercise open if the device or language is unsupported.

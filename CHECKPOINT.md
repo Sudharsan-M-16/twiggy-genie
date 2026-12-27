@@ -1,3 +1,13 @@
+# December 27 · submission branch
+
+**Serving fabf1850ced1** · [Live demo](https://13.239.133.4/) · [Current evidence](artifacts/continuity/README.md) · [Owner observations](artifacts/owner/2026-12-27.md) · [Portal copy](docs/submission.md) · [Walkthrough](docs/WALKTHROUGH_GUIDE.md).
+
+Main carries the judging release and its receipts. Verify equality with `git diff --exit-code fabf1850ced1 HEAD -- backend frontend deploy`. Keep 66538c71df4c as the prior release. [Development](https://github.com/Sudharsan-M-16/twiggy-genie/tree/assurance/continuity) carries separate experiments and migrations. Its reserved language panel reached 19/24 against a 23/24 gate. No promotion.
+
+The guest selector produced six local menus on the public origin. [Reproduce](scripts/cities.mjs) with `node scripts/cities.mjs` after installing frontend dependencies. The owner exercised both physical voice features, with limitations. [All 72 decisions](artifacts/continuity/criteria.csv) describe the public revision. Current HTTPS expiry advanced to January 3. Check for the next rotation by January 1 at 03:03 UTC using [Operations](docs/OPERATIONS.md). Do not stop the host. Only the owner can check portal eligibility, make their declaration and submit. Retain the receipt privately.
+
+## Earlier records
+
 # Release freeze · December 27, 2026 UTC
 
 **Production fabf1850ced1** · [Demo](https://13.239.133.4/) · [MCP](https://13.239.133.4/mcp) · [Scorecard](artifacts/diner/release/README.md) · [72 criteria](artifacts/diner/release/criteria.csv) · [Source CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52061329132) · [Owner walkthrough](docs/WALKTHROUGH_GUIDE.md) · [Rollback procedure](docs/OPERATIONS.md).
