@@ -1687,3 +1687,17 @@ main.resume {
   color: #705149;
   line-height: 1.4;
 }
+
+.bridge .tighten summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 650;
+}
+.bridge .tighten form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.bridge .tighten label {
+  min-width: 0;
+}

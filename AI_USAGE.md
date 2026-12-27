@@ -167,3 +167,7 @@ Codex ran the candidate's desktop and mobile browser workflows with the licensed
 Codex merged the language and connected-assistant branches in a separate worktree. It kept the deployed grammar, both sets of release tests, the isolated cart fixture, owner-level approval, receipt validation and cheapest-first ranking. It removed duplicate handling of simple removal commands. Local verification used a disposable PostgreSQL database. The combined code is excluded from the public release.
 
 December 27 · Codex compared the older APEX branch to the integrated application. The comparison UI, receipt validation and language features had already been carried forward. The merge keeps those newer implementations, brings in the archived evaluation records, and registers the three earlier suites with the current catalogue and trace checks. No archived score is a fresh result.
+
+## 27 December · delegated control experiment
+
+Codex added owner-only approval withdrawal, decline and limit reductions and tested intermediate states through the external Python MCP SDK with a local callback. Simulated clients and local browser tests do not demonstrate a hosted app connection. The production server keeps its bearer contract.

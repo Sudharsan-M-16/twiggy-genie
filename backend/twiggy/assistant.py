@@ -46,6 +46,16 @@ class Limits(Input):
     per_day: Money
 
 
+class Reduction(Limits):
+    grant_id: Label
+
+
+class Decline(Input):
+    review_id: Label
+    stage: Literal["confirm", "extra", "approved"]
+    total_paise: int = Field(gt=0, strict=True)
+
+
 class Approval(Input):
     review_id: Label
     stage: Literal["confirm", "extra"]
@@ -229,6 +239,7 @@ def status(request: Request):
             }
         return dict(
             active=True,
+            grant_id=grant_id(row),
             orders=history,
             client=row.oauth_client,
             expires=row.expires,
@@ -239,20 +250,57 @@ def status(request: Request):
         )
 
 
+def grant_id(row):
+    # Public, non-authorizing identifier rotates with the credential.
+    return digest("connection:" + row.secret)
+
+
+@router.post("/limits")
+def lower_limits(request: Request, body: Reduction):
+    order, day = paise(body.per_order), paise(body.per_day)
+    with engine.begin() as conn:
+        _, row = owner_lock(conn, request)
+        if not active(row) or grant_id(row) != body.grant_id:
+            raise HTTPException(409, "CONNECTION_CHANGED")
+        if (
+            order > row.per_order
+            or day > row.per_day
+            or (order, day) == (row.per_order, row.per_day)
+        ):
+            raise HTTPException(409, "REDUCTION_REQUIRED")
+        # Keep expiry and spend, even if the new daily limit is already exhausted.
+        change(conn, request.state.uid, per_order=order, per_day=day, review=None)
+        return {"per_order": order, "per_day": day}
+
+
+def locked_review(conn, request, body):
+    uid = request.state.uid
+    version, row = owner_lock(conn, request)
+    review = current(conn, uid, row, version)
+    if (
+        row is None
+        or not review
+        or review["id"] != body.review_id
+        or review["stage"] != body.stage
+        or review["cart"].total_paise != body.total_paise
+    ):
+        raise HTTPException(409, "REVIEW_CHANGED")
+    return row
+
+
+@router.post("/decline")
+def decline(request: Request, body: Decline):
+    with engine.begin() as conn:
+        locked_review(conn, request, body)
+        change(conn, request.state.uid, review=None)
+        return {"declined": True}
+
+
 @router.post("/approve")
 def approve(request: Request, body: Approval):
     uid = request.state.uid
     with engine.begin() as conn:
-        version, row = owner_lock(conn, request)
-        review = current(conn, uid, row, version)
-        if (
-            row is None
-            or not review
-            or review["id"] != body.review_id
-            or review["stage"] != body.stage
-            or review["cart"].total_paise != body.total_paise
-        ):
-            raise HTTPException(409, "REVIEW_CHANGED")
+        row = locked_review(conn, request, body)
         extra = body.stage == "confirm" and body.total_paise > 200000
         stage = "extra" if extra else "approved"
         change(conn, uid, review=row.review | dict(stage=stage))

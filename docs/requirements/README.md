@@ -193,3 +193,5 @@ No change to historical status counts. [New checks](../../artifacts/day4/README.
 ### Cart removal repair · 0fa7c39a3634
 
 M2.08 frontend deletion repaired after owner report. [Regression and public evidence](../../artifacts/cart-delete/README.md) cover decrement, final removal, empty cart and preview invalidation. Existing status counts and previous evaluation denominators unchanged.
+
+[Local delegated controls](../assisted-checkout.md#control-an-active-connection) add intermediate SDK assertions and a daily limit test within one paise of the boundary. Keep public criteria unchanged.

@@ -494,3 +494,7 @@ Continue with git status -sb, git log -5 --oneline, git diff 6a0a085c748b HEAD -
 ### Candidate branch only · December 26 UTC
 
 **Keep 66538c71df4c live.** Do not promote this branch. [Evaluation and next actions](artifacts/diner/README.md) · [Assistant walkthrough](docs/assisted-checkout.md). Development moved 10/30 to 30/30. The frozen reserve moved 8/20 to 11/20, missing the preregistered 19/20 gate. Preserve all results. No hosted planner or speech integration. Runtime d5e60aa, agent 7d88f92, additional tests aead926. Restore with this branch’s schema check only after migration. Production and rollback must use their own scripts.
+
+### Development only · spending and review decisions
+
+The missing decline endpoint initially returned 405. The signed-in owner can now decline a specific review, withdraw before placement and lower caps. The new browser flow first failed on a missing withdrawal button. Eight assistant checks subsequently passed on desktop and mobile. The OAuth SDK round trip passed with independent owner checks after placement and refusals. See docs/assisted-checkout.md. Production uses its existing backend.

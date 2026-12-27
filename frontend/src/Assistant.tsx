@@ -20,6 +20,7 @@ type Connection = {
   active: boolean;
   pending?: boolean;
   client?: string;
+  grant_id: string;
   per_order: number;
   per_day: number;
   spent_paise: number;
@@ -74,7 +75,7 @@ export function Assistant({
     };
   }, [token]);
   async function act(
-    action: "issue" | "approve" | "refresh" | "revoke",
+    action: "issue" | "approve" | "refresh" | "revoke" | "decline" | "limits",
     body?: unknown,
   ) {
     setBusy(true);
@@ -89,12 +90,22 @@ export function Assistant({
           body,
         );
         setKey(response.token);
-      } else if (action === "approve" && review) {
-        await json("assistant/approve", token, {
+      } else if (action === "limits") {
+        await json("assistant/limits", token, body);
+        setFeedback("Limits lowered. Previous approvals have expired.");
+      } else if ((action === "approve" || action === "decline") && review) {
+        await json("assistant/" + action, token, {
           review_id: review.id,
           total_paise: review.cart.total_paise,
           stage: review.stage,
         });
+        if (action === "decline") {
+          setFeedback(
+            review.stage === "approved"
+              ? "Approval withdrawn. Your cart is unchanged."
+              : "Request declined. Your cart is unchanged.",
+          );
+        }
       } else if (action === "revoke") {
         await json("assistant", token, undefined, "DELETE");
         setFeedback("Connection revoked.");
@@ -105,7 +116,11 @@ export function Assistant({
       setError(
         action === "approve"
           ? "Approval status unknown. Refresh to check this cart."
-          : (e as Error).message,
+          : action === "decline"
+            ? "Couldn’t verify the withdrawal. Refresh and check your latest order."
+            : action === "limits"
+              ? "Refresh and check your limits. At least one must decrease and neither may increase."
+              : (e as Error).message,
       );
     } finally {
       setBusy(false);
@@ -150,6 +165,35 @@ export function Assistant({
               <small>Resets at midnight IST · Access ends {expiresAt}</small>
             </div>
           </div>
+          <details
+            className="tighten"
+            key={[grant.grant_id, grant.per_order, grant.per_day].join(":")}
+          >
+            <summary>Lower spending limits</summary>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const data = new FormData(e.currentTarget);
+                void act("limits", {
+                  grant_id: grant.grant_id,
+                  per_order: Number(data.get("order")),
+                  per_day: Number(data.get("day")),
+                });
+              }}
+            >
+              <small>
+                Already spent today · {money(grant.spent_paise)}. Lowering
+                either limit clears any approval. Reconnect to raise limits.
+              </small>
+              <SpendFields
+                budget={grant.per_order / 100}
+                day={grant.per_day / 100}
+              />
+              <button disabled={busy} className="line">
+                Save lower limits
+              </button>
+            </form>
+          </details>
           {review && !expired ? (
             <section
               aria-label="Assistant order review"
@@ -192,6 +236,16 @@ export function Assistant({
                   </button>
                 </>
               )}
+              <button
+                type="button"
+                className="line revoke"
+                disabled={busy}
+                onClick={() => void act("decline")}
+              >
+                {review.stage === "approved"
+                  ? "Withdraw approval"
+                  : "Decline request"}
+              </button>
             </section>
           ) : (
             <p>
@@ -304,7 +358,7 @@ export function Assistant({
   );
 }
 
-function SpendFields({ budget }: { budget: number }) {
+function SpendFields({ budget, day }: { budget: number; day?: number }) {
   return (
     <div className="row">
       {["order", "day"].map((unit) => (
@@ -314,10 +368,10 @@ function SpendFields({ budget }: { budget: number }) {
             type="number"
             name={unit}
             min="1"
-            max="1000000"
+            max={day === undefined ? 1000000 : unit === "day" ? day : budget}
             required
             step="0.01"
-            defaultValue={budget}
+            defaultValue={unit === "day" ? (day ?? budget) : budget}
           />
         </label>
       ))}

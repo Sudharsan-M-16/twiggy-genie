@@ -100,7 +100,35 @@ test("registered owner reviews one external order then revokes the connection", 
   expect(issues).toEqual([]);
   await form.getByRole("button", { name: /Approve ₹/ }).click();
   await expect(form.getByText(/Approved for this cart/)).toBeVisible();
-  expect((await run("place_order", { confirmation_id })).status).toBe("PLACED");
+  await form.getByRole("button", { name: "Withdraw approval" }).click();
+  await expect(form.getByText(/Approval withdrawn/)).toBeVisible();
+  expect((await run("place_order", { confirmation_id })).error).toBe(
+    "OWNER_APPROVAL_REQUIRED",
+  );
+  const again = await run("preview_order");
+  await form.getByRole("button", { name: "Refresh review" }).click();
+  await form.getByRole("button", { name: "Decline request" }).click();
+  await expect(form.getByText(/Request declined/)).toBeVisible();
+  expect(
+    (await run("place_order", { confirmation_id: again.confirmation_id }))
+      .error,
+  ).toBe("OWNER_APPROVAL_REQUIRED");
+  const last = await run("preview_order");
+  await form.getByRole("button", { name: "Refresh review" }).click();
+  await form.getByRole("button", { name: /Approve ₹/ }).click();
+  await expect(form.getByText(/Approved for this cart/)).toBeVisible();
+  expect(
+    (await run("place_order", { confirmation_id: last.confirmation_id }))
+      .status,
+  ).toBe("PLACED");
+  await form.getByText("Lower spending limits").click();
+  await form.getByLabel("Per day").fill("1");
+  await form.getByRole("button", { name: "Save lower limits" }).click();
+  await expect(form.getByText(/₹0 left today/)).toBeVisible();
+  expect(
+    (await run("add_to_cart", { dish_id, request_id: "after-sale" })).ok,
+  ).toBe(true);
+  expect((await run("preview_order")).error).toBe("DAILY_LIMIT");
   await form.getByRole("button", { name: "Revoke access" }).click();
   await expect(
     form.getByRole("button", { name: "Create connection" }),

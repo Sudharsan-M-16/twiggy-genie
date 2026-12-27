@@ -2345,6 +2345,75 @@ def test_delegate_scope_and_human_consent(connected_service):
     assert not c.get("/api/assistant", headers=h).json()["active"]
 
 
+def test_owner_restrictions_are_bound_to_current_grant_and_review(connected_service):
+    c, _ = connected_service
+    h = delegate_owner(c, "bound")
+    other = delegate_owner(c, "foreign")
+    key = issue_delegate(c, h)
+    issue_delegate(c, other)
+
+    def status():
+        return c.get("/api/assistant", headers=h).raise_for_status().json()
+
+    def quote():
+        q = delegate_run(c, key, "preview_order")
+        review = status()["review"]
+        body = dict(review_id=review["id"], stage="confirm", total_paise=15000)
+        return dict(confirmation_id=q["confirmation_id"]), body
+
+    initial = delegate_run(c, key, "add_to_cart", dish_id="r1-1")
+    cart = call(c, h, "view_cart")
+    assert initial["total_paise"] == cart["total_paise"] == 15000
+    first, body = quote()
+    decline = "/api/assistant/decline"
+    for token, expected in ((key, 401), (other, 409), (h, 200), (h, 409)):
+        assert c.post(decline, headers=token, json=body).status_code == expected
+    assert (
+        delegate_run(c, key, "place_order", **first)["error"]
+        == "OWNER_APPROVAL_REQUIRED"
+    )
+    second, next_body = quote()
+    assert c.post(decline, headers=h, json=body).status_code == 409
+    c.post("/api/assistant/approve", headers=h, json=next_body).raise_for_status()
+    assert c.post(decline, headers=h, json=next_body).status_code == 409
+    c.post(
+        decline, headers=h, json=next_body | dict(stage="approved")
+    ).raise_for_status()
+    assert (
+        delegate_run(c, key, "place_order", **second)["error"]
+        == "OWNER_APPROVAL_REQUIRED"
+    )
+    third, final = quote()
+    c.post("/api/assistant/approve", headers=h, json=final).raise_for_status()
+    before = status()
+    url = "/api/assistant/limits"
+    limits = dict(grant_id=before["grant_id"], per_order=149.99, per_day=200)
+    assert c.post(url, headers=key, json=limits).status_code == 401
+    assert c.post(url, headers=other, json=limits).status_code == 409
+    for increase in (
+        dict(per_day=301),
+        dict(per_order=301),
+        dict(per_order=300, per_day=300),
+    ):
+        assert c.post(url, headers=h, json=limits | increase).status_code == 409
+    assert status()["review"]["stage"] == "approved"
+    c.post(url, headers=h, json=limits).raise_for_status()
+    after = status()
+    assert after["review"] is None and after["expires"] == before["expires"]
+    assert after["per_order"] == 14999 and after["per_day"] == 20000
+    assert (
+        delegate_run(c, key, "place_order", **third)["error"]
+        == "OWNER_APPROVAL_REQUIRED"
+    )
+    assert delegate_run(c, key, "preview_order")["error"] == "ORDER_LIMIT"
+    assert call(c, h, "view_cart") == cart
+    assert call(c, h, "recent_order")["error"] == "NOT_FOUND"
+    assert status()["spent_paise"] == 0
+    issue_delegate(c, h)
+    assert c.post(url, headers=h, json=limits).status_code == 409
+    assert status()["per_order"] == 30000
+
+
 def test_delegate_stale_and_high_value(connected_service):
     c, _ = connected_service
     h = delegate_owner(c, "high")
@@ -2840,6 +2909,87 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
                     )
                     assert replay.structuredContent["total_paise"] == 15000
                     assert call(c, owner, "recent_order")["error"] == "NOT_FOUND"
+
+                    # Cross-check every transition through the owner's independent
+                    # view and ledger. A reported refusal alone isn't evidence.
+                    def state():
+                        return (
+                            c.get("/api/assistant", headers=owner)
+                            .raise_for_status()
+                            .json()
+                        )
+
+                    baseline = call(c, owner, "view_cart")
+                    assert baseline["total_paise"] == 15000
+                    assert state()["review"] is None and state()["spent_paise"] == 0
+
+                    async def approved_quote():
+                        proposed = await session.call_tool("preview_order", {})
+                        reference = proposed.structuredContent["confirmation_id"]
+                        current = state()["review"]
+                        assert current["stage"] == "confirm"
+                        assert current["cart"]["total_paise"] == baseline["total_paise"]
+                        c.post(
+                            "/api/assistant/approve",
+                            headers=owner,
+                            json={
+                                "review_id": current["id"],
+                                "stage": "confirm",
+                                "total_paise": 15000,
+                            },
+                        ).raise_for_status()
+                        assert state()["review"]["stage"] == "approved"
+                        assert call(c, owner, "view_cart") == baseline
+                        return {"confirmation_id": reference}
+
+                    restricted = await approved_quote()
+                    c.post(
+                        "/api/assistant/limits",
+                        headers=owner,
+                        json={
+                            "grant_id": state()["grant_id"],
+                            "per_order": 150,
+                            "per_day": 299.99,
+                        },
+                    ).raise_for_status()
+                    assert state()["review"] is None
+                    stale = await session.call_tool("place_order", restricted)
+                    assert (
+                        stale.isError
+                        and stale.structuredContent["error"]
+                        == "OWNER_APPROVAL_REQUIRED"
+                    )
+                    assert call(c, owner, "view_cart") == baseline
+                    assert call(c, owner, "recent_order")["error"] == "NOT_FOUND"
+                    fresh = await approved_quote()
+                    placed = await session.call_tool("place_order", fresh)
+                    assert placed.structuredContent["status"] == "PLACED"
+                    order_id = placed.structuredContent["order_id"]
+                    assert not call(c, owner, "view_cart")["items"]
+                    assert call(c, owner, "recent_order")["order_id"] == order_id
+                    observed = state()
+                    assert (
+                        observed["spent_paise"] == 15000 and observed["review"] is None
+                    )
+                    assert len(observed["orders"]) == 1
+                    assert observed["orders"][0]["client"] == "twiggy-local"
+                    assert observed["orders"][0]["order_id"] == order_id
+                    repeat = await session.call_tool("place_order", fresh)
+                    assert repeat.isError and state() == observed
+                    more = await session.call_tool(
+                        "add_to_cart", item | dict(request_id="second-dinner")
+                    )
+                    assert more.structuredContent["total_paise"] == 15000
+                    next_cart = call(c, owner, "view_cart")
+                    too_much = await session.call_tool("preview_order", {})
+                    assert (
+                        too_much.isError
+                        and too_much.structuredContent["error"] == "DAILY_LIMIT"
+                    )
+                    assert (
+                        call(c, owner, "view_cart") == next_cart and state() == observed
+                    )
+                    assert decisions == 2
 
     asyncio.run(run())
     assert storage.tokens and storage.tokens.scope == "dining"
