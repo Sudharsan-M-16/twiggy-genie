@@ -29,6 +29,12 @@ Freeze the language release. Source is pinned on `candidate/grounded-discovery`.
 
 [Local question study](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) · [Branch CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52066522776) · candidate/occasion-questions at c627adf. aaeb61e froze the questions and 0153f72 changed the parser and planner. Local 12/24 → 23/24, 37/37 state checks, no forbidden operations. 48/48 on the earlier replay. One contraction missed, three of eight parser patterns still failed. No public rollout of either experimental branch.
 
+## Frozen follow-up · December 27
+
+The [spoken qualifier study](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) on candidate/spoken-qualifiers at 947f06a improved from 5/24 on the earlier language prototype to 21/24 on a4dde20. The 35-turn comparison used new internal requests frozen at a463c48, without tuning on the results. All eight multi-turn tasks succeeded. The hold remains because the threshold was 23/24. [Candidate checks](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52072356130).
+
+Only the [evidence validator](evals/receipts.py), [regressions](tests/test_diner_release.py) and records advanced on main. Local gate 461 tests, 704/708 branches and 26/26 policy branches. Reproduce with `uv run --locked pytest -q tests/test_diner_release.py`. Keep the 21/24 and previous 23/24 results separate. They are different workloads. The next research question is whether preserving explicit dish spans reduces false misses without dropping unknown modifiers or safety restrictions.
+
 ## Next decisions
 
 1. Owner checks microphone and speaker using the [device procedure](docs/WALKTHROUGH_GUIDE.md#two-device-checks-for-the-owner), rehearses the 20-minute demo and controls [submission](docs/submission.md). Acceptance remains 13/15. Aim for 18:00 IST before the December 27 cutoff at 23:59 IST. Confirm published links signed out.

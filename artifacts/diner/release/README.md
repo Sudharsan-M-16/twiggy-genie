@@ -60,6 +60,12 @@ Across 273 replay turns the first tool event p95 was 376 ms, chat p95 5,094 ms v
 
 The [06:00 UTC probe](https://github.com/Sudharsan-M-16/twiggy-genie/blob/c627adf/artifacts/diner/questions/production-check.jsonl) still saw the same certificate and build on five samples. Keep the Dec 29 renewal check open. A [separate experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) scored 23/24 against 12/24 on the serving source under matched local conditions. All 37 state checks passed in both arms. The earlier English thali miss succeeded on replay. There was one new miss involving a contracted expression of preference. The report preserves a rate-limited attempt separately from its complete repeat. No public totals or criterion statuses change.
 
+### Would the grader detect a missing check?
+
+The previous checker could accept a successful task after deleting an expected cap, name or route check. It could also miss a changed preview flag, result count or search call. All six [alterations](../../../tests/test_diner_release.py) now fail validation. The [offline audit](../../../evals/receipts.py) compares named suite predicates to promised checks and rederives observations available in the trace. Raw meal names, prices and user information are deliberately absent from the traces. The original online catalogue checks still matter. The [updated local gate](receipt-gate.txt) passed 461 tests, including the six negative controls.
+
+A [second local experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) raised indirect request success from 5 to 21 of 24 against the previous unreleased prototype. The protocol required 23, so this branch did not qualify. The serving application, organizer score, public comparison and deployment decision remain unchanged.
+
 ## Inspect and reproduce
 
 [Desktop welcome](live/concierge/welcome-1440.jpg) · [Mobile discovery](live/concierge/discover-390.jpg) · [Sign-in](live/concierge/auth-390.jpg) · [Simulated listening](live/concierge/voice-simulated-390.jpg) · [Conversation](live/concierge/conversation-1440.jpg) · [Comparison](live/concierge/compare-1440.jpg) · [Checkout](live/concierge/checkout-390.jpg) · [Tracking](live/concierge/tracking-390.jpg) · [All 16 captures](live/concierge/) · [Reflow gallery](live/visual/)

@@ -10,7 +10,7 @@ The language release adds contextual discovery and safe single-line edits. Both 
 
 The previous release 66538c71df4c remains the [rollback](../OPERATIONS.md). Experimental OAuth, assistant approvals and usage caps receive no live credit. The dated entries below describe earlier builds.
 
-The [latest local comparison](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) reached 23/24 on a new 37-turn set. There was no public deployment of this candidate. All 72 decisions stay on the verified release.
+The [earlier local comparison](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) reached 23/24 on a new 37-turn set. There was no public deployment of this candidate. The [next study](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) missed the 23/24 threshold with 21/24. The [evidence checks](../../artifacts/diner/release/receipt-gate.txt) now reject missing predicates and contradictions. All 72 decisions stay on the verified release.
 
 ## Prior checkpoints
 

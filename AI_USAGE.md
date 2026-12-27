@@ -123,3 +123,7 @@ Codex ran [two isolated Qwen trials](https://github.com/Sudharsan-M-16/twiggy-ge
 ### December 27 · local speech test
 
 Codex wrote an internal first-pass suite, extended the English and Hindi request parser, exercised the real local Qwen model, ran generated checks and strengthened saved evidence verification. The [new 24-task result](artifacts/diner/qualifiers/README.md) missed its threshold. No outside provider or new production release.
+
+### December 27 · validate evaluation predicates
+
+Codex reproduced six cases where the offline verifier accepted altered copies of successful traces. It checked the requested predicates against recorded flags and observations, retained original failures and ran local verification. The [separate parser trial](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) used a self-hosted model and missed its release threshold. No runtime or hosting changes were made for this follow-up.
