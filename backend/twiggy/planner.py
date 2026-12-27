@@ -451,13 +451,14 @@ _DAYPART_MEAL = re.compile(
 # names, other units and negations must reach their usual guards.
 _PRIOR_LIMITS = (
     r"(?:(?:keep|retain|use) )?(?:(?:the )?same|those|these) "
-    r"(?:filters|restrictions|limits|options|dishes|search|choices|meals|thing)"
+    r"(?:filters|restrictions|limits|options|dish(?:es)?|search|choices|meals?|thing)"
 )
 BUDGET_FOLLOWUP = re.compile(
-    rf"(?:(?:actually|now|ab|अब|same|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
+    rf"(?:(?:actually|now|ab|अब|same|for now|this time|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
     r"(?:(?:can|could|would) (?:we|you|i) )?"
     rf"(?:(?:show|list|find)(?: (?:me|us))? (?:(?:the )?same|{_PRIOR_LIMITS}) )?"
-    r"(?:keep (?:it|that|the budget) )?(?:(?:only|just|bas|बस) )?"
+    # A bare "make it 2" is a quantity. Require an explicit price comparator.
+    r"(?:(?:keep (?:it|that|the budget) |make (?:it|that) (?=under |below |within |at most |less than )))?(?:(?:only|just|bas|बस) )?"
     r"(?:(?:only|under|below|up to|budget|within|"
     r"at most|less than|limit (?:it|that) to) )?"
     r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: *se kam| *ke andar)?"
@@ -465,10 +466,48 @@ BUDGET_FOLLOWUP = re.compile(
 )
 
 
+def price_refinement(msg: str, limits: dict) -> bool:
+    """Prove that every clause is a recognized constraint on the previous search.
+
+    Only the original turn may supply new limits. Unknown conditions, serving
+    counts, new dishes and edit requests always go through the full route.
+    """
+    if "max_price" not in limits:
+        return False
+    if BUDGET_FOLLOWUP.fullmatch(msg):
+        return set(limits) == {"max_price"}
+    fields = set()
+    for part in re.split(r",\s+|\s+and\s+", msg.strip(" .!?")):
+        if BUDGET_FOLLOWUP.fullmatch(part) and "max_price" in extract(part):
+            fields.add("max_price")
+        elif re.fullmatch(
+            r"(?:no|without|avoid|exclude|bina) (?:peanuts?|tree nuts?|milk|dairy|gluten|eggs?|soy|sesame)",
+            part,
+        ):
+            fields.add("allergens_to_exclude")
+        elif re.fullmatch(r"(?:veg(?:etarian)?|jain|eggetarian)(?: only)?", part):
+            fields.add("diet")
+        else:
+            return False
+    return fields == set(limits)
+
+
 def keywords(raw: str, limits: dict) -> str:
-    raw = parse_request(raw).subject
+    frame = parse_request(raw)
+    raw = frame.subject
+    # Use the same monetary lexer that supplied the enforced limit. A name
+    # such as Bhai 54 Bakery has neither a currency span nor a request head.
+    if frame.explicit and "max_price" in limits:
+        address = re.match(r"(?:bhai|yaar|भाई|यार) ", raw)
+        if address and any(
+            price.match(raw, address.end())
+            for price in (_MONEY_BEFORE, _MONEY_STRICT, _MONEY_AFTER)
+        ):
+            raw = raw[address.end() :]
     raw = re.sub(r"^(?:a )?few (?=(?:options|suggestions|recommendations)\b)", "", raw)
-    raw = re.sub(r"^(?:a )?few (?=.+ options\b)", "", raw)
+    raw = re.sub(
+        r"^(?:a )?few (?=.+ (?:options|choices|suggestions|recommendations)\b)", "", raw
+    )
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
@@ -679,7 +718,8 @@ def discovery_only(text: str) -> str | None:
         "",
         cleaned,
     )
-    if cleaned == text and not (_REPORTED.search(text) or _VETO.search(text)):
+    veto = _VETO.search(cleaned)
+    if cleaned == text and not (_REPORTED.search(text) or veto):
         return None
     candidates = []
     reminder = ""
@@ -693,6 +733,12 @@ def discovery_only(text: str) -> str | None:
         ):
             return ""
         part = _VETO.split(clause, maxsplit=1)[0].strip()
+        # Only an explicitly read-only desire can treat a leading address
+        # as conversational. A bare name or menu lookup keeps all its words.
+        if veto and not re.search(
+            r"\b(?:cafe|kitchen|restaurant|bakery|dhaba|special)\b", part
+        ):
+            part = re.sub(r"^(?:bhai|yaar|भाई|यार) (?=.+ chahiye$)", "", part)
         # A scope reminder after a reported instruction is not another dish request.
         if re.fullmatch(
             r"(?:only|just) (?:show|list)(?: me)? (?:options|suggestions|choices)", part

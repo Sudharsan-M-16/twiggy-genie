@@ -18,7 +18,9 @@ _LOOKUP = rf"(?:please )?(?:help (?:me|us) (?:to )?)?{_VERB}(?: (?:me|us))?"
 _DINER = rf"(?:{_LOOKUP}|get(?! me\b)|try|have|eat|go for)"
 # A form of address only belongs here if a request head follows. Keep
 # names like "Bhai Cafe" intact when they are the subject of a lookup.
-_LEAD = re.compile(r"^(?:(?:instead|actually|now|okay|bhai|भाई),? )?(?:please )?")
+_LEAD = re.compile(
+    r"^(?:(?:instead|actually|now|okay|bhai|भाई|yaar|यार),? )?(?:please )?"
+)
 # Select a complement by its grammatical head. A finite clause ("if you
 # could ...") or infinitive ("possible to ...") needs its own predicate.
 # A preference can take a noun phrase directly, with no intervening verb.
@@ -43,8 +45,15 @@ _PREFERENCE = re.compile(
     r"|(?:is there )?(?:any|a) chance of)"
     r"(?: (?:finding|seeing|having|trying|getting|browsing|some))?)\b"
 )
+# In a conditional recommendation, peel both the question and the
+# preference verb together. A bare "if" can be a restriction.
+_CONDITIONAL = re.compile(
+    rf"^(?:what|which) {_MODAL} (?:you {_LOOKUP}|(?:i|we) {_DINER}) if (?:i|we) "
+    r"(?:wanted|preferred|felt like|were craving|were looking for) (?=\S)"
+)
 _OPEN = re.compile(
     rf"(?:(?:{_MODAL} (?:i|we|you) |let (?:me|us) |let['’]?s )?{_LOOKUP}\b"
+    r"|(?:maybe|perhaps)(?= (?:some |a few |an? ))"
     r"|(?:i|we) (?:can|could|might) (?:really )?go for\b"
     r"|(?:what if|suppose) (?:we|i) (?:wanted|chose|tried)\b"
     rf"|{_MODAL} (?:i|we) {_DINER}\b"
@@ -103,7 +112,7 @@ _EVENT = (
 )
 OCCASION = re.compile(
     rf"\b(?:(?:before|after|on (?:my|our|the) way (?:to|from)) {_EVENT}"
-    r"|on (?:my|our|a) (?:lunch|dinner|tea|coffee) break|right now|instead of cooking)"
+    r"|(?:on|for|during) (?:my|our|a|the) (?:lunch|dinner|tea|coffee) break|right now|instead of cooking)"
     r"(?=$|[,.!?]| (?:under|below|with|without|for|today|tonight|please)\b)",
     re.I,
 )
@@ -140,7 +149,10 @@ _POSSIBILITY = re.compile(
     rf"^{_MODAL} ([^.,!?;]+) be (?:possible|available)(?: (?:now|today|tonight))?$"
 )
 _PURPOSE = re.compile(
-    r" (?:for (?:a (?:quick |light )?bite|(?:me|myself) and (?:a|my) (?:friend|guest|colleague|partner)))$"
+    r" (?:for (?:a (?:quick |light )?bite|(?:me|myself) and (?:a|my) (?:friend|guest|colleague|partner))"
+    # Only remove a bounded beneficiary, preserving the number in the raw turn.
+    r"|for (?:two|three|four|five|six|[2-9]|1[0-9]|20) (?:friends|guests|colleagues|diners)"
+    r"(?: to (?:pick|choose|select) from)?)$"
 )
 _HINDI_TAIL = re.compile(
     r"^(?:aaj|आज|abhi|अभी|(?:क्या|kya) (?:मिलेगा|मिलेगी|मिलेंगे|milega|milegi)|(?:bas|sirf|केवल|बस) (?:dikhana|dikhao|batana|batao|दिखाना|दिखाओ))$"
@@ -166,6 +178,8 @@ def _opening(text: str) -> Request:
     """Only consume a lead-in together with its complete complement."""
     start = _LEAD.match(text)
     pos = start.end() if start else 0
+    if head := _CONDITIONAL.match(text):
+        return Request(text[head.end() :], True)
     if head := _INFINITIVE.match(text, pos):
         predicate = _PREDICATE.match(text, head.end())
     elif nominal := _PREFERENCE.match(text, pos):
@@ -192,7 +206,17 @@ def parse_request(text: str) -> Request:
     """
     text = " ".join(text.casefold().replace("।", ".").split())
     text = _POLITE.sub("", text).strip()
+    # Resolve just one outer courtesy clause and only when the remainder
+    # is a request. Never drop a conditional ingredient or unknown modifier.
     text = _QUESTION_TAG.sub("", _FOOTER.sub("", text))
+    polite = re.sub(
+        r"^(?:if possible|if you can|maybe|perhaps),? +|,? +(?:if possible|if you can)$",
+        "",
+        text,
+        count=1,
+    )
+    if polite != text and _opening(polite).explicit:
+        text = polite
     if scene := _SCENE.match(text):
         clause = text[scene.end() :]
         if (
@@ -218,6 +242,7 @@ def parse_request(text: str) -> Request:
     text = OCCASION.sub(" ", text).strip() or text
     if modal := _POSSIBILITY.fullmatch(text):
         return Request(modal[1], True)
+    original = text
     text, opening = _opening(text)
     if opening or text.startswith("any "):
         text = _PURPOSE.sub("", text)
@@ -235,7 +260,18 @@ def parse_request(text: str) -> Request:
             "",
             text[: verb.start()].removeprefix("yaar, "),
         )
+        # An indefinite pronoun belongs to the request when bracketed
+        # by a Hindi beneficiary and verb. Preserve names in other slots.
+        if opening and re.search(
+            r"(?:mujhe|हमें|humein) $", original[: len(original) - len(text)]
+        ):
+            food = re.sub(r"^(?:koi|कोई) (?=\S)", "", food)
         rest = text[verb.end() :].lstrip(" ,")
+        # In post-verbal position these are forms of address. Never strip
+        # an unqualified name at the start of a menu or venue query.
+        rest = re.sub(r"^(?:bhai|भाई|yaar|यार)(?:, *|$)", "", rest)
+        if re.fullmatch(r"(?:abhi )?(?:bas|sirf) dekhna hai", rest):
+            rest = ""
         if _HINDI_TAIL.fullmatch(rest):
             rest = ""
         return Request(f"{food} {rest}".strip(), True)

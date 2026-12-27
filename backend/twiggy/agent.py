@@ -11,7 +11,6 @@ from pydantic import Field, model_validator
 from .contracts import TOOLS, Result, RevisionCheck
 from .discovery import parse_request
 from .planner import (
-    BUDGET_FOLLOWUP,
     Planner,
     amount,
     configured,
@@ -21,6 +20,7 @@ from .planner import (
     merge,
     portion_delta,
     position,
+    price_refinement,
     read_scope,
     serving_number,
     uncertain_count,
@@ -72,7 +72,7 @@ _SAME_KITCHEN = re.compile(
 # a dish. Keep Hindi order verbs local to review, never to cart mutation.
 _ORDER_REQUEST = re.compile(
     r"(?<!\w)(?:(?:place|review|preview) (?:(?:my|our|this|the|an) )?order|check ?out"
-    r"|(?:order|ऑर्डर) (?:(?:abhi|अब|ab) )?(?:(?:place|प्लेस|पक्का) )?"
+    r"|(?:order|ऑर्डर) (?:(?:abhi|अब|ab) )?(?:(?:place|review|preview|रिव्यू|प्लेस|पक्का) )?"
     r"(?:kar (?:do|dijiye|dein|दीजिए|दीजिये|दें)|karo|करो|kariye|करिए))(?!\w)"
 )
 _CHECKOUT = re.compile(
@@ -589,13 +589,8 @@ class Agent:
                     else "Your cart is empty."
                 )
             return await self.preview()
-        # A price-only refinement repeats the preceding discovery, never a cart action.
-        if (
-            discovery
-            and not self.s["cart"]["items"]
-            and set(limits) == {"max_price"}
-            and BUDGET_FOLLOWUP.fullmatch(msg)
-        ):
+        # A price refinement with optional restrictions repeats the preceding discovery, never a cart action.
+        if discovery and not self.s["cart"]["items"] and price_refinement(msg, limits):
             cap = self.s["cart"]["budget_paise"] // previous_servings
             if not cap:
                 return "These servings exceed your remaining budget."
