@@ -1,0 +1,47 @@
+/dev/root        17G  6.3G   11G  39% /
+active
+active
+active
+active
+active
+active
+active
+Sun 2026-12-27 18:00:00 UTC       1h 48min Sun 2026-12-27 12:00:07 UTC 4h 11min ago twiggy-renew.timer  twiggy-renew.service
+Sun 2026-12-27 20:00:00 UTC       3h 48min Sat 2026-12-26 20:00:07 UTC      20h ago twiggy-backup.timer twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 4 days -                                      - twiggy-stop.timer   poweroff.target
+rollback manifest OK
+Mem:            1905         702         184          23        1220        1203
+Swap:           2047         279        1768
+Result=success
+ExecMainStartTimestamp=Sun 2026-12-27 12:00:07 UTC
+ExecMainExitTimestamp=Sun 2026-12-27 12:00:08 UTC
+ExecMainStatus=0
+Id=twiggy-renew.service
+Result=success
+ExecMainStartTimestamp=Sat 2026-12-26 20:00:07 UTC
+ExecMainExitTimestamp=Sat 2026-12-26 20:00:07 UTC
+ExecMainStatus=0
+Id=twiggy-backup.service
+NRestarts=0
+MemoryCurrent=196567040
+Id=twiggy.service
+NRestarts=0
+MemoryCurrent=1106083840
+Id=genie.service
+notBefore=Dec 27 11:03:02 2026 GMT
+notAfter=Jan  3 03:03:01 2027 GMT
+Certificate will not expire
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...
+fresh restore checked
+ab130c93cb00 (head)
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+{'model': 'available', 'ready': True, 'simulated': True, 'release': 'dcf657784711'}
+new manifest, ready and TLS verified

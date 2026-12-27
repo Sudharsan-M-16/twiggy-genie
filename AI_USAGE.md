@@ -127,3 +127,7 @@ Codex reproduced six cases where the offline verifier accepted altered copies of
 ## 27 December · voice and transaction review
 
 Codex isolated a browser-only change from the assistant experiments, implemented the Hindi response mappings and voice controls, improved discard, filter reset and receipt feedback, added browser regressions and checked the rendered views. Browser speech fixtures exercise software behavior. Owner listening on this version is outstanding. No inference or speech provider was added.
+
+## December 27 · browser release dcf657784711
+
+Codex prepared and applied the authorized browser release, checked the rollback manifest and fresh isolated restore, ran public browser, model, MCP and evaluation checks and assembled the release evidence. Speech callbacks were simulated. The owner performed the earlier physical tests. Codex did not submit the entry or attest to owner understanding.

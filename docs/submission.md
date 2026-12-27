@@ -1,4 +1,4 @@
-[GitHub](https://github.com/Sudharsan-M-16/twiggy-genie) · [Live demo](https://13.239.133.4/) · [Remote MCP](https://13.239.133.4/mcp) · [Release evidence](../artifacts/diner/release/README.md)
+[GitHub](https://github.com/Sudharsan-M-16/twiggy-genie) · [Live demo](https://13.239.133.4/) · [Remote MCP](https://13.239.133.4/mcp) · [Release evidence](../artifacts/voice-review/README.md)
 
 ### Three-line description
 
@@ -8,9 +8,9 @@ Self-hosted Qwen plans. Authenticated MCP tools and PostgreSQL enforce dietary l
 Genie passed 47/48 internally frozen multilingual tasks. An open-ended thali question still returned alternatives. I would improve how it identifies the requested dish.
 ```
 
-[Example conversation](../artifacts/zenith/selection/live/readme-demo.json) · [Supplied tasks](../artifacts/diner/release/live/official.json)
+[Example conversation](../artifacts/zenith/selection/live/readme-demo.json) · [Supplied tasks](../artifacts/voice-review/live/official.json)
 
-[Five recovery checks](../artifacts/diner/release/live/recovery.json) · [External client example](../artifacts/apex/stable/example.json)
+[Five recovery checks](../artifacts/voice-review/live/recovery.json) · [External client example](../artifacts/voice-review/live/discovery.json)
 
 ### Owner checklist
 

@@ -17,10 +17,12 @@ from evals.receipts import (
 )
 from evals.release_summary import summarize
 from evals.turn_latency import audit_turns
-from scripts.check_release import MANIFEST, REVISION
 
 DINER = Path("artifacts/diner")
 ROOT = DINER / "release"
+# Keep this historical audit pinned even when the default probe moves on.
+REVISION = "fabf1850ced1"
+MANIFEST = DINER / "discovery/serving.sha256"
 LIVE = ROOT / "live"
 PREVIOUS = Path("artifacts/zenith/selection")
 

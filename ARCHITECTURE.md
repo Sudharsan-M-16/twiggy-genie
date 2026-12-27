@@ -1,4 +1,10 @@
-# Serving concierge · fabf1850ced1
+# Serving concierge · dcf657784711
+
+[December 27 release checks](artifacts/voice-review/README.md) · [Live asset manifest](artifacts/voice-review/serving.sha256)
+
+The browser patch keeps the backend, model, deployment files and database schema from fabf1850ced1. In [main.tsx](frontend/src/main.tsx), a recognition session owns its callbacks. Discard or Escape abandons the recording without sending. Finishing recognition creates an editable draft. During a pending review the composer blocks dictated approval. The server continues to accept explicit text confirmation. A bearer client remains responsible for collecting consent.
+
+[voice.ts](frontend/src/voice.ts) selects supported Hindi messages for display without rewriting the server history. Matching device voices, rupee pronunciation and playback speed are presentation choices. Unsupported replies retain their source text. Browser speech services may depend on the user's platform. Order references come from the server receipt. A pending stream temporarily disables cancellation until the client can accept another command.
 
 ### How a spoken question reaches the menu
 

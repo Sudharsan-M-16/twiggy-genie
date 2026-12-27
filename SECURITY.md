@@ -1,3 +1,7 @@
+# Browser release · dcf657784711
+
+The spoken draft guard is client-side. An external bearer client must independently collect human consent. Per-assistant spending limits, OAuth, retry keys and owner-only delegated checkout remain on the development branch. Browser recognition and synthesis capabilities vary by platform. The server receives text. The app adds no speech service or voice recording store. [Current evidence](artifacts/voice-review/README.md).
+
 # Security boundaries for the simulation
 
 **Serving fabf1850ced1.** A discovery frame can request a read. It cannot grant approval. The [forbidden-action check](tests/test_market_evidence.py) counts unrequested order-history reads even if the basket is unchanged. The new [public MCP exercise](artifacts/diner/release/live/smoke.json) covers owner isolation, cart change, replay, concurrent placement, cancellation and high-value approval. A regular bearer client can still request a preview and use it. It is responsible for asking the human before placement. The OAuth, one-connection caps and owner release button [remain experimental](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/docs/assisted-checkout.md).

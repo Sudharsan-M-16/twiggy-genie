@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[**Try the live demo**](https://13.239.133.4/) · [Watch a 28-second order](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Judging source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) · [Evidence](artifacts/continuity/README.md)
+[**Try the live demo**](https://13.239.133.4/) · [Watch a 28-second order](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Judging source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/dcf657784711) · [Evidence](artifacts/voice-review/README.md)
 
 **“Can we get two different dishes for ₹500?”** In [this Bengaluru search](artifacts/zenith/selection/live/decision/pair-320.jpg), Genie found two dishes from one kitchen for ₹248 and left ₹252 in the budget. Switch between price, speed and spice before adding anything.
 
@@ -14,28 +14,30 @@ Ask by voice or text in English, Hindi or Hinglish across six Indian cities. Ord
 
 ## Try it in a minute
 
-**Switch cities.** Guests can tap **Chennai ▾** in the header to start a fresh demo in Bengaluru, Mumbai, Delhi, Hyderabad or Pune. The header shows the current city. Switching discards access to the guest cart. Signed in? Finish or clear the cart first, then open **My profile → City → Save changes**. [Six-city browser check](artifacts/continuity/live/cities.json).
+**Switch cities.** Guests can tap **Chennai ▾** in the header to start a fresh demo in Bengaluru, Mumbai, Delhi, Hyderabad or Pune. The header shows the current city. Switching discards access to the guest cart. Signed in? Finish or clear the cart first, then open **My profile → City → Save changes**. [Six-city browser check](artifacts/voice-review/live/cities.json).
 
 1. In a fresh Chennai demo, ask “I have a tree nut and peanut allergy. Find me vegetarian food under 300 rupees.” Check the restrictions and expand the tool activity.
 2. Add one dish and choose **Review order**. Change the quantity. Check the updated total or the budget refusal. Review again before confirming.
 3. See [why the old confirmation fails](docs/WALKTHROUGH_GUIDE.md#show-the-safety-checks-in-90-seconds). The browser shows what changed. A separate MCP client tried the earlier confirmation and received `CART_CHANGED`.
 
-**Live release `fabf1850ced1`** supports guest access, accounts, group meals, repeat suggestions, order tracking and cancellation. Sign in again after refresh to recover a saved account. Use **Review order** if checkout speech asks for another dish. After resetting, clear any old search text and price still shown in Filters.
+**Live release `dcf657784711`** supports guest access, accounts, group meals, repeat suggestions, order tracking and cancellation. Sign in again after refresh to recover a saved account. Use **Review order** if checkout speech asks for another dish. Reset clears the search and price fields. The order reference stays visible after checkout.
+
+**Try Hindi playback.** Choose Hindi under the composer, then ask “Mujhe Rs 300 ke andar Jain khana dikhao.” Read the [mobile reply](artifacts/voice-review/live/hindi-390.png), open Playback settings and tap the speaker. Voice options depend on the device. Only supported messages switch script.
 
 ## What we measured
 
 | Public build | Result |
 |---|---|
-| [Organizer tasks](artifacts/diner/release/live/official-repeat.json) | **35/40**. All 40 completed, zero detected policy violations. |
-| [Five unavailable requests](artifacts/diner/release/live/catalogue.json) | No eligible catalogue match. [5/5 recovery checks](artifacts/diner/release/live/recovery.json) passed separately. |
-| [Internal frozen tasks](artifacts/diner/discovery/README.md) | 47/48. One thali question returned alternatives. |
-| [Regression](artifacts/diner/release/README.md) | 179/180 tasks, 273/273 state checks. |
-| [Public timing](artifacts/diner/release/paths.json) | 3.043 s mean, 4.388 s p95 on the repeat run. |
-| [MCP](artifacts/continuity/live/smoke.json) | 38 checks, 15 tools, all eight mandatory operations exercised. |
-| [Public browser flows](artifacts/diner/release/live/browser.txt) | 36 desktop and 36 mobile checks. [Physical voice checks](artifacts/owner/2026-12-27.md) were performed by the owner. |
-| [Retrieval](artifacts/diner/release/live/retrieval.json) | 100% precision, 81.90% recall at 40, 100% across all pages on 180 labelled queries. |
+| [Organizer tasks](artifacts/voice-review/live/official.json) | **35/40**. All 40 completed, zero detected policy violations. |
+| [Five unavailable requests](artifacts/diner/release/live/catalogue.json) | No eligible catalogue match. [5/5 recovery checks](artifacts/voice-review/live/recovery.json) passed separately. |
+| [Earlier internal frozen tasks](artifacts/diner/discovery/README.md) | 47/48. One thali question returned alternatives. |
+| [Earlier regression](artifacts/diner/release/README.md) | 179/180 tasks, 273/273 state checks. |
+| [Public timing](artifacts/voice-review/live/official.json) | 2.948 s mean, 4.252 s p95 over 40 tasks. The p95 target is under 4 s. |
+| [MCP](artifacts/voice-review/live/mcp.json) | 38 checks, 15 tools, all eight mandatory operations exercised. |
+| [Public browser flows](artifacts/voice-review/live/browser.txt) | 18 targeted public checks and 82 local browser workflows. [Physical voice checks](artifacts/owner/2026-12-27.md) were performed by the owner on the preceding version. |
+| [Earlier retrieval](artifacts/diner/release/live/retrieval.json) | 100% precision, 81.90% recall at 40, 100% across all pages on 180 labelled queries. |
 
-**Release boundary.** The [development build](https://github.com/Sudharsan-M-16/twiggy-genie/blob/4fe945f/artifacts/continuity/field/README.md) reached 24/24 on replay and **19/24** on a reserved internal test. We required 23/24 fresh, so its language and interface changes stayed off the live site. Google sign-in and delegated OAuth checkout remain experimental. [Feature status](artifacts/continuity/README.md) · [72 criteria](artifacts/continuity/criteria.csv) · [Test evidence](artifacts/README.md)
+**Release boundary.** The [development build](https://github.com/Sudharsan-M-16/twiggy-genie/blob/4fe945f/artifacts/continuity/field/README.md) reached 24/24 on replay and **19/24** on a reserved internal test. We required 23/24 fresh, so its planner and account changes stayed off the live site. Only the separately tested browser patch shipped. Google sign-in and [delegated checkout](https://github.com/Sudharsan-M-16/twiggy-genie/blob/391722f4eff1/docs/assisted-checkout.md) remain experimental. [Feature status](artifacts/voice-review/README.md) · [72 criteria](artifacts/voice-review/criteria.csv) · [Test evidence](artifacts/README.md)
 
 ## How Genie decides
 

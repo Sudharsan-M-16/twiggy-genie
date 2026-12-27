@@ -1,6 +1,6 @@
 # Where to find the evidence
 
-Start with [the live feature status](continuity/README.md), [current criteria](continuity/criteria.csv) and [the release decision](diner/release/README.md). Public **fabf1850ced1** is the judging build. The folders are dated engineering records. Some contain failed experiments or earlier products.
+Start with [the public checks](voice-review/README.md), [current criteria](voice-review/criteria.csv) and [the preceding language release](diner/release/README.md). Public **dcf657784711** is the judging build. The folders are dated engineering records. Some contain failed experiments or earlier products.
 
 | Question | Evidence |
 |---|---|

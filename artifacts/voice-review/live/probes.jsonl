@@ -1,0 +1,5 @@
+{"utc": "2026-12-27T16:12:20.333127+00:00", "ok": true, "tls_expiry": "Jan  3 03:03:01 2027 GMT", "ready_ms": 791, "model_available": true, "release_matches": true, "unsigned_mcp_rejected": true}
+{"utc": "2026-12-27T16:12:31.376191+00:00", "ok": true, "tls_expiry": "Jan  3 03:03:01 2027 GMT", "ready_ms": 788, "model_available": true, "release_matches": true, "unsigned_mcp_rejected": true}
+{"utc": "2026-12-27T16:12:42.415044+00:00", "ok": true, "tls_expiry": "Jan  3 03:03:01 2027 GMT", "ready_ms": 818, "model_available": true, "release_matches": true, "unsigned_mcp_rejected": true}
+{"utc": "2026-12-27T16:12:53.523344+00:00", "ok": true, "tls_expiry": "Jan  3 03:03:01 2027 GMT", "ready_ms": 877, "model_available": true, "release_matches": true, "unsigned_mcp_rejected": true}
+{"utc": "2026-12-27T16:13:04.652795+00:00", "ok": true, "tls_expiry": "Jan  3 03:03:01 2027 GMT", "ready_ms": 813, "model_available": true, "release_matches": true, "unsigned_mcp_rejected": true}
