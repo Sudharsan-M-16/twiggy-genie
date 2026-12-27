@@ -115,3 +115,7 @@ Codex deployed fabf1850ced1 through the existing reversible process, with a fres
 ### December 27 · local occasion-question experiment
 
 Codex wrote the internal 24-task set, two language-module changes, regression tests, a rate-limited replay audit and a menu-name diagnostic. Local Qwen handled test conversations. The internal author could see the examples. First-pass, repeated and incomplete trials are [preserved separately](artifacts/diner/questions/README.md). No additional external model, credits, public cutover, account or competition submission was used for this experiment.
+
+### December 27 · follow-up language evaluation
+
+Codex ran [two isolated Qwen trials](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) on a new internal suite and used eight ways of asking about each distinct menu name to examine query preservation. The latter was a deterministic diagnostic. Codex recorded rate limiting separately and checked the five public readiness responses. No new external model, credits, customer data or promotion were involved in this follow-up.

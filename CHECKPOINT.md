@@ -17,11 +17,17 @@ Freeze the language release. Source is pinned on `candidate/grounded-discovery`.
 * [Gate](artifacts/diner/release/gate.txt) 455 local tests with 704/708 branches and 26/26 policy coverage. Runtime source passed 442 tests, 31 container and 48 browser checks in CI before additional evidence tests. Use the [main check](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Amain) for later commits. `uv run --locked pytest -q tests/test_diner_release.py` audits the receipts offline.
 * [Assistant integration](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) on candidate/assisted-discovery joins fabf185 with 20d3425. 470 tests, 62 seeded browser checks, 176 state assertions. Local testing only. Do not attribute OAuth, spending limits, approval links, idempotent adds or vendor orders to the live release.
 
+## Latest independent checks · 06:00 UTC
+
+[Five public samples](https://github.com/Sudharsan-M-16/twiggy-genie/blob/c627adf/artifacts/diner/questions/production-check.jsonl) confirmed fabf1850ced1, model readiness, TLS with the same expiry and unsigned MCP rejection. [Main evidence CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52064622424) passed 453 tests, 31 container checks and 48 browser checks.
+
+[Local question study](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) · [Branch CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52066522776) · candidate/occasion-questions at c627adf. aaeb61e froze the questions and 0153f72 changed the parser and planner. Local 12/24 → 23/24, 37/37 state checks, no forbidden operations. 48/48 on the earlier replay. One contraction missed, three of eight parser patterns still failed. No public rollout of either experimental branch.
+
 ## Next decisions
 
 1. Owner checks microphone and speaker using the [device procedure](docs/WALKTHROUGH_GUIDE.md#two-device-checks-for-the-owner), rehearses the 20-minute demo and controls [submission](docs/submission.md). Acceptance remains 13/15. Aim for 18:00 IST before the December 27 cutoff at 23:59 IST. Confirm published links signed out.
 2. Run `uv run --locked python scripts/probe.py https://13.239.133.4 fabf1850ced1` before judging, then `uv run --locked python scripts/check_release.py`. Confirm a later certificate expiry by Dec 29. Monitor through Jan 31. Preserve the Feb 1 00:10 UTC shutdown. No independent backup destination or external alert recipient authorized.
-3. Keep later work isolated. Review the two direct-match failures and the 13 slow follow-ups with measured model time. Require new frozen tests, public origin and vendor-client interoperability, an isolated restore with four migrations, and full release review before considering another cutover.
+3. Keep later work isolated. Test indirect and code-switched questions with constraints after the verb on fresh inputs. Recheck the 13 slow follow-ups with measured model time. For connected assistants separately verify the public origin, vendor-client interoperability and isolated restore with four migrations. Confirm submission status before any new cutover.
 
 ## Historical checkpoints
 
