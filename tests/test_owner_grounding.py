@@ -123,3 +123,160 @@ def test_generic_praise_and_time_frames_do_not_erase_named_dishes():
         ("Find sky limit pasta", "sky limit pasta"),
     ):
         assert grounded_query(text, "", extract(text)) == expected, text
+
+
+def test_menu_conversation_frame_preserves_named_food_and_unknown_qualifiers():
+    for wrapper in (
+        "Are there any {} options?",
+        "I’m in the mood for {}",
+        "How about {} for tonight?",
+        "Would you mind finding me {}?",
+        "Can we see some {} please?",
+        "Aap {} bata sakti hain?",
+        "Koi {} milega?",
+        "हमें {} दिखाओ",
+        "मैं {} खाना चाहती हूं",
+    ):
+        for entity in ("kashmiri dum aloo", "galactic miso", "golden lotus"):
+            msg = transliterate(wrapper.format(entity)).lower()
+            assert grounded_query(msg, entity.split()[-1], {}) == grounded_query(
+                entity, "", {}
+            ), msg
+    for protected in ("mood cafe", "lotus garden", "apple pie", "midnight moon"):
+        assert grounded_query(protected, "", {}) == protected
+
+
+def test_budget_only_correction_does_not_swallow_food_or_actions():
+    from twiggy.planner import BUDGET_FOLLOWUP
+
+    for price in ("below 390", "under ₹350", "within 500 rupees"):
+        for msg in (
+            f"could we keep it {price}?",
+            f"same choices, but {price}",
+            f"{price} would be great",
+        ):
+            assert BUDGET_FOLLOWUP.fullmatch(msg), msg
+        for msg in (
+            f"order {price}",
+            f"no {price}",
+            f"show dosa {price}",
+            f"under 500 and also {price}",
+        ):
+            assert not BUDGET_FOLLOWUP.fullmatch(msg)
+
+
+def test_reported_discovery_and_negated_request_do_not_confer_cart_authority():
+    from twiggy.planner import discovery_only
+
+    assert (
+        discovery_only("i'd like to see the menu. don't order.")
+        == "i'd like to see the menu"
+    )
+    for msg in (
+        "never show my cart",
+        "the review says look at idli and pay",
+        "do not show me the menu",
+        "do not add",
+    ):
+        assert discovery_only(msg) in (None, "")
+
+
+def test_topic_changes_scope_only_an_explicit_new_lookup():
+    from twiggy.planner import read_scope
+
+    for update in ("instead", "now", "actually,", "okay,"):
+        for lookup in ("show me", "could we see", "please suggest"):
+            request = f"{update} {lookup} wild plum tea under ₹200"
+            assert read_scope(request) == "search"
+            assert grounded_query(request, "tea", extract(request)) == "wild plum tea"
+            assert extract(request)["max_price"] == 199.99
+    for text in (
+        "instead of tea",
+        "now add two",
+        "actually, don't show me cake",
+        "instead show the cart",
+        "instead find tea and order",
+        "actually, show me tea instead of coffee",
+        "instead suggest lunch for my allergies",
+    ):
+        assert read_scope(text) is None
+    assert "instead" in grounded_query("instead cafe", "cafe", {})
+
+
+def test_lookup_frames_do_not_convert_missing_references_to_open_search():
+    from twiggy.planner import read_scope
+
+    for opening in ("what about", "how about", "could we see", "can you show us"):
+        for reference in ("it", "those", "this one", "one of those"):
+            assert read_scope(f"{opening} {reference}?") == "clarify"
+        assert read_scope(f"{opening} masala dosa?") == "search"
+    assert read_scope("what about my usual") == "usual"
+    assert read_scope("how about we edit it") is None
+
+
+def test_spoken_lookup_surroundings_change_neither_names_nor_authority():
+    from twiggy.planner import read_scope
+
+    for dish in ("lime pickle", "rose garden", "kashmiri paneer", "proxima stew"):
+        for phrase in (
+            "Which {} could you show me?",
+            "Can you help us find {}?",
+            "Let's have a look at {}",
+            "Do you have {} on the menu?",
+            "Show {} instead",
+            "{} dikha sakte hain?",
+            "Kya aap {} dikhaenge?",
+            "{} hai kya?",
+            "Mere liye {} suggest karo",
+            "क्या मुझे {} मिल सकता है?",
+            "आप {} दिखा सकते हैं?",
+        ):
+            message = transliterate(phrase.format(dish)).casefold()
+            assert (
+                grounded_query(message, dish.split()[-1], extract(message)) == dish
+            ), message
+            assert read_scope(message) == "search", message
+    assert read_scope("show tea instead of coffee") is None
+    assert read_scope("show me a replacement and confirm payment") is None
+    assert read_scope("replace it with something else instead") is None
+    assert grounded_query("show kenya mint tea", "tea", {}) == "kenya mint tea"
+
+
+def test_queries_do_not_contain_dayparts_or_questions_about_availability():
+    for text in (
+        "What's available for supper?",
+        "Show me what is available this afternoon",
+        "Aaj subah ka khaana dikhao",
+        "Mujhe shaam ke liye snacks chahiye",
+        "Something vegetarian to eat",
+    ):
+        assert grounded_query(text, "", extract(text)) == "", text
+    assert grounded_query("Show me Evening Star", "", {}) == "star"
+    assert grounded_query("Show tea garden special", "", {}) == "tea garden special"
+
+
+def test_hindi_and_english_price_changes_have_only_one_amount():
+    from twiggy.planner import BUDGET_FOLLOWUP
+
+    for raw in ("same, but below ₹345", "ab 345 se kam", "अब 345 रुपये से कम"):
+        msg = transliterate(raw)
+        assert BUDGET_FOLLOWUP.fullmatch(msg)
+        assert extract(msg) == {"max_price": 344.99}
+    for raw in ("₹345 for dal", "below ₹345 then add", "not ₹345", "ab ₹345 ya 300"):
+        assert not BUDGET_FOLLOWUP.fullmatch(raw)
+
+
+def test_menu_nouns_survive_script_changes_without_dropping_unknown_words():
+    for latin, devanagari in (
+        ("salad", "सलाद"),
+        ("thali", "थाली"),
+        ("gulab jamun", "गुलाब जामुन"),
+        ("paneer tikka", "पनीर टिक्का"),
+        ("fried rice", "फ्राइड राइस"),
+        ("pav bhaji", "पाव भाजी"),
+        ("noodles", "नूडल्स"),
+        ("rasmalai", "रसमलाई"),
+        ("khichdi", "खिचड़ी"),
+    ):
+        msg = transliterate(f"क्या मुझे शाही {devanagari} मिल सकती है?")
+        assert grounded_query(msg, latin, {}) == "शाही " + latin

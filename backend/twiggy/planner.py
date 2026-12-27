@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import Field
 
+from .discovery import parse_request
 from .policy import KINDS, TREE_NUTS, Diet, Input, allergens
 from .retrieval import normalize, transliterate
 
@@ -72,7 +73,9 @@ _ETA = re.compile(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b")
 
 def extract(text: str) -> dict:
     s = EXCLUSION.sub("without", transliterate(text).casefold())
+    s = _MEAL_TYPOS.sub(lambda m: _SPELLINGS[m[0]], s)
     out = {}
+    s = re.sub(r"\bveggie\b", "vegetarian", s)
     if re.search(r"\bjain\b", s):
         out["diet"] = "jain"
     elif re.search(
@@ -271,6 +274,34 @@ class Planner:
         raise ValueError("No plan")
 
 
+# Only normalize unambiguous meal vocabulary. A fuzzy match to every
+# descriptor could hide real dishes, names or prices.
+_SPELLINGS = {
+    "vegeterian": "vegetarian",
+    "vegitarian": "vegetarian",
+    "vegetarain": "vegetarian",
+    "optons": "options",
+    "brekfast": "breakfast",
+    "breakfat": "breakfast",
+    "brakfast": "breakfast",
+    "dikhaao": "dikhao",
+    "dikhana": "dikhao",
+}
+_MEAL_TYPOS = re.compile(r"\b(?:" + "|".join(_SPELLINGS) + r")\b")
+# Recognize request framing only in grammatical context. Retain names like
+# Lotus Bites or Cheap Thrills, as well as any unknown dish.
+_MEAL_FRAME = re.compile(
+    r"\b(?:what|which)\s+(?=(?:veg(?:etarian)? |jain |nonveg )?(?:food|dishes|options|meals?)\b)"
+    r"|\b(?:a )?bite to eat\b|\b(?:bites?|meals?) for (?:me|us)\b"
+    r"|\b(?:aaj|today)\s+(?:ka|ki|ke|का|की)\s+"
+    r"|\b(?:dikha|bata) (?:do|dijiye)\b"
+    r"|(?<!\w)(?:बताओ|बताइए|कुछ|को|खाने|भोजन)(?!\w)"
+    r"|\bthis (?:morning|afternoon|evening|night)\b|\bto eat\b"
+    r"|\b(?:nice |good |great )?veggie (?=(?:meal|lunch|breakfast|dinner|snack|food|options)\b)"
+    r"|\bfor us\b|\bthis time\b"
+    r"|\b(?:cheap(?:est)?|inexpensive|economical|low[ -]cost) (?=(?:veg(?:etarian)? )?(?:meal|food|dishes|lunch|breakfast|dinner|snacks?|options)\b)"
+)
+
 # Isolate name tokens when a small planner copies the whole request into query.
 DESCRIPTORS = set(
     """list supper menu idea ideas suggestion suggestions recommendation recommendations strictly also additionally actually safe spend on amount zyada nahi now items rupaye rupaya could up please looking possible affordable kindly nearby skip chahiye mujhe khane khaana kuch wala wali lao mangao order karo laga de do teen ek looking am light free two three four five six office people persons servings show me bring give get find want would like i please recommend order add to cart my see suggest can you a an the under in less than some something food breakfast brunch lunch dinner evening snack snacks tonight today meal meals dishes dish veg vegetarian nonveg jain eggetarian avoid without no with within minutes minute mins min rupees rs inr max below for that arrives delivery deliver and spicy hot mild not low spice high options option first second one more of from is any at most only it have need anything fast quick kuch teekha tikha dikhao chahiye mujhe bina ke andar se kam mein khana aur budget upto allergy allergic""".split()
@@ -321,9 +352,14 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
     plain = _MENU_SCOPE.sub("", msg)
     if re.search(r"\b(?:usual|last meal|repeat my)\b", plain):
         return "usual"
-    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(plain):
+    frame = parse_request(plain)
+    # A leading "instead" can introduce a new lookup. Keep checking the
+    # entire remainder for substitution, safety and transaction language.
+    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(frame.subject):
         return None
-    if plain != msg or _LOOKUP.search(plain):
+    if frame.explicit and _MISSING.fullmatch(frame.subject):
+        return "clarify"
+    if plain != msg or _LOOKUP.search(plain) or frame.explicit:
         return "search"
     return None
 
@@ -341,10 +377,38 @@ def _name_tokens(raw: str):
         yield "".join(word)
 
 
+# A genitive links a time of day to the meal noun. It can also be part of
+# a genuine dish name (e.g. मक्के का पराठा), so never discard it globally.
+_DAYPART_MEAL = re.compile(
+    r"\b(?:(?:aaj|today) )?(?:breakfast|lunch|evening|dinner|raat|shaam|subah|dopahar) "
+    r"(?:(?:का|ka) (?:khana|khaana|meal)|ke (?:liye|for))(?= |$|[.,!?])"
+)
+
+# An entire follow-up must describe only a tighter budget. Match an optional
+# reference to the previous constraints, independently of the monetary phrase.
+# The caller requires a parsed price and an empty basket. Actions, new dish
+# names, other units and negations must reach their usual guards.
+_PRIOR_LIMITS = (
+    r"(?:(?:keep|retain|use) )?(?:(?:the )?same|those|these) "
+    r"(?:filters|restrictions|limits|options|dishes|search|choices|meals|thing)"
+)
+BUDGET_FOLLOWUP = re.compile(
+    rf"(?:(?:actually|now|ab|अब|same|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
+    r"(?:(?:can|could|would) (?:we|you|i) )?"
+    r"(?:(?:keep (?:it|that|the budget) )?(?:only )?(?:only|under|below|up to|budget|within|"
+    r"at most|less than|limit (?:it|that) to) )?"
+    r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: *se kam| *ke andar)?"
+    rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time)?(?: would be (?:better|great|nice))?(?:,? please)?[.!?]?"
+)
+
+
 def keywords(raw: str, limits: dict) -> str:
+    raw = parse_request(raw).subject
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
+    raw = _MEAL_TYPOS.sub(lambda m: _SPELLINGS[m[0]], raw.casefold())
+    raw = _MEAL_FRAME.sub(" ", raw)
     raw = _OTHER_DINER.sub("", raw)
     raw = _MENU_SCOPE.sub("", raw)
     # After transliteration लिए becomes "for". Only consume the whole
@@ -352,6 +416,7 @@ def keywords(raw: str, limits: dict) -> str:
     raw = re.sub(
         r"(?<!\w)(?:मेरे|हमारे|mere|hama?re)\s+(?:for|liye)(?!\w)", " ", raw, flags=re.I
     )
+    raw = _DAYPART_MEAL.sub(" ", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))
@@ -524,7 +589,7 @@ _QUOTE = re.compile(r"""["“‘][^"”’]*["”’]|(?<!\w)'[^']+'(?!\w)""")
 _VETO = re.compile(
     r"\b(?:(?:don['’]t|do not|never|no|without)\s+(?:please\s+)?"
     r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update)\w*"
-    r"|just browsing|browse only|(?:order|add|confirm) (?:mat|nahi) (?:karo|karna))\b"
+    r"|just (?:browsing|looking)|browse only|(?:order|add|confirm) (?:mat|nahi) (?:karo|karna))\b"
     r"|ऑर्डर\s+मत"
 )
 _DISCOVER = re.compile(r"\b(?:find|show|list|suggest|recommend|search|dikhao)\b")
@@ -573,7 +638,11 @@ def discovery_only(text: str) -> str | None:
             continue
         # A standalone request may be a noun phrase. Only an affirmative
         # clause can trigger read-only discovery. A second one stays ambiguous.
-        if _DISCOVER.search(part):
+        if (
+            _DISCOVER.search(part)
+            or parse_request(part).explicit
+            or re.match(r"^(?:i|we) (?:need|want) ", part)
+        ):
             candidates.append(part)
             continue
         if re.search(r"\b(?:ideas?|suggestions?|recommendations?)(?: please)?$", part):

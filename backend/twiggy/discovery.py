@@ -1,0 +1,66 @@
+"""Recognize speech around food names, without interpreting any cart operation."""
+
+import re
+from typing import NamedTuple
+
+
+class Request(NamedTuple):
+    subject: str
+    explicit: bool
+
+
+_MODAL = r"(?:can|could|would|may)"
+_VERB = r"(?:see|(?:have |take )?a look at|look at|browse|view|find|show|suggest|recommend|list)"
+# Strip a topic marker only together with a request verb. "Instead of tea"
+# must still reach the substitution guard, including in a nonempty cart.
+_OPEN = re.compile(
+    r"^(?:(?:instead|actually|now|okay),? )?(?:please )?(?:"
+    rf"(?:{_MODAL} (?:i|we|you) |let (?:me|us) |let['’]?s )?(?:please )?"
+    rf"(?:help (?:me|us) (?:to )?)?{_VERB}\b"
+    rf"|(?:i|we)(?:['’]d| would) (?:like|love) to {_VERB}\b"
+    r"|(?:would|do) you mind (?:finding|showing|listing|suggesting|recommending)\b"
+    rf"|(?:what|which) {_MODAL} you {_VERB}\b"
+    r"|(?:is|are) there\b|(?:do you (?:have|serve)|have you got|how about|what about)\b"
+    r"|(?:i|we)(?:['’]d| would) (?:like|love)\b"
+    r"|(?:i am|i['’]m|we are|we['’]re) (?:in the mood|looking) for\b"
+    r"|(?:(?:kya|क्या) )?(?:aap|koi|mujhe|हमें|मैं|हम|हमे|आप|कोई)(?= |$))"
+)
+_QUESTION = re.compile(r"^(?:what|which) (?:(?:sorts?|kinds?|types?) of )?")
+_ENGLISH_END = re.compile(
+    rf" (?:{_MODAL} you {_VERB}(?: me| us)?|do you (?:serve|have)|(?:is |are )?on (?:your |the )?menu)$"
+)
+_AVAILABILITY = re.compile(
+    r"^(?:(?:what|which)(?:['’]s| is| are) |(?:is|are) )?(?:available|on (?:the |your )?menu)(?= |$)"
+)
+_HINDI_END = re.compile(
+    r" (?:"
+    r"(?:mil|dikha|bata|suggest) (?:sakt[aei] (?:hai|hain|ho)|jayeg[ai]|kar(?:na|o))"
+    r"|(?:मिल|दिखा|बता) (?:सकता|सकती|सकते) (?:है|हैं|हो)"
+    r"|(?:चाहता|चाहती|चाहते) (?:हूँ|हूं|हैं)"
+    r"|dikh(?:aiye|aenge|ao|ana)|बताइए|दिखाना|मिलेगा|मिलेगी|mileg[ai]"
+    r"|(?:hai|hain) kya|है क्या)(?: kya| क्या)?$"
+)
+_POLITE = re.compile(r"(?:,? please)?[.!?]*$")
+
+
+def parse_request(text: str) -> Request:
+    """Peel bounded speech frames, never free-form text within the subject.
+
+    Detect inversion from both ends, e.g. "what ... can you suggest".
+    Keep unknown nouns for matching and leave policy extraction on the raw
+    request. The result can only suggest a read operation.
+    """
+    text = " ".join(text.casefold().split())
+    text = _POLITE.sub("", text).strip()
+    opening = _OPEN.match(text)
+    if opening:
+        text = text[opening.end() :].strip()
+        text = re.sub(r"^(?:me |us )?(?:instead (?!of ))?", "", text)
+        text = text.removesuffix(" instead").strip()
+    end = _ENGLISH_END.search(text) or _HINDI_END.search(text)
+    if end:
+        text = _QUESTION.sub("", text[: end.start()])
+    availability = _AVAILABILITY.match(text)
+    if availability:
+        text = text[availability.end() :].strip()
+    return Request(text, bool(opening or end or availability))

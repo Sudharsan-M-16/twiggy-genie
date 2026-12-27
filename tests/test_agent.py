@@ -721,3 +721,68 @@ def test_preserve_indic_names_but_drop_address_phrases(message, query):
 
     msg = transliterate(message).casefold()
     assert grounded_query(msg, "", extract(msg)) == query
+
+
+@pytest.mark.parametrize(
+    "phrase, query",
+    [
+        ("दोपहर का खाना दिखाइए", ""),
+        ("रात का खाना चाहिए", ""),
+        ("हमारे लिये सुबह का खाना दिखाओ", ""),
+        ("शाम का खाना मसाला डोसा", "masala dosa"),
+        ("मक्के का पराठा", "मक्के का पराठा"),
+        ("रात का तारा", "का तारा"),
+    ],
+)
+def test_meal_connectors_respect_named_food(phrase, query):
+    from twiggy.planner import grounded_query
+    from twiggy.retrieval import transliterate
+
+    assert grounded_query(transliterate(phrase), "", {}) == query
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "same filters but add 2 under ₹450",
+        "not below ₹400",
+        "same limits but 20 minutes",
+        "keep these filters and order for ₹520",
+        "show dal under ₹350",
+        "₹340 or ₹390",
+        "keep those restrictions, confirm ₹600",
+    ],
+)
+def test_mixed_turn_cannot_be_consumed_as_a_price_refinement(text):
+    from twiggy.planner import BUDGET_FOLLOWUP
+
+    assert not BUDGET_FOLLOWUP.fullmatch(text)
+
+
+@pytest.mark.parametrize(
+    "text,dish",
+    [
+        ("मेरे लिए शाम का खाना बताओ", ""),
+        ("Aaj ka veg dinner dikha do", ""),
+        ("Show vegeterian brekfast ideas", ""),
+        ("looking for a bite to eat", ""),
+        ("what vegetarian food can I get now?", ""),
+        ("Find inexpensive lunch for us", ""),
+        ("No egg this time, please", ""),
+        ("Aaj ka veg paneer tikka dikhaao", "paneer tikka"),
+        ("Show me Cheap Thrills cafe", "cheap thrills cafe"),
+        ("Show Lotus Bites", "lotus bites"),
+        ("Show मक्के का पराठा", "मक्के का पराठा"),
+    ],
+)
+def test_meal_language_keeps_named_targets(text, dish):
+    from twiggy.planner import grounded_query
+    from twiggy.retrieval import transliterate
+
+    msg = transliterate(text).casefold()
+    assert grounded_query(msg, "", extract(msg)) == dish
+
+
+def test_beneficiary_language_never_relaxes_diet():
+    assert extract("vegeterian breakfast")["diet"] == "veg"
+    assert extract("non vegetarian breakfast").get("diet") != "veg"
