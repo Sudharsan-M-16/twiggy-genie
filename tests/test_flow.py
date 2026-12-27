@@ -2017,3 +2017,17 @@ def test_budget_refinement_keeps_eligibility_without_replanning(
         x["price_paise"] < 62000 and "egg" not in x["allergens"]
         for x in updated["candidates"]
     )
+
+
+def test_deictic_removal_requires_an_unchanged_review(discovery_client):
+    c = discovery_client
+    h = user(c, allergens=[], budget=2000)
+    state, _ = turn(c, h, action="add", dish_id="r1-1")
+    state, tools = turn(c, h, state["version"], text="Isko hatao please")
+    assert "remove_from_cart" in tools and "place_order" not in tools
+    assert not state["preview"] and not state["cart"]["items"]
+    state, _ = turn(c, h, state["version"], action="add", dish_id="r1-1")
+    call(c, h, "add_to_cart", dish_id="r1-1", quantity=1)
+    state, tools = turn(c, h, state["version"], text="Remove that one")
+    assert "remove_from_cart" not in tools and "place_order" not in tools
+    assert state["cart"]["items"][0]["quantity"] == 2 and not state["preview"]

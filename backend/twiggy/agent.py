@@ -501,11 +501,20 @@ class Agent:
         # Bare deictic edits apply only to a single, unchanged reviewed line.
         request = _PORTIONS.fullmatch(msg) or _BARE_PORTIONS.fullmatch(msg)
         delta = portion_delta(msg)
-        if request or delta is not None:
+        remove = re.fullmatch(
+            r"(?:(?:please )?(?:remove|delete) (?:that|it|this)(?: one| item| dish)?"
+            r"|(?:woh|wo|ise|isko|ye|it) (?:hata do|hatao))(?: please)?[.!]?",
+            msg,
+        )
+        if request or delta is not None or remove:
             cart = self.s["cart"]
             if not p or len(cart["items"]) != 1 or p["revision"] != cart["revision"]:
+                if remove:
+                    return "Which cart item do you want to remove?"
                 return "Which dish should I change the quantity of?"
             line = cart["items"][0]
+            if remove:
+                return await self.mutate("remove", line["dish_id"], 1)
             quantity = (
                 serving_number(request[1])
                 if request
