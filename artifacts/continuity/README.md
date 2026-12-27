@@ -1,4 +1,6 @@
-# What judges can try on the public release
+# Previous judging release · fabf1850ced1
+
+See [the current public release](../voice-review/README.md) for the new voice controls, reset behavior and public results. This page preserves the earlier owner observations.
 
 [Open Twiggy Genie](https://13.239.133.4/) · [Exact build](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) · [Scorecard](../diner/release/README.md) · [Requirement audit](../../docs/owner-compliance.md)
 

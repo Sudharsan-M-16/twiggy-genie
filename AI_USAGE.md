@@ -131,3 +131,5 @@ Codex isolated a browser-only change from the assistant experiments, implemented
 ## December 27 · browser release dcf657784711
 
 Codex prepared and applied the authorized browser release, checked the rollback manifest and fresh isolated restore, ran public browser, model, MCP and evaluation checks and assembled the release evidence. Speech callbacks were simulated. The owner performed the earlier physical tests. Codex did not submit the entry or attest to owner understanding.
+
+The default recovery command still selected the preceding report after the release change. Codex pinned it to the current 40-case report, added a regression check for the report path and repeated the five-case public recovery command. All five passed separately.

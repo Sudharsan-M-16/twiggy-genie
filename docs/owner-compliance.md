@@ -1,6 +1,6 @@
 # Twiggy Genie submission check · 27 December 2026
 
-**Keep the judged release on [fabf1850ced1](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced18295134e91f5882819c4d385987c).** The application directories `backend/`, `frontend/` and `deploy/` match [main at b9f78eb](https://github.com/Sudharsan-M-16/twiggy-genie/tree/b9f78eb1d05b81da6975ab0eb29e124b9cc6e4b4) byte for byte in Git. The owner reports opening the public README and successfully running the pinned smoke check. This review checked stored evidence offline. The owner retains control of the declaration and submission.
+**Public release [dcf657784711](https://github.com/Sudharsan-M-16/twiggy-genie/tree/dcf657784711)** · [Current evidence](../artifacts/voice-review/README.md) · [72 criteria](../artifacts/voice-review/criteria.csv). Compare the application directories with `git diff --exit-code dcf657784711 HEAD -- backend frontend deploy`. The December 27 browser patch updated Reset, recording controls, Hindi display, playback settings and the order reference. The earlier owner observations and the source audit below refer to fabf1850ced1. The backend and authenticated tool contract are unchanged. The owner retains control of the declaration and submission.
 
 ## Before the links lock
 
@@ -8,7 +8,7 @@
 |---|---|
 | Public GitHub repository | [https://github.com/Sudharsan-M-16/twiggy-genie](https://github.com/Sudharsan-M-16/twiggy-genie) |
 | Public application | [https://13.239.133.4/](https://13.239.133.4/) |
-| Description | Copy the three plain lines in [the pinned submission draft](https://github.com/Sudharsan-M-16/twiggy-genie/blob/b9f78eb/docs/submission.md#L6-L8), excluding the fences. Their lengths are 128, 176 and 168 characters. Total with two line breaks is **474/600** with LF or **476/600** with CRLF. |
+| Description | Copy the three plain lines in [the pinned submission draft](submission.md#L6-L8), excluding the fences. Their lengths are 128, 176 and 168 characters. Total with two line breaks is **474/600** with LF or **476/600** with CRLF. |
 
 The owner supplied the deadline of **27 December 2026, 11:59 pm IST (18:29 UTC)**. A [previous check](https://github.com/Sudharsan-M-16/twiggy-genie/blob/c6bfba8/docs/submission.md#L17) recorded 26 December on the [public rules page](https://acciojob.com/aiopen/rules) and 27 December on the [event timeline](https://acciojob.com/aiopen). Use the signed-in form now and retain its receipt. This review cannot establish whether the portal will accept the entry. Check the two destinations before locking them. Keep tokens, confirmation IDs and private files out of the form.
 

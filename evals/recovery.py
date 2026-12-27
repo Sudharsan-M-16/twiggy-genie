@@ -10,7 +10,7 @@ import httpx
 from evals.chat import authoritative_rows, catalogue_errors, inspect_step, official_case
 from evals.diagnose import review
 
-LIVE = Path("artifacts/diner/release/live")
+REPORT = Path("artifacts/voice-review/live/official.json")
 ORIGIN = "https://13.239.133.4"
 
 
@@ -94,7 +94,7 @@ def probe(c, case, source):
 
 
 def main():
-    report = json.loads((LIVE / "official-repeat.json").read_bytes())
+    report = json.loads(REPORT.read_bytes())
     path = Path("data/official/twiggy_genie_v1/intents.json")
     assert hashlib.sha256(path.read_bytes()).hexdigest() == report["checksum"]
     source = authoritative_rows(path.parent)

@@ -1,6 +1,6 @@
 # Run and verify the judging release
 
-[Project overview](../README.md) · [Live release](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) · [MCP setup](#connect-an-assistant) · [Scoring](#reproduce-the-results)
+[Project overview](../README.md) · [Live release](https://github.com/Sudharsan-M-16/twiggy-genie/tree/dcf657784711) · [MCP setup](#connect-an-assistant) · [Scoring](#reproduce-the-results)
 
 ## Run locally
 
@@ -88,7 +88,8 @@ From the repository root, run the backend checks and recompute the public result
 
 ```sh
 make verify
-python3 evals/receipts.py artifacts/diner/release/live/official.json
+python3 evals/receipts.py artifacts/voice-review/live/official.json
+# Historical benchmark and first-pass comparisons follow.
 python3 -m evals.release_summary artifacts/diner/release/live
 python3 -m evals.market_comparison
 ```

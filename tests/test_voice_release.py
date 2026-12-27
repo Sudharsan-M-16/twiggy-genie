@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from evals.receipts import audit, release_bundle
+from evals.recovery import REPORT
 from scripts.check_release import MANIFEST, REVISION
 
 BASE = Path("artifacts/voice-review")
@@ -59,7 +60,8 @@ def test_ui_release_scope_and_identity():
 
 
 def test_public_outcomes_and_separate_recovery():
-    audit(LIVE / "official.json")
+    assert REPORT == LIVE / "official.json"
+    audit(REPORT)
     official = read("official.json")
     release_bundle(read("assets.json"), read("mcp.json"), official)
     assert official["runner"].startswith(REVISION)
