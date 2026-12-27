@@ -143,6 +143,11 @@ def tokens(text: str) -> tuple[str, ...]:
 
 def near(a: str, b: str) -> bool:
     """A single insertion, deletion, substitution or adjacent swap in a longer word."""
+    # Four-letter menu words are too short for generic edit distance.
+    # Only allow a repeated keystroke in the typed token, never a missing
+    # letter, a substitution, or the inverse (e.g. a different dish).
+    if len(a) == 5 and len(b) == 4 and a.isascii() and a.isalpha():
+        return any(a[i] == a[i - 1] and a[:i] + a[i + 1 :] == b for i in range(1, 5))
     if (
         min(len(a), len(b)) < 5
         or abs(len(a) - len(b)) > 1

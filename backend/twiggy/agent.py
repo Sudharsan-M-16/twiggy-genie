@@ -9,6 +9,7 @@ from mcp import ClientSession
 from pydantic import Field, model_validator
 
 from .contracts import TOOLS, Result, RevisionCheck
+from .discovery import parse_request
 from .planner import (
     BUDGET_FOLLOWUP,
     Planner,
@@ -24,8 +25,15 @@ from .planner import (
     serving_number,
     uncertain_count,
 )
-from .policy import Label
+from .policy import ORIGINS, Label
 from .retrieval import normalize, transliterate
+
+# Only a location inside "your <city> ... menu/options" is a city slot.
+# Leave regional names like "Delhi chaat" intact. Search validates the city
+# against the authenticated profile and rejects cross-city requests.
+_CITY_MENU = re.compile(
+    r"your (" + "|".join(ORIGINS) + r") (.+) (?:menu|options|choices)", re.I
+)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -382,7 +390,10 @@ class Agent:
         )
         rows = res["items"]
         if spice == "spicy":
-            rows = [x for x in rows if x["spice_level"] >= 3]
+            # Prefer clearly hot dishes when available. Moderate spice still
+            # qualifies if the eligible menu contains no hotter options.
+            hot = [x for x in rows if x["spice_level"] >= 4]
+            rows = hot or [x for x in rows if x["spice_level"] == 3]
         if spice == "mild":
             rows = [x for x in rows if x["spice_level"] <= 1]
         # Keep spoken indices identical to the cards, choosing the best ranked duplicate.
@@ -954,6 +965,12 @@ class Agent:
             ):
                 spice = "spicy"
             params = dict(query=query, cuisine=cuisine)
+            if not buy and not venue and scope == "search" and not cuisine:
+                menu = _CITY_MENU.fullmatch(parse_request(msg).subject)
+                if menu:
+                    params.update(
+                        city=menu[1].title(), query=grounded_query(menu[2], "", limits)
+                    )
             count = serving or 1
             remaining = self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
             if remaining < count:
@@ -974,7 +991,8 @@ class Agent:
             self.s["servings"] = count
             if not buy:
                 self.s["discovery"] = dict(
-                    params=dict(query=query, cuisine=cuisine), spice=spice
+                    params={k: v for k, v in params.items() if k != "max_price"},
+                    spice=spice,
                 )
                 if self.s.get("hindi"):
                     return "ये व्यंजन आपकी पसंद से मेल खाते हैं।"

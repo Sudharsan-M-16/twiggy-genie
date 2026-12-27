@@ -39,13 +39,14 @@ _INFINITIVE = re.compile(
 _PREDICATE = re.compile(rf"{_DINER}\b")
 _PREFERENCE = re.compile(
     rf"(?:(?:i|we) feel like(?: (?:having|trying|seeing|getting|eating))?|{_PROGRESSIVE} (?:(?:really|kinda|quite|kind of|sort of) )?(?:craving|after|(?:in the mood|looking|hoping) for)"
-    rf"|(?:{_PROGRESSIVE} (?:thinking (?:of|about)|considering)"
+    rf"|(?:{_PROGRESSIVE} (?:thinking (?:of|about)|leaning towards?|considering)"
     r"|(?:is there )?(?:any|a) chance of)"
     r"(?: (?:finding|seeing|having|trying|getting|browsing|some))?)\b"
 )
 _OPEN = re.compile(
     rf"(?:(?:{_MODAL} (?:i|we|you) |let (?:me|us) |let['’]?s )?{_LOOKUP}\b"
-    r"|(?:i|we) (?:can|could|might) go for\b"
+    r"|(?:i|we) (?:can|could|might) (?:really )?go for\b"
+    r"|(?:what if|suppose) (?:we|i) (?:wanted|chose|tried)\b"
     rf"|{_MODAL} (?:i|we) {_DINER}\b"
     rf"|{_MODAL} (?:i|we) trouble you (?:to {_LOOKUP}|for)\b"
     r"|what if (?:we|i) (?:went with|tried|had)\b"
@@ -116,6 +117,13 @@ _SCENE = re.compile(
     rf"|(?:(?:i|we) )?(?:just )?(?:got (?:out of|back from)|left|finished) {_EVENT})"
     r"[.!?] +"
 )
+# A trailing question with no object can complete an earlier request. Only
+# consume a closed predicate after punctuation, never a qualifier or command.
+_QUESTION_TAG = re.compile(
+    rf"[,;.!?] +(?:(?:what|which) (?:do you (?:serve|have|suggest|recommend)"
+    rf"|{_MODAL} (?:i|we) (?:get|have|try)|{_MODAL} you (?:suggest|recommend))"
+    r"|any (?:recommendations|suggestions|ideas))$"
+)
 _FOOTER = re.compile(
     r"[.!?] +(?:(?:i|we)(?:['’]ll| will) (?:decide|choose) later"
     r"|(?:abhi |अभी )?(?:sirf |सिर्फ |bas |बस )?(?:options )?"
@@ -184,7 +192,7 @@ def parse_request(text: str) -> Request:
     """
     text = " ".join(text.casefold().replace("।", ".").split())
     text = _POLITE.sub("", text).strip()
-    text = _FOOTER.sub("", text)
+    text = _QUESTION_TAG.sub("", _FOOTER.sub("", text))
     if scene := _SCENE.match(text):
         clause = text[scene.end() :]
         if (
@@ -215,14 +223,17 @@ def parse_request(text: str) -> Request:
         text = _PURPOSE.sub("", text)
         if opening:
             text = text.removesuffix(" available")
+            if text.startswith("your ") and text.endswith(" selection"):
+                text = text.removesuffix(" selection") + " options"
     if (subject := _inversion(text)) is not None:
         return Request(subject, True)
     verb = _HINDI_VERB.search(text)
     if verb:
+        # Require both a comma and a Hindi predicate for informal address.
         food = re.sub(
             r"^(?:(?:kya|क्या) )?(?:(?:abhi|अभी|aaj|आज|today) )?(?:(?:sirf|सिर्फ|केवल|keval) )?",
             "",
-            text[: verb.start()],
+            text[: verb.start()].removeprefix("yaar, "),
         )
         rest = text[verb.end() :].lstrip(" ,")
         if _HINDI_TAIL.fullmatch(rest):

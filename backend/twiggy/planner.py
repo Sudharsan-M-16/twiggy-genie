@@ -649,7 +649,7 @@ _VETO = re.compile(
     r"\b(?:(?:don['’]t|do not|never|no|without)\s+(?:please\s+)?"
     r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update|put)\w*"
     r"|(?:just|only) (?:browsing|looking)|browse only)\b"
-    r"|(?<!\w)(?:mat|मत) (?:buy|purchase|खरीदना|खरीदें|खरीदो|kharidna|kharido)(?!\w)"
+    r"|(?<!\w)(?:mat|मत) (?:add|put|daal\w*|dalna|dalo|डालना|डालो|डालें|buy|purchase|खरीदना|खरीदें|खरीदो|kharidna|kharido)(?!\w)"
     r"|(?<!\w)(?:order|ऑर्डर|add|confirm)(?:\s+(?:place|प्लेस))?\s+(?:mat|मत|nahi)(?!\w)"
 )
 _DISCOVER = re.compile(r"\b(?:find|show|list|suggest|recommend|search|dikhao)\b")
