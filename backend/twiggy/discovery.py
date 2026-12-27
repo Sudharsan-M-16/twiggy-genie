@@ -50,6 +50,12 @@ _OPEN = re.compile(
     r"|(?:i|we)(?:['’]d| would) (?:like|love)\b"
     r"|(?:(?:kya|क्या) )?(?:aap|koi|mujhe|हमें|मैं|हम|हमे|आप|कोई)(?= |$))"
 )
+# A request to report a question has no food object of its own. Strip only
+# one level, and only when its complement proves to be a separate lookup.
+_REPORT_INTRO = re.compile(
+    rf"^(?:(?:{_MODAL} you )?tell (?:me|us)|"
+    r"(?:(?:mujhe|hamein|humein|हमें|हमे) )?(?:batao|bataiye|बताओ|बताइए|बताइये)),? +"
+)
 _QUESTION = re.compile(r"^(?:what|which) (?:(?:sorts?|kinds?|types?) of )?")
 # A question can insert its predicate between the dish and qualifiers.
 # Keep both sides, including unknown modifiers, restrictions and action verbs.
@@ -125,6 +131,16 @@ def parse_request(text: str) -> Request:
     """
     text = " ".join(text.casefold().split())
     text = _POLITE.sub("", text).strip()
+    if intro := _REPORT_INTRO.match(text):
+        clause = text[intro.end() :]
+        # A Hindi question can put its verb after the food. Leave the
+        # question word for the single verb pass below, preserving names.
+        if re.match(r"^(?:kya|क्या) ", clause):
+            first = _CLAUSE_END.split(clause, maxsplit=1)[0]
+            if _HINDI_VERB.search(first):
+                text = clause
+        elif _OPEN.match(clause):
+            text = clause
     text, opening = _opening(text)
     if (subject := _inversion(text)) is not None:
         return Request(subject, True)

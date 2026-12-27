@@ -191,3 +191,32 @@ def test_transaction_veto_preserves_one_positive_object_without_rewriting_it():
     )
     assert discovery_only("don't put it in the cart. just show me") == ""
     assert discovery_only("i feel like adding it. don't add it") != "add it"
+
+
+def test_matrix_request_peels_only_with_a_complete_embedded_question():
+    from twiggy.retrieval import transliterate
+
+    # A matrix request is a phrase introducing a separate question. Neither
+    # a venue containing that phrase nor a later imperative is a question.
+    for head, question in (
+        ("Mujhe batao,", "kya {} mil sakta hai"),
+        ("Bataiye", "kya {} milenge"),
+        ("मुझे बताइए,", "क्या {} मिलेगा"),
+        ("हमें बताओ", "क्या {} मिल सकती है"),
+        ("Tell me,", "do you have {}"),
+        ("Could you tell us,", "can we see {}"),
+    ):
+        for noun in ("dosa", "tandoori saffron pearls", "क्या cafe"):
+            text = transliterate(
+                f"{head} {question.format(noun)} under ₹409?"
+            ).casefold()
+            assert read_scope(text) == "search"
+            assert grounded_query(text, "", extract(text)) == noun
+            assert extract(text)["max_price"] == 408.99
+    for lookup in ("batao cafe", "tell me, moon cake", "batao kya kitchen"):
+        assert parse_request(lookup).subject == lookup
+    for command in ("add the first", "pay", "change my order"):
+        assert read_scope(f"tell me, do you have noodles and {command}") is None
+        assert (
+            command in parse_request(f"mujhe batao, kya rice milega. {command}").subject
+        )
