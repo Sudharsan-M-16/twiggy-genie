@@ -1,0 +1,302 @@
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+_ test_opening_keeps_the_complete_subject_and_strict_limits[any chance you could show me] _
+
+prefix = 'any chance you could show me'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'any chance y...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + any chance you could show me chance cafe under ₹330 within 27 minutes without sesame
+E             ? ++++       +++++++++++++++++++++++++
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[is there any chance we might try] _
+
+prefix = 'is there any chance we might try'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'any chance w...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + any chance we might try chance cafe under ₹330 within 27 minutes without sesame
+E             ? ++++       ++++++++++++++++++++
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[i was wondering whether you could recommend] _
+
+prefix = 'i was wondering whether you could recommend'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'i was wonder...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + i was wondering whether you could recommend chance cafe under ₹330 within 27 minutes without sesame
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[we\u2019re wondering if you can help us find] _
+
+prefix = 'we’re wondering if you can help us find'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'we’re wonder...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + we’re wondering if you can help us find chance cafe under ₹330 within 27 minutes without sesame
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[would it be possible to see] _
+
+prefix = 'would it be possible to see'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'would it be ...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + would it be possible to see chance cafe under ₹330 within 27 minutes without sesame
+E             ? ++++++++++++++++++++++++++++
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[is it possible for us to have a look at] _
+
+prefix = 'is it possible for us to have a look at'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'is it possib...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + is it possible for us to have a look at chance cafe under ₹330 within 27 minutes without sesame
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[we're considering] _
+
+prefix = "we're considering"
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           assert "we're consid...ithout sesame" == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + we're considering chance cafe under ₹330 within 27 minutes without sesame
+E             ? ++++++++++++++++++
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[i am thinking about] _
+
+prefix = 'i am thinking about'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'i am thinkin...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + i am thinking about chance cafe under ₹330 within 27 minutes without sesame
+E             ? ++++++++++++++++++++
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[we were hoping for] _
+
+prefix = 'we were hoping for'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'we were hopi...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + we were hoping for chance cafe under ₹330 within 27 minutes without sesame
+E             ? +++++++++++++++++++
+
+tests/test_request_spans.py:40: AssertionError
+_ test_opening_keeps_the_complete_subject_and_strict_limits[could you tell me what] _
+
+prefix = 'could you tell me what'
+
+    @pytest.mark.parametrize("prefix", PREFIXES)
+    def test_opening_keeps_the_complete_subject_and_strict_limits(prefix):
+        for name in NAMES:
+            predicate = " you serve" if prefix.endswith("what") else ""
+            limits = " under ₹330 within 27 minutes without sesame"
+            msg = f"{prefix} {name}{predicate}{limits}?"
+>           assert parse_request(msg).subject == name + limits
+E           AssertionError: assert 'could you te...ithout sesame' == 'chance cafe ...ithout sesame'
+E             
+E             - chance cafe under ₹330 within 27 minutes without sesame
+E             + could you tell me what chance cafe you serve under ₹330 within 27 minutes without sesame
+E             ? +++++++++++++++++++++++           ++++++++++
+
+tests/test_request_spans.py:40: AssertionError
+____ test_model_cannot_reorder_or_change_multiplicity_of_the_requested_name ____
+
+    def test_model_cannot_reorder_or_change_multiplicity_of_the_requested_name():
+>       assert grounded_query("find plum plum tart", "tart plum", {}) == "plum plum tart"
+E       AssertionError: assert 'tart plum' == 'plum plum tart'
+E         
+E         - plum plum tart
+E         + tart plum
+
+tests/test_request_spans.py:54: AssertionError
+_________ test_no_partial_wrapper_or_unbounded_search_for_a_predicate __________
+
+    def test_no_partial_wrapper_or_unbounded_search_for_a_predicate():
+        for phrase in (
+            "chance cafe",
+            "weeping willow",
+            "be yourself bakery",
+            "considering clouds",
+            "any chance bakery",
+            "would it be possible to paint a mural",
+            "i was wondering if the saffron cafe could show me lunch",
+            "any chance you could never show me tea",
+        ):
+            assert parse_request(phrase).subject == phrase
+        assert (
+            grounded_query("show purple chance bakery", "bakery", {})
+            == "purple chance bakery"
+        )
+>       assert grounded_query(
+            "we're considering rice with galactic fennel", "rice", {}
+        ) == ("rice galactic fennel")
+E       AssertionError: assert 'we re consid...lactic fennel' == 'rice galactic fennel'
+E         
+E         - rice galactic fennel
+E         + we re considering rice galactic fennel
+
+tests/test_request_spans.py:74: AssertionError
+__________ test_wrapped_references_actions_and_vetoes_remain_distinct __________
+
+    def test_wrapped_references_actions_and_vetoes_remain_distinct():
+        for prefix in PREFIXES[:-1]:
+>           assert read_scope(f"{prefix} that one?") == "clarify"
+E           AssertionError: assert None == 'clarify'
+E            +  where None = read_scope('any chance you could show me that one?')
+
+tests/test_request_spans.py:81: AssertionError
+_ test_nested_request_keeps_populated_cart_when_model_proposes_incorrect_read_or_edit _
+
+    def test_nested_request_keeps_populated_cart_when_model_proposes_incorrect_read_or_edit():
+        async def exercise():
+            for prefix in PREFIXES[:-1]:
+                for action in ("usual", "preview", "remove", "swap", "add", "track"):
+                    item = dict(name="lime tea", dish_id="old", quantity=1, spice_level=1)
+                    cart = dict(items=[item], total_paise=7000, budget_paise=50000)
+                    msg = f"{prefix} rose tea under ₹400 without sesame"
+                    state = dict(cart=cart, candidates=[item.copy()], limits=extract(msg))
+                    bot = Agent(None, AsyncMock(), state, AsyncMock())
+                    bot.planner.propose.return_value = Plan(action=action, query="tea rose")
+                    bot.call = AsyncMock(side_effect=AssertionError("unexpected tool call"))
+                    bot.search = AsyncMock(return_value=[dict(name="rose tea")])
+                    await bot.reason(msg)
+                    bot.search.assert_awaited_once()
+                    assert bot.search.await_args.args[0]["query"] == "rose tea"
+                    assert state["limits"] == extract(msg)
+                    assert state["cart"]["items"] == [item] and "pending" not in state
+    
+>       asyncio.run(exercise())
+
+tests/test_request_spans.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/sudharsan/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/home/sudharsan/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sudharsan/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_request_spans.py:105: in exercise
+    await bot.reason(msg)
+backend/twiggy/agent.py:724: in reason
+    return await self.recent(action)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/twiggy/agent.py:552: in recent
+    order = await self.call("recent_order")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock id='123605852840368'>, args = ('recent_order',), kwargs = {}
+
+    async def _execute_mock_call(self, /, *args, **kwargs):
+        # This is nearly just like super(), except for special handling
+        # of coroutines
+    
+        _call = _Call((args, kwargs), two=True)
+        self.await_count += 1
+        self.await_args = _call
+        self.await_args_list.append(_call)
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               AssertionError: unexpected tool call
+
+/home/sudharsan/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:2291: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[any chance you could show me]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[is there any chance we might try]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[i was wondering whether you could recommend]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[we\u2019re wondering if you can help us find]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[would it be possible to see]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[is it possible for us to have a look at]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[we're considering]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[i am thinking about]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[we were hoping for]
+FAILED tests/test_request_spans.py::test_opening_keeps_the_complete_subject_and_strict_limits[could you tell me what]
+FAILED tests/test_request_spans.py::test_model_cannot_reorder_or_change_multiplicity_of_the_requested_name
+FAILED tests/test_request_spans.py::test_no_partial_wrapper_or_unbounded_search_for_a_predicate
+FAILED tests/test_request_spans.py::test_wrapped_references_actions_and_vetoes_remain_distinct
+FAILED tests/test_request_spans.py::test_nested_request_keeps_populated_cart_when_model_proposes_incorrect_read_or_edit
+14 failed in 0.46s
