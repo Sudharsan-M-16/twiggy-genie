@@ -112,6 +112,7 @@ _EVENT = (
 )
 OCCASION = re.compile(
     rf"\b(?:(?:before|after|on (?:my|our|the) way (?:to|from)) {_EVENT}"
+    r"|for (?:my|our|the) (?:(?:early|late) )?(?:breakfast|brunch|dinner|lunch)(?! break)"
     r"|(?:on|for|during) (?:my|our|a|the) (?:lunch|dinner|tea|coffee) break|right now|instead of cooking)"
     r"(?=$|[,.!?]| (?:under|below|with|without|for|today|tonight|please)\b)",
     re.I,
@@ -215,8 +216,14 @@ def parse_request(text: str) -> Request:
         text,
         count=1,
     )
-    if polite != text and _opening(polite).explicit:
-        text = polite
+    if polite != text:
+        # "We could browse" has modal and subject in the opposite order
+        # from "could we browse". Require an explicit dining predicate.
+        reported = _FINITE.match(polite)
+        if reported and polite.startswith(("we ", "i ")):
+            text = "show " + polite[reported.end() :].strip()
+        elif _opening(polite).explicit:
+            text = polite
     if scene := _SCENE.match(text):
         clause = text[scene.end() :]
         if (
@@ -248,6 +255,10 @@ def parse_request(text: str) -> Request:
         text = _PURPOSE.sub("", text)
         if opening:
             text = text.removesuffix(" available")
+            # An indefinite plural under a lookup is an assortment, not
+            # a request for a particular quantity. Never erase bare "few".
+            if re.fullmatch(r"a few [a-z][a-z ]*s", text):
+                text = text.removeprefix("a few ")
             if text.startswith("your ") and text.endswith(" selection"):
                 text = text.removesuffix(" selection") + " options"
     if (subject := _inversion(text)) is not None:

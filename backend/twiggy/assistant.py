@@ -82,8 +82,8 @@ class Approval(Input):
 IST_OFFSET = timedelta(hours=5, minutes=30)
 
 
-def today():
-    return (now() + IST_OFFSET).date()
+def local_day(instant):
+    return (instant + IST_OFFSET).date()
 
 
 def in_hours(start, end, instant):
@@ -109,8 +109,8 @@ def rolling_total(conn, uid, instant):
     )
 
 
-def spent(row):
-    return row.spent if row and row.day == today() else 0
+def spent(row, instant):
+    return row.spent if row.day == local_day(instant) else 0
 
 
 def lookup(secret):
@@ -201,7 +201,9 @@ def connect(
             change(conn, uid, **values)
         else:
             conn.execute(
-                insert(grants).values(user_id=uid, day=today(), spent=0, **values)
+                insert(grants).values(
+                    user_id=uid, day=local_day(now()), spent=0, **values
+                )
             )
 
 
@@ -283,6 +285,7 @@ def status(request: Request):
                 "orders": history,
                 "pending": bool(row and row.oauth_code and row.expires > now()),
             }
+        instant = now()
         return dict(
             active=True,
             grant_id=grant_id(row),
@@ -291,14 +294,14 @@ def status(request: Request):
             expires=row.expires,
             per_order=row.per_order,
             per_day=row.per_day,
-            spent_paise=spent(row),
+            spent_paise=spent(row, instant),
             rolling=row.rolling,
-            rolling_spent_paise=rolling_total(conn, uid, now())
+            rolling_spent_paise=rolling_total(conn, uid, instant)
             if row.rolling
             else None,
             start=row.start_at,
             end=row.end_at,
-            in_hours=in_hours(row.start_at, row.end_at, now()),
+            in_hours=in_hours(row.start_at, row.end_at, instant),
             review=current(conn, uid, row, version),
         )
 
@@ -355,7 +358,7 @@ def approve(request: Request, body: Approval):
     with engine.begin() as conn:
         row = locked_review(conn, request, body)
         try:
-            check_limit(conn, row, body.total_paise)
+            check_limit(conn, row, body.total_paise, now())
         except Refusal as error:
             raise HTTPException(409, str(error)) from None
         extra = body.stage == "confirm" and body.total_paise > 200000
@@ -364,13 +367,12 @@ def approve(request: Request, body: Approval):
         return {"stage": stage}
 
 
-def check_limit(conn, row, amount):
-    instant = now()
+def check_limit(conn, row, amount, instant):
     if not in_hours(row.start_at, row.end_at, instant):
         raise Refusal("OUTSIDE_ORDER_HOURS")
     if amount > row.per_order:
         raise Refusal("ORDER_LIMIT")
-    if spent(row) + amount > row.per_day:
+    if spent(row, instant) + amount > row.per_day:
         raise Refusal("DAILY_LIMIT")
     if row.rolling and rolling_total(conn, row.user_id, instant) + amount > row.per_day:
         raise Refusal("ROLLING_LIMIT")
@@ -392,13 +394,13 @@ def delegated(conn, uid, secret, name, args):
             or digest(confirmation) != pending["id"]
         ):
             raise Refusal("OWNER_APPROVAL_REQUIRED")
-        check_limit(conn, row, pending["amount"])
+        check_limit(conn, row, pending["amount"], now())
     # The ordinary fingerprint, expiry, high-value and one-use checks still run.
     result = execute(conn, uid, name, args)
     if name == "preview_order":
         if not result.confirmation_id or result.total_paise is None:
             raise Refusal("CONFIRMATION_REQUIRED")
-        check_limit(conn, row, result.total_paise)
+        check_limit(conn, row, result.total_paise, now())
         change(
             conn,
             uid,
@@ -414,6 +416,18 @@ def delegated(conn, uid, secret, name, args):
     if name == "place_order":
         if result.total_paise is None or not result.order_id:
             raise Refusal("CONFIRMATION_REQUIRED")
+        # A row lock or a slow write can cross midnight or closing time.
+        # Bind ledger, grant expiry and authorization to the persisted order.
+        # The new order is not attributed yet, so the rolling sum excludes it.
+        orders = d.orders.c
+        created = conn.execute(
+            select(orders.created).where(
+                orders.id == result.order_id, orders.user_id == uid
+            )
+        ).scalar_one()
+        if created >= row.expires:
+            raise Refusal("AUTH_REQUIRED")
+        check_limit(conn, row, result.total_paise, created)
         # Only the locked server grant determines the recorded connection.
         conn.execute(
             insert(d.assistant_orders).values(
@@ -421,6 +435,10 @@ def delegated(conn, uid, secret, name, args):
             )
         )
         change(
-            conn, uid, spent=spent(row) + result.total_paise, day=today(), review=None
+            conn,
+            uid,
+            spent=spent(row, created) + result.total_paise,
+            day=local_day(created),
+            review=None,
         )
     return result

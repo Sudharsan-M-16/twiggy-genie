@@ -3556,3 +3556,56 @@ def test_ist_order_window_includes_start_excludes_end(connected_service, monkeyp
         assert in_hours("22:00", "01:00", now) is ok
         assert in_hours("01:00", "22:00", now) is not ok
         assert in_hours(None, None, now)
+
+
+def test_window_closes_while_commerce_is_creating_the_receipt(
+    connected_service, monkeypatch
+):
+    """If an operation crosses the end minute, even its receipt must roll back."""
+    from datetime import timedelta
+
+    c, db = connected_service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import assistant, commerce
+
+    h = delegate_owner(c, "edge")
+    key = issue_delegate(c, h)
+    secret = commerce.digest(key["Authorization"][7:])
+    assert delegate_run(c, key, "add_to_cart", dish_id="r1-1")["ok"]
+    preview = delegate_run(c, key, "preview_order")
+    review = c.get("/api/assistant", headers=h).json()["review"]
+    c.post(
+        "/api/assistant/approve",
+        headers=h,
+        json=dict(review_id=review["id"], stage="confirm", total_paise=15000),
+    ).raise_for_status()
+    entry = commerce.now().replace(second=59, microsecond=999999)
+    receipt = entry + timedelta(microseconds=1)
+    with db.begin() as conn:
+        uid = conn.scalar(
+            text(
+                "UPDATE assistants SET start_at=:start,end_at=:end WHERE secret=:secret RETURNING user_id"
+            ),
+            dict(
+                start=(entry + timedelta(hours=5, minutes=30)).strftime("%H:%M"),
+                end=(receipt + timedelta(hours=5, minutes=30)).strftime("%H:%M"),
+                secret=secret,
+            ),
+        )
+    monkeypatch.setattr(assistant, "now", lambda: entry)
+    monkeypatch.setattr(commerce, "now", lambda: receipt)
+    with (
+        pytest.raises(commerce.Refusal, match="OUTSIDE_ORDER_HOURS"),
+        db.begin() as conn,
+    ):
+        assistant.delegated(
+            conn,
+            uid,
+            secret,
+            "place_order",
+            dict(confirmation_id=preview["confirmation_id"]),
+        )
+    assert call(c, h, "recent_order")["error"] == "NOT_FOUND"
+    assert call(c, h, "view_cart")["total_paise"] == 15000
+    state = c.get("/api/assistant", headers=h).json()
+    assert state["spent_paise"] == 0 and state["review"]["stage"] == "approved"

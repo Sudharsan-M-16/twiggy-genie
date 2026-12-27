@@ -214,3 +214,50 @@ def test_possible_or_conditional_is_not_a_global_stopword():
         ("maybe bakery", "maybe bakery"),
     ]:
         assert grounded_query(text, "", {}) == name
+
+
+@pytest.mark.parametrize(
+    "subject",
+    ["mushroom rolls", "wild garlic noodles", "potato parathas", "coconut buns"],
+)
+def test_scope_only_modifiers_leave_the_full_dish(subject):
+    for text in [
+        f"would you recommend a few {subject} for a quick bite?",
+        f"maybe we could browse your {subject} selection",
+        f"perhaps i might try {subject} for my late breakfast",
+        f"list some {subject} for our early lunch",
+    ]:
+        assert grounded_query(text, "", extract(text)) == subject, text
+
+
+def test_modifiers_are_not_global_stopwords():
+    for term in (
+        "few fellows cafe",
+        "a few mushroom dosa with basil",
+        "maybe tea",
+        "our bakery",
+        "late breakfast bakery",
+    ):
+        assert " ".join(grounded_query("find " + term, "", {}).split()) == {
+            "a few mushroom dosa with basil": "few mushroom dosa basil",
+            "late breakfast bakery": "bakery",
+        }.get(term, term)
+
+
+@pytest.mark.parametrize(
+    "reminder", ["abhi sirf dekhna hai", "bas dekhna hai", "sirf dekhna hai"]
+)
+def test_browsing_limits_can_never_grant_a_cart_edit(reminder):
+    from twiggy.planner import discovery_only
+
+    assert discovery_only(reminder) == ""
+    for msg in (
+        f"{reminder}, veg options dikhao 400 ke andar",
+        f"veg options dikhao 400 ke andar, {reminder}",
+    ):
+        clause = discovery_only(msg)
+        assert clause == "veg options dikhao 400 ke andar"
+        assert extract(msg) == {"diet": "veg", "max_price": 400}
+        assert grounded_query(clause, "", extract(msg)) == ""
+    assert discovery_only(f"{reminder}, add two") == ""
+    assert discovery_only(f"buy that. {reminder}") == ""
