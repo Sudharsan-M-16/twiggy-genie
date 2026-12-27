@@ -1,0 +1,17 @@
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+tls_delivery.py: OK
+tls-delivery.conf: OK
+<6>twiggy-tls {"disk_matches": true, "expires": "2026-12-30T20:33:35+00:00", "remaining_seconds": 295155, "sha256": "c202d1497854f35b7dbef3480f6318cc86d0ce4fba1d55bd3f6860401b0b8c86", "status": "ok"}
+active
+active
+active
+active
+active
+9d4b674b984ced2ef35521e13cf88df8ddce3396a458b3f22bff31201753d362  /usr/local/sbin/twiggy-tls-delivery
+93eb27eba46a317e0b99444c8b018d174add7bdbd28d915cec8231e4561f6284  /etc/systemd/system/twiggy-renew.service.d/60-tls-delivery.conf
+original service, renewal configuration and timers unchanged
+Sun 2026-12-27 12:00:00 UTC       1h 25min Sun 2026-12-27 06:00:07 UTC 4h 34min ago twiggy-renew.timer             twiggy-renew.service
+Sun 2026-12-27 20:00:00 UTC             9h Sat 2026-12-26 20:00:07 UTC      14h ago twiggy-backup.timer            twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 5 days -                                      - twiggy-stop.timer              poweroff.target
+Sun Dec 27 10:34:20 UTC 2026

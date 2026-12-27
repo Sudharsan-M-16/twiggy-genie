@@ -2,7 +2,15 @@
 
 ### December 27 decision
 
-[Five external probes](../artifacts/peak/production-check.jsonl) matched the serving revision, TLS identity, model readiness and unsigned MCP rejection. Keep fabf1850ced1 and rollback 66538c71df4c. Confirm a **later** presented expiry by December 29 and inspect the renewal journal and Nginx reload if unchanged. Keep the February 1 shutdown. No host change is needed for the local research branch.
+[Five external probes](../artifacts/peak/production-check.jsonl) matched the serving revision, TLS identity, model readiness and unsigned MCP rejection. Keep fabf1850ced1 and rollback 66538c71df4c. Confirm a **later** presented expiry by December 29 and inspect the renewal journal and Nginx reload if unchanged. Keep the February 1 shutdown. The app and deployment paths stay unchanged.
+
+### Renewal delivery check
+
+The [existing unit](../artifacts/continuity/tls/observed.txt) runs Certbot every six hours. After each attempt, [60-tls-delivery.conf](../deploy/ops/tls-delivery.conf) runs [the delivery check](../deploy/ops/tls_delivery.py) even if renewal failed. It compares cert.pem with a new loopback connection validated for the public IP and trust chain. It retries during worker turnover. [Installation checks](../artifacts/continuity/tls/monitor-installed.txt) include deployed digests.
+
+Inspect `sudo journalctl -u twiggy-renew.service --since '24 hours ago'` for a check every six hours. Warning at 48 hours left means inspect Certbot logs, DNS-independent HTTP-01 access on port 80 and the next timer immediately. A stale leaf, invalid chain, unreachable listener or 36 hours remaining fails the check. For stale delivery, first verify the newer disk certificate and key configuration, run `sudo nginx -t && sudo systemctl reload nginx`, then `sudo /usr/bin/python3 -I /usr/local/sbin/twiggy-tls-delivery`. Confirm independently from outside the host with `openssl s_client -connect 13.239.133.4:443 -verify_ip 13.239.133.4 -verify_return_error </dev/null` and run the public probe. For an issuance error repair the challenge route, rehearse on staging, then retry normal renewal once when due. Avoid repeated forced orders.
+
+Journal entries are local. External notification and independent monitoring remain open. To roll back just this check, move the single drop-in out of /etc/systemd/system/twiggy-renew.service.d/, run `sudo systemctl daemon-reload` and verify the timer and original deploy hook. Preserve the service, certificates, original renewal configuration and shutdown target.
 
 Before any future connected-assistant deployment, repeat a fresh isolated restore, test schema 25a5d989163a and exercise both the deployed fallback and the new code. [Local recovery tests](../tests/test_candidate_migrations.py) use synthetic data and a previous application. Preserve assistant, spending and request records. Do not downgrade tables as a rollback shortcut. No external backup, alert destination or new domain has been authorized.
 
