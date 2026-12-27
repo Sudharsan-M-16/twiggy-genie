@@ -1,10 +1,10 @@
 # Twiggy Genie · development
 
-[Eight owner issues and the cancellation fix](artifacts/continuity/voice/README.md) · [Source comparison](docs/competition-review.md) · [Practice the live version](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f1773f3/docs/owner-practice.md)
+[Eight owner issues and the cancellation fix](artifacts/continuity/voice/README.md) · [Source comparison](docs/competition-review.md) · [Practice the live version](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/docs/owner-practice.md)
 
 **For judging** use [main](https://github.com/Sudharsan-M-16/twiggy-genie/tree/main) and the public build below. This branch has a separate database schema, session handling and assistant experiments. Keep its database separate.
 
-[**Try the live demo**](https://13.239.133.4/) · [Watch a 28-second order](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Judging source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) · [Evidence](artifacts/continuity/README.md)
+[**Try the live demo**](https://13.239.133.4/) · [Watch a 28-second order](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Judging source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/dcf657784711) · [Live evidence](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/artifacts/voice-review/README.md)
 
 **“Can we get two different dishes for ₹500?”** In [this Bengaluru search](artifacts/zenith/selection/live/decision/pair-320.jpg), Genie found two dishes from one kitchen for ₹248 and left ₹252 in the budget. Switch between price, speed and spice before adding anything.
 
@@ -16,28 +16,19 @@ Ask by voice or text in English, Hindi or Hinglish across six Indian cities. Ord
   <a href="artifacts/diner/release/live/concierge/tracking-390.jpg"><img width="30%" src="artifacts/diner/release/live/concierge/tracking-390.jpg" alt="Placed order, five delivery stages and cancellation control"></a>
 </p>
 
-## Try it in a minute
+## What this branch adds
 
-The [six public guest menus](artifacts/continuity/live/cities.json) are available from the current city next to the logo. A new guest city starts a fresh demo. Signed in on the live site, use **My profile → City → Save changes**. The [development UI](artifacts/continuity/city/README.md) also opens this field directly from **Change city**, keeps the old cart on cancellation and blocks switching a saved profile with a filled cart.
+The **local candidate 5d1d31e** lets a connected assistant prepare an order while the account owner keeps purchase approval. Try the [mobile controls](artifacts/assistant-hours/window-390.png). Set per-order and daily limits, require a rolling 24-hour check and allow purchases only during a chosen window in India. An allowed window can span midnight. A purchase arriving at closing time rolls back, including its confirmation and budget debit.
 
-1. Open a fresh demo in Chennai. Choose vegetarian and ask “I have a tree nut and peanut allergy. Find me vegetarian food under 300 rupees.” Check the restrictions and expand the tool activity.
-2. Add one dish and choose **Review order**. Change the quantity. Check the updated total or the budget refusal. Review again before confirming.
-3. See [why the old confirmation fails](docs/WALKTHROUGH_GUIDE.md#show-the-safety-checks-in-90-seconds). The browser shows what changed. A separate MCP client tried the earlier confirmation and received `CART_CHANGED`.
+[Connect and test locally](docs/assisted-checkout.md) · [Model, transaction and browser results](artifacts/assistant-hours/README.md) · [Earlier language trials](https://github.com/Sudharsan-M-16/twiggy-genie/blob/c9cb223/artifacts/conversation-review/README.md)
 
-**Live release `fabf1850ced1`** supports guest access, accounts, group meals, repeat suggestions, order tracking and cancellation. Sign in again after refresh to recover a saved account. Use **Review order** if checkout speech asks for another dish. After resetting, clear any old search text and price still shown in Filters.
+Use an isolated database. The OAuth tests use local clients. A real hosted exchange, a production-scale migration rehearsal and new language qualification remain open. The public site uses bearer tokens. Account continuity, retry IDs, spending controls and the conversational checkout repair remain isolated.
 
-## What we measured
+## What judges can run
 
-| Public build | Result |
-|---|---|
-| [Organizer tasks](artifacts/diner/release/live/official-repeat.json) | **35/40**. All 40 completed, zero detected policy violations. |
-| [Five unavailable requests](artifacts/diner/release/live/catalogue.json) | No eligible catalogue match. [5/5 recovery checks](artifacts/diner/release/live/recovery.json) passed separately. |
-| [Internal frozen tasks](artifacts/diner/discovery/README.md) | 47/48. One thali question returned alternatives. |
-| [Regression](artifacts/diner/release/README.md) | 179/180 tasks, 273/273 state checks. |
-| [Public timing](artifacts/diner/release/paths.json) | 3.043 s mean, 4.388 s p95 on the repeat run. |
-| [MCP](artifacts/continuity/live/smoke.json) | 38 checks, 15 tools, all eight mandatory operations exercised. |
+Open the guest demo, tap the active city to choose from six and ask for vegetarian meals below ₹300 without peanuts. Add one, tap **Review order**, change the quantity and review again. A change invalidates the previous approval. On the public build use the button if checkout speech is misunderstood. Refresh can require signing in again. Reset, recording discard, supported Hindi templates, playback controls and order references shipped in dcf657784711.
 
-**Development branch only.** The [checkout, paneer, session and filter fixes](artifacts/continuity/README.md) remain isolated. The [latest candidate](artifacts/continuity/field/README.md) passed 24/24 on a development replay and **19/24** on a fresh internal panel. The release gate requires 23/24 fresh. [Assistant OAuth, limits and owner approval](docs/assisted-checkout.md) and [optional Google login](docs/account-continuity.md) remain isolated.
+The [public results](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/artifacts/voice-review/README.md) cover 35/40 organizer tasks, zero detected violations and **separate** recovery on five catalogue misses. Mean task time was 2.948 s and p95 was 4.252 s. The [public README](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/README.md) lists the exact feature boundary and guest access instructions.
 
 ## How Genie decides
 

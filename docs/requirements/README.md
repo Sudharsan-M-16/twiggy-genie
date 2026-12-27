@@ -1,3 +1,7 @@
+## Release boundary · December 27
+
+All 72 public decisions remain pinned to [dcf657784711](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/artifacts/voice-review/criteria.csv). They include 59 verified within scope, 3 tested, 9 implemented and 1 owner-controlled. The [isolated tests](../../artifacts/assistant-hours/README.md) provide separate development evidence for language, consent, time limits and cart safety. They confer no new live status.
+
 # Local assistant extension
 
 No new public criterion claimed. See [owner-set windows](../assisted-checkout.md#make-midnight-predictable) and the release boundary before considering any deployment.

@@ -1,0 +1,24 @@
+{
+  "390": {
+    "before": 710,
+    "after": 676,
+    "open_width": 390,
+    "summary_height": 44
+  },
+  "320": {
+    "before": 708,
+    "after": 674,
+    "open_width": 320,
+    "summary_height": 44
+  },
+  "430": {
+    "before": 710,
+    "after": 676
+  },
+  "1440": {
+    "before": 806,
+    "after": 772,
+    "open_width": 1440,
+    "summary_height": 44
+  }
+}

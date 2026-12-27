@@ -1,6 +1,10 @@
-# Serving concierge · fabf1850ced1
+# Serving concierge · dcf657784711
 
 ### Changes confined to the integration branch
+
+The public release uses the [judging architecture](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/ARCHITECTURE.md). This branch adds a second authorization decision inside the same database transaction. In `backend/twiggy/assistant.py`, `delegated` checks the locked grant, owner decision and spend, calls commerce, then rechecks authority using the new order’s persisted timestamp. Only then does it record attribution and debit the matching IST day. Counting previous assistant orders before attribution avoids double-counting the current one. A refusal rolls back every write. See [time boundaries and rollback](docs/assisted-checkout.md#make-midnight-predictable).
+
+`backend/twiggy/discovery.py::parse_request` separates tentative browsing from a request to edit. The checkout route requests an authoritative preview. No parsing result supplies purchase consent. A price edit combined with an exclusion can still lose the food subject. See [measured limitations](artifacts/assistant-hours/README.md).
 
 [Discovery](backend/twiggy/discovery.py) locates an affirmative request inside the user’s original clause. [The planner](backend/twiggy/planner.py) retains the ordering and repetition of food words. The agent evaluates constraints and prohibitions over the full turn. An embedded question can name a dish even when a conversational lead-in is present. A proposed query cannot grant an edit or override an allergy. This bounded parser can still misread unfamiliar syntax. [Paired results and failure examples](artifacts/peak/README.md).
 
@@ -167,6 +171,6 @@ Language changes retain a prior discovery separately from checkout state. A pric
 
 ## December 27 account and request changes on assurance/continuity
 
-[Public source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) still starts with an ephemeral browser identity. See [account continuity](docs/account-continuity.md) for the candidate session handshake and optional Google identity provider. The session binding resolves to the existing token lookup at the API boundary. The MCP endpoint never authenticates from the browser cookie. Google subjects use a separate user ID namespace and reuse the existing profile, cart and token tables. This path requires no new tables. The separate connected-assistant work has its own schema and migration gates.
+[Public source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/dcf657784711) still starts with an ephemeral browser identity. See [account continuity](docs/account-continuity.md) for the candidate session handshake and optional Google identity provider. The session binding resolves to the existing token lookup at the API boundary. The MCP endpoint never authenticates from the browser cookie. Google subjects use a separate user ID namespace and reuse the existing profile, cart and token tables. This path requires no new tables. The separate connected-assistant work has its own schema and migration gates.
 
 The [request parser](backend/twiggy/discovery.py) separates bounded conversational clauses from the dish. Dietary, price and transaction rules still inspect the original text. A request to check out reads the cart and generates a fresh preview. A subsequent explicit decision is required. Editing invalidates previous consent. Resetting an empty cart removes temporary limits and reloads the profile-filtered menu. If items remain, the UI opens review before allowing a destructive clear. [The order exercise](docs/owner-practice.md) walks through the serving implementation and its limitations.

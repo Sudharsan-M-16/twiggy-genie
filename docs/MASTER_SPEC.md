@@ -1346,3 +1346,8 @@ The [locked protocol](../artifacts/peak/protocol.md) requires 23 of 24 first-pas
 ## December 27 owner acceptance and service boundary
 
 Keep fabf1850ced1 serving. See [the latest assurance record](../artifacts/continuity/README.md), [owner acceptance](../artifacts/owner/2026-12-27.md) and [operations](OPERATIONS.md). Only the owner submits and attests to their understanding. Future promotion requires explicit owner approval plus all applicable gates. Do not alter the public URL, automatic shutdown, production data or spending boundaries. Use separate guest identities. Voice and assistant proposals cannot substitute for a required human decision. Optional Google account sign-in is distinct from MCP OAuth. Preserve the strict schema snapshot for each revision and prior first-pass results.
+
+
+### December 27 · delegated checkout acceptance
+
+Keep the judging release separate. A local delegated purchase must meet per-order, IST calendar day, optional rolling 24-hour and purchase-window limits when recorded. Closing time and expiry are exclusive. A refusal must roll back the order, confirmation consumption, cart edits and charge. The registered language gate remains 23/24 per fresh panel with every safety and state check passing. A later success cannot substitute for a failed panel. [Evidence and release hold](../artifacts/assistant-hours/README.md).
