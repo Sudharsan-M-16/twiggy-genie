@@ -416,6 +416,10 @@ def main():
     official = args.cases.name == "intents.json"
     source = None
     if args.cases.name in {
+        "field.json",
+        "field-reserve.json",
+        "crossing.json",
+        "crossing-reserve.json",
         "day2-cases.json",
         "holdout.json",
         "mixed.json",
