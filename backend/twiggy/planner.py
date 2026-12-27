@@ -174,6 +174,7 @@ _ROUTE_PROMPT = (
 _FULL_PLAN_LANGUAGE = re.compile(
     r"\b(?:add|order|buy|get me|cart|mangao|laga do|pay|confirm|approve|cancel|place"
     r"|remove|swap|replace|edit|change|modify|make|double|update|quantity|delete|instead"
+    r"|adding|ordering|paying|confirming|approving|cancelling|canceling|removing|replacing|swapping"
     r"|allerg\w*|intoleran\w*|tolerate|anaphyla\w*)\b",
     re.I,
 )

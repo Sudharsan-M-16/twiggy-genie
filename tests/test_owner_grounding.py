@@ -320,3 +320,65 @@ def test_inverted_lookup_is_not_permission_or_a_general_word_remover():
     assert grounded_query("show after work cafe", "", {}) == "after work cafe"
     assert read_scope("what rice have i had before") is None
     assert read_scope("which rice did i order before work") is None
+
+
+def test_food_subject_survives_indirect_requests_and_contracted_speech():
+    from twiggy.planner import read_scope
+
+    for request in (
+        "I’m craving smoked rice",
+        "We're thinking of getting smoked rice",
+        "I am considering trying smoked rice",
+        "Any chance of finding smoked rice",
+        "Any chance of some smoked rice",
+        "We are hoping to try smoked rice",
+    ):
+        text = request.casefold() + " under ₹350 without peanut"
+        limits = extract(text)
+        assert (
+            limits["max_price"] == 349.99 and "peanut" in limits["allergens_to_exclude"]
+        )
+        assert grounded_query(text, "rice", limits) == "smoked rice"
+        assert read_scope(text) == "search"
+
+
+def test_indic_question_verb_before_a_limit_keeps_trailing_terms():
+    from twiggy.planner import read_scope
+
+    for text in (
+        "kya aap rose lassi dikha sakte ho under ₹400 without peanut",
+        "rose lassi mil sakti hai, under ₹400 without peanut",
+        "क्या आप rose lassi दिखा सकते हैं under ₹400 without peanut",
+        "क्या rose lassi मिल सकती है under ₹400 without peanut",
+        "rose lassi बताइए, under ₹400 without peanut",
+    ):
+        msg = transliterate(text)
+        limits = extract(msg)
+        assert grounded_query(msg, "", limits) == "rose lassi"
+        assert read_scope(msg) == "search"
+        assert limits["max_price"] == 399.99
+        assert "peanut" in limits["allergens_to_exclude"]
+
+
+def test_extra_speech_frames_never_hide_action_words_or_unknown_modifiers():
+    from twiggy.discovery import parse_request
+    from twiggy.planner import read_scope
+
+    for phrase in (
+        "chance cafe",
+        "thinking cup",
+        "craving house",
+        "kya corner",
+        "mil outlet",
+    ):
+        assert parse_request(phrase).subject == phrase
+    for phrase in (
+        "any chance of adding two",
+        "we're thinking of ordering rice",
+        "we're thinking of getting rice and paying",
+        "i'm craving tea instead of rice",
+        "rice dikha sakte ho then place order",
+    ):
+        assert read_scope(phrase) is None
+    assert "copper" in grounded_query("lassi dikha sakte ho under ₹400 copper", "", {})
+    assert read_scope("we're thinking of getting that one") == "clarify"
