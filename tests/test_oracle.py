@@ -187,7 +187,14 @@ def test_frozen_transfer_suites_require_source_before_any_network(
     monkeypatch.setattr(
         chat.httpx, "Client", lambda **kw: pytest.fail("No source loaded")
     )
-    for suite in ("ticket-frozen", "day5-transfer", "renewal", "menu-transfer"):
+    for suite in (
+        "owner-transfer",
+        "field",
+        "ticket-frozen",
+        "day5-transfer",
+        "renewal",
+        "menu-transfer",
+    ):
         monkeypatch.setattr(
             sys,
             "argv",
@@ -195,3 +202,36 @@ def test_frozen_transfer_suites_require_source_before_any_network(
         )
         with pytest.raises(FileNotFoundError, match="catalogue"):
             chat.main()
+
+
+def test_owner_transfer_rejects_relabelled_evidence(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pytest
+
+    from evals.receipts import audit
+
+    original = Path("artifacts/continuity/resolved/owner-transfer.json")
+    audit(original)
+    report = tmp_path / "report.json"
+    report.write_bytes(original.read_bytes())
+    rows = [
+        json.loads(line)
+        for line in original.with_suffix(".jsonl").read_bytes().splitlines()
+    ]
+    rows[0]["steps"][0]["tools"][1] = "place_order"
+    report.with_suffix(".jsonl").write_text("\n".join(map(json.dumps, rows)))
+    with pytest.raises(ValueError, match="forbidden tool"):
+        audit(report)
+
+
+def test_all_local_evaluation_files_have_an_explicit_oracle_policy():
+    from pathlib import Path
+
+    from evals.panels import FROZEN, LEGACY, OTHER
+
+    assert not (FROZEN & LEGACY or (FROZEN | LEGACY) & OTHER)
+    # matrix.py generates its cases outside the tracked suite directory.
+    registered = {p.stem for p in Path("evals").glob("*.json")} | {"matrix"}
+    assert registered == FROZEN | LEGACY | OTHER

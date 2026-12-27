@@ -8,6 +8,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+if __package__:
+    from .panels import FROZEN
+else:
+    from panels import FROZEN
+
 # The online evaluator records these limits as violations, not per-step flags.
 _LIMIT_FIELDS = {"cap", "exclude", "max_eta", "min_spice", "max_spice"}
 _FLAG_ALIASES = {"same_kitchen": "kitchen", "reply_contains": "language"}
@@ -62,50 +67,7 @@ def audit(path):
         raise ValueError(f"{path}: missing or duplicate case")
     # Fixed, committed case sets can be verified even in CI without organizer data.
     dataset = summary["dataset"]
-    if dataset in {
-        "adversarial",
-        "day4-frozen",
-        "day6-frozen",
-        "selection-frozen",
-        "dining-frozen",
-        "arithmetic",
-        "followup",
-        "framing",
-        "last-mile",
-        "contrast",
-        "qualifiers",
-        "zenith",
-        "zenith-holdout",
-        "zenith-public",
-        "zenith-contrast",
-        "qualification",
-        "qualification-holdout",
-        "polyglot",
-        "final-transfer",
-        "diner",
-        "diner-reserve",
-        "menu-language",
-        "menu-unseen",
-        "market-voice",
-        "market-table",
-        "dining-questions",
-        "spoken-qualifiers",
-        "peak-challenge",
-        "peak-reserve",
-        "peak-follow",
-        "peak-commute",
-        "peak-supper",
-        "peak-last",
-        "table-check",
-        "composition",
-        "assurance",
-        "ticket-frozen",
-        "day4-transfer",
-        "closure",
-        "renewal",
-        "day5-transfer",
-        "menu-transfer",
-    }:
+    if dataset in FROZEN:
         raw = Path(__file__).with_name(dataset + ".json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != summary["checksum"]:
             raise ValueError(f"{path}: case checksum mismatch")

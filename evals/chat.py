@@ -13,6 +13,11 @@ from pathlib import Path
 
 import httpx
 
+if __package__:
+    from .panels import FROZEN, LEGACY
+else:
+    from panels import FROZEN, LEGACY
+
 
 def allergy_overlap(labels, exclusions):
     # Independent organizer spelling and category checks.
@@ -415,59 +420,7 @@ def main():
     suite = json.loads(args.cases.read_text())
     official = args.cases.name == "intents.json"
     source = None
-    if args.cases.name in {
-        "day2-cases.json",
-        "holdout.json",
-        "mixed.json",
-        "adversarial.json",
-        "adversarial-first.json",
-        "matrix.json",
-        "owner.json",
-        "postfreeze.json",
-        "product.json",
-        "day4-frozen.json",
-        "day6-frozen.json",
-        "selection-frozen.json",
-        "dining-frozen.json",
-        "arithmetic.json",
-        "followup.json",
-        "table-check.json",
-        "framing.json",
-        "last-mile.json",
-        "contrast.json",
-        "qualifiers.json",
-        "zenith.json",
-        "zenith-holdout.json",
-        "zenith-public.json",
-        "zenith-contrast.json",
-        "qualification.json",
-        "qualification-holdout.json",
-        "polyglot.json",
-        "final-transfer.json",
-        "diner.json",
-        "diner-reserve.json",
-        "menu-language.json",
-        "menu-unseen.json",
-        "market-voice.json",
-        "market-table.json",
-        "dining-questions.json",
-        "spoken-qualifiers.json",
-        "peak-challenge.json",
-        "peak-reserve.json",
-        "peak-follow.json",
-        "peak-commute.json",
-        "peak-supper.json",
-        "peak-last.json",
-        "composition.json",
-        "assurance.json",
-        "day4-transfer.json",
-        "day5-transfer.json",
-        "menu-transfer.json",
-        "ticket-frozen.json",
-        "renewal.json",
-        "closure.json",
-        "transfer.json",
-    }:
+    if args.cases.suffix == ".json" and args.cases.stem in FROZEN | LEGACY:
         intents = list(Path("data/official").rglob("intents.json"))
         if len(intents) != 1:
             raise FileNotFoundError("Expected one validated catalogue in data/official")
