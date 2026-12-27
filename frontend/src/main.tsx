@@ -1,6 +1,7 @@
 import { Assistant, Consent } from "./Assistant";
 import { Compare } from "./Compare";
-import { Columns2 } from "lucide-react";
+import { MenuMark } from "./Shortcuts";
+import { ChevronLeft, Columns2 } from "lucide-react";
 import { Group } from "./Group";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,8 +11,6 @@ import {
   EyeOff,
   ChevronDown,
   ChevronRight,
-  Clock3,
-  Sun,
   MapPin,
   Minus,
   Plus,
@@ -29,7 +28,6 @@ import {
   Leaf,
   History,
   Utensils,
-  Flame,
   RefreshCw,
   Plug,
 } from "lucide-react";
@@ -96,6 +94,64 @@ function discoveryFeed(items: Item[]) {
   }
   return result.concat(variants);
 }
+// These are explanations from the last cart snapshot. MCP still rechecks every edit.
+function DishAction({
+  dish,
+  servings,
+  cart,
+  cap,
+  busy,
+  review,
+  add,
+}: {
+  dish: Item;
+  servings: number;
+  cart?: Cart;
+  cap: number;
+  busy: boolean;
+  review: () => void;
+  add: () => void;
+}) {
+  const price = dish.price_paise * servings;
+  const kitchen = cart?.items[0];
+  const shortfall =
+    cart && kitchen
+      ? cart.total_paise + price - Math.min(cap, cart.budget_paise ?? cap)
+      : 0;
+  const reason =
+    kitchen && kitchen.restaurant_id !== dish.restaurant_id
+      ? "Different kitchen"
+      : shortfall > 0
+        ? money(shortfall) + " over budget"
+        : "";
+  return (
+    <>
+      {reason && <small className="cartNotice">{reason}</small>}
+      <div className="row">
+        <strong>
+          {money(price)}
+          {servings > 1 ? " for " + servings : ""}
+        </strong>
+        {reason ? (
+          <button
+            className="reviewCart"
+            aria-label={"Review cart for " + dish.name + ". " + reason}
+            disabled={busy}
+            onClick={review}
+          >
+            Review <ChevronRight size={15} />
+          </button>
+        ) : (
+          <button aria-label={"Add " + dish.name} disabled={busy} onClick={add}>
+            <Plus size={17} />
+            {servings > 1 ? "Add " + servings : "Add"}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
 function MenuCover({
   active,
   connecting,
@@ -196,8 +252,8 @@ function MenuCover({
         {active
           ? "Tap the orb to stop. Review your words before sending."
           : supported
-            ? "Ask me anything about food, or tap the orb to talk."
-            : "Tell me what you like and I’ll find a dish for you."}
+            ? "Type a request or tap the orb to talk."
+            : "Tell me what you like and I’ll find a dish."}
       </p>
     </section>
   );
@@ -1076,7 +1132,7 @@ function App() {
           >
             <ShoppingBag />
             <span className="bagLabel">Cart</span>
-            {qty || null}
+            {qty > 0 && <b>{qty}</b>}
           </button>
           <button
             className="login"
@@ -1247,28 +1303,42 @@ function App() {
               )}
             </p>
           )}
-          <div className="prompts">
+          <div className="prompts" role="group" aria-label="Quick requests">
             <button
+              aria-label="Spicy under ₹300"
+              title="Find spicy dishes under ₹300"
               disabled={busy || !token}
               onClick={() => send({ text: "Find something spicy under ₹300" })}
             >
-              <Flame size={16} />
-              Spicy under ₹300
+              <MenuMark name="spicy" />
+              <span>Spicy under ₹300</span>
+              <span aria-hidden="true">Under ₹300</span>
             </button>
             <button
+              aria-label="Within 30 min"
               disabled={busy || !token}
               onClick={() => act("browse", { max_eta_minutes: 30 })}
             >
-              <Clock3 size={16} />
-              Within 30 min
+              <MenuMark name="quick" />
+              <span>Within 30 min</span>
+              <span aria-hidden="true">In 30 min</span>
             </button>
-            <button disabled={busy || !token} onClick={() => act("suggest")}>
-              <Sun size={16} />
-              For right now
+            <button
+              aria-label="For right now"
+              disabled={busy || !token}
+              onClick={() => act("suggest")}
+            >
+              <MenuMark name="now" />
+              <span>For right now</span>
+              <span aria-hidden="true">Right now</span>
             </button>
-            <button disabled={busy || !token} onClick={() => act("usual")}>
-              <History size={16} />
-              My usual
+            <button
+              aria-label="My usual"
+              disabled={busy || !token}
+              onClick={() => act("usual")}
+            >
+              <MenuMark name="usual" />
+              <span>My usual</span>
             </button>
           </div>
           <div className="contextLine">
@@ -1286,13 +1356,12 @@ function App() {
                 </select>
               </label>
             )}
-            <MapPin size={14} />
-            {profile.city} <span>·</span>{" "}
-            {String(state.limits?.diet || profile.diet)} <span>·</span>{" "}
-            {limitsText}
-            {state.limits?.max_eta_minutes
-              ? " · Within " + String(state.limits.max_eta_minutes) + " min"
-              : ""}
+            <div className="contextRules">
+              {String(state.limits?.diet || profile.diet)} · {limitsText}
+              {state.limits?.max_eta_minutes
+                ? " · Within " + String(state.limits.max_eta_minutes) + " min"
+                : ""}
+            </div>
           </div>
           <div className="row menuTitle" id="menu">
             <h2>
@@ -1411,9 +1480,7 @@ function App() {
               )}
             </div>
             {(official || !token) && (
-              <small>
-                Illustrative images · Check dietary and allergen labels.
-              </small>
+              <small>Images illustrate dishes. Check allergen labels.</small>
             )}
             {menu.length > PAGE_SIZE && (
               <nav className="dishPages" aria-label="Dish pages">
@@ -1422,7 +1489,7 @@ function App() {
                   disabled={!start}
                   onClick={() => setPageIndex(start / PAGE_SIZE - 1)}
                 >
-                  <span aria-hidden="true">←</span>
+                  <ChevronLeft size={18} />
                 </button>
                 <span aria-live="polite">
                   {start + 1}–{start + pageItems.length} of {menu.length}
@@ -1432,7 +1499,7 @@ function App() {
                   disabled={start + pageItems.length >= menu.length}
                   onClick={() => setPageIndex(start / PAGE_SIZE + 1)}
                 >
-                  <span aria-hidden="true">→</span>
+                  <ChevronRight size={18} />
                 </button>
               </nav>
             )}
@@ -1504,7 +1571,7 @@ function App() {
                     >
                       {x.restaurant.replace(profile.city, "")}
                     </button>{" "}
-                    · {x.eta_minutes} min
+                    <span className="dishEta">{x.eta_minutes} min</span>
                   </small>
                   <small>
                     {x.kind} · Spice {x.spice_level}/5
@@ -1512,28 +1579,17 @@ function App() {
                       ? " · Contains " + x.allergens.join(", ")
                       : ""}
                   </small>
-                  {lines.length > 0 &&
-                    x.restaurant_id !== lines[0].restaurant_id && (
-                      <small className="otherKitchen">
-                        Different kitchen · separate order
-                      </small>
-                    )}
-                  <div className="row">
-                    <strong>
-                      {money(x.price_paise * servings)}
-                      {servings > 1 ? " for " + servings : ""}
-                    </strong>
-                    <button
-                      aria-label={"Add " + x.name}
-                      disabled={busy}
-                      onClick={() =>
-                        act("add", { dish_id: x.dish_id, quantity: servings })
-                      }
-                    >
-                      <Plus size={17} />
-                      {servings > 1 ? "Add " + servings : "Add"}
-                    </button>
-                  </div>
+                  <DishAction
+                    dish={x}
+                    servings={servings}
+                    cart={cart}
+                    cap={Math.round(effectiveCap * 100)}
+                    busy={busy}
+                    review={showCart}
+                    add={() =>
+                      act("add", { dish_id: x.dish_id, quantity: servings })
+                    }
+                  />
                 </div>
               </article>
             ))}
@@ -1556,6 +1612,25 @@ function App() {
                 Adjust filters
               </button>
             </p>
+          )}
+          {qty > 0 && cart && (
+            <button
+              type="button"
+              className="pocketCart"
+              disabled={working}
+              onClick={showCart}
+            >
+              <ShoppingBag size={19} />
+              <span>
+                View cart · {qty} {qty === 1 ? "item" : "items"}
+              </span>
+              <strong>
+                {disconnected || cart.error || working
+                  ? ticketStatus
+                  : money(cart.total_paise)}
+              </strong>
+              <ChevronRight size={18} />
+            </button>
           )}
         </div>
         <aside
@@ -1785,10 +1860,18 @@ function App() {
       </main>
       <footer>
         <Utensils size={15} />
-        Simulated ordering · {official
-          ? "Competition menu"
-          : "Synthetic menu"}{" "}
-        · Illustrative artwork · No real purchases
+        <span>
+          Simulated ordering ·{" "}
+          {official ? "Competition menu" : "Synthetic menu"} · Illustrative
+          artwork · No real purchases
+        </span>
+        <a
+          href="/third-party-notices.txt"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Credits
+        </a>
       </footer>
       {connection && account && connectionRequest && (
         <Consent

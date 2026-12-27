@@ -250,7 +250,7 @@ main .left .composer {
   padding: 10px 12px 10px 22px;
   width: min(735px, 100%);
   border: 1px solid #e8cbbd;
-  border-radius: 42px;
+  border-radius: 21px;
   background: #fffcfaf5;
   box-shadow:
     0 8px 32px #99431411,
@@ -272,9 +272,12 @@ main .composer button {
   height: 46px;
   width: 46px;
   flex-shrink: 0;
-  border-radius: 50%;
-  color: #903413;
-  background: #ffebdb;
+  border-radius: 14px;
+  color: var(--accent);
+  background: transparent;
+}
+main .composer button[aria-pressed="true"] {
+  background: #ffe2c9;
 }
 main .composer .submit {
   color: white;
@@ -293,19 +296,39 @@ main .composer:focus-within {
   outline-offset: 2px;
 }
 .prompts {
-  justify-content: center;
-  gap: 9px;
-  margin: 18px auto 0;
+  width: min(730px, 100%);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 14px auto 0;
 }
 .prompts button {
-  border-radius: 32px;
-  font-size: 13px;
-  padding: 10px 15px;
-  min-height: 41px;
-  border: 1px solid #ecd5c8;
-  background: #ffffff99;
+  gap: 8px;
+  padding: 5px 9px;
+  min-height: 48px;
+  border: none;
+  border-radius: 12px;
   color: #573532;
-  box-shadow: 0 2px 5px #ad58130a;
+  background: transparent;
+}
+.prompts button span[aria-hidden] {
+  display: none;
+}
+@container (max-width: 680px) {
+  .prompts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+  .prompts button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 4px 0;
+    font-size: clamp(12px, 3.4cqi, 14px);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
 }
 .contextLine {
   display: flex;
@@ -313,15 +336,19 @@ main .composer:focus-within {
   justify-content: center;
   gap: 6px;
   align-items: center;
-  margin: 14px auto;
+  margin: 6px auto;
   color: var(--muted);
   font-size: 13px;
 }
-.contextLine span {
-  color: #af7254;
+.contextRules {
+  text-align: center;
+  text-wrap: balance;
+}
+.contextRules::first-letter {
+  text-transform: uppercase;
 }
 .menuTitle {
-  margin-top: 36px;
+  margin-top: 24px;
   border: 0;
   padding: 0;
 }
@@ -330,7 +357,7 @@ main .conversation h2,
 .ticket h2,
 dialog h2 {
   font: normal 33px/1.2 var(--print);
-  letter-spacing: -0.044em;
+  letter-spacing: -0.035em;
   color: var(--ink);
 }
 .menuTitle button,
@@ -344,18 +371,43 @@ dialog select {
   border: 1px solid var(--border);
   border-radius: 18px;
 }
+main .categories {
+  gap: clamp(4px, 2cqi, 24px);
+  border-bottom: 1px solid var(--border);
+}
 main .categories button {
-  border: 1px solid var(--border);
-  background: white;
-  color: #563831;
-  border-radius: 28px;
+  position: relative;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 6px;
+  font-size: 14px;
 }
-main .categories button[aria-pressed="true"],
-main .categories button[aria-pressed="true"]:hover {
-  background: var(--ink);
-  color: white;
-  border-color: var(--ink);
+main .categories button[aria-pressed="true"] {
+  background: transparent;
+  color: #9a3314;
+  font-weight: 750;
 }
+main .categories button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+main .dishPages button {
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+}
+main .dishPages button:enabled:hover,
 main .categories button:hover,
 .prompts button:hover,
 .line:hover,
@@ -389,6 +441,39 @@ main .photo span {
   border-radius: 24px;
   padding: 5px 9px;
 }
+main article .cartNotice {
+  color: #903413;
+  font-weight: 600;
+}
+main .desc button.reviewCart {
+  background: transparent;
+  color: #903413;
+  padding: 4px;
+  gap: 1px;
+  min-height: 44px;
+  font-size: 13px;
+}
+main .desc button.reviewCart:hover {
+  background: #ffecdc;
+}
+.dishEta {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.dishEta::before {
+  content: "";
+  margin-inline: 3px 5px;
+  border-left: 1px solid #cdaea1;
+}
+@media (min-width: 366px) and (max-width: 560px) {
+  .dishEta {
+    display: block;
+  }
+  .dishEta::before {
+    display: none;
+  }
+}
 main .dish {
   color: var(--ink);
   letter-spacing: -0.03em;
@@ -404,9 +489,20 @@ dialog .primary {
   background: #ab3813;
   color: #fff;
   border: 0;
-  border-radius: 24px;
+  border-radius: 12px;
 }
-main .desc button[aria-label^="Add"]:hover,
+main .desc button[aria-label^="Add"] {
+  min-height: 44px;
+  background: #ffecdc;
+  color: #8e2e0e;
+  padding: 6px 13px;
+  gap: 4px;
+}
+main .desc button[aria-label^="Add"]:hover {
+  background: #ffd9bc;
+  color: #74260c;
+}
+
 .primary:hover,
 .ticket .primary:hover {
   background: #792716;
@@ -551,9 +647,34 @@ main .working,
   }
   header .login,
   header .cartToggle {
-    padding: 0 11px;
-    min-width: 40px;
-    min-height: 40px;
+    padding: 0;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+  }
+  header .cartToggle {
+    position: relative;
+    background: transparent;
+  }
+  header .cartToggle svg {
+    width: 21px;
+  }
+  header .cartToggle b {
+    position: absolute;
+    top: 0;
+    right: -1px;
+    background: var(--accent);
+    color: white;
+    min-width: 18px;
+    padding-inline: 3px;
+    font-size: 11px;
+    border-radius: 10px;
+  }
+  header .login {
+    border-radius: 14px;
+  }
+  .location {
+    min-height: 44px;
   }
   .profileChip,
   .bagLabel,
@@ -561,15 +682,15 @@ main .working,
     display: none;
   }
   .hero {
-    padding: 26px 0 21px;
+    padding: 19px 0 16px;
   }
   .hero .orb {
-    width: 114px;
-    height: 114px;
-    margin-bottom: 23px;
+    width: 98px;
+    height: 98px;
+    margin-bottom: 19px;
   }
   .sky svg {
-    height: 200px;
+    height: 178px;
   }
   .hero h1 {
     font-size: clamp(38px, 8vw, 53px);
@@ -601,21 +722,25 @@ main .working,
 }
 @media (max-width: 560px) {
   header nav {
-    gap: 6px;
+    gap: 3px;
   }
   .logo {
-    font-size: 22px;
-    letter-spacing: -1px;
+    font-size: 20px;
+    letter-spacing: -0.7px;
   }
   .logo img {
     width: 25px;
     height: 25px;
     margin-right: 4px;
   }
+  header .grow {
+    display: none;
+  }
   .location {
+    margin-left: auto;
     font-size: 12px;
     gap: 1px;
-    padding-left: 5px;
+    padding-left: 9px;
     border: 0;
   }
   .location svg:first-child {
@@ -625,30 +750,53 @@ main .working,
     display: block;
   }
   .hero p {
-    max-width: 285px;
+    text-wrap: balance;
   }
   main .left .composer {
-    padding: 7px 8px 7px 14px;
-    gap: 6px;
+    padding: 5px 6px 5px 15px;
+    gap: 2px;
+    border-radius: 18px;
   }
   main .composer button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
   main .composer input {
     font-size: 16px;
     padding: 0;
   }
   .prompts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-    margin-top: 13px;
+    grid-template-columns: 1.13fr 0.95fr 1fr 0.92fr;
+    margin-top: 12px;
   }
-  .prompts button {
-    padding: 7px 5px;
+  .prompts button:has(span[aria-hidden]) span:first-of-type {
+    display: none;
+  }
+  .prompts button span[aria-hidden] {
+    display: inline;
+  }
+  main .menuTitle {
+    gap: 3px;
+    margin-top: 12px;
+  }
+  main .categories {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  main .categories button {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  main .menuTools {
+    margin: 0 0 7px;
+    gap: 4px;
+  }
+  main .dishPages {
+    gap: 0;
     font-size: 12px;
-    gap: 5px;
+  }
+  main .menuTools small {
+    text-wrap: balance;
   }
   main .menuTitle h2,
   main .conversation h2 {
@@ -669,13 +817,32 @@ main .working,
   }
 }
 @media (max-width: 365px) {
-  header .login,
-  header .cartToggle {
-    min-width: 34px;
-    padding: 0 7px;
-  }
   .logo {
-    font-size: 19px;
+    font-size: 18px;
+  }
+  .location {
+    padding-left: 4px;
+  }
+  header nav {
+    gap: 1px;
+  }
+  header .login {
+    border-radius: 12px;
+  }
+  main .menuTitle h2 {
+    font-size: 23px;
+  }
+  .hero h1 {
+    font-size: 34px;
+  }
+  .hero p {
+    font-size: 13px;
+  }
+  .prompts button {
+    font-size: 11.5px;
+  }
+  main .categories button {
+    font-size: 12px;
   }
   main .grid {
     grid-template-columns: 1fr;
@@ -699,8 +866,8 @@ main .working,
 main .grid article {
   background: #fffdfb;
   border: 1px solid #f0e1db;
-  border-radius: 21px;
-  box-shadow: 0 4px 14px #59341e08;
+  border-radius: 16px;
+  box-shadow: none;
 }
 main .grid .desc {
   padding: 14px 16px;
@@ -754,12 +921,21 @@ main .hero .orb {
   align-items: center;
 }
 .menuActions button {
-  padding: 7px 13px;
-  min-height: 40px;
+  padding: 6px 10px;
+  min-height: 44px;
+  min-width: 44px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
 }
 .menuActions button[aria-expanded="true"] {
   background: var(--ink);
   color: white;
+}
+@container (max-width: 387px) {
+  .menuActions button svg {
+    display: none;
+  }
 }
 .comparison {
   margin: 10px 0 25px;
@@ -829,12 +1005,15 @@ main .ticket .preview {
   margin-top: 10px;
 }
 @container (max-width:580px) {
-  .menuActions button span {
-    display: none;
+  .menuActions {
+    gap: 3px;
   }
   .menuActions button {
-    padding: 6px 10px;
+    padding: 6px;
+    font-size: 13px;
+    gap: 4px;
   }
+
   .comparison {
     padding: 11px;
   }
@@ -1311,4 +1490,55 @@ dialog.bridge[open],
   background: #ebdad1;
   color: #665249;
   opacity: 1;
+}
+
+.pocketCart {
+  display: none;
+}
+@media (max-width: 820px) {
+  .pocketCart {
+    display: flex;
+    position: sticky;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: min(440px, 100%);
+    margin: 18px auto 0;
+    padding: 14px 16px;
+    min-height: 54px;
+    color: #fff9f1;
+    background: var(--ink);
+    border-radius: 15px;
+    box-shadow: 0 6px 18px #41221e30;
+    z-index: 2;
+  }
+  .pocketCart strong {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    color: #ffcf98;
+  }
+  .pocketCart:hover {
+    color: white;
+    background: #582f30;
+  }
+  .left:has(.pocketCart) :is(button, input, select, summary) {
+    scroll-margin-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .ticket .counter button,
+  .ticket .close,
+  dialog button[aria-label="Close"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+footer {
+  color: var(--muted);
+}
+footer a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
