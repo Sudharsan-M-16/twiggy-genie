@@ -31,6 +31,14 @@ The [first match in Chennai](artifacts/diner/release/live/concierge/conversation
 
 **[Read the original three-turn exchange](artifacts/zenith/selection/live/readme-demo.json)** to see the exact tool calls, replies and cart total after each turn.
 
+### Which version am I using?
+
+**The public demo serves [fabf1850ced1](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1).** Try the guest button above. Sign in again after refresh to recover a registered account. To check out, open **Review order** and inspect the total before approving. The [owner’s 14 phone, voice and account checks](artifacts/owner/2026-12-27.md) include a real three-portion ₹684 order simulation, a missed checkout request and an inconsistent paneer search.
+
+**This branch is a candidate.** [See the fixes and the tests that still fail](artifacts/continuity/README.md). It adds account resume, an explicit recording discard button and a fresh review for conversational checkout. Connected assistants need independent purchase approval. [Google sign-in](docs/account-continuity.md) is optional, disabled on the public IP and tested with a local identity fixture. The deployed MCP server uses bearer authentication.
+
+[Judge checklist and tool contracts](docs/owner-compliance.md) · [Trace one dinner through the code](docs/owner-practice.md) · [Service recovery](docs/OPERATIONS.md)
+
 **All orders are simulated.** No payments or deliveries take place. Food images are illustrative. Dietary checks use catalogue labels, which cannot establish real kitchen safety.
 
 ## Try it in a minute
@@ -136,6 +144,9 @@ This uses the separate `.pg-official` cluster. The [loader](backend/twiggy/offic
 </details>
 
 ## Connect an assistant
+
+**Check the right version.** From this branch use `uv run --locked python scripts/smoke.py https://13.239.133.4 --release fabf1850ced1` with the serving commit in your local history. This runs the SDK against isolated evaluation profiles, including simulated placement and cancellation. Omit the release option for a matching local build. The candidate adds optional inputs to four tools. An unpinned local snapshot should fail the strict comparison with production.
+
 
 **On this branch** you can also [connect a registered client locally](docs/assisted-checkout.md), cap its spending and approve the exact basket in your own browser. Use the header-based instructions below for the judging server.
 

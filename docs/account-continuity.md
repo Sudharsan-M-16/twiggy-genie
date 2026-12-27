@@ -1,0 +1,21 @@
+# A returning diner on the isolated branch
+
+On the [public build](https://github.com/Sudharsan-M-16/twiggy-genie/blob/fabf1850ced1/frontend/src/main.tsx) refreshing loses the in-memory login. Sign in again to see your saved profile, messages and orders. A guest demo is disposable. The owner verified the same order on a phone and a computer. Use fictional profile information.
+
+## Browser sessions
+
+On the candidate, sign in or register to keep a browser session across refresh. **Keep me signed in** gives the cookie a 24-hour lifetime. Otherwise it is a session cookie, which browsers can restore with a tab. The underlying database credential expires 24 hours after issue either way. On a shared device always sign out. Wait for the guest view. If sign-out fails, reconnect and retry before leaving the device.
+
+The [client](../frontend/src/demo.ts) detects a non-secret marker, pauses guest startup, and POSTs to the same-origin session endpoint. It renders the saved profile only after the server checks expiry and loads the account. The [cookie](../backend/twiggy/browser.py) is Secure, HttpOnly, host-only and SameSite Strict. The server also expects the session-specific tag returned to the tab. A stale tab with the previous account’s tag cannot apply a command to another account’s cookie. Reload to see the current identity. No bearer goes into local or session storage. The [boundary](../backend/twiggy/app.py) resolves the two components before the existing authenticated paths. Browser tags and cookies cannot authenticate external MCP. Logout revokes the active database token and clears cookies. A compromised same-origin script could still operate an active session.
+
+## Optional Google account login
+
+**Disabled on the public IP.** [Google’s web redirect rules](https://developers.google.com/identity/protocols/oauth2/web-server#uri-validation) exclude public raw IP hosts. Existing bearer clients, assistant OAuth grants and account login have separate authorization requirements. Signing in never authorizes an assistant, places an order or links accounts by email.
+
+1. For an approved test web client, register exactly `http://localhost:8000/api/google/callback` with Google. For remote testing use a registered HTTPS domain, the same path and matching PUBLIC_ORIGIN. Do not change the competition host. Keep callback query strings out of proxy and application logs. Use a private browser, test accounts and an approved consent screen.
+2. Supply GENIE_GOOGLE_CLIENT_ID and GENIE_GOOGLE_CLIENT_SECRET only to the server process from a private secret source. Leave both unset for the default installation. Never put them in the frontend, source, a screenshot or a chat. Restart the isolated app and check GET /api/google/config. The only response field is enabled.
+3. Select **Sign in → Continue with Google**. No Google script loads on page open. The [server](../backend/twiggy/google_login.py) requests only openid, binds the flow to a five-minute Secure HttpOnly Lax cookie and uses S256 PKCE, state and nonce. It exchanges the code at a fixed endpoint, validates a Google-signed ID token, uses the issuer and stable subject to identify the diner and discards provider tokens. A second first-login race converges on one user in PostgreSQL.
+4. Check your new profile before ordering. It starts in Chennai with vegetarian dishes, ₹500 and **no saved exclusions**. A Google login has its own history even if a password account uses the same email. Signing out of Genie leaves the Google account signed in at Google.
+5. On an approved test client check cancellation, return to email login, repeated sign-in, a second distinct identity, logout and the registered redirect in an actual browser. Verify that no ID token or bearer appears in the address bar or logs. Remove test configuration when done.
+
+The [offline issuer fixture](../tests/test_flow.py) exercises the exchange with synthetic signed tokens, including expiry, replay, audience, nonce, subject separation and provider failure. [Browser fixtures](../frontend/tests/acceptance.spec.ts) exercise failure recovery and reject unexpected redirects. A real Google account exchange, Google consent or branding review and a hosted OAuth callback remain unverified. Do not enable this feature publicly on the evidence of fixtures.

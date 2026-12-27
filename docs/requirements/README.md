@@ -1,3 +1,11 @@
+# December 27 · owner acceptance and continuity
+
+[Public release ledger after the owner checks](../../artifacts/continuity/criteria.csv) · [Evidence and scope](../../artifacts/continuity/README.md) · [Organizer comparison](../owner-compliance.md).
+
+The serving revision remains fabf1850ced1. The only status change is B1 for owner-reported physical input and audible playback. All 49 mandatory rows retain their scoped verification. Totals are 59 verified, 3 tested, 9 implemented and 1 blocked. Interpret inherited shorthand evidence paths relative to artifacts/diner/release. Explicit repository paths point to the December 27 additions. Candidate fixes do not change the public score. Later automatic renewals, uptime and owner submission remain open.
+
+## Earlier snapshots
+
 **December 27 · release boundary.** The [72 public rows](../../artifacts/diner/release/criteria.csv) remain scoped to fabf1850ced1. [Candidate evidence](../../artifacts/peak/README.md) adds the phone menu, stricter delegated consent, 22/24 and 20/24 paired first passes and a subsequent 23/24 transfer. The two initial gates failed. No public status upgrades.
 
 # Serving evidence · December 27, 2026 UTC

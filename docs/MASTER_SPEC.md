@@ -1342,3 +1342,7 @@ Keep the [internal meal questions](../artifacts/diner/questions/README.md) and n
 ## December 27 integration decision
 
 The [locked protocol](../artifacts/peak/protocol.md) requires 23 of 24 first-pass successes on each paired suite, full state coverage, no lost successes, no detected violations and no forbidden calls. [Evidence](../artifacts/peak/README.md) keeps the judging deployment on fabf1850ced1. Passing a later transfer or replay cannot override this gate. A future release needs a new predeclared assessment, owner confirmation of the judging window and full migration and recovery gates. Public rules and event dates conflict. Check the signed-in portal before any change to the submission.
+
+## December 27 owner acceptance and service boundary
+
+Keep fabf1850ced1 serving. See [the latest assurance record](../artifacts/continuity/README.md), [owner acceptance](../artifacts/owner/2026-12-27.md) and [operations](OPERATIONS.md). Only the owner submits and attests to their understanding. Future promotion requires explicit owner approval plus all applicable gates. Do not alter the public URL, automatic shutdown, production data or spending boundaries. Use separate guest identities. Voice and assistant proposals cannot substitute for a required human decision. Optional Google account sign-in is distinct from MCP OAuth. Preserve the strict schema snapshot for each revision and prior first-pass results.

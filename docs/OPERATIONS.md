@@ -1,3 +1,19 @@
+# December 27 · confirmed certificate rotation
+
+At 12:00:07 UTC [the persistent timer](../artifacts/continuity/tls/timer.txt) invoked Certbot. It reported that the old certificate was not yet due. The post-run checker confirmed the same December 30 certificate on disk and in Nginx. An earlier [staging rehearsal](../artifacts/continuity/tls/rehearsal.log) succeeded. Neither event issued the new certificate.
+
+The CA [suggested 11:27–14:38 UTC](../artifacts/continuity/tls/ari.txt). The next timer fell at 18:00 UTC. At 12:01:26 UTC the operator checked the old fingerprint, two archived leaves, inactive renewal service, existing short-lived profile, webroot, production directory, hook, release and nginx configuration. One production Certbot renewal used the existing lineage, --cert-name 13.239.133.4, --no-random-sleep-on-renew, --force-renewal and the existing reload hook. Do not schedule forced renewals. [Issuance, reload and delivery](../artifacts/continuity/tls/rotation.log) succeeded at 12:01:36 UTC. The [public leaf](../artifacts/continuity/live/tls-after) matches the installed SHA-256 fingerprint and expires **3 January 2027 03:03:01 UTC / 08:33:01 IST**. [Five probes](../artifacts/continuity/live/probes.jsonl) and [MCP smoke](../artifacts/continuity/live/smoke.json) passed. The operator rotation proves the live issuance path. Observe the next automatic issuance separately.
+
+### Through January 31
+
+* Use the owner's existing check. Its configuration and alert delivery were unavailable here. No second poller or data destination was added. Verify that each observation checks valid HTTPS for the IP, /ready on fabf1850ced1 with the model available, and an unsigned /mcp 401. Record successive notAfter values and alert on drift or less than 48 hours left. By **1 January 03:03 UTC** require a later public expiry or inspect the service. Repeat the threshold check against each new leaf.
+* Through the authorized operator session run `sudo systemctl list-timers --all 'twiggy-*'`, `sudo journalctl -u twiggy-renew.service --since '24 hours ago'` and `sudo /usr/bin/python3 -I /usr/local/sbin/twiggy-tls-delivery`. Match the external fingerprint, successful challenge and Nginx reload before recording automatic renewal. See the recovery steps below. Journal alerts require an operator to observe them.
+* Check `systemctl --failed`, `df -h /`, `free -m` and backup success daily after 20:00 UTC. Investigate any failed service, memory pressure, missed daily archive, or free space approaching the backup guard of 3 GiB plus database size. Last observed 11 GiB free, 39% used, 1,210 MiB available and zero failed units. The newest local dump observed was from the 05:17 UTC drill. Use the [isolated cluster procedure](../deploy/ops/README.md) and never restore over the live database. An approved independent destination and key custody are still needed for host loss.
+* [Free Plan](../artifacts/continuity/live/host.json) was active with about $155.27 in credits. Check remaining balance and expiry in Billing weekly. The ADR compute and IPv4 estimate of roughly $27 to shutdown excludes storage and other usage. No automatic paid upgrade. No Elastic IP is associated. **Do not stop or replace the instance**. Preserve the February 1 00:10 UTC timer and the previous application. Prior app compatibility does not authorize a database downgrade.
+* The temporary single-source windows for [timer inspection](../artifacts/continuity/tls/access-timer.json) and [rotation](../artifacts/continuity/tls/access-rotate.json) were revoked and rechecked. No public SSH rule, role change, host replacement or new monitoring service was introduced.
+
+## Earlier pre-rotation observations
+
 # Current handoff · fabf1850ced1
 
 ### December 27 decision

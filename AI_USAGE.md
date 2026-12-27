@@ -1,3 +1,11 @@
+## December 27 · owner follow-up on assurance/continuity
+
+The owner provided the [14 observations](artifacts/owner/2026-12-27.md), including physical microphone, speaker, phone, login and order checks. They also supplied separate billing, session, certificate, repository and MCP observations. These statements belong to the owner. Earlier automated speech tests remain simulations.
+
+Codex and specialist agents reviewed the contract evidence, wrote and tested the isolated candidate’s browser sessions, optional Google OpenID Connect path, query parsing, checkout review, filter reset and mobile and voice changes, and created the smoke CLI, internal transfer cases and training materials. Codex used a synthetic issuer for the Google tests. No Google account exchange, new commercial model call, real Claude or ChatGPT transaction, independent human code audit or organizer adjudication is claimed.
+
+Codex checked AWS state, rehearsed renewal against staging, added a certificate delivery check to the existing service, observed a scheduled no-op and performed one controlled production certificate rotation. It verified the public IP, application, schema, transactions and assets. Temporary operator access was removed. The app remained on fabf1850ced1. See [evidence and failed gates](artifacts/continuity/README.md). The owner alone reviews the code, declares their contribution and understanding and submits the entry.
+
 ## December 27 · integrated candidate
 
 Codex combined the earlier language and assistant branches, authored internal evaluation sets and tests, implemented clause selection and authorization fixes, drew the inline menu illustrations, adjusted phone layout and speech handling, and produced the local evidence and documentation. The two initial 24-task sets were frozen separately from parser work. Their failures informed repairs and design of the later transfer set. All are internal. The runtime used the existing self-hosted Qwen model. No new provider, credit expenditure, deployment or submission was requested by this work. [Results, limits and provenance](artifacts/peak/README.md).

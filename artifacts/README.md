@@ -1,3 +1,5 @@
+**Latest assurance branch** · [Operator certificate rotation, public checks and the candidate decision](continuity/README.md) · [Physical owner tests](owner/2026-12-27.md) · [Updated criterion ledger](continuity/criteria.csv). Older records retain the numbers and gaps at their original dates.
+
 # Where to find the evidence
 
 For the local integration branch start with the [paired results, phone captures and release decision](peak/README.md). The `peak/serving` folder contains a **local copy** of the public backend. Its timings are loopback timings.
