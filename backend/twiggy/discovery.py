@@ -16,7 +16,9 @@ _PROGRESSIVE = r"(?:i(?: am| was|['’]m)|we(?: are| were|['’]re))"
 # "Get me" remains transaction language and must reach the full planner.
 _LOOKUP = rf"(?:please )?(?:help (?:me|us) (?:to )?)?{_VERB}(?: (?:me|us))?"
 _DINER = rf"(?:{_LOOKUP}|get(?! me\b)|try|have|eat|go for)"
-_LEAD = re.compile(r"^(?:(?:instead|actually|now|okay),? )?(?:please )?")
+# A form of address only belongs here if a request head follows. Keep
+# names like "Bhai Cafe" intact when they are the subject of a lookup.
+_LEAD = re.compile(r"^(?:(?:instead|actually|now|okay|bhai|भाई),? )?(?:please )?")
 # Select a complement by its grammatical head. A finite clause ("if you
 # could ...") or infinitive ("possible to ...") needs its own predicate.
 # A preference can take a noun phrase directly, with no intervening verb.

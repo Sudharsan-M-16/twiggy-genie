@@ -1,0 +1,156 @@
+{
+  "scope": "Local in-memory SQLite, direct commerce calls, stub planner, no transport",
+  "catalogue": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+  "languages": [
+    "Hinglish",
+    "Hindi"
+  ],
+  "lookups": 36,
+  "matched_with_fresh_preview": 10,
+  "no_exact_match": 26,
+  "profiles": [
+    {
+      "diet": "veg",
+      "budget": 5000,
+      "allergens": [],
+      "cities": {
+        "Bengaluru": {
+          "eligible": 2,
+          "matches": 2,
+          "matches_at_184_spice_4": 1,
+          "alternatives": 0
+        },
+        "Chennai": {
+          "eligible": 6,
+          "matches": 5,
+          "matches_at_184_spice_4": 5,
+          "alternatives": 0
+        },
+        "Delhi": {
+          "eligible": 4,
+          "matches": 3,
+          "matches_at_184_spice_4": 2,
+          "alternatives": 0
+        },
+        "Hyderabad": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 1
+        },
+        "Mumbai": {
+          "eligible": 1,
+          "matches": 1,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 0
+        },
+        "Pune": {
+          "eligible": 3,
+          "matches": 2,
+          "matches_at_184_spice_4": 2,
+          "alternatives": 0
+        }
+      }
+    },
+    {
+      "diet": "veg",
+      "budget": 5000,
+      "allergens": [
+        "dairy"
+      ],
+      "cities": {
+        "Bengaluru": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 3
+        },
+        "Chennai": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 3
+        },
+        "Delhi": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 3
+        },
+        "Hyderabad": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 1
+        },
+        "Mumbai": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 3
+        },
+        "Pune": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 3
+        }
+      }
+    },
+    {
+      "diet": "veg",
+      "budget": 160,
+      "allergens": [
+        "peanut"
+      ],
+      "cities": {
+        "Bengaluru": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 2
+        },
+        "Chennai": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 0
+        },
+        "Delhi": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 2
+        },
+        "Hyderabad": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 0
+        },
+        "Mumbai": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 2
+        },
+        "Pune": {
+          "eligible": 0,
+          "matches": 0,
+          "matches_at_184_spice_4": 0,
+          "alternatives": 2
+        }
+      }
+    }
+  ],
+  "three_portions": {
+    "quantity": 3,
+    "total_paise": 68400,
+    "budget_paise": 100000,
+    "tools": [
+      "view_cart",
+      "preview_order"
+    ]
+  },
+  "orders": 0
+}

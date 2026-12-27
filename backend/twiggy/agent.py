@@ -60,6 +60,20 @@ _SAME_KITCHEN = re.compile(
     r" (?:at|from) (?:the same|this|that) (?:restaurant|kitchen)(?: please)?[.!?]*"
 )
 
+# Match the checkout verb in context. A bare "order" can still introduce
+# a dish. Keep Hindi order verbs local to review, never to cart mutation.
+_ORDER_REQUEST = re.compile(
+    r"(?<!\w)(?:place (?:(?:my|our|this|the|an) )?order|check ?out"
+    r"|(?:order|ऑर्डर) (?:(?:abhi|अब|ab) )?(?:(?:place|प्लेस|पक्का) )?"
+    r"(?:kar (?:do|dijiye|dein|दीजिए|दीजिये|दें)|karo|करो|kariye|करिए))(?!\w)"
+)
+_CHECKOUT = re.compile(
+    r"(?:(?:can|could|would) you )?(?:(?:please|कृपया) )?"
+    r"(?:(?:now|abhi|अब|ab) )?(?:(?:mera|मेरा) )?"
+    + _ORDER_REQUEST.pattern
+    + r"(?: now| abhi)?(?:,? please)?[.!?]*"
+)
+
 
 def daypart(instant: datetime) -> str:
     hour = instant.astimezone(IST).hour
@@ -277,6 +291,12 @@ class Agent:
     async def preview(self):
         p = await self.call("preview_order")
         self.s.update(pending=p, stage="confirm")
+        if self.s.get("hindi"):
+            return "व्यंजन और कुल रकम जाँच लें। क्या यह सिम्युलेटेड ऑर्डर कर दूँ?" + (
+                " ₹2,000 से अधिक के लिए अलग से अनुमति चाहिए।"
+                if p["approval_required"]
+                else ""
+            )
         if self.s.get("hinglish"):
             return "Items aur total check karein. Simulated order place karun?" + (
                 " ₹2,000 se zyada ke liye extra approval chahiye."
@@ -295,6 +315,8 @@ class Agent:
         key = p["confirmation_id"]
         if p["approval_required"] and stage == "confirm":
             self.s.update(pending=p, stage="extra")
+            if self.s.get("hindi"):
+                return f"कुल रकम ₹2,000 से अधिक है। ऑर्डर के लिए ₹{p['total_paise'] / 100:,.2f} की अलग से अनुमति दें।"
             return f"Above ₹2,000. Approve ₹{p['total_paise'] / 100:,.2f} separately to place this order."
         try:
             if stage == "extra":
@@ -334,6 +356,8 @@ class Agent:
         self.s.pop("cart", None)
         self.s.pop("candidates", None)
         await self.call("view_cart")
+        if self.s.get("hindi"):
+            return "सिम्युलेटेड ऑर्डर हो गया है। इसकी स्थिति नीचे देखें।"
         if self.s.get("hinglish"):
             return "Simulated order place ho gaya. Status neeche dekhein."
         return "Simulated order placed. Follow its progress below."
@@ -385,20 +409,28 @@ class Agent:
         discovery = self.s.pop("discovery", None)
         previous_servings = self.s.pop("servings", 1)
         await self.call("view_cart")
-        if action == "message" and re.search(
-            r"\b(mujhe|dikhao|chahiye|teekha|tikha|bina|andar|pehla|doosra|kar do|mangao|haan|doodh)\b",
+        if action == "message" and re.search(r"[अ-ह]", t.text):
+            self.s.update(hindi=True, hinglish=False)
+        elif action == "message" and re.search(
+            r"\b(mujhe|dikhao|chahiye|teekha|tikha|bina|andar|pehla|doosra|kar do|karo|mangao|haan|doodh)\b",
             msg,
         ):
-            self.s["hinglish"] = True
+            self.s.update(hindi=False, hinglish=True)
         if action == "message" and msg in ("yes", "yes!", "haan", "han", "हाँ"):
             if t.input_mode == "dictated":
                 if p and p.get("revision") == self.s["cart"].get("revision"):
                     self.s.update(pending=p, stage=stage)
+                if self.s.get("hindi"):
+                    return (
+                        "आवाज़ से ऑर्डर की पुष्टि नहीं हो सकती। कार्ट जाँचकर पुष्टि का बटन दबाएँ।"
+                    )
                 return "Voice input cannot approve a purchase. Review your cart and use the confirmation button."
             action = "approve"
         if action in ("approve", "extra"):
             return await self.consent(p, stage, action)
         if action == "decline" or msg in ("no", "nope", "nahi", "stop"):
+            if self.s.get("hindi"):
+                return "ऑर्डर नहीं हुआ। आपका कार्ट वैसा ही है।"
             return "No order placed. Your cart is still here."
         if action == "reset" or action == "clear":
             if action == "reset" and self.s["cart"]["items"]:
@@ -406,7 +438,7 @@ class Agent:
             await self.call(
                 "clear_cart", expected_revision=self.edit_revision(t.expected_revision)
             )
-            self.s.update(limits={}, hinglish=False)
+            self.s.update(limits={}, hinglish=False, hindi=False)
             self.s.pop("candidates", None)
             return "Cart and request filters cleared. Your profile still applies."
         if action == "suggest":
@@ -488,6 +520,8 @@ class Agent:
         if search_text is not None:
             self.s["candidates"] = []
             if not search_text:
+                if self.s.get("hindi"):
+                    return "मैं कार्ट नहीं बदलूँगा और ऑर्डर नहीं करूँगा।"
                 return "I won’t change your cart or place an order."
             active = self.s.get("limits", {})
             other = re.search(r"\bother\b", search_text)
@@ -519,7 +553,24 @@ class Agent:
                     return "No matching options at your cart’s kitchen within the remaining budget."
                 return await self.alternatives(params, spice, 1)
             self.s["discovery"] = dict(params=params, spice=spice)
+            if self.s.get("hindi"):
+                return "ये व्यंजन आपकी पसंद से मेल खाते हैं। कार्ट नहीं बदला और ऑर्डर नहीं हुआ।"
             return "Here are matching dishes. No items added or order placed."
+        # Always get a new preview, even if the previous turn had one.
+        # Mixed requests cannot confer edit authority through the word "order".
+        checkout_text = " ".join(msg.split())
+        if _ORDER_REQUEST.search(checkout_text):
+            if not _CHECKOUT.fullmatch(checkout_text):
+                if self.s.get("hindi"):
+                    return "ऑर्डर से पहले कार्ट में क्या बदलना है?"
+                return "What should I change before reviewing the order?"
+            if not self.s["cart"]["items"]:
+                return (
+                    "आपका कार्ट खाली है।"
+                    if self.s.get("hindi")
+                    else "Your cart is empty."
+                )
+            return await self.preview()
         # A price-only refinement repeats the preceding discovery, never a cart action.
         if (
             discovery
@@ -644,10 +695,18 @@ class Agent:
         """Keep substitutes separate from matches. Never add or replace here."""
         budget = self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
         cap = budget / 100
-        suffix = f" for {count} servings" if count > 1 else ""
-        prefix = f"No eligible matches{suffix} with your current filters and ₹{cap:,.2f} remaining."
+        if self.s.get("hindi"):
+            suffix = f" {count} हिस्सों के लिए" if count > 1 else ""
+            prefix = f"इन फ़िल्टर और ₹{cap:,.2f} के बचे बजट में{suffix} कोई मेल नहीं मिला। "
+            ask = "कौन सा दूसरा व्यंजन ढूँढूँ?"
+            offer = "क्या आप इन विकल्पों में से कोई दूसरा व्यंजन चुनना चाहेंगे?"
+        else:
+            suffix = f" for {count} servings" if count > 1 else ""
+            prefix = f"No eligible matches{suffix} with your current filters and ₹{cap:,.2f} remaining. "
+            ask = "Which other dish should I look for?"
+            offer = "Would you like to choose a different dish from these alternatives?"
         if not (params.get("query") or params.get("cuisine")) or count > 20:
-            return prefix + " Which other dish should I look for?"
+            return prefix + ask
         alt_params = {"max_price": params.get("max_price")}
         cart = self.s["cart"]["items"]
         if cart:
@@ -664,12 +723,9 @@ class Agent:
             )
         )
         if not rows:
-            return prefix + " Which other dish should I look for?"
+            return prefix + ask
         self.s.update(alternatives=diverse_options(rows), servings=count)
-        return (
-            prefix
-            + " Would you like to choose a different dish from these alternatives?"
-        )
+        return prefix + offer
 
     async def reason(self, msg, previous_servings=1):
         cart = self.s["cart"]["items"]
@@ -922,6 +978,8 @@ class Agent:
                 self.s["discovery"] = dict(
                     params=dict(query=query, cuisine=cuisine), spice=spice
                 )
+                if self.s.get("hindi"):
+                    return "ये व्यंजन आपकी पसंद से मेल खाते हैं।"
                 if self.s.get("hinglish"):
                     return "Ye options aapke filters se match karte hain."
                 return "Here are dishes that match your request."

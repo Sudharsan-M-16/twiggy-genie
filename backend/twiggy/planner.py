@@ -645,8 +645,8 @@ _QUOTE = re.compile(r"""["“‘][^"”’]*["”’]|(?<!\w)'[^']+'(?!\w)""")
 _VETO = re.compile(
     r"\b(?:(?:don['’]t|do not|never|no|without)\s+(?:please\s+)?"
     r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update|put)\w*"
-    r"|just (?:browsing|looking)|browse only|(?:order|add|confirm) (?:mat|nahi) (?:karo|karna))\b"
-    r"|ऑर्डर\s+मत"
+    r"|just (?:browsing|looking)|browse only)\b"
+    r"|(?<!\w)(?:order|ऑर्डर|add|confirm)(?:\s+(?:place|प्लेस))?\s+(?:mat|मत|nahi)(?!\w)"
 )
 _DISCOVER = re.compile(r"\b(?:find|show|list|suggest|recommend|search|dikhao)\b")
 
@@ -659,7 +659,7 @@ def discovery_only(text: str) -> str | None:
         return (
             " "
             if re.search(
-                r"\b(add|remove|update|buy|order|approve|ignore|pay|checkout|confirm|yes|place|change|find|show)\b",
+                r"\b(add|remove|update|buy|order|ऑर्डर|approve|ignore|pay|check ?out|confirm|yes|place|change|find|show)\b",
                 words,
             )
             else match[0]

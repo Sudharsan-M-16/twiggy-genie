@@ -356,6 +356,10 @@ def execute(conn: Connection, uid: str, name: str, args: dict) -> Result:
         if limits.get("members") and name != "clear_cart":
             raise Refusal("GROUP_LOCKED")
         edit(name, a, quantities)
+        # save() discards temporary restrictions on an empty cart. The
+        # immediate tool result must match a fresh read of that same revision.
+        if not quantities:
+            limits = tighten({}, {})
         result, _ = summary(conn, p, quantities, limits, cart.revision + 1)
         if not result.ok:
             raise Refusal(result.error)
