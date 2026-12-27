@@ -1,0 +1,122 @@
+{
+  "utc": "2026-12-27T11:57:54.103029+00:00",
+  "release": "local",
+  "profile": {
+    "city": "Chennai",
+    "diet": "veg",
+    "allergens": [],
+    "budget": 5000
+  },
+  "trace": [
+    {
+      "request": "Bhai Mujhe Rs 200 ke andar spicy Paneer dishes dikhao.",
+      "tools": [
+        "view_cart",
+        "restrict_cart",
+        "search_restaurants"
+      ],
+      "candidates": 5,
+      "alternatives": 0,
+      "paneer_matches": 5,
+      "paneer_alternatives": 0,
+      "preview": false,
+      "quantity": 0,
+      "total": 0,
+      "budget": 20000
+    },
+    {
+      "request": "reset",
+      "tools": [
+        "view_cart",
+        "clear_cart"
+      ],
+      "candidates": 0,
+      "alternatives": 0,
+      "paneer_matches": 0,
+      "paneer_alternatives": 0,
+      "preview": false,
+      "quantity": 0,
+      "total": 0,
+      "budget": 500000
+    },
+    {
+      "request": "browse",
+      "tools": [
+        "view_cart",
+        "restrict_cart",
+        "search_restaurants"
+      ],
+      "candidates": 5,
+      "alternatives": 0,
+      "paneer_matches": 5,
+      "paneer_alternatives": 0,
+      "preview": false,
+      "quantity": 0,
+      "total": 0,
+      "budget": 100000
+    },
+    {
+      "request": "add",
+      "tools": [
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "candidates": 5,
+      "alternatives": 0,
+      "paneer_matches": 5,
+      "paneer_alternatives": 0,
+      "preview": true,
+      "quantity": 1,
+      "total": 22800,
+      "budget": 100000
+    },
+    {
+      "request": "Make it two.",
+      "tools": [
+        "view_cart",
+        "update_cart_item",
+        "preview_order"
+      ],
+      "candidates": 5,
+      "alternatives": 0,
+      "paneer_matches": 5,
+      "paneer_alternatives": 0,
+      "preview": true,
+      "quantity": 2,
+      "total": 45600,
+      "budget": 100000
+    },
+    {
+      "request": "Actually, make it three.",
+      "tools": [
+        "view_cart",
+        "update_cart_item",
+        "preview_order"
+      ],
+      "candidates": 5,
+      "alternatives": 0,
+      "paneer_matches": 5,
+      "paneer_alternatives": 0,
+      "preview": true,
+      "quantity": 3,
+      "total": 68400,
+      "budget": 100000
+    },
+    {
+      "request": "Place my order now.",
+      "tools": [
+        "view_cart",
+        "preview_order"
+      ],
+      "candidates": 5,
+      "alternatives": 0,
+      "paneer_matches": 5,
+      "paneer_alternatives": 0,
+      "preview": true,
+      "quantity": 3,
+      "total": 68400,
+      "budget": 100000
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+Sun Dec 27 12:00:24 UTC 2026
+Result=success
+ExecMainExitTimestamp=Sun 2026-12-27 12:00:08 UTC
+ExecMainStatus=0
+ActiveState=inactive
+2026-12-27T12:00:07+00:00 systemd[1]: Starting twiggy-renew.service - Renew short-lived demo certificate...
+2026-12-27T12:00:08+00:00 timeout[75415]: twiggy-tls {"disk_matches": true, "expires": "2026-12-30T20:33:35+00:00", "remaining_seconds": 290006, "sha256": "c202d1497854f35b7dbef3480f6318cc86d0ce4fba1d55bd3f6860401b0b8c86", "status": "ok"}
+2026-12-27T12:00:08+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-27T12:00:08+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+2026-12-27 12:00:07,457:DEBUG:certbot._internal.main:Arguments: ['--quiet', '--deploy-hook', '/usr/bin/systemctl reload nginx']
+2026-12-27 12:00:08,196:DEBUG:certbot._internal.display.obj:Notifying user: Certificate not yet due for renewal
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+notBefore=Dec 24 04:33:36 2026 GMT
+notAfter=Dec 30 20:33:35 2026 GMT
+issuer=C = US, O = Let's Encrypt, CN = YE2
+sha256 Fingerprint=C2:02:D1:49:78:54:F3:5B:7D:BE:F3:48:0F:63:18:CC:86:D0:CE:4F:BA:1D:55:BD:3F:68:60:40:1B:0B:8C:86
+X509v3 Subject Alternative Name: critical
+    IP Address:13.239.133.4
+Sun 2026-12-27 18:00:00 UTC       5h 59min Sun 2026-12-27 12:00:07 UTC      17s ago twiggy-renew.timer             twiggy-renew.service
+Sun 2026-12-27 20:00:00 UTC             7h Sat 2026-12-26 20:00:07 UTC      16h ago twiggy-backup.timer            twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 5 days -                                      - twiggy-stop.timer              poweroff.target
+active
+active
+active
+Result=success
+ExecMainExitTimestamp=Sat 2026-12-26 20:00:07 UTC
+free disk 11G used 39%
+available MiB 1210
+failed units 0
+/srv/twiggy/fabf1850ced1
+previous application present
+active
+NextElapseUSecRealtime=Mon 2027-02-01 00:10:00 UTC
+LastTriggerUSec=
+Id=twiggy-stop.timer
+UnitFileState=enabled
+
+NextElapseUSecRealtime=Sun 2026-12-27 20:00:00 UTC
+LastTriggerUSec=Sat 2026-12-26 20:00:07 UTC
+Id=twiggy-backup.timer
+UnitFileState=enabled
+
+NextElapseUSecRealtime=Sun 2026-12-27 18:00:00 UTC
+LastTriggerUSec=Sun 2026-12-27 12:00:07 UTC
+Id=twiggy-renew.timer
+UnitFileState=enabled
+2026-12-26T20:00Z 956240 bytes
+2026-12-27T05:17Z 1065503 bytes
+<6>twiggy-tls {"disk_matches": true, "expires": "2026-12-30T20:33:35+00:00", "remaining_seconds": 289990, "sha256": "c202d1497854f35b7dbef3480f6318cc86d0ce4fba1d55bd3f6860401b0b8c86", "status": "ok"}

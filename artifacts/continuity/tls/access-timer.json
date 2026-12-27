@@ -1,0 +1,55 @@
+{
+  "open": {
+    "utc": "2026-12-27 12:00:19.968441+00:00",
+    "created": 1,
+    "own": 1,
+    "operations": [
+      [
+        "DescribeInstances",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ],
+      [
+        "DescribeInstances",
+        "success"
+      ],
+      [
+        "AuthorizeSecurityGroupIngress",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ]
+    ]
+  },
+  "close": {
+    "utc": "2026-12-27 12:00:30.718440+00:00",
+    "revoked": 1,
+    "remaining": 1,
+    "ours": false,
+    "public": false,
+    "preserved": true,
+    "operations": [
+      [
+        "DescribeInstances",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ],
+      [
+        "RevokeSecurityGroupIngress",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ]
+    ]
+  }
+}

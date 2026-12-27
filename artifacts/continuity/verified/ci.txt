@@ -1,0 +1,6 @@
+verify	Run make verify	2026-12-27T11:58:04.6054631Z backend/twiggy/policy.py            74      0     26      0   100%
+verify	Run make verify	2026-12-27T11:58:04.6056689Z 622 passed, 1 skipped, 1 warning in 67.81s (0:01:07)
+verify	Run make verify	2026-12-27T11:58:05.0698722Z Branch coverage 99.12854030501089
+verify	Run bash scripts/container-smoke.sh	2026-12-27T11:58:39.4497301Z   "completed": 31,
+verify	Run bash scripts/container-smoke.sh	2026-12-27T11:58:39.4497479Z   "passed": 31,
+verify	Browser checks	2026-12-27T12:00:51.7180227Z   84 passed (1.8m)

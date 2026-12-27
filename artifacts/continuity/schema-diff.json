@@ -1,0 +1,48 @@
+{
+  "release": "fabf1850ced1",
+  "candidate": "e251e96",
+  "protocol": "2025-11-25",
+  "serving_digest": "c44c0763c2e9703b5c4ffb936477341be572e81b4e6118804199efdf8f504d8b",
+  "candidate_digest": "f80ebf6023fd0f8c4e8c9d32dbc8b932a82073565ca0e8ab6752c6b8a0d0d873",
+  "tools": 15,
+  "output_equal": true,
+  "required_equal": true,
+  "changes": {
+    "add_to_cart": {
+      "optional_added": [
+        "request_id"
+      ],
+      "title": [
+        "Add",
+        "Add"
+      ]
+    },
+    "remove_from_cart": {
+      "optional_added": [
+        "expected_revision"
+      ],
+      "title": [
+        "Item",
+        "Item"
+      ]
+    },
+    "replace_cart_item": {
+      "optional_added": [
+        "expected_revision"
+      ],
+      "title": [
+        "Swap",
+        "Swap"
+      ]
+    },
+    "clear_cart": {
+      "optional_added": [
+        "expected_revision"
+      ],
+      "title": [
+        "Input",
+        "RevisionCheck"
+      ]
+    }
+  }
+}

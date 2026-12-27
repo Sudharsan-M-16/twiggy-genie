@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-27 11:49:25.988014+00:00",
+  "remaining": {
+    "amount": 155.271119,
+    "unit": "USD"
+  },
+  "expires": "2027-06-09 20:25:22.435000+00:00",
+  "plan": "FREE",
+  "state": "ACTIVE",
+  "host": "running",
+  "elastic_ip": false,
+  "events": 0,
+  "checks": [
+    "instance ok",
+    "system ok",
+    "attached EBS ok"
+  ],
+  "operations": [
+    [
+      "DescribeInstances",
+      "success"
+    ],
+    [
+      "GetAccountPlanState",
+      "success"
+    ],
+    [
+      "DescribeInstanceStatus",
+      "success"
+    ],
+    [
+      "DescribeAddresses",
+      "success"
+    ]
+  ]
+}
