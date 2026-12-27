@@ -324,10 +324,54 @@ function Account({
   ) => Promise<void>;
   logout: () => void;
 }) {
+  const [google, setGoogle] = useState(false);
   const [mode, setMode] = useState(account ? "edit" : "login"),
-    [error, setError] = useState(""),
+    [error, setError] = useState(
+      location.hash === "#login-error"
+        ? "Google sign-in was cancelled or could not be verified. You can sign in with email."
+        : "",
+    ),
     [visible, setVisible] = useState(false),
     [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (account || isConnection()) return;
+    if (location.hash === "#login-error")
+      history.replaceState(null, "", location.pathname);
+    const ctrl = new AbortController();
+    json<{ enabled: boolean }>(
+      "google/config",
+      "",
+      undefined,
+      "GET",
+      ctrl.signal,
+    )
+      .then(({ enabled }) => setGoogle(enabled === true))
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [account]);
+  async function startGoogle(form: HTMLFormElement) {
+    setSaving(true);
+    try {
+      const remember = new FormData(form).has("remember");
+      const result = await json<{ url: string }>(
+        "google/start?remember=" + remember,
+        "",
+        {},
+      );
+      const target = new URL(result.url);
+      if (
+        target.origin !== "https://accounts.google.com" ||
+        target.pathname !== "/o/oauth2/v2/auth" ||
+        target.username ||
+        target.password
+      )
+        throw new Error();
+      if (ref.current?.open) location.assign(target.href);
+    } catch {
+      setError("Couldn’t start Google sign-in. Try again or use email.");
+      setSaving(false);
+    }
+  }
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const opener = document.activeElement;
@@ -494,6 +538,23 @@ function Account({
                 ? "Sign in"
                 : "Register"}
         </button>
+        {mode === "login" && google && !isConnection() && (
+          <div className="googleLogin">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={(event) => void startGoogle(event.currentTarget.form!)}
+              aria-describedby="identityHelp"
+            >
+              Continue with Google
+            </button>
+            <small id="identityHelp">
+              Google has a separate profile. First visit starts in Chennai with
+              vegetarian dishes and a ₹500 budget. Check your allergies in My
+              profile.
+            </small>
+          </div>
+        )}
         {mode === "login" && (
           <button
             className="guestEntry"
@@ -620,7 +681,7 @@ function App() {
   const [token, setToken] = useState(""),
     [account, setAccount] = useState(false),
     [profile, setProfile] = useState(initial),
-    [login, setLogin] = useState(false);
+    [login, setLogin] = useState(location.hash === "#login-error");
   const [state, setState] = useState<State>(empty),
     [food, setFood] = useState<Item[]>([]),
     [working, setBusy] = useState(false),

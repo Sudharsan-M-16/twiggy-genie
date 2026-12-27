@@ -126,7 +126,9 @@ def connect(
     uid = request.state.uid
     with engine.begin() as conn:
         _, row = owner_lock(conn, request)
-        if not conn.scalar(select(d.users.c.email).where(d.users.c.id == uid)):
+        if not uid.startswith("google:") and not conn.scalar(
+            select(d.users.c.email).where(d.users.c.id == uid)
+        ):
             raise HTTPException(403, "SIGN_IN_REQUIRED")
         values = dict(
             secret=digest(token) if token else None,

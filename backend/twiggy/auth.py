@@ -97,6 +97,7 @@ def signup(
     if browser:
         web.same_origin(request)
     session = create(body.profile, body)
+    assert isinstance(session["token"], str)
     return web.establish(response, session["token"], remember) if browser else session
 
 

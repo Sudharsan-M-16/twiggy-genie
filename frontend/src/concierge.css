@@ -1624,3 +1624,17 @@ main.resume {
   align-content: center;
   min-height: 75svh;
 }
+.googleLogin {
+  display: grid;
+  gap: 8px;
+}
+.googleLogin button {
+  background: #fff;
+  color: #332723;
+  border: 1px solid #887975;
+  min-height: 44px;
+}
+.googleLogin small {
+  color: #705149;
+  line-height: 1.4;
+}

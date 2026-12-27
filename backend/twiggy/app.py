@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
-from . import assistant, browser, oauth
+from . import assistant, browser, google_login, oauth
 from .auth import engine, identify, router
 from .chat import router as chat_router
 from .commerce import Refusal, digest, execute
@@ -105,6 +105,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(router)
+app.include_router(google_login.router)
 app.include_router(assistant.router)
 app.include_router(oauth.router)
 app.include_router(chat_router)
@@ -206,6 +207,9 @@ class Boundary:
             "/api/login": 30,
             "/api/signup": 30,
             "/api/session": 60,
+            "/api/google/config": 60,
+            "/api/google/start": 15,
+            "/api/google/callback": 15,
             "/api/eval/token": 120,
         }
         buckets = rates | {"/api/chat": 60, "/api/group": 60}

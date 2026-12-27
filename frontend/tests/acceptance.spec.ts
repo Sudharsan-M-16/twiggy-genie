@@ -116,3 +116,22 @@ test("reload restores the account, then logout survives reload", async ({
   await expect(page.locator("article").first()).toBeVisible();
   await expect(profile).toHaveCount(0);
 });
+
+test("Google sign-in is gated, keeps email as a fallback and rejects unexpected redirects", async ({
+  page,
+}) => {
+  await page.route("**/api/google/config", (route) =>
+    route.fulfill({ json: { enabled: true } }),
+  );
+  await page.route("**/api/google/start?remember=true", (route) =>
+    route.fulfill({ json: { url: "https://example.org/" } }),
+  );
+  await page.goto("/#login-error");
+  const login = page.getByRole("dialog");
+  await expect(login.getByRole("alert")).toContainText("Google");
+  await login.getByLabel(/Keep me signed in/).check();
+  await login.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(login.getByRole("alert")).toContainText("Try again");
+  await expect(login.getByLabel("Email")).toBeEditable();
+  expect(new URL(page.url()).pathname).toBe("/");
+});

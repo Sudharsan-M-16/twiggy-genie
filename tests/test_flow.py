@@ -3150,3 +3150,131 @@ def test_web_session_requires_cookie_client_binding_and_expiry(service):
     )
     assert stale.status_code == 200 and stale.json() == {"binding": None}
     assert "Max-Age=0" in stale.headers["set-cookie"]
+
+
+def test_optional_google_login(service, monkeypatch):
+    """Offline issuer fixture. No developer account, Google traffic or real identities."""
+    import time
+    from urllib.parse import parse_qs, urlsplit
+
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from fastapi.testclient import TestClient
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import auth
+    from twiggy import google_login as gl
+    from twiggy.app import app
+    from twiggy.origin import origin
+
+    monkeypatch.setattr(auth, "engine", db)
+    monkeypatch.delenv("GENIE_GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GENIE_GOOGLE_CLIENT_SECRET", raising=False)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key())) | {
+        "kid": "local"
+    }
+    cid = "test.apps.googleusercontent.com"
+    seal = "isolated-local-fixture"
+    config = "/api/google/config"
+    start = "/api/google/start"
+    callback = "/api/google/callback"
+    headers = {"Origin": origin}
+    sent = []
+    nonce = ""
+    changes = {}
+
+    def provider(request):
+        sent.append(request.url.host)
+        if request.url.host == "www.googleapis.com":
+            return httpx.Response(200, json={"keys": [jwk]})
+        assert request.url.host == "oauth2.googleapis.com"
+        params = parse_qs(request.content.decode())
+        assert params["code"] == ["single-use"] and params["client_secret"] == [seal]
+        assert gl.challenge(params["code_verifier"][0]) == challenge
+        assert params["redirect_uri"] == [origin + callback]
+        now = int(time.time())
+        claims = dict(
+            iss="https://accounts.google.com",
+            aud=cid,
+            sub="one",
+            nonce=nonce,
+            exp=now + 120,
+            iat=now,
+            email="same@example.org",
+        )
+        if changes.get("timeout"):
+            raise httpx.ReadTimeout("private provider error")
+        token = jwt.encode(
+            claims | changes, key, algorithm="RS256", headers={"kid": "local"}
+        )
+        return httpx.Response(200, json={"id_token": token})
+
+    monkeypatch.setattr(gl, "transport", httpx.MockTransport(provider))
+    with TestClient(app, base_url="https://localhost", follow_redirects=False) as c:
+        assert not c.get(config).json()["enabled"]
+        assert c.post(start, headers=headers).status_code == 404
+        monkeypatch.setenv("GENIE_GOOGLE_CLIENT_ID", cid)
+        monkeypatch.setenv("GENIE_GOOGLE_CLIENT_SECRET", seal)
+        with monkeypatch.context() as prod:
+            prod.setattr(gl, "origin", "https://13.239.133.4")
+            assert not c.get(config).json()["enabled"]
+        assert c.get(config).json() == {"enabled": True}
+        assert c.post(start).status_code == 403
+
+        def begin():
+            nonlocal nonce, challenge
+            r = c.post(start, headers=headers)
+            assert r.status_code == 200 and seal not in r.text
+            target = urlsplit(r.json()["url"])
+            assert target.netloc == "accounts.google.com"
+            args = parse_qs(target.query)
+            assert args["scope"] == ["openid"] and args["code_challenge_method"] == [
+                "S256"
+            ]
+            nonce = args["nonce"][0]
+            challenge = args["code_challenge"][0]
+            return {"code": "single-use", "state": args["state"][0]}
+
+        challenge = ""
+        args = begin()
+        for params in [
+            args | {"state": "wrong"},
+            args,
+            args | {"code": ["one", "two"]},
+        ]:
+            assert c.get(callback, params=params).headers["location"] == "/#login-error"
+        assert not sent
+        for invalid_claims in [
+            dict(nonce="different"),
+            dict(azp="other"),
+            dict(iss="other"),
+            dict(aud="other"),
+            dict(exp=1),
+            dict(timeout=True),
+            dict(sub=""),
+        ]:
+            changes = invalid_claims
+            result = c.get(callback, params=begin())
+            assert result.headers["location"] == "/#login-error"
+            assert not c.cookies.get("__Host-twiggy")
+        with db.connect() as con:
+            assert not con.scalar(
+                text("SELECT COUNT(*) FROM users WHERE id LIKE 'google:%'")
+            )
+        sessions = []
+        for subject in ["one", "one", "two"]:
+            changes = dict(sub=subject)
+            args = begin()
+            r = c.get(callback, params=args)
+            assert r.status_code == 303 and r.headers["location"] == "/"
+            if not sessions:
+                assert (
+                    c.get(callback, params=args).headers["location"] == "/#login-error"
+                )
+            token = c.cookies["__Host-twiggy"]
+            assert token not in r.text
+            sessions.append(auth.identify("Bearer " + token))
+        assert sessions[0] and sessions[0] == sessions[1] != sessions[2]
+        assert len(sent) == 19
