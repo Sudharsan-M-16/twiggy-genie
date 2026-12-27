@@ -1,0 +1,7 @@
+{"release": "fabf1850ced1", "utc": "2026-12-27T05:23:40.193815+00:00", "status": "PLACED", "connections": 1}
+{"release": "fabf1850ced1", "utc": "2026-12-27T05:27:25.057884+00:00", "status": "ACCEPTED", "connections": 2}
+{"expired_preview_rejected": true}
+{"release": "fabf1850ced1", "utc": "2026-12-27T05:31:18.832894+00:00", "status": "PREPARING", "connections": 4}
+{"release": "fabf1850ced1", "utc": "2026-12-27T05:34:54.921501+00:00", "status": "OUT_FOR_DELIVERY", "connections": 6}
+{"release": "fabf1850ced1", "utc": "2026-12-27T05:38:40.591988+00:00", "status": "DELIVERED", "connections": 8}
+{"verified_timeline": true, "release_end": "fabf1850ced1"}

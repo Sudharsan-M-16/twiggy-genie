@@ -107,3 +107,7 @@ Codex compared published rates against aggregate Qwen telemetry, implemented an 
 ### December 27 · multilingual discovery
 
 Codex froze two internal cohorts before modifying the parser. It ran the serving code and two candidates on local Qwen with the same harness, audited forbidden actions, checked browser journeys, retained the failed thali request and fixed rate-window coupling in the test harness. [Local evidence](artifacts/diner/discovery/README.md). No hosted inference was invoked.
+
+### December 27, 2026 · public language release
+
+Codex deployed fabf1850ced1 through the existing reversible process, with a fresh restore on the same host and verification of temporary access removal. It exercised the real self-hosted Qwen planner, MCP SDK, Inspector and Playwright on the simulator. It wrote the paired-case and timing checks, verified the exact public build and retained the original comparison records. The internal 48 tasks were frozen in advance. Their author could see them. The public rerun is a replay. Browser voice uses controlled events. Device microphone and speaker checks require the owner. No hosted model or paid speech service was invoked. The separate connected-assistant development branch carries no public OAuth claim.

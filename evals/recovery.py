@@ -10,7 +10,7 @@ import httpx
 from evals.chat import authoritative_rows, catalogue_errors, inspect_step, official_case
 from evals.diagnose import review
 
-LIVE = Path("artifacts/zenith/selection/live")
+LIVE = Path("artifacts/diner/release/live")
 ORIGIN = "https://13.239.133.4"
 
 

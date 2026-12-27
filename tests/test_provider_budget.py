@@ -28,7 +28,12 @@ def test_invalid_units_do_not_lower_cost(key):
         estimate(**{key: -1})
 
 
-def test_recorded_usage_is_the_approved_release_only():
+def test_previous_release_preserves_its_original_call_counts(monkeypatch):
+    from pathlib import Path
+
+    from evals import provider_budget
+
+    monkeypatch.setattr(provider_budget, "RELEASE", Path("artifacts/zenith/selection"))
     counts = recorded()
     assert counts["organizer"] == (40, 3911, 247)
     assert counts["panel"] == (181, 18149, 810)
@@ -47,3 +52,10 @@ def test_mixed_releases_or_incomplete_usage_are_rejected(monkeypatch, tmp_path, 
     (tmp_path / "live/official-repeat.json").write_text(json.dumps(row | change))
     with pytest.raises(ValueError, match="incomplete or mixed"):
         recorded()
+
+
+def test_public_release_call_ledger_matches_the_full_panel():
+    from evals import provider_budget
+
+    assert provider_budget.RELEASE.as_posix().endswith("artifacts/diner/release")
+    assert recorded() == dict(organizer=(40, 3911, 247), panel=(179, 17768, 789))

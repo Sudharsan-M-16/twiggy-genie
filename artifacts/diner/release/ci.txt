@@ -1,0 +1,4 @@
+verify	Run make verify	2026-12-27T05:14:41.8033019Z 442 passed, 1 warning in 62.63s (0:01:02)
+verify	Run make verify	2026-12-27T05:14:42.1398786Z Branch coverage 99.15254237288136
+verify	Run bash scripts/container-smoke.sh	2026-12-27T05:15:25.2733426Z   "passed": 31,
+verify	Browser checks	2026-12-27T05:16:31.2441162Z   48 passed (29.3s)

@@ -1,6 +1,29 @@
 # Comparing India AI Open food agents
 
-26 December 2026 · [Serving code](https://github.com/Sudharsan-M-16/twiggy-genie/tree/66538c71df4c) · [Earlier review of seven graders](../artifacts/ascension/comparison.md)
+### December 27 · decisions after testing
+
+The seven source reviews below remain pinned to the versions inspected. No competitor ran our frozen requests. Scores reported under different acceptance rules cannot establish a ranking.
+
+| Gap | Public release fabf1850ced1 | Separate connected-assistant branch |
+|---|---|---|
+| Availability and naming | [TLS, release and model checks](../artifacts/diner/release/live/probe.jsonl) use the established HTTPS IP. Continue checking renewal. | No new hosting or public domain. |
+| Conversation | [Local paired trial](../artifacts/diner/discovery/README.md) improved from 22 to 47 of 48 frozen tasks. The language parser remains bounded. | Uses the earlier checkout language baseline. |
+| Score clarity and unseen requests | Report 35/40 separately from safe no-match recovery, first exposure and repeats. | [Earlier first exposure](https://github.com/Sudharsan-M-16/twiggy-genie/tree/45f2b02/artifacts/diner) remains recorded. |
+| Repo clarity | [Start with the evidence map](../artifacts/README.md). | [Connection setup](https://github.com/Sudharsan-M-16/twiggy-genie/blob/20d3425/docs/assisted-checkout.md). |
+| Retry on add | Inspect the cart first after a lost response. | Same ID and arguments return a single applied change. |
+| Independent human approval | Ordinary bearer clients must ask for consent. | Registered owners tap to approve. Above ₹2,000 a separate confirmation is required. |
+| Streaming | Tool progress streams. The server constructs the final text after validating results. | Same streaming model. |
+| OAuth | Public endpoint accepts a bearer header. | Python MCP SDK authorization code with S256 passed on loopback. Native apps remain unverified. |
+| Connection page | [External SDK and CLI evidence](../artifacts/diner/release/live/inspector.json). | Account sheet with access review, revocation and placement history. |
+| Voice | English and Hindi browser locales. Hinglish text depends on recognition. | Editable transcripts with separate consent handling. |
+| Context | India-time meal suggestions use eligible catalogue results. | No weather feed or added data sharing. |
+| Spending | Shared profile and transaction caps. | One active assistant, order and daily limits, spend survives rotation. |
+| Installability | Responsive browser app. | Manifest and icons tested. Device installation pending. |
+| Demo | Automatic isolated guest session on arrival. | Explicit return to guest discovery. |
+
+[Connected trial and limitations](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) · [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52060693545). Registered callback fixtures cannot establish a real Claude or ChatGPT order. A [later integration](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) combined both branches and repeated 176 local state checks. It adds four migration files and remains outside the judged service.
+
+26 December 2026 · [Previous serving code](https://github.com/Sudharsan-M-16/twiggy-genie/tree/66538c71df4c) · [Earlier review of seven graders](../artifacts/ascension/comparison.md)
 
 ## Seven requested entries and three live entry screens
 

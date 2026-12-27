@@ -1,12 +1,10 @@
-**27 December · language candidate ca1f02a.** [Paired evidence](../../artifacts/diner/discovery/README.md) shows 47/48 fresh internal tasks, 179/180 on replay and 35/40 official locally. Candidate-only results. Keep the original 72 production statuses pinned until a completed public verification.
+# Serving evidence · December 27, 2026 UTC
 
-# Serving evidence · 26 December 2026 UTC
+**fabf1850ced1** · [All 72 criteria](../../artifacts/diner/release/criteria.csv) · [Public scorecard](../../artifacts/diner/release/README.md) · [Fourteen competitive gaps](../competition-review.md) · [Walkthrough](../WALKTHROUGH_GUIDE.md).
 
-[Latest public checks and guest journey](../../artifacts/diner/live/README.md) · [Seven additional peer reviews](../competition-review.md) · [Experimental evidence](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner). All 72 serving statuses remain tied to 66538c71df4c. Candidate-only approvals, purchase caps and retry protection earn no production credit.
+The language release adds contextual discovery and safe single-line edits. Both public organizer runs passed 35/40 with the same five unavailable matches. [Paired tests](../../artifacts/diner/discovery/README.md) improved from 22 to 47 of 48 internally frozen tasks. The public repeat retained all 79 state checks. [Two latency samples](../../artifacts/diner/release/paths.json) missed the 4 s full-task p95 objective. Public browser checks passed 72/72. All 49 mandatory rows have scoped verification. The totals remain 58 verified, 3 tested, 10 implemented and 1 blocked. Keep device signoff, the future hosting period, the walkthrough and owner submission open.
 
-[66538c71df4c scorecard](../../artifacts/zenith/selection/README.md) · [72 current rows](../../artifacts/zenith/selection/criteria.csv) · [Owner exercises](../WALKTHROUGH_GUIDE.md). The deployment, performance and test counts below are dated snapshots. Use the serving evidence for current release decisions.
-
-[Latest independent client and recovery checks](../../artifacts/apex/stable/README.md) · [Comparison](../competition-review.md). Reconciled all 72 IDs on the unchanged serving code, including 49 verified mandatory rows. No status upgrades from local trials, browser speech simulation or the five no-match checks.
+The previous release 66538c71df4c remains the [rollback](../OPERATIONS.md). Experimental OAuth, assistant approvals and usage caps receive no live credit. The dated entries below describe earlier builds.
 
 ## Prior checkpoints
 

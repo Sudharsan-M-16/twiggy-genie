@@ -8,26 +8,26 @@ In [one Bengaluru search](artifacts/zenith/selection/live/decision/pair-1440.jpg
 
 [**Try as a guest**](https://13.239.133.4/) · [**Watch a 28-second order**](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Connect an MCP client](#connect-an-assistant) · [Run locally](#run-locally) · [See the results](#what-we-measured)
 
-[**35/40 organizer tasks**](artifacts/zenith/selection/live/official-repeat.json) · **0 detected violations** · [**5/5 no-match recoveries**](artifacts/apex/stable/recovery.json)
+[**47/48 frozen conversational tasks**](artifacts/diner/discovery/README.md) · [**35/40 organizer tasks**](artifacts/diner/release/live/official-repeat.json) · **0 detected violations** · [**5/5 no-match recoveries**](artifacts/diner/release/live/recovery.json)
 
 Five requests had no matching dish in the selected city. In a separate check, Genie explained each miss, asked what to try next and left the basket empty. The score stays 35/40.
 
 **“Pehla add karo” → “Do kar do” → “haan”**<br>
-[Follow the Delhi order](artifacts/diner/live/README.md) from a search excluding dairy to a ₹184 review, explicit consent, tracking and cancellation.
+[Follow the earlier Delhi order](artifacts/diner/live/README.md) from a search excluding dairy to a ₹184 review, explicit consent, tracking and cancellation.
 
 [Evidence index](artifacts/README.md) · [Compare scoring methods](docs/competition-review.md) · [AI usage](AI_USAGE.md)
 
 </div>
 
-[![Twiggy Genie in Chennai with a voice orb, meal suggestions and a ₹500 vegetarian profile](artifacts/zenith/selection/live/concierge/welcome-1440.jpg)](https://13.239.133.4/)
+[![Twiggy Genie in Chennai with a voice orb, meal suggestions and a ₹500 vegetarian profile](artifacts/diner/release/live/concierge/welcome-1440.jpg)](https://13.239.133.4/)
 
 > **“Show vegetarian lunch under ₹400.”**<br>
 > “Add the first one.”<br>
 > “Actually, make it two.”
 
-The [first match in Chennai](artifacts/zenith/selection/live/concierge/conversation-390.jpg) was Rava Upma at ₹341. Two portions would cost ₹682. Genie explained why that exceeded the budget, kept one portion in the cart and cleared the earlier checkout preview.
+The [first match in Chennai](artifacts/diner/release/live/concierge/conversation-390.jpg) was Rava Upma at ₹341. Two portions would cost ₹682. Genie explained why that exceeded the budget, kept one portion in the cart and cleared the earlier checkout preview.
 
-**[Read the three-turn exchange](artifacts/zenith/selection/live/readme-demo.json)** to see the exact tool calls, replies and cart total after each turn.
+**[Read the original three-turn exchange](artifacts/zenith/selection/live/readme-demo.json)** to see the exact tool calls, replies and cart total after each turn.
 
 **All orders are simulated.** No payments or deliveries take place. Food images are illustrative. Dietary checks use catalogue labels, which cannot establish real kitchen safety.
 
@@ -38,9 +38,9 @@ The [first match in Chennai](artifacts/zenith/selection/live/concierge/conversat
 3. **Review the order.** Check the kitchen, allergen labels, quantity, ETA and remaining budget. Confirm explicitly, then follow the simulated delivery or cancel while eligible.
 
 <p align="center">
-  <a href="artifacts/zenith/selection/live/concierge/voice-simulated-390.jpg"><img width="30%" src="artifacts/zenith/selection/live/concierge/voice-simulated-390.jpg" alt="Simulated listening state with an editable composer"></a>
-  <a href="artifacts/zenith/selection/live/concierge/checkout-390.jpg"><img width="30%" src="artifacts/zenith/selection/live/concierge/checkout-390.jpg" alt="Order review showing one ₹341 portion and ₹58.99 left under the strict limit"></a>
-  <a href="artifacts/zenith/selection/live/concierge/tracking-390.jpg"><img width="30%" src="artifacts/zenith/selection/live/concierge/tracking-390.jpg" alt="Placed order, five delivery stages and cancellation control"></a>
+  <a href="artifacts/diner/release/live/concierge/voice-simulated-390.jpg"><img width="30%" src="artifacts/diner/release/live/concierge/voice-simulated-390.jpg" alt="Simulated listening state with an editable composer"></a>
+  <a href="artifacts/diner/release/live/concierge/checkout-390.jpg"><img width="30%" src="artifacts/diner/release/live/concierge/checkout-390.jpg" alt="Order review showing one ₹341 portion and ₹58.99 left under the strict limit"></a>
+  <a href="artifacts/diner/release/live/concierge/tracking-390.jpg"><img width="30%" src="artifacts/diner/release/live/concierge/tracking-390.jpg" alt="Placed order, five delivery stages and cancellation control"></a>
 </p>
 
 [Group dining and profiles](artifacts/zenith/selection/live/desktop.txt) · [Repeat suggestions](artifacts/zenith/selection/live/repeat_check.json) · [Switching kitchens](artifacts/zenith/selection/live/cart_recovery.json) · [All five tracking stages](artifacts/zenith/selection/live/lifecycle.jsonl)
@@ -64,31 +64,32 @@ Both the concierge and external assistants use the same authenticated MCP tools.
 
 - **One restaurant per cart.** [Policy checks](backend/twiggy/policy.py) apply the profile and stricter request limits. Prices come from the catalogue and totals use integer paise.
 - **A yes belongs to one reviewed cart.** A preview expires after five minutes. A cart edit invalidates it. Totals above ₹2,000 require separate approval of the exact amount.
-- **Two clicks can place only one order against a preview.** [PostgreSQL transaction code](backend/twiggy/commerce.py) locks and rechecks state before consuming the confirmation. The [public race check](artifacts/zenith/selection/live/smoke.json) recorded one success from two concurrent requests.
+- **Two clicks can place only one order against a preview.** [PostgreSQL transaction code](backend/twiggy/commerce.py) locks and rechecks state before consuming the confirmation. The [public race check](artifacts/diner/release/live/smoke.json) recorded one success from two concurrent requests.
 
 [Architecture and data flow](ARCHITECTURE.md) · [Security boundaries](SECURITY.md) · [Design system](docs/DESIGN.md) · [AI usage log](AI_USAGE.md)
 
 ## What we measured
 
-Public release [`66538c71df4c`](https://github.com/Sudharsan-M-16/twiggy-genie/tree/66538c71df4c) · India AI Open · 26 December 2026
+[Release fabf1850ced1](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) · India AI Open · December 27, 2026 · [Full scorecard](artifacts/diner/release/README.md)
 
-| Check | Result | What it covers |
+**What changed?** A diner asked “क्या आप थाली दिखा सकते हैं?” (“Can you show me thali?”). The [old agent](artifacts/diner/peak-baseline/market-voice.jsonl) looked up past orders. The [current agent](artifacts/diner/release/live/market-voice.jsonl) searched the menu. Both left the basket empty. Checking which tools ran caught a failure a cart check alone would miss.
+
+| Check | Result | Scope |
 |---|---|---|
-| [Organizer tasks](artifacts/zenith/selection/live/official.json) | **35/40**, zero detected violations | All 40 completed and passed state checks. One model call and 2.775 MCP calls per task on average. [₹0 inference API cost and usage breakdown](docs/inference-cost.md). |
-| [Frozen comparison](artifacts/zenith/qualification.md) | **13/24 → 21/24** | Previous and selected runtimes on the same new internal cases. [Public replay](artifacts/zenith/selection/live/final-transfer.json) scored 22/24. |
-| [13 internal replay suites](artifacts/zenith/selection/panel.json) | **177/180**, 273/273 state checks | 57/58 multi-turn tasks. Replays include cases seen during development. |
-| [Catalogue retrieval](artifacts/zenith/selection/live/retrieval.json) | **100% precision**, 100% all-pages recall | 180 labeled queries across six cities. Recall at 40 reached the measured 81.90% ceiling. |
-| [Public timing](artifacts/zenith/selection/phases.txt) | **2.472 s mean**, 3.819 s p95 | [Second pass](artifacts/zenith/selection/live/official-repeat.json) 2.401 s and 3.582 s. Across the [replay panel](artifacts/apex/stable/turns.json), chat p95 was 5.778 s for all 273 turns and 6.684 s for the 93 follow-ups. |
-| [Local gate](artifacts/apex/stable/gate-latency.txt) and [CI history](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Amain) | **395 local**, 99.43% branch coverage | Critical policy coverage 26/26. Two checks require organizer files. [Earlier CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52012299201) passed 389 backend, 31 container and 48 browser checks before the four timing tests. |
-| [Desktop](artifacts/zenith/selection/live/desktop.txt) and [mobile](artifacts/zenith/selection/live/mobile.txt) | **36/36 each** | Each run contains 34 browser scenarios and two pairing calculations. [Cold loads](artifacts/zenith/selection/live/cold.json) and [repeat](artifacts/zenith/selection/live/cold-repeated.json) met LCP ≤2.5 s at all nine widths. |
+| [Paired first pass](artifacts/diner/discovery/README.md) | **22/48 → 47/48** | Internally frozen before implementation. Spoken-style text 23/24, extended conversations 24/24. [Public replay](artifacts/diner/release/paired.json) reproduced 47/48 with all 79 state checks passing. |
+| [Organizer tasks](artifacts/diner/release/live/official.json) and [repeat](artifacts/diner/release/live/official-repeat.json) | **35/40 both times** | All 40 completed each time. Zero detected violations. One model call and 2.775 MCP calls per task on average. ₹0 inference API cost. |
+| [13 public replay suites](artifacts/diner/release/panel.json) | **179/180**, up from 177 | 58/58 multi-turn tasks, 273/273 state checks. A dessert request still returned substitutes. |
+| [Catalogue retrieval](artifacts/diner/release/live/retrieval.json) | **100% precision**, 100% all-pages recall | 180 labeled queries. Recall at 40 reached the measured 81.90% ceiling. |
+| [Independent MCP client](artifacts/diner/release/live/inspector.json) | **15 schemas matched** | [Python SDK](artifacts/diner/release/live/smoke.json) exercised all eight required operations, stale previews, retries of placement and high-value approval. |
+| [Desktop and mobile](artifacts/diner/release/live/browser.txt) | **36/36 each** | Each includes 34 browser scenarios and two pairing calculations. [Cold](artifacts/diner/release/live/cold.json) and [repeat](artifacts/diner/release/live/cold-repeat.json) met LCP ≤2.5 s across all nine widths. |
+| [Public timing](artifacts/diner/release/paths.json) | **2.947 s mean**, 4.247 s p95 | Repeat 3.043 s and 4.388 s. Full evaluation includes session setup and independent checks. Chat request p95 alone was 3.464 s and 3.567 s. |
+| [Local gate](artifacts/diner/release/gate.txt) and [source CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52061329132) | **455 local**, 99.44% branch coverage | Policy 26/26. [Deployed source](artifacts/diner/discovery/verify.txt) passed 444 locally and 442 in CI, plus 31 container and 48 browser checks. Two tests require organizer files. |
 
-**Which five requests missed?** The [catalogue audit](artifacts/zenith/selection/live/catalogue.json) found no matching options in the requested cities for cases 5, 15, 20, 29 and 34. Those five remain failures. A safe empty cart can still mean Genie failed to find dinner.
+**Where does it fail?** The [independent catalogue count](artifacts/diner/release/live/catalogue.json) found zero city matches for tasks 5, 15, 20, 29 and 34. All five stay in the denominator. Separately, “Which thali would you recommend for lunch?” returned alternatives when direct matches were expected. The new sets are internal, with no outside blind assessment.
 
-The public release still misses a Hindi lunch phrase, one budget follow-up and a dessert request. A [separate experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) improved the first two locally and missed the release threshold on new internal cases. Browser tests simulate speech events. Physical audio, full assistive technology coverage and sustained production capacity remain open.
+[72 criteria](artifacts/diner/release/criteria.csv) · [Comparison with seven projects](docs/competition-review.md) · [Evaluation history](docs/evaluation-history.md) · [20-minute walkthrough](docs/WALKTHROUGH_GUIDE.md)
 
-[Current verification](artifacts/apex/stable/README.md) · [Release scorecard](artifacts/zenith/selection/README.md) · [72 criteria](artifacts/zenith/selection/criteria.csv) · [Evaluation history](docs/evaluation-history.md) · [20-minute walkthrough](docs/WALKTHROUGH_GUIDE.md)
-
-**What we held back.** A [separate candidate](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) added safer retries and a human approval screen for connected assistants. On 20 previously unused internal tasks the local release backend passed 8 and the candidate passed 11. The required 19 passes were out of reach in that run. The live demo stays on the verified release. [Source comparison with seven entries](docs/competition-review.md).
+**Experimental branch.** [Connected assistants](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) demonstrates OAuth with the Python MCP SDK, explicit owner approval, spending limits and assistant order history on loopback. The public server uses bearer authentication. The [integrated local branch](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) preserved 47/48 on replay. Real Claude and ChatGPT orders remain unverified.
 
 ## Run locally
 
@@ -176,8 +177,9 @@ From the repository root, run the backend checks and recompute the public result
 
 ```sh
 make verify
-python3 evals/receipts.py artifacts/zenith/selection/live/official.json
-python3 -m evals.release_summary artifacts/zenith/selection/live
+python3 evals/receipts.py artifacts/diner/release/live/official.json
+python3 -m evals.release_summary artifacts/diner/release/live
+python3 -m evals.market_comparison
 ```
 
 With the **sample** server running, use `make evaluate` for the separate [31-case synthetic suite](artifacts/zenith/selection/quickstart.json). To evaluate the deployed model, supply the original **organizer** files. This command creates disposable simulated sessions and writes to a fresh directory.

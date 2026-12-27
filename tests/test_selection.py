@@ -17,7 +17,10 @@ from evals.receipts import (
     release_bundle,
 )
 from evals.release_summary import summarize
-from scripts.check_release import MANIFEST, REVISION
+
+# This receipt documents the previous release, independent of operational defaults.
+MANIFEST = Path("artifacts/zenith/selection/serving.sha256")
+REVISION = "66538c71df4c"
 
 ROOT = MANIFEST.parent
 LIVE = ROOT / "live"

@@ -1,0 +1,73 @@
+/dev/root        17G  6.3G   11G  39% /
+active
+active
+active
+active
+active
+active
+active
+NEXT                                  LEFT LAST                              PASSED UNIT                ACTIVATES
+Sun 2026-12-27 06:00:00 UTC          42min Sun 2026-12-27 00:00:07 UTC 5h 17min ago twiggy-renew.timer  twiggy-renew.service
+Sun 2026-12-27 20:00:00 UTC            14h Sat 2026-12-26 20:00:07 UTC       9h ago twiggy-backup.timer twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 5 days -                                      - twiggy-stop.timer   poweroff.target
+
+3 timers listed.
+Pass --all to see loaded but inactive timers, too.
+rollback manifest OK
+               total        used        free      shared  buff/cache   available
+Mem:            1905         714         115          23        1275        1191
+Swap:           2047         270        1777
+Result=success
+ExecMainStartTimestamp=Sun 2026-12-27 00:00:07 UTC
+ExecMainExitTimestamp=Sun 2026-12-27 00:00:08 UTC
+ExecMainStatus=0
+Id=twiggy-renew.service
+
+Result=success
+ExecMainStartTimestamp=Sat 2026-12-26 20:00:07 UTC
+ExecMainExitTimestamp=Sat 2026-12-26 20:00:07 UTC
+ExecMainStatus=0
+Id=twiggy-backup.service
+NRestarts=0
+MemoryCurrent=210948096
+Id=twiggy.service
+
+NRestarts=0
+MemoryCurrent=1114763264
+Id=genie.service
+2026-12-23T06:00:08+00:00 renewal check
+2026-12-23T12:00:08+00:00 renewal check
+2026-12-23T18:00:08+00:00 renewal check
+2026-12-24T00:00:07+00:00 renewal check
+2026-12-24T06:00:31+00:00 renewal check
+2026-12-24T12:00:08+00:00 renewal check
+2026-12-24T18:00:08+00:00 renewal check
+2026-12-25T00:00:07+00:00 renewal check
+2026-12-25T06:00:31+00:00 renewal check
+2026-12-25T12:00:08+00:00 renewal check
+2026-12-25T18:00:07+00:00 renewal check
+2026-12-26T00:00:08+00:00 renewal check
+2026-12-26T06:00:07+00:00 renewal check
+2026-12-26T12:00:08+00:00 renewal check
+2026-12-26T18:00:07+00:00 renewal check
+2026-12-27T00:00:08+00:00 renewal check
+notBefore=Dec 24 04:33:36 2026 GMT
+notAfter=Dec 30 20:33:35 2026 GMT
+Certificate will not expire
+prior archive timestamp
+2026-12-26 20:00 956240 bytes
+Creating new PostgreSQL cluster 16/regress ...
+120
+3000
+ab130c93cb00
+Dropping cluster 16/regress ...
+fresh restore checked
+enabled
+{"loopback": [{"route": "short", "ms": 1213, "usage": {"prompt_tokens": 71, "completion_tokens": 2}}, {"route": "full", "ms": 3099, "usage": {"prompt_tokens": 140, "completion_tokens": 19}}, {"route": "short", "ms": 1048, "usage": {"prompt_tokens": 71, "completion_tokens": 2}}]}
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok"}curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server
+{"model":"available","ready":true,"simulated":true,"release":"fabf1850ced1"}{'model': 'available', 'ready': True, 'simulated': True, 'release': 'fabf1850ced1'}
+new manifest, ready and TLS verified

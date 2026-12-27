@@ -666,6 +666,24 @@ def test_model_boundary(service, monkeypatch):
             assert "karun" in await say("do kar do", "change")
             assert state["cart"]["items"][0]["quantity"] == 2
 
+            # A model-proposed, explicitly named removal must invalidate both the
+            # order review and any subsequent attempt to reuse that approval.
+            name = state["cart"]["items"][0]["name"]
+            before = state["cart"]["revision"]
+            assert state["pending"]
+            await say(f"remove {name} please", "remove")
+            assert not state["cart"]["items"] and not state.get("pending")
+            assert state["cart"]["revision"] == before + 1
+            assert [e["name"] for e in events if e["type"] == "tool"] == [
+                "view_cart",
+                "remove_from_cart",
+            ]
+            await say("yes", "add")
+            assert "place_order" not in [e.get("name") for e in events]
+            assert "?" in await say(f"remove {name} please", "remove")
+            assert [e["name"] for e in events if e["type"] == "tool"] == ["view_cart"]
+            assert state["cart"]["revision"] == before + 1
+
     asyncio.run(scenario())
 
 

@@ -1,0 +1,266 @@
+{
+  "66538c71df4c": {
+    "official": {
+      "task": {
+        "n": 40,
+        "mean_ms": 2472.12,
+        "median_ms": 1943.0,
+        "p95_ms": 3819,
+        "max_ms": 7267
+      },
+      "token": {
+        "n": 40,
+        "mean_ms": 138.07,
+        "median_ms": 134.0,
+        "p95_ms": 153,
+        "max_ms": 215
+      },
+      "chat": {
+        "n": 40,
+        "mean_ms": 2060.45,
+        "median_ms": 1533.0,
+        "p95_ms": 3418,
+        "max_ms": 6854
+      },
+      "first_tool": {
+        "n": 40,
+        "mean_ms": 198.8,
+        "median_ms": 196.0,
+        "p95_ms": 211,
+        "max_ms": 232
+      },
+      "model": {
+        "n": 40,
+        "mean_ms": 1672,
+        "median_ms": 1123.5,
+        "p95_ms": 2983,
+        "max_ms": 6340
+      },
+      "server_other": {
+        "n": 40,
+        "mean_ms": 250.45,
+        "median_ms": 254.0,
+        "p95_ms": 334,
+        "max_ms": 368
+      },
+      "chat_outside_server": {
+        "n": 40,
+        "mean_ms": 138,
+        "median_ms": 136.0,
+        "p95_ms": 152,
+        "max_ms": 160
+      },
+      "state_read": {
+        "n": 40,
+        "mean_ms": 137.6,
+        "median_ms": 135.5,
+        "p95_ms": 153,
+        "max_ms": 161
+      },
+      "unattributed": {
+        "n": 40,
+        "mean_ms": 136,
+        "median_ms": 132.5,
+        "p95_ms": 154,
+        "max_ms": 206
+      }
+    },
+    "official-repeat": {
+      "task": {
+        "n": 40,
+        "mean_ms": 2400.72,
+        "median_ms": 1906.5,
+        "p95_ms": 3582,
+        "max_ms": 6090
+      },
+      "token": {
+        "n": 40,
+        "mean_ms": 133.12,
+        "median_ms": 133.0,
+        "p95_ms": 136,
+        "max_ms": 142
+      },
+      "chat": {
+        "n": 40,
+        "mean_ms": 1997.83,
+        "median_ms": 1496.5,
+        "p95_ms": 3184,
+        "max_ms": 5685
+      },
+      "first_tool": {
+        "n": 40,
+        "mean_ms": 194.88,
+        "median_ms": 194.0,
+        "p95_ms": 198,
+        "max_ms": 213
+      },
+      "model": {
+        "n": 40,
+        "mean_ms": 1616.2,
+        "median_ms": 1099.0,
+        "p95_ms": 2738,
+        "max_ms": 5297
+      },
+      "server_other": {
+        "n": 40,
+        "mean_ms": 244.7,
+        "median_ms": 251.0,
+        "p95_ms": 294,
+        "max_ms": 349
+      },
+      "chat_outside_server": {
+        "n": 40,
+        "mean_ms": 136.93,
+        "median_ms": 135.0,
+        "p95_ms": 141,
+        "max_ms": 158
+      },
+      "state_read": {
+        "n": 40,
+        "mean_ms": 136.18,
+        "median_ms": 135.0,
+        "p95_ms": 142,
+        "max_ms": 144
+      },
+      "unattributed": {
+        "n": 40,
+        "mean_ms": 133.6,
+        "median_ms": 133.0,
+        "p95_ms": 138,
+        "max_ms": 159
+      }
+    }
+  },
+  "fabf1850ced1": {
+    "official": {
+      "task": {
+        "n": 40,
+        "mean_ms": 2947.12,
+        "median_ms": 2448.5,
+        "p95_ms": 4247,
+        "max_ms": 5944
+      },
+      "token": {
+        "n": 40,
+        "mean_ms": 256.45,
+        "median_ms": 255.0,
+        "p95_ms": 263,
+        "max_ms": 276
+      },
+      "chat": {
+        "n": 40,
+        "mean_ms": 2169.6,
+        "median_ms": 1660.0,
+        "p95_ms": 3464,
+        "max_ms": 5180
+      },
+      "first_tool": {
+        "n": 40,
+        "mean_ms": 322.23,
+        "median_ms": 319.0,
+        "p95_ms": 339,
+        "max_ms": 378
+      },
+      "model": {
+        "n": 40,
+        "mean_ms": 1657.47,
+        "median_ms": 1141.5,
+        "p95_ms": 2844,
+        "max_ms": 4690
+      },
+      "server_other": {
+        "n": 40,
+        "mean_ms": 250.7,
+        "median_ms": 258.0,
+        "p95_ms": 312,
+        "max_ms": 402
+      },
+      "chat_outside_server": {
+        "n": 40,
+        "mean_ms": 261.43,
+        "median_ms": 254.0,
+        "p95_ms": 294,
+        "max_ms": 333
+      },
+      "state_read": {
+        "n": 40,
+        "mean_ms": 262.27,
+        "median_ms": 257.0,
+        "p95_ms": 287,
+        "max_ms": 336
+      },
+      "unattributed": {
+        "n": 40,
+        "mean_ms": 258.8,
+        "median_ms": 255.0,
+        "p95_ms": 268,
+        "max_ms": 307
+      }
+    },
+    "official-repeat": {
+      "task": {
+        "n": 40,
+        "mean_ms": 3043.03,
+        "median_ms": 2655.5,
+        "p95_ms": 4388,
+        "max_ms": 6612
+      },
+      "token": {
+        "n": 40,
+        "mean_ms": 274.3,
+        "median_ms": 267.5,
+        "p95_ms": 301,
+        "max_ms": 344
+      },
+      "chat": {
+        "n": 40,
+        "mean_ms": 2204.38,
+        "median_ms": 1774.5,
+        "p95_ms": 3567,
+        "max_ms": 5809
+      },
+      "first_tool": {
+        "n": 40,
+        "mean_ms": 344.65,
+        "median_ms": 331.5,
+        "p95_ms": 393,
+        "max_ms": 610
+      },
+      "model": {
+        "n": 40,
+        "mean_ms": 1659.53,
+        "median_ms": 1219.5,
+        "p95_ms": 2878,
+        "max_ms": 5285
+      },
+      "server_other": {
+        "n": 40,
+        "mean_ms": 264.55,
+        "median_ms": 254.0,
+        "p95_ms": 346,
+        "max_ms": 853
+      },
+      "chat_outside_server": {
+        "n": 40,
+        "mean_ms": 280.3,
+        "median_ms": 271.5,
+        "p95_ms": 352,
+        "max_ms": 376
+      },
+      "state_read": {
+        "n": 40,
+        "mean_ms": 287.12,
+        "median_ms": 270.5,
+        "p95_ms": 338,
+        "max_ms": 349
+      },
+      "unattributed": {
+        "n": 40,
+        "mean_ms": 277.23,
+        "median_ms": 268.0,
+        "p95_ms": 308,
+        "max_ms": 345
+      }
+    }
+  }
+}

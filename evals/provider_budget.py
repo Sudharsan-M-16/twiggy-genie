@@ -9,7 +9,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-RELEASE = Path(__file__).resolve().parents[1] / "artifacts/zenith/selection"
+RELEASE = Path(__file__).resolve().parents[1] / "artifacts/diner/release"
 
 
 def estimate(

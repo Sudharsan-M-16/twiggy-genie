@@ -1,8 +1,10 @@
-# Personal concierge · public 66538c71df4c
+# Personal concierge · public fabf1850ced1
 
-The current release retains the prior visual bundle. Two [independent-context](../artifacts/zenith/selection/live/cold.json) [passes](../artifacts/zenith/selection/live/cold-repeated.json) tested nine widths from 320 to 1920 pixels. Recorded LCP ranged from 1,232 to 1,344 ms in Chromium. [Comparison checks](../artifacts/zenith/selection/live/decision/comparison.json) cover all six cities, including a shortfall, with no comparison-triggered writes. Physical speech acceptance and full assistive technology coverage remain open.
+The December 27 language release preserves all client assets. [Current public files](../artifacts/diner/release/live/files.json) match the browser portion of the [release manifest](../artifacts/diner/discovery/serving.sha256). The current gallery shows the same design on the new language release. The [private connection sheet](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) was inspected separately at 320, 390 and 1440 pixels.
 
-[Welcome](../artifacts/zenith/selection/live/concierge/welcome-1440.jpg) · [phone](../artifacts/zenith/selection/live/concierge/welcome-390.jpg) · [review](../artifacts/zenith/selection/live/concierge/checkout-390.jpg) · [receipt](../artifacts/zenith/selection/live/concierge/tracking-390.jpg)
+The current release retains the prior visual bundle. Two [independent-context](../artifacts/diner/release/live/cold.json) [passes](../artifacts/diner/release/live/cold-repeat.json) tested nine widths from 320 to 1920 pixels. Recorded LCP ranged from 1,916 to 2,496 ms in Chromium. Earlier [comparison checks](../artifacts/zenith/selection/live/decision/comparison.json) cover all six cities, including a shortfall, with no comparison-triggered writes. Physical speech acceptance and full assistive technology coverage remain open.
+
+[Welcome](../artifacts/diner/release/live/concierge/welcome-1440.jpg) · [phone](../artifacts/diner/release/live/concierge/welcome-390.jpg) · [review](../artifacts/diner/release/live/concierge/checkout-390.jpg) · [receipt](../artifacts/diner/release/live/concierge/tracking-390.jpg)
 
 ### Two at one table
 

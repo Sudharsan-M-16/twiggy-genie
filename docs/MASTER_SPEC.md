@@ -1330,3 +1330,7 @@ Keep the [serving registry](../artifacts/zenith/selection/criteria.csv) pinned t
 ### December 26 selection rule and resulting hold
 
 The [paired local comparison](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) retained prior successes but missed its 19/20 reserve threshold. Keep 66538c71df4c as the competition build. Preserve the corresponding 72 criteria and original denominator. The [guest recording](../artifacts/diner/live/README.md) and [source review](competition-review.md) add evidence only.
+
+### December 27 release decision · spoken discovery
+
+The [paired protocol](../artifacts/diner/discovery/README.md) supersedes the prior hold only for the four language modules. Preserve the first-pass 22/48 baseline, 33/48 earlier alternative and 47/48 selected local result. The previous 66538c71df4c remains rollback. Production **fabf1850ced1** retains the same model, frontend and schema. See the [public evidence](../artifacts/diner/release/README.md) and [72 criterion statuses](../artifacts/diner/release/criteria.csv). Keep all five missing official cases, public timing misses and failed controls visible. Both completion latency and first streamed event time matter. Verify issued credentials, human approval and migrations separately before considering any connected-assistant experiment for production. Physical device acceptance and submission stay with the owner.

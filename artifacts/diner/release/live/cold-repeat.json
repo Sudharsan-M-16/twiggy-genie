@@ -1,0 +1,677 @@
+{
+  "base": "https://13.239.133.4",
+  "chromium": "161.0.8219.4",
+  "rows": [
+    {
+      "cls": 0.00913611111111111,
+      "lcp": 1948,
+      "interactions": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "element": "SPAN",
+      "target": "platter",
+      "width": 320,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          774,
+          1108,
+          1108
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          774,
+          1628,
+          1891
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          774,
+          1379,
+          1380
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1111,
+          1629,
+          1850
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1922,
+          2208,
+          2463
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          1948,
+          2203,
+          2454
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          1948,
+          2212,
+          2471
+        ],
+        [
+          "/food/28a.webp",
+          "http/1.1",
+          1948,
+          2428,
+          2429
+        ],
+        [
+          "/food/45a.webp",
+          "http/1.1",
+          1948,
+          2685,
+          2685
+        ],
+        [
+          "/food/35a.webp",
+          "http/1.1",
+          1948,
+          2714,
+          2715
+        ],
+        [
+          "/food/24a.webp",
+          "http/1.1",
+          1948,
+          2727,
+          2992
+        ]
+      ],
+      "transferred": 335450,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0009023319615912209,
+      "lcp": 1924,
+      "interactions": [
+        24,
+        24,
+        24,
+        16,
+        16,
+        16,
+        16
+      ],
+      "element": "SPAN",
+      "target": "platter",
+      "width": 360,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          798,
+          1069,
+          1070
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          798,
+          1330,
+          1331
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          798,
+          1605,
+          1871
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1071,
+          1606,
+          1856
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1901,
+          2169,
+          2437
+        ]
+      ],
+      "transferred": 166826,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0008270971826527383,
+      "lcp": 1960,
+      "interactions": [
+        16,
+        16,
+        16,
+        24,
+        24,
+        24,
+        16
+      ],
+      "element": "DIV",
+      "target": "photo",
+      "width": 390,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          806,
+          1084,
+          1084
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          807,
+          1617,
+          1868
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          807,
+          1617,
+          1870
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          807,
+          1321,
+          1322
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          807,
+          1618,
+          1880
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1086,
+          1654,
+          1868
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1908,
+          2183,
+          2183
+        ]
+      ],
+      "transferred": 218744,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0007554407120298594,
+      "lcp": 1984,
+      "interactions": [
+        32,
+        32,
+        32,
+        24,
+        24,
+        24,
+        16
+      ],
+      "element": "DIV",
+      "target": "photo",
+      "width": 430,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          837,
+          1109,
+          1109
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          837,
+          1633,
+          1894
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          837,
+          1636,
+          1898
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          837,
+          1640,
+          1900
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          837,
+          1372,
+          1373
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1111,
+          1746,
+          1912
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1929,
+          2208,
+          2209
+        ]
+      ],
+      "transferred": 218744,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0019297437628600822,
+      "lcp": 1976,
+      "interactions": [],
+      "element": "DIV",
+      "target": "photo",
+      "width": 768,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          789,
+          1054,
+          1054
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          789,
+          1575,
+          1837
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          789,
+          1586,
+          1839
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          789,
+          1306,
+          1307
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          789,
+          1579,
+          1879
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1056,
+          1581,
+          1832
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1907,
+          2185,
+          2187
+        ]
+      ],
+      "transferred": 218744,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0012720478905571832,
+      "lcp": 2496,
+      "interactions": [],
+      "element": "DIV",
+      "target": "photo",
+      "width": 1024,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          817,
+          1641,
+          1641
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          817,
+          1659,
+          1938
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          817,
+          1660,
+          1918
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          817,
+          1875,
+          2376
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          818,
+          1857,
+          1858
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1642,
+          1986,
+          1989
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          2404,
+          2979,
+          2980
+        ]
+      ],
+      "transferred": 218744,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0008141106499565972,
+      "lcp": 1976,
+      "interactions": [],
+      "element": "DIV",
+      "target": "photo",
+      "width": 1280,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          792,
+          1056,
+          1056
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          793,
+          1555,
+          1804
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          793,
+          1335,
+          1336
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          793,
+          1563,
+          1814
+        ],
+        [
+          "/food/28a.webp",
+          "http/1.1",
+          793,
+          1578,
+          1848
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          793,
+          1595,
+          1853
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1057,
+          1653,
+          1848
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1881,
+          2153,
+          2402
+        ]
+      ],
+      "transferred": 251742,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0006432479209533609,
+      "lcp": 1916,
+      "interactions": [
+        24,
+        24,
+        24,
+        16,
+        16,
+        16,
+        16
+      ],
+      "element": "H1",
+      "target": "",
+      "width": 1440,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          797,
+          1064,
+          1064
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          797,
+          1561,
+          1808
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          797,
+          1621,
+          1900
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          797,
+          1336,
+          1337
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          797,
+          1597,
+          1855
+        ],
+        [
+          "/food/28a.webp",
+          "http/1.1",
+          797,
+          1621,
+          1900
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1066,
+          1636,
+          1841
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1885,
+          2149,
+          2397
+        ]
+      ],
+      "transferred": 251742,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    },
+    {
+      "cls": 0.0003618269555362654,
+      "lcp": 1952,
+      "interactions": [
+        32,
+        32,
+        32,
+        16,
+        16,
+        16,
+        16
+      ],
+      "element": "H1",
+      "target": "",
+      "width": 1920,
+      "waterfall": [
+        [
+          "/assets/demo-BFvQn49d.js",
+          "http/1.1",
+          789,
+          1061,
+          1061
+        ],
+        [
+          "/food/37a.webp",
+          "http/1.1",
+          790,
+          1541,
+          1790
+        ],
+        [
+          "/food/40a.webp",
+          "http/1.1",
+          790,
+          1555,
+          1813
+        ],
+        [
+          "/assets/index-DdwSAEcZ.css",
+          "http/1.1",
+          790,
+          1305,
+          1306
+        ],
+        [
+          "/food/28a.webp",
+          "http/1.1",
+          790,
+          1583,
+          1834
+        ],
+        [
+          "/assets/index-B5jfJ7uu.js",
+          "http/1.1",
+          790,
+          1576,
+          1834
+        ],
+        [
+          "/api/eval/token",
+          "http/1.1",
+          1062,
+          1585,
+          1827
+        ],
+        [
+          "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+          "http/1.1",
+          1863,
+          2147,
+          2148
+        ],
+        [
+          "/food/45a.webp",
+          "http/1.1",
+          1886,
+          2147,
+          2148
+        ],
+        [
+          "/food/24a.webp",
+          "http/1.1",
+          1887,
+          2148,
+          2148
+        ],
+        [
+          "/food/35a.webp",
+          "http/1.1",
+          1887,
+          2147,
+          2148
+        ]
+      ],
+      "transferred": 335450,
+      "api": 1,
+      "hero": 1704,
+      "js": 99950
+    }
+  ]
+}

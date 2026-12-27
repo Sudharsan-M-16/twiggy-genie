@@ -1,3 +1,7 @@
+## December 27 · spoken questions and follow-ups
+
+[Predeclared comparison](../artifacts/diner/discovery/README.md) · [Paired outcomes](../artifacts/diner/release/paired.json) · [Public trials](../artifacts/diner/release/README.md). The previous backend completed 22/48. The new backend kept all 22 and gained 25. All three local alternatives had 79 correct cart states, though both controls fetched prior orders for a generic thali question. Keep the original development, failed selection and fresh first-pass cohorts separate. No public competitor has been measured on this workload.
+
 # Evaluation history
 
 [Back to Twiggy Genie](../README.md) · [Current scorecard](../artifacts/zenith/selection/README.md)

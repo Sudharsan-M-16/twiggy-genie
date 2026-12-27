@@ -1,0 +1,33 @@
+{
+  "release": "fabf1850ced1",
+  "all_turns": {
+    "n": 273,
+    "mean_ms": 1750.12,
+    "median_ms": 1598,
+    "p95_ms": 5094,
+    "max_ms": 7448
+  },
+  "multi_turn_dialogue_turns": {
+    "n": 151,
+    "mean_ms": 1593.15,
+    "median_ms": 612,
+    "p95_ms": 6421,
+    "max_ms": 7448
+  },
+  "followups": {
+    "n": 93,
+    "mean_ms": 1434.59,
+    "median_ms": 509,
+    "p95_ms": 6858,
+    "max_ms": 7448
+  },
+  "followups_over_4s": 13,
+  "slow_followup_model_share_pct": 92.24,
+  "complete_multi_turn_tasks": {
+    "n": 58,
+    "mean_ms": 5139.66,
+    "median_ms": 3924.0,
+    "p95_ms": 10767,
+    "max_ms": 11407
+  }
+}

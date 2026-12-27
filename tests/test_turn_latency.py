@@ -76,3 +76,36 @@ def test_prompt_trial_includes_both_orders_and_all_model_fields():
         original = [r["plan"] for r in rows if r["arm"] == "A" + pair]
         compact = [r["plan"] for r in rows if r["arm"] == "B" + pair]
         assert original != compact, "Revisit the reported full-plan mismatch"
+
+
+def test_separate_application_wait_from_token_and_state_probes():
+    import pytest
+
+    from evals.turn_latency import request_path
+
+    trial = {
+        "ms": 4600,
+        "token_ms": 360,
+        "steps": [
+            {
+                "chat_ms": 3940,
+                "first_tool_ms": 290,
+                "cart_read_ms": 280,
+                "timing": {"server_ms": 3600, "model_ms": 3200},
+            }
+        ],
+    }
+    result = request_path([trial])
+    assert result["task"]["mean_ms"] == 4600
+    assert result["chat"]["p95_ms"] == 3940
+    assert result["first_tool"]["p95_ms"] == 290
+    # First-tool time is inside the streamed chat request, never added to it.
+    assert result["chat_outside_server"]["mean_ms"] == 340
+    assert result["unattributed"]["mean_ms"] == 20
+    assert result["state_read"]["mean_ms"] == 280
+    assert result["token"]["mean_ms"] == 360
+    assert result["server_other"]["mean_ms"] == 400
+    with pytest.raises(ValueError, match="single"):
+        request_path([{**trial, "steps": trial["steps"] * 2}])
+    with pytest.raises(ValueError, match="incomplete"):
+        request_path([{**trial, "failure": "timeout"}])

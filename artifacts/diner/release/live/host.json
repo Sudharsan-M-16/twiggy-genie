@@ -1,0 +1,95 @@
+{
+  "release": "fabf1850ced1",
+  "rollback": "66538c71df4c",
+  "region": "ap-southeast-2",
+  "service": "13.239.133.4",
+  "preflight": {
+    "utc": "2026-12-27 05:13:59.345609+00:00",
+    "plan": "FREE",
+    "status": "ACTIVE",
+    "remaining": {
+      "amount": 155.475778,
+      "unit": "USD"
+    },
+    "cpu": [
+      "standard"
+    ],
+    "checks": [
+      [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    ],
+    "matches": false,
+    "known": 1,
+    "public": false,
+    "reads": [
+      [
+        "DescribeInstances",
+        "success"
+      ],
+      [
+        "DescribeInstanceStatus",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ],
+      [
+        "GetAccountPlanState",
+        "success"
+      ],
+      [
+        "DescribeInstanceCreditSpecifications",
+        "success"
+      ]
+    ]
+  },
+  "maintenance": {
+    "opened": true,
+    "created": 1,
+    "verify": true,
+    "reads": [
+      [
+        "DescribeInstances",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ],
+      [
+        "AuthorizeSecurityGroupIngress",
+        "success"
+      ]
+    ]
+  },
+  "cleanup": {
+    "utc": "2026-12-27 05:17:43.567962+00:00",
+    "revoked": 1,
+    "remaining": 1,
+    "ours": false,
+    "public": false,
+    "preserved": true,
+    "reads": [
+      [
+        "DescribeInstances",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ],
+      [
+        "RevokeSecurityGroupIngress",
+        "success"
+      ],
+      [
+        "DescribeSecurityGroupRules",
+        "success"
+      ]
+    ]
+  }
+}

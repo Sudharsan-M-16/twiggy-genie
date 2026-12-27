@@ -1,4 +1,21 @@
-**27 December · language candidate ca1f02a.** [Paired evidence](artifacts/diner/discovery/README.md) shows 47/48 fresh internal tasks, 179/180 on replay and 35/40 official locally. Candidate-only results. Keep the original 72 production statuses pinned until a completed public verification.
+# Release freeze · December 27, 2026 UTC
+
+**Production fabf1850ced1** · [Demo](https://13.239.133.4/) · [MCP](https://13.239.133.4/mcp) · [Scorecard](artifacts/diner/release/README.md) · [72 criteria](artifacts/diner/release/criteria.csv) · [Source CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52061329132) · [Owner walkthrough](docs/WALKTHROUGH_GUIDE.md) · [Rollback procedure](docs/OPERATIONS.md).
+
+Freeze the language release. Source is pinned on `candidate/grounded-discovery`. Its direct rollback is **66538c71df4c**. Main may advance for receipts, tests and documentation. Verify runtime drift with `git diff --exit-code fabf185 -- backend frontend deploy`. No schema, model, frontend bundle or paid provider change. The same-host restore checked 120 restaurants, 3,000 dishes and ab130c93cb00. Both manifests verified, temporary maintenance rule revoked. [Checks after cutover](artifacts/diner/release/live/pre-freeze.jsonl) observed model readiness, unsigned MCP rejection and TLS expiry Dec 30 at 20:33:35 UTC. The observed free-plan credit balance was USD 155.48. No new provider or cash spend.
+
+* [Frozen comparison](artifacts/diner/discovery/README.md) at 346eabb used 48 internal tasks. Old runtime 22/48, earlier prototype 33/48, selected local runtime 47/48. [Public repeat](artifacts/diner/release/paired.json) 47/48, 79/79 state, zero forbidden reads. Failure at market-voice-08. [Public regressions](artifacts/diner/release/panel.json) 179/180 including all 58 multi-turn tasks and 273 state checks. Dessert after work remains a miss.
+* Official 35/40 twice with no detected violations. Five unavailable requests remained in the denominator and separately passed all recovery checks. Mean/p95 2.947/4.247 s and 3.043/4.388 s. [Trace decomposition](artifacts/diner/release/paths.json) separates API timing and evaluator reads. Follow-up p95 6.858 s remains open. Cold LCP 18/18. 116 files matched twice. All 8 required tools exercised, 15 schemas. Desktop and mobile 36 checks each. Concurrent placement produced one order, expiry rejected, delivery confirmed over eight connections.
+* [Gate](artifacts/diner/release/gate.txt) 455 local tests with 704/708 branches and 26/26 policy coverage. Runtime source passed 442 tests, 31 container and 48 browser checks in CI before additional evidence tests. Use the [main check](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Amain) for later commits. `uv run --locked pytest -q tests/test_diner_release.py` audits the receipts offline.
+* [Assistant integration](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) on candidate/assisted-discovery joins fabf185 with 20d3425. 470 tests, 62 seeded browser checks, 176 state assertions. Local testing only. Do not attribute OAuth, spending limits, approval links, idempotent adds or vendor orders to the live release.
+
+## Next decisions
+
+1. Owner checks microphone and speaker using the [device procedure](docs/WALKTHROUGH_GUIDE.md#two-device-checks-for-the-owner), rehearses the 20-minute demo and controls [submission](docs/submission.md). Acceptance remains 13/15. Aim for 18:00 IST before the December 27 cutoff at 23:59 IST. Confirm published links signed out.
+2. Run `uv run --locked python scripts/probe.py https://13.239.133.4 fabf1850ced1` before judging, then `uv run --locked python scripts/check_release.py`. Confirm a later certificate expiry by Dec 29. Monitor through Jan 31. Preserve the Feb 1 00:10 UTC shutdown. No independent backup destination or external alert recipient authorized.
+3. Keep later work isolated. Review the two direct-match failures and the 13 slow follow-ups with measured model time. Require new frozen tests, public origin and vendor-client interoperability, an isolated restore with four migrations, and full release review before considering another cutover.
+
+## Historical checkpoints
 
 # Release freeze · 26 December 2026 UTC
 

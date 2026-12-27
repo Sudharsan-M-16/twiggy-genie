@@ -1,10 +1,10 @@
 # What would hosted planning cost?
 
-**Serving build 66538c71df4c** uses a self-hosted [planner](../backend/twiggy/planner.py) and browser speech. Per-request inference API charges were ₹0. Hosting uses the existing credit-backed server. Browser speech implementations may process audio remotely.
+**Serving build fabf1850ced1** uses a self-hosted [planner](../backend/twiggy/planner.py) and browser speech. Per-request inference API charges were ₹0. Hosting uses the existing credit-backed server. Browser speech implementations may process audio remotely.
 
 ## Measure calls before pricing a switch
 
-The [40-task repeat](../artifacts/zenith/selection/live/official-repeat.json) recorded 40 model calls with 3,911 input and 247 output tokens. The [13-suite replay](../artifacts/zenith/selection/panel.json) recorded 181 calls across 273 turns with 18,149 input and 810 output tokens. These are Qwen counts. A remote planner would send a different schema and its tokenizer, retry behavior and reasoning overhead can differ. The local classifier uses a short grammar for certain reads.
+The [40-task repeat](../artifacts/diner/release/live/official-repeat.json) recorded 40 model calls with 3,911 input and 247 output tokens. The [13-suite replay](../artifacts/diner/release/panel.json) recorded 179 calls across 273 turns with 17,768 input and 789 output tokens. These are Qwen counts. A remote planner would send a different schema and its tokenizer, retry behavior and reasoning overhead can differ. The local classifier uses a short grammar for certain reads.
 
 Run the [offline calculator](../evals/provider_budget.py) from the repository root. It reads aggregate records, rejects missing usage or mismatched releases, and needs no key or network.
 

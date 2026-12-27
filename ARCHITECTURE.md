@@ -1,4 +1,10 @@
-# Serving concierge · 66538c71df4c
+# Serving concierge · fabf1850ced1
+
+### How a spoken question reaches the menu
+
+A request such as “क्या आप थाली दिखा सकते हैं?” used to trigger an order-history lookup on the local control. The unchanged cart hid the routing error. [The new discovery parser](backend/twiggy/discovery.py) recognizes the words around the dish. [The planner](backend/twiggy/planner.py) retains the full request for dietary, price and exclusion checks, and treats the extracted subject as a search hint. A price-only correction can refine the previous search when the cart is empty. A bare edit such as “Woh hata do” needs one line and the same reviewed cart revision. The ordinary commerce tools still enforce ownership and policy.
+
+[Controlled results](artifacts/diner/discovery/README.md) include a genuine miss on an English recommendation question. The public build uses the existing self-hosted Qwen model and authenticated MCP contract. A separate [connection experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) changes the authorization and data model. It has no role in this deployment.
 
 [Release measurements](artifacts/zenith/selection/README.md) · [Transaction checks](artifacts/zenith/selection/live/smoke.json)
 

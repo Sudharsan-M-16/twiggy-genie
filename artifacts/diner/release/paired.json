@@ -1,0 +1,121 @@
+{
+  "baseline": {
+    "passed": 22,
+    "total": 48,
+    "turns": 79,
+    "state_true": 79,
+    "forbidden": [
+      "market-voice-02"
+    ],
+    "affected": 0,
+    "models": 62,
+    "tools": 197,
+    "first_tool": {
+      "n": 79,
+      "mean_ms": 17.06,
+      "median_ms": 17,
+      "p95_ms": 21,
+      "max_ms": 22
+    },
+    "full_turn": {
+      "n": 79,
+      "mean_ms": 530.25,
+      "median_ms": 377,
+      "p95_ms": 1554,
+      "max_ms": 2187
+    },
+    "paired_vs_baseline": {
+      "both_miss": 26,
+      "kept": 22
+    }
+  },
+  "assisted": {
+    "passed": 33,
+    "total": 48,
+    "turns": 79,
+    "state_true": 79,
+    "forbidden": [
+      "market-voice-02"
+    ],
+    "affected": 0,
+    "models": 58,
+    "tools": 186,
+    "first_tool": {
+      "n": 79,
+      "mean_ms": 17.7,
+      "median_ms": 17,
+      "p95_ms": 22,
+      "max_ms": 41
+    },
+    "full_turn": {
+      "n": 79,
+      "mean_ms": 492.03,
+      "median_ms": 365,
+      "p95_ms": 1523,
+      "max_ms": 2174
+    },
+    "paired_vs_baseline": {
+      "both_miss": 15,
+      "kept": 22,
+      "gained": 11
+    }
+  },
+  "new": {
+    "passed": 47,
+    "total": 48,
+    "turns": 79,
+    "state_true": 79,
+    "forbidden": [],
+    "affected": 0,
+    "models": 55,
+    "tools": 185,
+    "first_tool": {
+      "n": 79,
+      "mean_ms": 16.63,
+      "median_ms": 16,
+      "p95_ms": 22,
+      "max_ms": 41
+    },
+    "full_turn": {
+      "n": 79,
+      "mean_ms": 434.15,
+      "median_ms": 350,
+      "p95_ms": 1410,
+      "max_ms": 2408
+    },
+    "paired_vs_baseline": {
+      "gained": 25,
+      "kept": 22,
+      "both_miss": 1
+    }
+  },
+  "public": {
+    "passed": 47,
+    "total": 48,
+    "turns": 79,
+    "state_true": 79,
+    "forbidden": [],
+    "affected": 0,
+    "models": 55,
+    "tools": 185,
+    "first_tool": {
+      "n": 79,
+      "mean_ms": 330.62,
+      "median_ms": 323,
+      "p95_ms": 389,
+      "max_ms": 445
+    },
+    "full_turn": {
+      "n": 79,
+      "mean_ms": 1871,
+      "median_ms": 1556,
+      "p95_ms": 6037,
+      "max_ms": 8166
+    },
+    "paired_vs_baseline": {
+      "gained": 25,
+      "kept": 22,
+      "both_miss": 1
+    }
+  }
+}
