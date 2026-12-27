@@ -1,3 +1,7 @@
+### Integration review · 3267c3e
+
+[Latest isolated evidence](../../artifacts/release-review/README.md) covers discovery, multilingual corrections, migration rollback and delegated SDK verification. The two first-pass language scores failed qualification. Keep the 72 judging rows tied to dcf657784711, with 59 verified, 3 tested, 9 implemented and 1 blocked. No candidate-only functionality earns a public status.
+
 ### Candidate evidence only
 
 The [conversation gates](../../artifacts/conversation-review/README.md) leave all 72 public classifications unchanged. The first reserve and both new transfer panels failed the required 23/24.

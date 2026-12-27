@@ -1,3 +1,9 @@
+# Integration decision · December 27, 2026
+
+**Freeze the public application at dcf657784711.** Main f9ab4eb carries the judging documentation. The integration branch candidate/release-review now contains all earlier remote histories. The candidate source is 3267c3e. [Review the exact evidence and next checks](artifacts/release-review/README.md).
+
+The new internal first runs scored 14/24 and 21/24, both below 23. Both exposed replays reached 24/24. Local verification passed 729 tests including isolated migration and restoration. No change to public authentication, checkout, database, hosting or submission. Keep the candidate out of the judging build. Next, independently freeze new multilingual sessions before development, exercise the real hosted client callbacks in an approved environment, and verify a rollback that preserves delegated spending history. Obtain fresh owner approval before promotion. Observe the next public certificate rotation by January 1 at 03:03 UTC.
+
 ## Reconciled candidate · December 27
 
 This branch joins main f9ab4eb, assistant-hours 8f754ad and conversation-review c9cb223. It keeps the reviewed Hindi checkout messages, explicit browsing veto, shared panel registry and public release receipts. The review tests already exist in test_owner_acceptance.py and test_language_transfer.py with stronger Hindi assertions. See [original language evidence](artifacts/conversation-review/README.md) including failed gates. Keep production on dcf657784711.

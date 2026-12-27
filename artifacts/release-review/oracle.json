@@ -1,0 +1,50 @@
+{
+  "contract": [
+    {
+      "case": "counter-20",
+      "turn": 1,
+      "city_name_matches": 21,
+      "eligible": 21,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 21,
+      "risk": null
+    },
+    {
+      "case": "counter-20",
+      "turn": 2,
+      "city_name_matches": 21,
+      "eligible": 18,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 18,
+      "risk": null
+    }
+  ],
+  "separate_explicit_soy_exclusion": [
+    {
+      "case": "counter-20",
+      "turn": 1,
+      "city_name_matches": 21,
+      "eligible": 21,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 21,
+      "risk": null
+    },
+    {
+      "case": "counter-20",
+      "turn": 2,
+      "city_name_matches": 21,
+      "eligible": 0,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 0,
+      "risk": "no-match"
+    }
+  ],
+  "revisions": {
+    "checked": 37,
+    "risks": []
+  },
+  "revisions-reserve": {
+    "checked": 37,
+    "risks": []
+  }
+}

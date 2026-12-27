@@ -1,3 +1,7 @@
+## December 27 · isolated release review
+
+Codex reconciled the branch histories, drafted two internal multilingual panels and executed local Qwen evaluations. The reserve was visible in the repository. It missed its first-pass gate. Codex changed price follow-ups and language parsing, repaired a regression found in the full suite, strengthened the catalogue audit and migration guards, exercised three registered OAuth callbacks with local SDK interception, and checked public TLS and readiness. [Results, limitations and failed runs](artifacts/release-review/README.md). Production and main stayed unchanged. No third-party model requests, hosted assistant session or owner attestation.
+
 ## December 27 · voice, rendering and order controls
 
 Codex reproduced the Roman-script issue on development, added a validated locale hint, bundled the licensed Devanagari font and marked language changes. It investigated a mobile cancellation failure, reproduced an enabled button during the prior response and disabled it while the request is active. Codex wrote and ran [regressions and browser checks](artifacts/continuity/voice/README.md), reviewed seven pinned public implementations, and assembled owner practice materials. No competitor code was imported. The new voice checks simulate browser APIs. The owner’s [physical observations](artifacts/owner/2026-12-27.md) concern the earlier public application. No new inference provider, submission, or public deployment.

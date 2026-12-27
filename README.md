@@ -1,5 +1,7 @@
 # Twiggy Genie · development
 
+[Integrated branch review and reproducible checks](artifacts/release-review/README.md) · [Public judging evidence](artifacts/voice-review/README.md)
+
 [Eight owner issues and the cancellation fix](artifacts/continuity/voice/README.md) · [Source comparison](docs/competition-review.md) · [Practice the live version](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/docs/owner-practice.md)
 
 **For judging** use [main](https://github.com/Sudharsan-M-16/twiggy-genie/tree/main) and the public build below. This branch has a separate database schema, session handling and assistant experiments. Keep its database separate.
