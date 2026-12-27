@@ -1,0 +1,45 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "city": "Chennai",
+  "diet": "veg",
+  "method": "Open Filters. Search for paneer with maximum 205. With an empty cart, press Reset filters. Inspect the budget, both input values and first dish. Playwright Chromium, disposable guest in each case.",
+  "public": {
+    "origin": "https://13.239.133.4/",
+    "release": "fabf1850ced1",
+    "observed_utc": "2026-12-27 12:09",
+    "before": {
+      "budget": "Limit ₹205",
+      "query": "paneer",
+      "max": "205",
+      "first": "Paneer Biryani"
+    },
+    "after": {
+      "budget": "Limit ₹500",
+      "query": "paneer",
+      "max": "205",
+      "first": "Rava Upma"
+    }
+  },
+  "candidate": {
+    "origin": "http://localhost:8039/",
+    "source": "e251e96",
+    "catalogue": "official",
+    "model": "offline, manual-filter path only",
+    "utc": "2026-12-27T12:10:15.089Z",
+    "before": {
+      "budget": "Limit ₹205",
+      "query": "paneer",
+      "max": "205",
+      "first": "Paneer Biryani"
+    },
+    "after": {
+      "budget": "Limit ₹500",
+      "query": "",
+      "max": "",
+      "first": "Rava Upma"
+    }
+  }
+}
