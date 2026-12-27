@@ -209,7 +209,11 @@ def parse_request(text: str) -> Request:
     text = _POLITE.sub("", text).strip()
     # Resolve just one outer courtesy clause and only when the remainder
     # is a request. Never drop a conditional ingredient or unknown modifier.
-    text = _QUESTION_TAG.sub("", _FOOTER.sub("", text))
+    text, question = _QUESTION_TAG.subn("", _FOOTER.sub("", text))
+    # A trailing recommendation question licenses an omitted subject in
+    # “thinking of …”. A standalone name such as “Considering Clouds” stays.
+    if question and _PREFERENCE.match("i am " + text):
+        text = "i am " + text
     polite = re.sub(
         r"^(?:if possible|if you can|maybe|perhaps),? +|,? +(?:if possible|if you can)$",
         "",

@@ -71,6 +71,10 @@ _MONEY_STRICT = re.compile(
 _ETA = re.compile(r"\b(\d+)\s*(?:min(?:utes?)?|mins)\b")
 
 
+_ALLERGEN_TERM = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|moongfali|paneer|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|dairy|milk|whey|casein|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
+_ALLERGEN_TERM += "|" + "|".join(nut + "s?" for nut in sorted(TREE_NUTS))
+
+
 def extract(text: str) -> dict:
     s = EXCLUSION.sub("without", transliterate(text).casefold())
     s = _MEAL_TYPOS.sub(lambda m: _SPELLINGS[m[0]], s)
@@ -100,8 +104,6 @@ def extract(text: str) -> dict:
     eta = _ETA.findall(s)
     if eta:
         out["max_eta_minutes"] = min(map(int, eta))
-    known = r"peanuts?|ground[ -]?nuts?|mungfali|moongphali|moongfali|paneer|doodh|dahi|anda|nuts?|tree[ _-]?nuts?|dairy|milk|whey|casein|lactose|eggs?|gluten|wheat|soy[a]?|shellfish|fish|sesame"
-    known += "|" + "|".join(nut + "s?" for nut in sorted(TREE_NUTS))
     labels = []
     for phrase in re.split(r"[.;\n]", s):
         if re.search(
@@ -114,7 +116,7 @@ def extract(text: str) -> dict:
                 r"\b(?:allerg\w*|free|bina|nahi|mat)\b", phrase[: divider.start()]
             ):
                 phrase = phrase[divider.end() :]
-            labels.extend(re.findall(r"\b(?:" + known + r")\b", phrase))
+            labels.extend(re.findall(r"\b(?:" + _ALLERGEN_TERM + r")\b", phrase))
     if labels:
         out["allergens_to_exclude"] = allergens(labels)
     if re.search(r"\b(mild|not spicy|kam teekha|low spice)\b", s):
@@ -458,7 +460,7 @@ BUDGET_FOLLOWUP = re.compile(
     r"(?:(?:can|could|would) (?:we|you|i) )?"
     rf"(?:(?:show|list|find)(?: (?:me|us))? (?:(?:the )?same|{_PRIOR_LIMITS}) )?"
     # A bare "make it 2" is a quantity. Require an explicit price comparator.
-    r"(?:(?:keep (?:it|that|the budget) |make (?:it|that) (?=under |below |within |at most |less than )))?(?:(?:only|just|bas|बस) )?"
+    r"(?:(?:keep (?:it|that|the budget) |(?:make (?:it|that)|limit (?:it|that) to) (?=under |below |within |at most |less than )))?(?:(?:only|just|bas|बस) )?"
     r"(?:(?:only|under|below|up to|budget|within|"
     r"at most|less than|limit (?:it|that) to) )?"
     r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: *se kam| *ke andar)?"
@@ -466,30 +468,42 @@ BUDGET_FOLLOWUP = re.compile(
 )
 
 
-def price_refinement(msg: str, limits: dict) -> bool:
-    """Prove that every clause is a recognized constraint on the previous search.
+# Read contiguous, typed clauses instead of assuming punctuation separates
+# a price from a restriction. Sharing the allergen vocabulary prevents a
+# successful parse from silently dropping an exclusion the policy recognizes.
+_REFINEMENT = re.compile(
+    rf"(?:{BUDGET_FOLLOWUP.pattern}"
+    r"|(?:veg(?:etarian)?|jain|eggetarian)(?: only)?"
+    rf"|(?:no|without|avoid|exclude|skip|bina) (?:{_ALLERGEN_TERM})"
+    rf"(?:(?:, ?| (?:and|aur) )(?:{_ALLERGEN_TERM}))*)"
+    r"(?=$|[, ])"
+)
+_JOIN = re.compile(r"(?:, *| +)(?:(?:and|aur) +)?")
 
-    Only the original turn may supply new limits. Unknown conditions, serving
-    counts, new dishes and edit requests always go through the full route.
+
+def price_refinement(msg: str, limits: dict) -> bool:
+    """Reuse a search only if recognized constraints cover the entire turn.
+
+    Match the original price and every limit independently. Unexpected words,
+    new food, actions or a conflicting price always go to the full route.
     """
     if "max_price" not in limits:
         return False
-    if BUDGET_FOLLOWUP.fullmatch(msg):
-        return set(limits) == {"max_price"}
-    fields = set()
-    for part in re.split(r",\s+|\s+and\s+", msg.strip(" .!?")):
-        if BUDGET_FOLLOWUP.fullmatch(part) and "max_price" in extract(part):
-            fields.add("max_price")
-        elif re.fullmatch(
-            r"(?:no|without|avoid|exclude|bina) (?:peanuts?|tree nuts?|milk|dairy|gluten|eggs?|soy|sesame)",
-            part,
-        ):
-            fields.add("allergens_to_exclude")
-        elif re.fullmatch(r"(?:veg(?:etarian)?|jain|eggetarian)(?: only)?", part):
-            fields.add("diet")
-        else:
+    text = re.sub(r",? please$", "", " ".join(msg.strip(" .!?").split()))
+    seen = {}
+    pos = 0
+    while part := _REFINEMENT.match(text, pos):
+        fields = extract(part[0])
+        if not fields or ("max_price" in fields and "max_price" in seen):
             return False
-    return fields == set(limits)
+        seen = merge(seen, fields)
+        if part.end() == len(text):
+            return seen == limits
+        link = _JOIN.match(text, part.end())
+        if not link:
+            return False
+        pos = link.end()
+    return False
 
 
 def keywords(raw: str, limits: dict) -> str:
