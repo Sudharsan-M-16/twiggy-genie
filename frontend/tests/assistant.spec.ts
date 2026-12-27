@@ -247,7 +247,8 @@ test("OAuth shows verified destination and requires a separate review", async ({
       ).violations.map((v) => v.id),
     ),
   ).toEqual([]);
-  await form.getByRole("checkbox").check();
+  await form.getByLabel("Also limit any 24 hours").check();
+  await form.getByRole("checkbox", { name: /I started this request/ }).check();
   await form.getByRole("button", { name: "Allow access" }).click();
   await page.waitForURL(callback + "**");
   const result = new URL(page.url()).searchParams;
@@ -268,4 +269,52 @@ test("OAuth shows verified destination and requires a separate review", async ({
   );
   await page.keyboard.press("Escape");
   await expect(form).toHaveCount(0);
+});
+
+test("owner sees rolling allowance and overnight purchasing hours before sharing", async ({
+  page,
+}) => {
+  test.skip(
+    !!process.env.APP_URL &&
+      !/^http:\/\/(localhost|127\.0\.0\.1):/.test(process.env.APP_URL),
+    "Local isolated accounts only",
+  );
+  await page.addInitScript({ content: axe.source });
+  await page.goto("/#assistant");
+  const form = page.getByRole("dialog");
+  await form.getByText("Create account").first().click();
+  await form.getByLabel("Email").fill("hours-" + Date.now() + "@example.org");
+  await form.getByLabel("Password").fill("local-only-" + Date.now());
+  await form.getByLabel("Address").fill("Demo street");
+  await form.getByRole("button", { name: "Register" }).click();
+  await form.getByLabel("Per day").fill("450");
+  await form.getByLabel("Also limit any 24 hours").check();
+  await form.getByLabel("Set ordering hours").check();
+  await form.getByLabel("From (IST)").fill("22:00");
+  await form.getByLabel("Until (IST)").fill("22:00");
+  await expect(form.getByText("Choose two different times.")).toBeVisible();
+  await form.getByRole("button", { name: "Create connection" }).click();
+  await expect(form.getByLabel("One-time token")).toHaveCount(0);
+  await form.getByLabel("Until (IST)").fill("02:00");
+  await expect(form.getByText("Ends the next day.")).toBeVisible();
+  expect(await form.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(
+    true,
+  );
+  expect(
+    await page.evaluate(async () =>
+      (
+        await window.axe.run("dialog[open]", {
+          runOnly: {
+            type: "tag",
+            values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+          },
+        })
+      ).violations.map((v) => v.id),
+    ),
+  ).toEqual([]);
+  await form.getByRole("button", { name: "Create connection" }).click();
+  await expect(form.getByText(/₹450 left across 24 hours/)).toBeVisible();
+  await expect(form.getByText(/22:00 to 02:00 IST/)).toBeVisible();
+  await form.getByRole("button", { name: "Revoke access" }).click();
+  await expect(form.getByLabel("One-time token")).toHaveCount(0);
 });

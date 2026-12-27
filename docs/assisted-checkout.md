@@ -2,7 +2,7 @@
 
 **Local integration only.** [Connection and revocation checks](../artifacts/peak/delegation/README.md) cover the Python SDK and registered callback fixtures. A registered public client may send its own client_id and token as form fields to POST /oauth/revoke. Treat disconnect as idempotent. Reconnect explicitly after expiry. A hosted ChatGPT or Claude purchase has not been demonstrated.
 
-This candidate requires the database at `25a5d989163a`. These instructions apply to this branch locally. The judged release still uses its original MCP interface.
+This candidate requires the database at `a7e90c4ed6b1`. These instructions apply to this branch locally. The judged release still uses its original MCP interface.
 
 1. Start the local app and open [Your assistant](http://localhost:8000/#assistant). Sign in with a local test identity. The same entry is in the profile and cart. Set an order and daily limit in rupees. The stricter profile budget still applies.
 2. Create a connection. Copy the endpoint and one-time token into a trusted Streamable HTTP client’s private credential storage. Set the Authorization header to Bearer followed by the token. Never share the account session, put tokens in URLs or send them in chat. One connection per account, 24 hours, revocable even after approval. Losing the token requires revoking and reconnecting.
@@ -36,3 +36,15 @@ Open **Your assistant** to decline an outstanding request, withdraw an approval 
 * Only signed-in owners can call these routes. The MCP client sees the same tool interface. To raise a limit, the owner must reconnect. Neither a connection nor an increased cap authorizes placement.
 
 Reproduce with `uv run --locked pytest -q tests/test_flow.py -k 'owner_restrictions or sdk_oauth_roundtrip or delegate'`. The local SDK completes OAuth with an interactive callback fixture, retries after revocation, checks that an old approval cannot survive, and receives a new approval to place one ₹150 order. A second ₹150 purchase would exceed the ₹299.99 daily cap by one paise. The test checks intermediate state with the owner's separate client, including the immutable order count, attribution and ledger after replay and refusal. No hosted third-party session is represented.
+
+## Make midnight predictable
+
+**Per day** resets at midnight in India. Switch on **Also limit any 24 hours** to enforce the same cap over a moving window as well. With a ₹450 cap, a ₹300 order at 11 PM leaves ₹150 available for the next 24 hours, including after midnight. If that ₹150 is used, no more is available until spend ages out. The rolling calculation includes all attributed orders for this account, including those placed before reconnecting and those later cancelled. Direct purchases stay subject to the ordinary profile and cart controls.
+
+**Set ordering hours** uses India time, from the selected minute inclusive to the end minute exclusive. For example, 22:00 to 02:00 stops at 02:00 the next morning. Outside that window, reading and editing the cart still work. Preview, owner approval, extra approval and placement are checked separately. Refresh the review to see the current status. A short-lived preview can expire during a closure. Reconnect to change scheduling. Lowering a cap preserves the hours and rolling setting.
+
+The manual issue and OAuth consent bodies support optional `rolling` (boolean), `start` and `end` (both 24-hour HH:MM or both absent). The status endpoint includes `in_hours` and an optional `rolling_spent_paise`. The calendar day check still runs. Handle `ROLLING_LIMIT` by waiting or reviewing a smaller cart. Handle `OUTSIDE_ORDER_HOURS` by waiting for the next allowed window. Never retry with the owner's login. A declined or revoked grant cannot be recovered by reusing its credentials.
+
+### Recovery boundary
+
+Before returning to a build that lacks these controls, revoke all affected manual and OAuth connections, including pending codes, under the current implementation. The downgrade refuses to discard live restrictions. An older application running against the expanded schema could ignore them. Never switch binaries first. Rehearse on a restored, isolated copy. Preserve assistant history and retry keys and avoid destructive production downgrades.

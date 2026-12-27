@@ -177,3 +177,7 @@ Codex added owner-only approval withdrawal, decline and limit reductions and tes
 Codex isolated a browser-only change from the assistant experiments, implemented the Hindi response mappings and voice controls, improved discard, filter reset and receipt feedback, added browser regressions and checked the rendered views. Browser speech fixtures exercise software behavior. Owner listening on this version is outstanding. No inference or speech provider was added.
 
 Codex reconciled the public playback changes with the development-only spoken-input contract and connected assistant UI. The development browser test exercises an explicit dictated turn and server refusal. The public version guards recordings in the browser because its existing API accepts ordinary text.
+
+## December 27 · assistant limits experiment
+
+Codex wrote the optional time-window and rolling spend policy, migration guard, manual and OAuth controls, PostgreSQL tests and browser checks. It inspected local 320, 390 and 1440 px screenshots and moved connection instructions into a disclosure. No hosted assistant access, provider credentials, production migration or submission was used.

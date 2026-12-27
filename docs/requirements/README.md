@@ -1,3 +1,7 @@
+# Local assistant extension
+
+No new public criterion claimed. See [owner-set windows](../assisted-checkout.md#make-midnight-predictable) and the release boundary before considering any deployment.
+
 # December 27 · voice, orders and accessibility
 
 [Candidate coverage and eight owner issues](../../artifacts/continuity/voice/README.md) include Hindi rendering, dictation without consent, reference visibility and cancellation while a receipt closes. Public criteria stay at 59 verified, 3 tested, 9 implemented and 1 owner-controlled submission. The earlier physical evidence applies only to the public version.

@@ -2641,7 +2641,7 @@ def test_oauth_connection_is_not_checkout_consent(
         response = c.post(
             approve,
             headers=owner,
-            json=body | dict(allow=allow, per_order=300, per_day=300),
+            json=body | dict(allow=allow, per_order=300, per_day=300, rolling=True),
         )
         redirect = urlsplit(response.raise_for_status().json()["redirect"])
         assert redirect.hostname == host
@@ -2693,6 +2693,8 @@ def test_oauth_connection_is_not_checkout_consent(
     token = next(r for r in results if r.status_code == 200)
     assert "no-store" in token.headers["cache-control"]
     headers = {"Authorization": "Bearer " + token.json()["access_token"]}
+    delegated_policy = c.get("/api/assistant", headers=owner).json()
+    assert delegated_policy["rolling"] and delegated_policy["rolling_spent_paise"] == 0
     assert c.get("/api/profile", headers=headers).status_code == 401
     assert c.post(approve, headers=headers, json=body).status_code == 401
     assert delegate_run(c, headers, "add_to_cart", dish_id="r1-1")["ok"]
@@ -3438,3 +3440,119 @@ def test_optional_google_login(service, monkeypatch):
             sessions.append(auth.identify("Bearer " + token))
         assert sessions[0] and sessions[0] == sessions[1] != sessions[2]
         assert len(sent) == 19
+
+
+def test_owner_sets_real_order_window_and_rolling_cap(connected_service):
+    from datetime import UTC, datetime, timedelta
+
+    c, db = connected_service
+    h = delegate_owner(c, "window")
+    endpoint = "/api/assistant"
+
+    def local(minutes):
+        return (datetime.now(UTC) + timedelta(hours=5, minutes=30 + minutes)).strftime(
+            "%H:%M"
+        )
+
+    window = dict(start=local(-15), end=local(15))
+    policy = dict(per_day=250, per_order=200, rolling=True, **window)
+    for override in [
+        dict(start="2:00"),
+        dict(end="24:00"),
+        dict(end="10:60"),
+        dict(end=window["start"]),
+        dict(end=None),
+        dict(rolling=1),
+    ]:
+        assert c.post(endpoint, headers=h, json=policy | override).status_code in (
+            400,
+            422,
+        )
+
+    def connect():
+        r = c.post(endpoint, headers=h, json=policy).raise_for_status()
+        return {"Authorization": "Bearer " + r.json()["token"]}
+
+    def status():
+        return c.get(endpoint, headers=h).raise_for_status().json()
+
+    key = connect()
+    state = status()
+    assert state["rolling"] and state["rolling_spent_paise"] == 0
+    assert (
+        state["start"] == window["start"]
+        and state["end"] == window["end"]
+        and state["in_hours"]
+    )
+    delegate_run(c, key, "add_to_cart", dish_id="r1-1")
+    code = dict(
+        confirmation_id=delegate_run(c, key, "preview_order")["confirmation_id"]
+    )
+    review = status()["review"]
+    approval = dict(review_id=review["id"], stage="confirm", total_paise=15000)
+
+    def hours(start, end):
+        with db.begin() as conn:
+            conn.execute(
+                text(
+                    "UPDATE assistants SET start_at=:start, end_at=:end WHERE user_id=(SELECT id FROM users WHERE email=:email)"
+                ),
+                dict(start=start, end=end, email="assistant-window@example.org"),
+            )
+
+    hours(local(60), local(90))
+    assert not status()["in_hours"]
+    assert c.post(endpoint + "/approve", headers=h, json=approval).status_code == 409
+    hours(**window)
+    c.post(endpoint + "/approve", headers=h, json=approval).raise_for_status()
+    # The ordering window closed after the human's tap.
+    hours(local(60), local(90))
+    assert delegate_run(c, key, "place_order", **code)["error"] == "OUTSIDE_ORDER_HOURS"
+    assert delegate_run(c, key, "preview_order")["error"] == "OUTSIDE_ORDER_HOURS"
+    assert delegate_run(c, key, "view_cart")["total_paise"] == 15000
+    assert not status()["orders"]
+    hours(**window)
+    placed = delegate_run(c, key, "place_order", **code)
+    assert placed["ok"]
+    assert status()["rolling_spent_paise"] == 15000
+    # Simulate crossing the IST day boundary without changing the host clock.
+    with db.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE assistants SET day=day-1 WHERE user_id=(SELECT user_id FROM orders WHERE id=:id)"
+            ),
+            {"id": placed["order_id"]},
+        )
+    key = connect()
+    assert status()["spent_paise"] == 0 and status()["rolling_spent_paise"] == 15000
+    assert delegate_run(c, key, "add_to_cart", dish_id="r1-1")["ok"]
+    assert delegate_run(c, key, "preview_order")["error"] == "ROLLING_LIMIT"
+    assert not status()["review"]
+    with db.begin() as conn:
+        conn.execute(
+            text("UPDATE orders SET created=created-interval '25 hours' WHERE id=:id"),
+            {"id": placed["order_id"]},
+        )
+    assert status()["rolling_spent_paise"] == 0
+    assert delegate_run(c, key, "preview_order")["ok"]
+
+
+def test_ist_order_window_includes_start_excludes_end(connected_service, monkeypatch):
+    from datetime import UTC, datetime
+
+    monkeypatch.setenv(
+        "DATABASE_URL", connected_service[1].url.render_as_string(hide_password=False)
+    )
+    from twiggy.assistant import in_hours
+
+    for hour, minute, ok in [
+        (16, 29, False),
+        (16, 30, True),
+        (18, 30, True),
+        (19, 29, True),
+        (19, 30, False),
+    ]:
+        now = datetime(2026, 12, 22, hour, minute, tzinfo=UTC)
+        assert in_hours("22:00", "01:00", now) is ok
+        assert in_hours("01:00", "22:00", now) is not ok
+        assert in_hours(None, None, now)

@@ -24,6 +24,10 @@ type Connection = {
   per_order: number;
   per_day: number;
   spent_paise: number;
+  rolling_spent_paise: number | null;
+  start: string | null;
+  end: string | null;
+  in_hours: boolean;
   expires: string;
   review?: {
     id: string;
@@ -149,8 +153,8 @@ export function Assistant({
         </button>
       </div>
       <p>
-        Connect one trusted MCP client for 24 hours. It can read orders and edit
-        your cart. Only you can authorize checkout here.
+        Give one assistant 24 hours to read orders and edit your cart. You
+        approve each purchase here.
       </p>
       {grant?.active && (
         <>
@@ -162,7 +166,22 @@ export function Assistant({
               {grant.client && (
                 <small>Connected via {connectionName(grant.client)}</small>
               )}
-              <small>Resets at midnight IST · Access ends {expiresAt}</small>
+              <small>Day resets at midnight IST</small>
+              {grant.rolling_spent_paise != null && (
+                <strong>
+                  {money(
+                    Math.max(0, grant.per_day - grant.rolling_spent_paise),
+                  )}{" "}
+                  left across 24 hours
+                </strong>
+              )}
+              {grant.start && (
+                <small>
+                  {grant.in_hours ? "Ordering open" : "Ordering paused"} ·{" "}
+                  {grant.start} to {grant.end} IST
+                </small>
+              )}
+              <small>Access ends {expiresAt}</small>
             </div>
           </div>
           <details
@@ -212,7 +231,12 @@ export function Assistant({
                 Simulated · {review.cart.eta_minutes} min · Expires{" "}
                 {time(review.expires)}
               </small>
-              {review.stage === "approved" ? (
+              {!grant.in_hours ? (
+                <p role="status">
+                  Outside ordering hours. Refresh the review when ordering
+                  opens.
+                </p>
+              ) : review.stage === "approved" ? (
                 <p role="status">
                   Approved for this cart. Your assistant can now place it once.
                 </p>
@@ -295,21 +319,28 @@ export function Assistant({
           </small>
         </section>
       )}
-      <label>
-        Streamable HTTP endpoint
-        <input
-          readOnly
-          value={address}
-          onFocus={(e) => e.currentTarget.select()}
-        />
-      </label>
-      <button className="line" onClick={() => void copy(address, "Endpoint")}>
-        <Copy size={16} /> Copy endpoint
-      </button>
-      <small>
-        Send the token as a Bearer credential in the Authorization header. Never
-        paste it into a chat.
-      </small>
+      <details
+        className="connectionDetails"
+        key={key ? "issued" : "idle"}
+        open={!!key}
+      >
+        <summary>MCP connection details</summary>
+        <label>
+          Streamable HTTP endpoint
+          <input
+            readOnly
+            value={address}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+        </label>
+        <button className="line" onClick={() => void copy(address, "Endpoint")}>
+          <Copy size={16} /> Copy endpoint
+        </button>
+        <small>
+          Send the token as a Bearer credential in the Authorization header.
+          Never paste it into a chat.
+        </small>
+      </details>
       {error && <p role="alert">{error}</p>}
       {feedback && <p role="status">{feedback}</p>}
       {grant?.pending && (
@@ -326,10 +357,12 @@ export function Assistant({
             void act("issue", {
               per_day: Number(data.get("day")),
               per_order: Number(data.get("order")),
+              ...guardrails(data),
             });
           }}
         >
           <SpendFields budget={budget} />
+          <PurchaseWindow />
           <button className="primary" disabled={busy}>
             <KeyRound size={16} /> Create connection
           </button>
@@ -355,6 +388,85 @@ export function Assistant({
       )}
       {!grant && !error && <p role="status">Checking access…</p>}
     </dialog>
+  );
+}
+
+function guardrails(data?: FormData) {
+  return {
+    rolling: data?.has("rolling") ?? false,
+    start: data?.get("start") ?? null,
+    end: data?.get("end") ?? null,
+  };
+}
+
+function PurchaseWindow() {
+  const [scheduled, setScheduled] = useState(false);
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const same = Boolean(start && start === end);
+  return (
+    <fieldset className="purchaseWindow">
+      <legend>Extra controls</legend>
+      <label className="windowToggle">
+        <input type="checkbox" name="rolling" />
+        Also limit any 24 hours
+      </label>
+      <small>
+        Count the last 24 hours even after midnight. Cancelled orders still
+        count.
+      </small>
+      <label className="windowToggle">
+        <input
+          type="checkbox"
+          checked={scheduled}
+          onChange={(e) => setScheduled(e.target.checked)}
+        />
+        Set ordering hours
+      </label>
+      {scheduled && (
+        <>
+          <div className="hourPair">
+            <label>
+              From (IST)
+              <input
+                name="start"
+                type="time"
+                required
+                value={start}
+                onChange={(e) => setStart(e.target.value)}
+              />
+            </label>
+            <label>
+              Until (IST)
+              <input
+                name="end"
+                type="time"
+                required
+                value={end}
+                aria-invalid={same}
+                ref={(node) => {
+                  node?.setCustomValidity(
+                    same ? "Choose two different times." : "",
+                  );
+                }}
+                onChange={(e) => setEnd(e.target.value)}
+              />
+            </label>
+          </div>
+          <small role="status">
+            {same
+              ? "Choose two different times."
+              : start && end && end < start
+                ? "Ends the next day."
+                : "Ordering stops at the end time."}
+          </small>
+          <small>
+            Outside these hours your assistant can still edit the cart. Checkout
+            stays closed.
+          </small>
+        </>
+      )}
+    </fieldset>
   );
 }
 
@@ -430,6 +542,7 @@ export function Consent({
           allow,
           per_order: Number(data?.get("order") ?? budget),
           per_day: Number(data?.get("day") ?? budget),
+          ...guardrails(data),
         },
       );
       const url = new URL(result.redirect);
@@ -494,6 +607,7 @@ export function Consent({
             }}
           >
             <SpendFields budget={budget} />
+            <PurchaseWindow />
             <small>
               Your profile budget still applies. Connecting replaces any current
               assistant and keeps today’s spend until midnight IST.

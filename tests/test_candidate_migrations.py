@@ -171,6 +171,18 @@ def test_upgrade_restore_and_schema_rollback(tmp_path):
         assert ledgers == {"assistants", "cart_requests", "assistant_orders"}
         assert all(snapshot(restored, ledgers).values())
         after = snapshot(restored, legacy)
+        # An old policy evaluator cannot authorize a scheduled grant.
+        with restored.begin() as c:
+            c.execute(
+                db.assistants.update().values(
+                    rolling=True, oauth_code=digest("fixture")
+                )
+            )
+        with pytest.raises(subprocess.CalledProcessError):
+            migrate(restored, "alembic", "downgrade", "25a5d989163a")
+        with restored.begin() as c:
+            assert c.scalar(select(db.assistants.c.rolling)) is True
+            c.execute(db.assistants.update().values(oauth_code=None))
         migrate(restored, "alembic", "downgrade", original)
         assert set(inspect(restored).get_table_names()) == legacy | {"alembic_version"}
         assert snapshot(restored, legacy) == after

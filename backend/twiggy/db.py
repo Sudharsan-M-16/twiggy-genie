@@ -157,6 +157,16 @@ assistants = table(
     field("expires", utc),
     field("per_order", I),
     field("per_day", I),
+    C("rolling", B, nullable=False, server_default=sa.false()),
+    C("start_at", S(5)),
+    C("end_at", S(5)),
+    Check(
+        "(start_at IS NULL AND end_at IS NULL) OR "
+        "(start_at IS NOT NULL AND end_at IS NOT NULL AND start_at <> end_at "
+        "AND start_at ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' "
+        "AND end_at ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$')",
+        name="paired_order_hours",
+    ),
     field("spent", I),
     field("day", sa.Date),
     C("review", JSON),

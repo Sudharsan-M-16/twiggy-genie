@@ -1,3 +1,7 @@
+# Isolated assistant hours · December 27
+
+Production remains dcf657784711. This experiment starts from 391722f. See [ordering hours and recovery](docs/assisted-checkout.md#make-midnight-predictable). Deployment would require a fresh migration exercise, explicit owner approval and hosted authorization checks. Earlier public references below are historical.
+
 # December 27 · Hindi dictation and cancellation on assurance/continuity
 
 **Keep main f1773f3 and public fabf1850ced1 separate from this branch.** [Defect status and reproduction](artifacts/continuity/voice/README.md) · [Seven source comparisons](docs/competition-review.md) · [Owner practice for the public version](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f1773f3/docs/owner-practice.md). Development passed 651 backend tests and 122 browser checks after the cancellation failure and font repair. Five public probes passed at 15:36–15:37 UTC. Public model available. No release action.

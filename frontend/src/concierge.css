@@ -1740,3 +1740,72 @@ main.resume {
   margin-top: 8px;
   font-size: 13px;
 }
+
+.bridge .purchaseWindow {
+  border: 0;
+  border-block: 1px solid var(--border);
+  padding: 6px 0 12px;
+  margin: 4px 0;
+  min-inline-size: 0;
+}
+.bridge .purchaseWindow legend {
+  padding-inline-end: 12px;
+  font-weight: 650;
+}
+.bridge .windowToggle {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.bridge .windowToggle input {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  flex: none;
+  accent-color: var(--green);
+}
+.bridge .purchaseWindow small {
+  display: block;
+  margin: 0 0 4px;
+  line-height: 1.45;
+}
+.bridge .hourPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 10px;
+}
+.bridge .hourPair input {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.bridge .hourPair:has([aria-invalid="true"]) + small {
+  color: #9a301c;
+}
+@media (max-width: 365px) {
+  .bridge .hourPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bridge .connectionDetails summary {
+  min-height: 44px;
+  display: list-item;
+  padding-block: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.bridge .connectionDetails button {
+  width: 100%;
+  margin-block: 10px;
+}
+.bridge .limits strong {
+  display: block;
+  margin-block: 4px;
+}

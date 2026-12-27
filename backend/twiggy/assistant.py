@@ -2,11 +2,11 @@
 
 import secrets
 from datetime import timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import Field
-from sqlalchemy import insert, select, update
+from pydantic import Field, model_validator
+from sqlalchemy import func, insert, select, update
 
 from . import db as d
 from .auth import engine
@@ -41,12 +41,29 @@ DINING_TOOLS = frozenset(
 )
 
 
-class Limits(Input):
+class Spending(Input):
     per_order: Money
     per_day: Money
 
 
-class Reduction(Limits):
+Clock = Annotated[str, Field(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")]
+
+
+class Limits(Spending):
+    rolling: bool = Field(False, strict=True)
+    start: Clock | None = None
+    end: Clock | None = None
+
+    @model_validator(mode="after")
+    def paired(self):
+        if (self.start is None) != (self.end is None) or (
+            self.start and self.start == self.end
+        ):
+            raise ValueError("Select two different times or leave both unset")
+        return self
+
+
+class Reduction(Spending):
     grant_id: Label
 
 
@@ -62,8 +79,34 @@ class Approval(Input):
     total_paise: int = Field(gt=0, strict=True)
 
 
+IST_OFFSET = timedelta(hours=5, minutes=30)
+
+
 def today():
-    return (now() + timedelta(hours=5, minutes=30)).date()
+    return (now() + IST_OFFSET).date()
+
+
+def in_hours(start, end, instant):
+    """UTC instant, minute precision in IST, start inclusive and end exclusive."""
+    if start is None:
+        return end is None
+    minute = (instant + IST_OFFSET).strftime("%H:%M")
+    if start < end:
+        return start <= minute < end
+    return minute >= start or minute < end
+
+
+def rolling_total(conn, uid, instant):
+    # Account-wide attribution survives revocation, cancellation and client
+    # rotation. All writers hold the same profile row lock as the caller.
+    orders = d.orders.c
+    return conn.scalar(
+        select(func.coalesce(func.sum(orders.total_paise), 0))
+        .join_from(
+            d.orders, d.assistant_orders, d.assistant_orders.c.order_id == orders.id
+        )
+        .where(orders.user_id == uid, orders.created > instant - timedelta(hours=24))
+    )
 
 
 def spent(row):
@@ -149,6 +192,9 @@ def connect(
             expires=now() + (timedelta(minutes=2) if code else timedelta(hours=24)),
             per_order=paise(limits.per_order),
             per_day=paise(limits.per_day),
+            rolling=limits.rolling,
+            start_at=limits.start,
+            end_at=limits.end,
             review=None,
         )
         if row:
@@ -246,6 +292,13 @@ def status(request: Request):
             per_order=row.per_order,
             per_day=row.per_day,
             spent_paise=spent(row),
+            rolling=row.rolling,
+            rolling_spent_paise=rolling_total(conn, uid, now())
+            if row.rolling
+            else None,
+            start=row.start_at,
+            end=row.end_at,
+            in_hours=in_hours(row.start_at, row.end_at, now()),
             review=current(conn, uid, row, version),
         )
 
@@ -301,17 +354,26 @@ def approve(request: Request, body: Approval):
     uid = request.state.uid
     with engine.begin() as conn:
         row = locked_review(conn, request, body)
+        try:
+            check_limit(conn, row, body.total_paise)
+        except Refusal as error:
+            raise HTTPException(409, str(error)) from None
         extra = body.stage == "confirm" and body.total_paise > 200000
         stage = "extra" if extra else "approved"
         change(conn, uid, review=row.review | dict(stage=stage))
         return {"stage": stage}
 
 
-def check_limit(row, amount):
+def check_limit(conn, row, amount):
+    instant = now()
+    if not in_hours(row.start_at, row.end_at, instant):
+        raise Refusal("OUTSIDE_ORDER_HOURS")
     if amount > row.per_order:
         raise Refusal("ORDER_LIMIT")
     if spent(row) + amount > row.per_day:
         raise Refusal("DAILY_LIMIT")
+    if row.rolling and rolling_total(conn, row.user_id, instant) + amount > row.per_day:
+        raise Refusal("ROLLING_LIMIT")
 
 
 def delegated(conn, uid, secret, name, args):
@@ -330,13 +392,13 @@ def delegated(conn, uid, secret, name, args):
             or digest(confirmation) != pending["id"]
         ):
             raise Refusal("OWNER_APPROVAL_REQUIRED")
-        check_limit(row, pending["amount"])
+        check_limit(conn, row, pending["amount"])
     # The ordinary fingerprint, expiry, high-value and one-use checks still run.
     result = execute(conn, uid, name, args)
     if name == "preview_order":
         if not result.confirmation_id or result.total_paise is None:
             raise Refusal("CONFIRMATION_REQUIRED")
-        check_limit(row, result.total_paise)
+        check_limit(conn, row, result.total_paise)
         change(
             conn,
             uid,
