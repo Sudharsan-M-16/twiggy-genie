@@ -13,3 +13,8 @@ The old reason() veto caught “do not” anywhere and stopped even a standalone
 ### Parsing spoken questions · December 27
 
 [Request framing](../../backend/twiggy/discovery.py) strips bounded introductions and question endings around a subject, preserving unknown dish names. Constraints still come from the original request. [Planner](../../backend/twiggy/planner.py) handles price-only revisions separately. [Agent](../../backend/twiggy/agent.py) applies a single-item edit only to the matching reviewed revision. This keeps inference out of consent. [Matched trial](../../artifacts/diner/discovery/README.md) records a remaining inverted question failure and the two baseline history reads.
+
+
+## Local candidate · 26 December 2026
+
+[Matched study](../../artifacts/diner/README.md#discovery-results--26-december-utc). Parse an outer request and its optional topic change before extracting names. Keep unfamiliar modifiers and Indic combining marks. The remaining text still goes through the sensitive language check. A budget alone can refine a prior search only with the existing empty-cart and parsed-money checks. A lookup never authorizes an edit. Keep the original text for consent, allergy and budget processing. The five gains on a fresh internal comparison do not clear the acceptance threshold. Retain the serving backend.

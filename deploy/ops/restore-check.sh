@@ -16,7 +16,7 @@ select version_num from alembic_version;
 SQL
 )
 echo "$counts"
-test "$counts" = "$(printf '120\n3000\nab130c93cb00')"
+test "$counts" = "$(printf '120\n3000\nf5ab97b22051')"
 CHECK
 )
 runuser -u postgres -- pg_virtualenv -t bash -c "$check" <"$archive"

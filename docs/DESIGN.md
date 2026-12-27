@@ -51,3 +51,7 @@ The cream menu uses a forest-green cover, saffron italic emphasis, a layered tha
 ### Comparison boundary · 26 December
 
 The live comparison prices two portions from one kitchen. The [experimental mobile and desktop screens](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f9e332d7831b02782e0806fad10c72223c769f69/artifacts/apex) support more distinct dishes and a mild option under one profile. Those controls are absent from the judging build. Do not imply separate allergy clearance for multiple diners.
+
+### Connected checkout study · local candidate
+
+Use the existing concierge light, editorial heading and orb in the account sheet. The menu already opens in a disposable guest session. Continue as guest dismisses sign-in and preserves that cart. The assistant sheet shows remaining daily allowance, access expiry and one exact request at a time. Stars, prices and promises must come from real data. When the sheet closes, refresh the current cart and latest order. [Mobile](../artifacts/diner/ui/login-390.jpg) · [Desktop](../artifacts/diner/ui/connection-1440.jpg).

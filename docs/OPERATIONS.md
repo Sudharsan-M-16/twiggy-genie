@@ -31,3 +31,14 @@ Run public browser journeys sequentially with one worker. Set `APP_URL=https://1
 ## Last pre-submission review
 
 [Five samples](../artifacts/diner/live/probe.jsonl) still presented the Dec 30 certificate. This verifies the current endpoint only. Require an externally observed later expiry by Dec 29, with the IP identity and expected serving revision. If the date has not advanced, inspect renewal service logs, challenge delivery and web server reload on the authorized host. Do not wait for expiry. No new monitoring destination or off-host copy has been enabled. Keep the deployment and restore scripts from the matching release. The experimental assistant branch has two additional migrations.
+
+## Candidate only · preserving retry history during a rollback
+
+[Rehearsal](../tests/test_candidate_migrations.py) · [local result](../artifacts/diner/menu-final/restore.txt). From a full Git checkout containing 66538c71df4c use `CHECK_PREVIOUS_RELEASE=1 uv run --locked pytest -q tests/test_candidate_migrations.py`. The regular shallow CI checkout exercises the database path alone. Both use an ephemeral PostgreSQL cluster, synthetic data and a separate restore database. Neither accepts a production URL. No credentials or database exports belong in evidence.
+
+1. Populate ab130c93cb00 with synthetic data including a user, token, dietary profile, order, active cart and previews. Run both migrations. Compare the original rows, add a request ledger entry and spending record, and perform a custom-format dump and restore. Check all application tables.
+2. With the flag enabled, run the previous application from the exact pinned Git tree against the upgraded copy. Require readiness and the original session to see the two portions and earlier order. On the candidate require that a retried add has no further effect and both used and invalidated confirmations are rejected.
+3. **For an application rollback, preserve the expanded schema.** The old application reads its existing tables. Do not invoke the old migration runner on a newer revision. Drain writes before changing versions, disable connected clients and reconcile pending requests before resuming. The older code cannot enforce new assistant or retry contracts. Never resend an uncertain write through it. Revalidate the full public release separately.
+4. Only the disposable restore goes through the destructive schema downgrade test. The two new tables are dropped. Upgrading again would create empty tables and lose retry history, spending records and grants. The test verifies old rows survive. Production recovery requires an independently verified current backup and operator review of intervening writes.
+
+Scope is a local compatibility and recovery exercise with one simulated order. The live server uses ab130c93cb00, with 79a7b27f42ea as the documented rollback. No production migration, disaster simulation, independent off-host copy or checkout on the previous binary was performed here.

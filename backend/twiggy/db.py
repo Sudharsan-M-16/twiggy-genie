@@ -141,3 +141,33 @@ invitations = table(
     field("expires", utc),
     field("proposals", JSON),
 )
+
+cart_requests = table(
+    "cart_requests",
+    C("user_id", FK("users.id"), primary_key=True),
+    C("key_hash", S, primary_key=True),
+    field("payload_hash", S),
+)
+
+# One active connection per account. Rotation keeps today's spend.
+assistants = table(
+    "assistants",
+    C("user_id", FK("users.id"), primary_key=True),
+    C("secret", S, unique=True),
+    field("expires", utc),
+    field("per_order", I),
+    field("per_day", I),
+    field("spent", I),
+    field("day", sa.Date),
+    C("review", JSON),
+    C("oauth_code", S, unique=True),
+    C("oauth_client", S),
+    C("oauth_resource", S),
+    C("challenge", S),
+)
+
+assistant_orders = table(
+    "assistant_orders",
+    C("order_id", FK("orders.id"), primary_key=True),
+    field("client", S),
+)

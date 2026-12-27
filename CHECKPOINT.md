@@ -1,6 +1,14 @@
-**27 December · language candidate ca1f02a.** [Paired evidence](artifacts/diner/discovery/README.md) shows 47/48 fresh internal tasks, 179/180 on replay and 35/40 official locally. Candidate-only results. Keep the original 72 production statuses pinned until a completed public verification.
+**Isolated integration · candidate/assisted-discovery.** Combines the four language modules from fabf185 with the consent, retry and SDK work from 20d3425. Only fabf1850ced1 is deployed. See [main](https://github.com/Sudharsan-M-16/twiggy-genie) for judging evidence. Four additional migrations and registered callback tests remain outside the public contract. No live Claude or ChatGPT login. Earlier observations below retain their original build identities.
+
+**27 December · candidate/connected only.** [OAuth, order attribution and owner review](artifacts/diner/connected/README.md) passed local protocol checks and 62 browser journeys. 463 backend tests passed. One active assistant per owner. Native Claude and ChatGPT, public deployment and the separate language candidate are outside this test. The 72 serving statuses remain pinned to 66538c71df4c.
 
 # Release freeze · 26 December 2026 UTC
+
+## Assisted checkout branch · local only
+
+**Hold this candidate.** [Evidence](artifacts/diner/README.md#discovery-results--26-december-utc). Freeze 5b4baf6, experimental application d46848f, main [79995dc and passing CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52020480211) merged here at 8732c9d. Local 23/24 development replay, 9/24 control and 14/24 fresh against 23 required. Earlier 11/20 also missed. All 199 state checks passed across six d46848f suites. Subsequent missing-reference repair passed 459 tests and the scope comparison. No release credit. Retain 66538c71df4c, rollback 79a7b27f42ea.
+
+Next, preflight new frozen expectations against the licensed menu, make quantity tests conditional on actual first-card prices, and independently evaluate multilingual follow-ups with verified end states. Preserve first passes. [The two migrations, restoration and previous-app reads](docs/OPERATIONS.md#candidate-only--preserving-retry-history-during-a-rollback) passed on synthetic data. [84 local Chromium checks](artifacts/diner/menu-final/browser.txt) passed on the aaa7bc8 application tree. Preserve the new ledgers on application rollback. No production rollout. Never submit automatically.
 
 [Offline cost scenarios](docs/inference-cost.md) use aggregate release telemetry. Self-hosted Qwen remains active. No hosted provider trial or grant usage.
 
@@ -397,3 +405,7 @@ Local owner prompts 5/8 → 8/8, 101 backend tests and 22 browser checks across 
 Public 6a0a085c748b, HTTPS /ready and model available, CI passed. Temporary SSH rule revoked. 60/60 hashes matched, latest archive restored into a disposable cluster, five probes passed, no ongoing external alert service. Public owner 8/8, independent local transfer 8/8. Browser initial 6/8 and both desktop network failures passed on retry. Local 22/22 browser and 107 backend tests, 92.43% branch. New official 35/40, mean 4.097 s, p95 4.787 s. Preserve failures and denominator. No paid service, new plan or submission. See artifacts/owner/README.md. Ten current local screenshots at ~/twiggy-check-fgvgnU/index.html, excluded from Git.
 
 Continue with git status -sb, git log -5 --oneline, git diff 6a0a085c748b HEAD -- backend frontend/src frontend/public deploy, python3 evals/receipts.py artifacts/owner/{before,after,live,transfer,official}.json and uv run python scripts/probe.py https://13.239.133.4 6a0a085c748b. Follow AGENTS.md. Prioritize intent-preserving latency work and explicit ordinal disambiguation on filtered or paged lists. Maintain the recall@40 denominator. Broaden food artwork beyond the initial 13 distinct plates observed, continue independent grounding and branch checks, and obtain real device audio evidence. Off-host recovery and future continuity still open. Avoid repeated full runs just for numerical targets.
+
+### Candidate branch only · December 26 UTC
+
+**Keep 66538c71df4c live.** Do not promote this branch. [Evaluation and next actions](artifacts/diner/README.md) · [Assistant walkthrough](docs/assisted-checkout.md). Development moved 10/30 to 30/30. The frozen reserve moved 8/20 to 11/20, missing the preregistered 19/20 gate. Preserve all results. No hosted planner or speech integration. Runtime d5e60aa, agent 7d88f92, additional tests aead926. Restore with this branch’s schema check only after migration. Production and rollback must use their own scripts.

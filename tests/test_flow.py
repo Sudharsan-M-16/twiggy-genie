@@ -45,11 +45,13 @@ def service(tmp_path_factory):
 
 
 @contextmanager
-def running_api(env):
+def running_api(env, *, own_issuer=False):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}"
+    if own_issuer:
+        env = dict(env, PUBLIC_ORIGIN=base)
     proc = subprocess.Popen(
         [
             sys.executable,
@@ -227,7 +229,10 @@ def test_mcp(service):
             )
             assert r["items"][0]["dish_id"] == "r1-1" and "ignore" not in str(r).lower()
             assert (await run("get_menu", restaurant_id="r1"))["items"]
-            assert (await run("add_to_cart", dish_id="r1-1"))["ok"]
+            for _ in range(2):
+                assert (
+                    await run("add_to_cart", dish_id="r1-1", request_id="menu-item-1")
+                )["ok"]
             assert (await run("view_cart"))["total_paise"] == 15000
             assert (await session.call_tool("place_order", {})).isError
             assert (
@@ -566,6 +571,15 @@ def test_model_boundary(service, monkeypatch):
                     Turn(text=text, version=0)
                 )
 
+            # The planner may propose editing an empty cart. Never create an item
+            # implicitly, or let the model control prices or returned sort order.
+            assert "?" in await say("could you revise my selection", "change")
+            assert not state["cart"]["items"]
+            await say("show cheapest vegetarian dishes", "search")
+            prices = [item["price_paise"] for item in state["candidates"]]
+            assert len(set(prices)) > 1 and prices == sorted(prices)
+            assert not state["cart"]["items"]
+            state.clear()
             # Empty references, named restaurants and party size all constrain discovery.
             assert "?" in await say("make it two", "change", quantity=9)
             assert "?" in await say("remove this", "remove")
@@ -2037,3 +2051,671 @@ def test_deictic_removal_requires_an_unchanged_review(review_client):
     state, tools = turn(c, h, state["version"], text="Remove that one")
     assert "remove_from_cart" not in tools and "place_order" not in tools
     assert state["cart"]["items"][0]["quantity"] == 2 and not state["preview"]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "refresh",
+        "incomplete_cart",
+        "close",
+        "ambiguous",
+        "invalid",
+        "different_total",
+        "different_lines",
+    ],
+)
+def test_receipt_survives_refresh_failure_without_replaying_placement(
+    service, monkeypatch, failure
+):
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+
+    _, db = service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from twiggy import chat
+    from twiggy.agent import Turn
+
+    old = {"order_id": "previous", "status": "DELIVERED"}
+    state = {
+        "pending": {
+            "confirmation_id": "unpublished",
+            "total_paise": 15000,
+            "approval_required": False,
+        },
+        "stage": "confirm",
+        "order": old,
+    }
+    calls = []
+    cart = dict(
+        items=[], revision=4, budget_paise=50000, eta_minutes=30, total_paise=15000
+    )
+    line = dict(
+        dish_id="dish",
+        restaurant_id="kitchen",
+        restaurant="Tea room",
+        name="Rice",
+        cuisine="Indian",
+        city="Chennai",
+        rating=4.0,
+        kind="veg",
+        allergens=[],
+        price_paise=15000,
+        quantity=1,
+        prep_minutes=15,
+        eta_minutes=30,
+        spice_level=1,
+        available=True,
+    )
+
+    state["pending"]["items"] = [line]
+
+    async def call_tool(name, args):
+        calls.append(name)
+        if name == "place_order":
+            if failure == "ambiguous":
+                raise ConnectionError("lost response")
+            if failure == "invalid":
+                return SimpleNamespace(structuredContent={"ok": True})
+            return SimpleNamespace(
+                structuredContent=dict(
+                    ok=True,
+                    items=[
+                        dict(line, dish_id="other")
+                        if failure == "different_lines"
+                        else line
+                    ],
+                    order_id="new",
+                    status="PLACED",
+                    total_paise=12000 if failure == "different_total" else 15000,
+                    eta_minutes=30,
+                )
+            )
+        assert name == "view_cart"
+        if len(calls) == 1:
+            return SimpleNamespace(structuredContent=cart | dict(items=[line]))
+        if failure == "refresh":
+            raise ConnectionError("internal refresh details")
+        if failure == "incomplete_cart":
+            return SimpleNamespace(structuredContent={"items": []})
+        return SimpleNamespace(structuredContent=cart | dict(total_paise=0, revision=5))
+
+    @asynccontextmanager
+    async def connect(request):
+        yield SimpleNamespace(call_tool=call_tool)
+        if failure == "close":
+            raise ConnectionError("transport teardown")
+
+    saved = []
+    monkeypatch.setattr(chat, "connect", connect)
+    monkeypatch.setattr(chat, "finish", lambda uid, s, v: saved.append((uid, s, v)))
+    q = asyncio.Queue()
+    request = SimpleNamespace(state=SimpleNamespace(uid="owner"))
+    asyncio.run(chat.produce(request, Turn(version=1, action="approve"), state, q))
+    frames = [q.get_nowait() for _ in range(q.qsize())]
+    done = frames[-1]
+    assert done["type"] == "done" and done["model_calls"] == 0
+    assert calls.count("place_order") == 1 and not done.get("preview")
+    assert not ({"pending", "stage"} & state.keys())
+    assert "unpublished" not in json.dumps(frames)
+    assert saved == [("owner", state, 2)]
+    message = done["history"][-1]["reply"].lower()
+    if failure in ("ambiguous", "invalid", "different_total", "different_lines"):
+        assert "check" in message and "placed" not in message
+        assert done.get("order") != old and not done.get("cart")
+    else:
+        assert done["order"]["order_id"] == "new"
+        assert "placed" in message and "retry" not in message
+        assert not done.get("cart", {}).get("items")
+    assert "internal refresh details" not in json.dumps(done)
+
+
+@pytest.fixture(scope="module")
+def connected_service(service):
+    """Independent request window for the connected-client and voice journeys.
+
+    The full suite can otherwise cross the real per-IP chat quota depending
+    on wall-clock alignment. Retain the same limits and migrated database.
+    """
+    _, db = service
+    env = dict(
+        os.environ,
+        DATABASE_URL=db.url.render_as_string(hide_password=False),
+        PYTHONPATH="backend",
+    )
+    with running_api(env, own_issuer=True) as client:
+        yield client, db
+
+
+def test_concurrent_add_key_is_per_user_and_does_not_replay_after_checkout(
+    connected_service,
+):
+    client, _ = connected_service
+    a = user(client, budget=600)
+    b = user(client, budget=600)
+    args = dict(dish_id="r1-1", request_id="lunch-attempt-486")
+
+    def add(h):
+        return call(client, h, "add_to_cart", **args)
+
+    with ThreadPoolExecutor(2) as pool:
+        rows = list(pool.map(add, [a, a]))
+    assert all(
+        row["ok"] and row["total_paise"] == 15000 and row["revision"] == 1
+        for row in rows
+    )
+    assert add(b)["total_paise"] == 15000
+    assert (
+        call(client, a, "add_to_cart", **args, quantity=2)["error"]
+        == "REQUEST_CONFLICT"
+    )
+    assert (
+        call(client, a, "add_to_cart", **args, max_price=301)["error"]
+        == "REQUEST_CONFLICT"
+    )
+    assert call(client, a, "add_to_cart", dish_id="r1-1")["total_paise"] == 30000
+    assert add(a)["total_paise"] == 30000
+    preview = call(client, a, "preview_order")
+    assert call(client, a, "place_order", confirmation_id=preview["confirmation_id"])[
+        "ok"
+    ]
+    assert add(a)["items"] == []
+    assert call(client, b, "view_cart")["total_paise"] == 15000
+
+
+def test_failed_add_key_is_not_consumed(connected_service):
+    c, _ = connected_service
+    h = user(c)
+    args = dict(request_id="lunch-mobile-492")
+    assert call(c, h, "add_to_cart", dish_id="r1-4", **args)["error"] == "DIET_CONFLICT"
+    assert call(c, h, "add_to_cart", dish_id="r1-1", **args)["ok"]
+    for invalid in ("", "x" * 100, "bad key"):
+        assert (
+            call(c, h, "add_to_cart", dish_id="r1-1", request_id=invalid)["error"]
+            == "INVALID_INPUT"
+        )
+
+
+def delegate_owner(c, tag):
+    response = c.post(
+        "/api/signup",
+        json=dict(
+            email=f"assistant-{tag}@example.org",
+            password="local-fixture-delegate",
+            profile=profile | dict(address="Practice", budget=5000),
+        ),
+    )
+    return {"Authorization": "Bearer " + response.raise_for_status().json()["token"]}
+
+
+def issue_delegate(c, owner, limit=300, day=300):
+    r = c.post(
+        "/api/assistant", headers=owner, json={"per_order": limit, "per_day": day}
+    )
+    return {"Authorization": "Bearer " + r.raise_for_status().json()["token"]}
+
+
+def delegate_run(c, header, name, **kw):
+    r = c.post(
+        "/mcp",
+        headers=header | {"Accept": "application/json, text/event-stream"},
+        json={
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": kw},
+        },
+    )
+    return r.raise_for_status().json()["result"]["structuredContent"]
+
+
+def test_delegate_scope_and_human_consent(connected_service):
+    c, _ = connected_service
+    h = delegate_owner(c, "one")
+    other = delegate_owner(c, "two")
+    assert (
+        c.post(
+            "/api/assistant", headers=user(c), json={"per_order": 300, "per_day": 300}
+        ).status_code
+        == 403
+    )
+    key = issue_delegate(c, h)
+    assert c.get("/api/profile", headers=key).status_code == 401
+    assert delegate_run(c, key, "add_to_cart", dish_id="r1-1")["total_paise"] == 15000
+    preview = delegate_run(c, key, "preview_order")
+    code = dict(confirmation_id=preview["confirmation_id"])
+    assert "#assistant" in preview["message"]
+    assert (
+        delegate_run(c, key, "place_order", **code)["error"]
+        == "OWNER_APPROVAL_REQUIRED"
+    )
+    assert (
+        delegate_run(c, key, "cancel_order", order_id="unknown")["error"]
+        == "OWNER_ONLY"
+    )
+    status = c.get("/api/assistant", headers=h)
+    review = status.json()["review"]
+    assert key["Authorization"][7:] not in status.text
+    assert review["cart"]["total_paise"] == 15000
+    approval = dict(review_id=review["id"], stage="confirm", total_paise=15000)
+    for token, expected in ((key, 401), (other, 409), (h, 200), (h, 409)):
+        assert (
+            c.post("/api/assistant/approve", headers=token, json=approval).status_code
+            == expected
+        )
+    with ThreadPoolExecutor(2) as pool:
+        results = list(
+            pool.map(lambda _: delegate_run(c, key, "place_order", **code), range(2))
+        )
+    assert sum(bool(r["ok"]) for r in results) == 1
+    assert c.get("/api/assistant", headers=h).json()["spent_paise"] == 15000
+    delegate_run(c, key, "add_to_cart", dish_id="r1-1", quantity=2)
+    assert delegate_run(c, key, "preview_order")["error"] == "DAILY_LIMIT"
+    replacement = issue_delegate(c, h, limit=200)
+    assert c.post("/mcp", headers=key).status_code == 401
+    assert delegate_run(c, replacement, "preview_order")["error"] == "ORDER_LIMIT"
+    assert c.get("/api/assistant", headers=h).json()["spent_paise"] == 15000
+    assert c.delete("/api/assistant", headers=h).status_code == 200
+    assert c.post("/mcp", headers=replacement).status_code == 401
+    assert not c.get("/api/assistant", headers=h).json()["active"]
+
+
+def test_delegate_stale_and_high_value(connected_service):
+    c, _ = connected_service
+    h = delegate_owner(c, "high")
+    key = issue_delegate(c, h, 3000, 3000)
+
+    def run(name, **kw):
+        return delegate_run(c, key, name, **kw)
+
+    def prompt():
+        p = run("preview_order")
+        review = c.get("/api/assistant", headers=h).json()["review"]
+        return {"confirmation_id": p["confirmation_id"]}, dict(
+            review_id=review["id"], stage="confirm", total_paise=210000
+        )
+
+    run("add_to_cart", dish_id="r1-1", quantity=14)
+    old, first = prompt()
+    run("update_cart_item", dish_id="r1-1", quantity=13)
+    assert c.post("/api/assistant/approve", headers=h, json=first).status_code == 409
+    assert c.get("/api/assistant", headers=h).json()["review"] is None
+    run("update_cart_item", dish_id="r1-1", quantity=14)
+    code, a = prompt()
+    assert (
+        run("approve_high_value", **code, total_paise=210000)["error"]
+        == "OWNER_APPROVAL_REQUIRED"
+    )
+    assert (
+        c.post(
+            "/api/assistant/approve", headers=h, json=a | dict(total_paise=240000)
+        ).status_code
+        == 409
+    )
+    assert c.post("/api/assistant/approve", headers=h, json=a).status_code == 200
+    assert run("place_order", **code)["error"] == "OWNER_APPROVAL_REQUIRED"
+    assert (
+        c.post(
+            "/api/assistant/approve", headers=h, json=a | dict(stage="extra")
+        ).status_code
+        == 200
+    )
+    assert not run("place_order", **old)["ok"]
+    assert run("place_order", **code)["error"] == "APPROVAL_REQUIRED"
+    assert run("approve_high_value", **code, total_paise=210000)["ok"]
+    assert run("place_order", **code)["ok"]
+
+
+@pytest.mark.parametrize("phrase", ["haan", "yes!", "हाँ"])
+def test_voice_never_grants_purchase_consent(connected_service, phrase):
+    c, _ = connected_service
+    h = user(c)
+    state, _ = turn(c, h, action="add", dish_id="r1-1")
+    held, tools = turn(c, h, state["version"], text=phrase, input_mode="dictated")
+    assert tools == ["view_cart"]
+    assert held["stage"] == "confirm" and held["preview"] == state["preview"]
+    assert "review" in held["history"][-1]["reply"].lower()
+    placed, _ = turn(c, h, held["version"], action="approve")
+    assert placed["order"]["total_paise"] == 15000
+
+
+def test_delegation_revoked_after_middleware_and_incomplete_results(
+    connected_service, monkeypatch
+):
+    """A late revoke wins. Incomplete commerce results must abort the entire transaction."""
+    monkeypatch.setenv(
+        "DATABASE_URL", connected_service[1].url.render_as_string(hide_password=False)
+    )
+    from twiggy import assistant
+    from twiggy.commerce import Refusal, digest, execute
+
+    c, db = connected_service
+    h = delegate_owner(c, "interrupted")
+    key = issue_delegate(c, h)
+    secret = digest(key["Authorization"][7:])
+    with db.connect() as conn:
+        uid = conn.scalar(
+            text("select user_id from assistants where secret=:id"), {"id": secret}
+        )
+    assert uid
+
+    def run(name, **kw):
+        return delegate_run(c, key, name, **kw)
+
+    run("add_to_cart", dish_id="r1-1")
+
+    def incomplete(conn, owner, name, args):
+        response = execute(conn, owner, name, args)
+        return response.model_copy(update={"total_paise": None})
+
+    monkeypatch.setattr(assistant, "execute", incomplete)
+    with pytest.raises(Refusal, match="CONFIRMATION_REQUIRED"), db.begin() as conn:
+        assistant.delegated(conn, uid, secret, "preview_order", {})
+    with db.connect() as conn:
+        assert (
+            conn.scalar(
+                text("select count(*) from confirmations where user_id=:id"),
+                {"id": uid},
+            )
+            == 0
+        )
+    p = run("preview_order")
+    review = c.get("/api/assistant", headers=h).json()["review"]
+    assert (
+        c.post(
+            "/api/assistant/approve",
+            headers=h,
+            json=dict(review_id=review["id"], stage="confirm", total_paise=15000),
+        ).status_code
+        == 200
+    )
+    with pytest.raises(Refusal, match="CONFIRMATION_REQUIRED"), db.begin() as conn:
+        assistant.delegated(
+            conn, uid, secret, "place_order", dict(confirmation_id=p["confirmation_id"])
+        )
+    assert call(c, h, "view_cart")["total_paise"] == 15000
+    assert call(c, h, "recent_order")["error"] == "NOT_FOUND"
+    assert c.delete("/api/assistant", headers=h).status_code == 200
+    with pytest.raises(Refusal, match="AUTH_REQUIRED"), db.begin() as conn:
+        assistant.delegated(conn, uid, secret, "view_cart", {})
+
+
+def test_dictation_cannot_revive_stale_cart(connected_service):
+    c, _ = connected_service
+    h = user(c)
+    state, _ = turn(c, h, action="add", dish_id="r1-1")
+    call(c, h, "clear_cart")
+    held, tools = turn(c, h, state["version"], text="yes", input_mode="dictated")
+    assert not held["preview"] and tools == ["view_cart"]
+    assert not held["cart"]["items"]
+
+
+@pytest.mark.parametrize(
+    ("client", "name", "host", "callback"),
+    [
+        ("twiggy-claude", "Claude", "claude.ai", "/api/mcp/auth_callback"),
+        (
+            "twiggy-chatgpt",
+            "ChatGPT",
+            "chatgpt.com",
+            "/connector_platform_oauth_redirect",
+        ),
+    ],
+)
+def test_oauth_connection_is_not_checkout_consent(
+    connected_service, client, name, host, callback
+):
+    import base64
+    import hashlib
+    import secrets
+    from urllib.parse import parse_qs, urlsplit
+
+    c, db = connected_service
+    root = str(c.base_url).rstrip("/")
+    resource = root + "/mcp"
+    discovery = c.post("/mcp")
+    assert discovery.status_code == 401
+    meta = "/.well-known/oauth-protected-resource/mcp"
+    assert root + meta in discovery.headers["www-authenticate"]
+    assert c.get(meta).json()["resource"] == resource
+    config = c.get("/.well-known/oauth-authorization-server").json()
+    assert config["issuer"] == root
+    assert config["code_challenge_methods_supported"] == ["S256"]
+    owner = delegate_owner(c, client)
+    verifier = secrets.token_urlsafe(48)
+    challenge = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+        .decode()
+        .rstrip("=")
+    )
+    args = dict(
+        client_id=client,
+        redirect_uri="https://" + host + callback,
+        resource=resource,
+        response_type="code",
+        scope="dining",
+        state=secrets.token_urlsafe(),
+        code_challenge_method="S256",
+        code_challenge=challenge,
+    )
+
+    def start(params):
+        return c.get("/oauth/authorize", params=params, follow_redirects=False)
+
+    for invalid in (
+        dict(redirect_uri="https://example.org/callback"),
+        dict(client_id="other"),
+        dict(resource=root),
+        dict(scope="admin"),
+        dict(code_challenge_method="plain"),
+        dict(state=""),
+        dict(redirect_uri=args["redirect_uri"] + "#other"),
+    ):
+        assert start(args | invalid).status_code == 400
+    assert start(list(args.items()) + [("state", "other")]).status_code == 400
+    assert start(args | dict(extra="unexpected")).status_code == 400
+    assert start(args | dict(state="a" * 4200)).status_code == 400
+    assert c.post("/oauth/token", json={}).status_code == 400
+    assert c.post("/oauth/token", data={"grant_type": "password"}).status_code == 400
+    assert (
+        c.post(
+            "/api/assistant/oauth/details", json={"request": "state=bad"}, headers=owner
+        ).status_code
+        == 400
+    )
+    redirect = start(args)
+    assert redirect.status_code == 303
+    request = urlsplit(redirect.headers["location"]).fragment.removeprefix("connect?")
+    body = dict(request=request)
+    details = "/api/assistant/oauth/details"
+    approve = "/api/assistant/oauth/decision"
+    assert c.post(details, json=body).status_code == 401
+    assert c.post(details, json=body, headers=owner).json()["name"] == name
+    assert (
+        c.post(approve, json=body | dict(allow=True), headers=owner).status_code == 422
+    )
+
+    def decide(allow=True):
+        response = c.post(
+            approve,
+            headers=owner,
+            json=body | dict(allow=allow, per_order=300, per_day=300),
+        )
+        redirect = urlsplit(response.raise_for_status().json()["redirect"])
+        assert redirect.hostname == host
+        result = parse_qs(redirect.query)
+        assert result["state"] == [args["state"]] and result["iss"] == [root]
+        return result
+
+    assert decide(False)["error"] == ["access_denied"]
+    assert not c.get("/api/assistant", headers=owner).json()["active"]
+
+    def exchange(code, **overrides):
+        data = dict(
+            grant_type="authorization_code",
+            client_id=args["client_id"],
+            redirect_uri=args["redirect_uri"],
+            code=code,
+            resource=resource,
+            code_verifier=verifier,
+        )
+        return c.post("/oauth/token", data=data | overrides)
+
+    code = decide()["code"][0]
+    for invalid in (
+        dict(code_verifier="x" * 64),
+        dict(redirect_uri="https://example.org/"),
+        dict(
+            client_id="twiggy-chatgpt" if client == "twiggy-claude" else "twiggy-claude"
+        ),
+        dict(resource=root),
+    ):
+        assert exchange(code, **invalid).status_code == 400
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(exchange, [code, code]))
+    assert sorted(r.status_code for r in results) == [200, 400]
+    token = next(r for r in results if r.status_code == 200)
+    assert "no-store" in token.headers["cache-control"]
+    headers = {"Authorization": "Bearer " + token.json()["access_token"]}
+    assert c.get("/api/profile", headers=headers).status_code == 401
+    assert c.post(approve, headers=headers, json=body).status_code == 401
+    assert delegate_run(c, headers, "add_to_cart", dish_id="r1-1")["ok"]
+    preview = delegate_run(c, headers, "preview_order")
+    placed = delegate_run(
+        c, headers, "place_order", confirmation_id=preview["confirmation_id"]
+    )
+    assert placed["error"] == "OWNER_APPROVAL_REQUIRED"
+
+    def history():
+        return c.get("/api/assistant", headers=owner).json()["orders"]
+
+    assert history() == []
+    review = c.get("/api/assistant", headers=owner).json()["review"]
+    c.post(
+        "/api/assistant/approve",
+        headers=owner,
+        json=dict(review_id=review["id"], stage="confirm", total_paise=15000),
+    ).raise_for_status()
+    receipt = delegate_run(
+        c, headers, "place_order", confirmation_id=preview["confirmation_id"]
+    )
+    assert receipt["ok"]
+    assert c.delete("/api/assistant", headers=owner).status_code == 200
+    (recent,) = history()
+    assert recent["client"] == client and recent["total_paise"] == 15000
+    assert recent["order_id"] == receipt["order_id"]
+    other = delegate_owner(c, client + "-other")
+    assert not c.get("/api/assistant", headers=other).json()["orders"]
+    assert c.post("/mcp", headers=headers).status_code == 401
+    cancelled = decide()["code"][0]
+    c.delete("/api/assistant", headers=owner).raise_for_status()
+    assert exchange(cancelled).status_code == 400
+    old = decide()["code"][0]
+    with db.begin() as tx:
+        tx.execute(
+            text("update assistants set expires=now() where oauth_code is not null")
+        )
+    assert exchange(old).status_code == 400
+
+
+def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
+    """Exercise discovery, S256 and the SDK's own authenticated retry path."""
+    from urllib.parse import parse_qs, urlsplit
+
+    from mcp.client.auth import OAuthClientProvider
+    from mcp.shared.auth import OAuthClientInformationFull, OAuthClientMetadata
+
+    c, db = connected_service
+    issuer = str(c.base_url).rstrip("/")
+    endpoint = issuer + "/mcp"
+    owner = delegate_owner(c, "sdk")
+    metadata = OAuthClientMetadata.model_validate(
+        dict(
+            redirect_uris=["http://127.0.0.1:6274/oauth/callback"],
+            grant_types=["authorization_code"],
+            token_endpoint_auth_method="none",
+            scope="dining",
+        )
+    )
+
+    class Storage:
+        tokens = None
+        info = OAuthClientInformationFull(
+            client_id="twiggy-local", issuer=issuer, **metadata.model_dump()
+        )
+
+        async def get_tokens(self):
+            return self.tokens
+
+        async def set_tokens(self, tokens):
+            self.tokens = tokens
+
+        async def get_client_info(self):
+            return self.info
+
+        async def set_client_info(self, client_info):
+            self.info = client_info
+
+    storage = Storage()
+    callback = {}
+
+    async def redirect(url):
+        assert url.startswith(issuer + "/oauth/authorize?")
+        launch = c.get(url, follow_redirects=False)
+        assert launch.status_code == 303
+        consent = c.post(
+            "/api/assistant/oauth/decision",
+            headers=owner,
+            json=dict(
+                request=launch.headers["location"].split("#connect?")[1],
+                allow=True,
+                per_order=300,
+                per_day=500,
+            ),
+        )
+        callback.update(
+            parse_qs(urlsplit(consent.raise_for_status().json()["redirect"]).query)
+        )
+
+    async def receive():
+        assert callback["iss"] == [issuer]
+        return callback["code"][0], callback["state"][0]
+
+    async def run():
+        auth = OAuthClientProvider(
+            server_url=endpoint,
+            client_metadata=metadata,
+            storage=storage,
+            redirect_handler=redirect,
+            callback_handler=receive,
+        )
+        async with httpx.AsyncClient(auth=auth) as http:
+            async with streamable_http_client(endpoint, http_client=http) as (
+                read,
+                write,
+                _,
+            ):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    assert len((await session.list_tools()).tools) == 15
+                    result = await session.call_tool("view_cart", {})
+                    assert (
+                        not result.isError
+                        and result.structuredContent
+                        and result.structuredContent["ok"]
+                    )
+
+    asyncio.run(run())
+    assert storage.tokens
+    with db.begin() as tx:
+        tx.execute(
+            text(
+                "update assistants set oauth_resource='https://example.org/mcp' where oauth_client='twiggy-local'"
+            )
+        )
+    assert (
+        c.post(
+            "/mcp", headers={"Authorization": "Bearer " + storage.tokens.access_token}
+        ).status_code
+        == 401
+    )

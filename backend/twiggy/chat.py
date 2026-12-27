@@ -110,6 +110,7 @@ async def produce(request, t, state, queue):
     start = time.monotonic()
     connect_ms = 0
     label = None
+    bot = None
     version = t.version + 1
     history = state.setdefault("history", [])
     async with httpx.AsyncClient(trust_env=False) as http:
@@ -124,11 +125,23 @@ async def produce(request, t, state, queue):
                     reply = await bot.turn(t)
                     label = bot.action_label
                 except StopTurn as stop:
+                    if bot.placement:
+                        raise
                     reply = str(stop)
         except Exception:
             state.pop("pending", None)
             state.pop("stage", None)
-            reply = "I could not complete this request. Check the cart and latest order before retrying."
+            if bot and bot.placement == "placed":
+                reply = "Simulated order placed. There was a connection problem. Check tracking before starting another order."
+            elif bot and bot.placement == "unknown":
+                # A timeout can come after commit. Drop pre-write snapshots
+                # and never resend a placement to resolve uncertainty.
+                state.pop("cart", None)
+                state.pop("order", None)
+                state.pop("candidates", None)
+                reply = "Order status unknown. Check your latest order and cart before ordering again."
+            else:
+                reply = "I could not complete this request. Check the cart and latest order before retrying."
             await queue.put(dict(type="error", message=reply))
         history.append(
             dict(

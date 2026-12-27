@@ -1,6 +1,12 @@
-**27 December · language candidate ca1f02a.** [Paired evidence](../../artifacts/diner/discovery/README.md) shows 47/48 fresh internal tasks, 179/180 on replay and 35/40 official locally. Candidate-only results. Keep the original 72 production statuses pinned until a completed public verification.
+**Isolated integration · candidate/assisted-discovery.** Combines the four language modules from fabf185 with the consent, retry and SDK work from 20d3425. Only fabf1850ced1 is deployed. See [main](https://github.com/Sudharsan-M-16/twiggy-genie) for judging evidence. Four additional migrations and registered callback tests remain outside the public contract. No live Claude or ChatGPT login. Earlier observations below retain their original build identities.
+
+**27 December · candidate/connected only.** [OAuth, order attribution and owner review](../../artifacts/diner/connected/README.md) passed local protocol checks and 62 browser journeys. 463 backend tests passed. One active assistant per owner. Native Claude and ChatGPT, public deployment and the separate language candidate are outside this test. The 72 serving statuses remain pinned to 66538c71df4c.
 
 # Serving evidence · 26 December 2026 UTC
+
+[Candidate-only recovery drill](../OPERATIONS.md#candidate-only--preserving-retry-history-during-a-rollback) and [84 local checks](../../artifacts/diner/menu-final/browser.txt) use isolated test identities. The public deployment is unchanged.
+
+**Local follow-up** · [New paired comparison](../../artifacts/diner/README.md#discovery-results--26-december-utc). Experimental backend 9/24 and proposed parser 14/24 with no lost passes. No public or owner status changes.
 
 [Latest public checks and guest journey](../../artifacts/diner/live/README.md) · [Seven additional peer reviews](../competition-review.md) · [Experimental evidence](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner). All 72 serving statuses remain tied to 66538c71df4c. Candidate-only approvals, purchase caps and retry protection earn no production credit.
 
