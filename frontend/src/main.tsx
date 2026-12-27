@@ -1331,38 +1331,25 @@ function App() {
           )}
           <div className="prompts" role="group" aria-label="Quick requests">
             <button
-              aria-label="Spicy under ₹300"
               title="Find spicy dishes under ₹300"
               disabled={busy || !token}
               onClick={() => send({ text: "Find something spicy under ₹300" })}
             >
               <MenuMark name="spicy" />
               <span>Spicy under ₹300</span>
-              <span aria-hidden="true">Under ₹300</span>
             </button>
             <button
-              aria-label="Within 30 min"
               disabled={busy || !token}
               onClick={() => act("browse", { max_eta_minutes: 30 })}
             >
               <MenuMark name="quick" />
               <span>Within 30 min</span>
-              <span aria-hidden="true">30 min</span>
             </button>
-            <button
-              aria-label="For right now"
-              disabled={busy || !token}
-              onClick={() => act("suggest")}
-            >
+            <button disabled={busy || !token} onClick={() => act("suggest")}>
               <MenuMark name="now" />
               <span>For right now</span>
-              <span aria-hidden="true">Right now</span>
             </button>
-            <button
-              aria-label="My usual"
-              disabled={busy || !token}
-              onClick={() => act("usual")}
-            >
+            <button disabled={busy || !token} onClick={() => act("usual")}>
               <MenuMark name="usual" />
               <span>My usual</span>
             </button>
@@ -1795,20 +1782,22 @@ function App() {
                   {preview.approval_required && (
                     <b>Above ₹2,000 · Extra approval required</b>
                   )}
-                  <button
-                    className="primary"
-                    disabled={busy}
-                    onClick={() =>
-                      act(state.stage === "extra" ? "extra" : "approve")
-                    }
-                  >
-                    {state.stage === "extra"
-                      ? "Confirm high total of " + money(preview.total_paise)
-                      : "Yes, place order"}
-                  </button>
-                  <button disabled={busy} onClick={() => act("decline")}>
-                    Not now
-                  </button>
+                  <div className="orderChoices">
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() =>
+                        act(state.stage === "extra" ? "extra" : "approve")
+                      }
+                    >
+                      {state.stage === "extra"
+                        ? "Confirm high total of " + money(preview.total_paise)
+                        : "Yes, place order"}
+                    </button>
+                    <button disabled={busy} onClick={() => act("decline")}>
+                      Not now
+                    </button>
+                  </div>
                 </section>
               ) : (
                 <button

@@ -25,6 +25,13 @@ test("menu surfaces food and preserves touch targets through filtering", async (
         width: document.documentElement.scrollWidth,
       };
     });
+    const labels = await page.locator(".prompts button").allInnerTexts();
+    expect(labels.map((text) => text.replace(/\s+/g, " "))).toEqual([
+      "Spicy under ₹300",
+      "Within 30 min",
+      "For right now",
+      "My usual",
+    ]);
     expect(layout.narrow).toEqual([]);
     expect(layout.width).toBe(width);
     expect(layout.top).toBeLessThan(phone ? 680 : 840);
@@ -54,6 +61,17 @@ test("responsive cart keeps review at hand without submitting an order", async (
     await expect(page.getByTestId("preview")).toContainText(price);
     await expect(page.getByTestId("tracking")).toHaveCount(0);
     return;
+  }
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const choices = page.getByTestId("preview").getByRole("button");
+    const [accept, decline] = await choices.evaluateAll((buttons) =>
+      buttons.map((el) => el.getBoundingClientRect().toJSON()),
+    );
+    expect(Math.min(accept.height, decline.height)).toBeGreaterThanOrEqual(44);
+    expect(decline.top).toEqual(accept.top);
+    expect(accept.right + 8).toBeLessThanOrEqual(decline.left);
+    expect(decline.right).toBeLessThanOrEqual(width);
   }
   await page.getByLabel("Close cart").click();
   const shortcut = page.getByRole("button", { name: /View cart/ });

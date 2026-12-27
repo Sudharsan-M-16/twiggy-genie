@@ -311,9 +311,6 @@ main .composer:focus-within {
   color: #573532;
   background: transparent;
 }
-.prompts button span[aria-hidden] {
-  display: none;
-}
 @container (max-width: 680px) {
   .prompts {
     display: grid;
@@ -766,14 +763,28 @@ main .working,
     padding: 0;
   }
   .prompts {
-    grid-template-columns: 1.13fr 0.95fr 1fr 0.92fr;
-    margin-top: 12px;
+    grid-template-columns: 1.07fr 1fr;
+    column-gap: 10px;
+    margin-top: 10px;
+    max-width: 400px;
   }
-  .prompts button:has(span[aria-hidden]) span:first-of-type {
-    display: none;
+  .prompts button {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 44px;
+    gap: clamp(4px, 1.8vw, 10px);
+    padding: 3px 0 3px 1vw;
+    font-size: clamp(12px, 3.4vw, 14px);
+    text-align: start;
   }
-  .prompts button span[aria-hidden] {
-    display: inline;
+  .prompts button svg {
+    width: clamp(27px, 8vw, 34px);
+    height: auto;
+  }
+  .prompts button:nth-child(-n + 2) {
+    border-bottom: 1px solid #85443125;
+    border-radius: 0;
   }
   main .menuTitle {
     gap: 3px;
@@ -838,9 +849,6 @@ main .working,
   .hero p {
     font-size: 13px;
   }
-  .prompts button {
-    font-size: 11.5px;
-  }
   main .categories button {
     font-size: 12px;
   }
@@ -895,7 +903,7 @@ main .ticket.open {
   border: 0;
   background: transparent;
   width: auto;
-  min-height: 30px;
+  min-height: 44px;
   padding: 0;
 }
 main .hero .orb {
@@ -1521,6 +1529,26 @@ dialog.bridge[open],
   }
   .left:has(.pocketCart) :is(button, input, select, summary) {
     scroll-margin-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .orderChoices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .ticket .preview .orderChoices button {
+    flex: 1 1 5rem;
+    margin: 0;
+    padding: 8px 6px;
+    min-height: 44px;
+    line-height: 1.25;
+  }
+  .ticket .preview .orderChoices .primary {
+    flex: 2 1 9rem;
+  }
+  .ticket .orderChoices button:last-child {
+    border: 1px solid #ac664e;
+    border-radius: 13px;
   }
   .ticket .counter button,
   .ticket .close,

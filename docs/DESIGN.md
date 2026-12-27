@@ -1,5 +1,11 @@
 # Personal concierge · public fabf1850ced1
 
+### Local phone comparison on assurance/continuity
+
+[Before](../artifacts/continuity/mobile/before-390.png) · [after](../artifacts/continuity/mobile/after-390.png) · [original review](../artifacts/continuity/mobile/cart.png) · [revised review](../artifacts/continuity/mobile/finalcart390.jpg) · [320 px](../artifacts/continuity/mobile/finalcart320.jpg).
+
+The old shortcut appeared to be budget-only. It also requested spicy food. All four actions now derive the accessible name from the full visible request. Two compact rows trade some vertical space for clarity. The 390 px seeded menu's first photo moved down about 36 px, still inside the 680 px target. The language control and the two adjacent review decisions now have at least 44 px of height on the sampled phones. The previous decline target measured 32 px. Controls can wrap instead of clipping at larger text sizes. Consent handlers are unchanged. These Playwright captures used the local seed menu, with model inference disabled. They show layout, not live menu availability or physical input performance.
+
 ### Phone study on peak/integration
 
 [Public phone](../artifacts/diner/release/live/concierge/welcome-390.jpg) · [Candidate phone](../artifacts/peak/gallery/welcome-390.jpg) · [Cart shortcut](../artifacts/peak/gallery/cart-shortcut.png) · [Desktop](../artifacts/peak/gallery/welcome-1440.jpg).
