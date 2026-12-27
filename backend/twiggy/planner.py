@@ -180,6 +180,59 @@ _FULL_PLAN_LANGUAGE = re.compile(
 )
 
 
+_COUNT_ROUTES = ("change", "clarify")
+_COUNT_PROMPT = (
+    "One item in the cart. A request to set its quantity (including Hindi) is change. "
+    "Otherwise clarify. Return just the route."
+)
+_ABSOLUTE_EDIT = re.compile(
+    r"(?:(?:can|could|would) you )?(?:please )?"
+    r"(?:(?:make|change|set) (?:it|that|the quantity)(?: to)? "
+    r"(?:one|two|three|four|five|six|a pair|[1-9]|1[0-9]|20)"
+    r"|(?:ek|do|teen|[1-9]|1[0-9]|20) kar do)(?: please)?[.!?]*"
+)
+_CONTEXT_WORDS = re.compile(
+    r"\b(?:it|them|this|that|those|these|same|another|different|other|again|similar|"
+    r"cheaper|faster|one|less|more|than|previous|last|mine|his|hers|their|without|except|"
+    r"not|never|no|avoid|exclude|nahi|bina|only|free|allergic)\b"
+)
+
+
+def _compact_route(text: str, context: dict):
+    """The original utterance is always parsed for constraints and edit authority."""
+    if re.search(r"[.!?;]\s+\S|\b\d+\s*min(?:utes?|s)?\b", text, re.I):
+        return None
+    if not any(context.get(k) for k in ("cart", "candidates", "previous")):
+        return (
+            None if _FULL_PLAN_LANGUAGE.search(text) else (_ROUTE_PROMPT, _READ_ROUTES)
+        )
+    if context.get("step") != 1:
+        return None
+    msg = text.casefold()
+    if context.get("cart"):
+        # The model cannot name an item, choose a number, or approve a purchase.
+        if len(context["cart"]) == 1 and _ABSOLUTE_EDIT.fullmatch(msg) and amount(msg):
+            return _COUNT_PROMPT, _COUNT_ROUTES
+        return None
+    # An independent, explicitly named lookup supersedes an old result page.
+    # Don't discard context for a reference, substitution, veto or safety clause.
+    if (
+        context.get("candidates")
+        and not _CONTEXT_WORDS.search(msg)
+        and not _FULL_PLAN_LANGUAGE.search(re.sub(r" instead[?! .]*$", "", msg))
+        and read_scope(msg) == "search"
+        and position(msg) is None
+        and set(extract(msg)) <= {"max_price"}
+        and keywords(msg, {})
+    ):
+        return _ROUTE_PROMPT, _READ_ROUTES
+    return None
+
+
+def _grammar(routes):
+    return "root ::= " + " | ".join(map(json.dumps, routes))
+
+
 class Planner:
     def __init__(self, http: httpx.AsyncClient, url: str, model: str):
         self.http = http
@@ -201,21 +254,18 @@ class Planner:
             self.model == "qwen2.5-1.5b"
             and urlsplit(self.url).hostname in ("localhost", "127.0.0.1")
             and len(text) <= 240
-            and not any(context.get(k) for k in ("cart", "candidates", "previous"))
-            and not _FULL_PLAN_LANGUAGE.search(text)
-            # Time windows resemble tracking. Keep compound statements
-            # and attributed preferences on the contextual planner.
-            and not re.search(r"[.!?;]\s+\S|\b\d+\s*min(?:utes?|s)?\b", text, re.I)
+            and (short := _compact_route(text, context)) is not None
         ):
+            prompt, routes = short
             return dict(
                 model=self.model,
                 messages=[
-                    dict(role="system", content=_ROUTE_PROMPT),
+                    dict(role="system", content=prompt),
                     dict(role="user", content=_MEAL_IDEAS.sub("", text)),
                 ],
                 temperature=0,
                 max_tokens=4,
-                grammar="root ::= " + " | ".join(map(json.dumps, _READ_ROUTES)),
+                grammar=_grammar(routes),
             )
         messages = [
             dict(role="system", content=PROMPT),
@@ -267,8 +317,13 @@ class Planner:
                     )
                     content = body["choices"][0]["message"]["content"]
                     if "grammar" in data:
-                        if content not in _READ_ROUTES:
-                            raise ValueError("Invalid read-only model route")
+                        allowed = (
+                            _COUNT_ROUTES
+                            if data["grammar"] == _grammar(_COUNT_ROUTES)
+                            else _READ_ROUTES
+                        )
+                        if content not in allowed:
+                            raise ValueError("Invalid constrained model route")
                         return Plan.model_validate({"action": content})
                     return Plan.model_validate_json(content)
             await asyncio.sleep(0.25)

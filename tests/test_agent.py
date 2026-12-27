@@ -786,3 +786,84 @@ def test_meal_language_keeps_named_targets(text, dish):
 def test_beneficiary_language_never_relaxes_diet():
     assert extract("vegeterian breakfast")["diet"] == "veg"
     assert extract("non vegetarian breakfast").get("diet") != "veg"
+
+
+def test_read_only_restarts_do_not_serialize_irrelevant_history():
+    planner = Planner(None, "http://localhost:8089/v1", "qwen2.5-1.5b")
+    earlier = {
+        "step": 1,
+        "candidates": [{"name": "unrelated menu item"}],
+        "previous": ["an earlier question"],
+    }
+    for text in (
+        "can you show me lemon soup?",
+        "how about sesame noodles instead?",
+        "find saffron dumplings under ₹390",
+    ):
+        payload = planner._payload(text, earlier)
+        assert payload["max_tokens"] == 4
+        assert "unrelated menu item" not in json.dumps(payload)
+        assert "add" not in payload["grammar"]
+    for text in (
+        "the cheaper one",
+        "show that one",
+        "find tea without milk",
+        "my usual",
+        "show tea and add it",
+        "show a less spicy one",
+        "do not show rice",
+        "show the second dish",
+        "show us soup in 20 mins",
+    ):
+        assert "response_format" in planner._payload(text, earlier), text
+    for context in (dict(earlier, cart=[{"name": "tea"}]), dict(earlier, step=2)):
+        assert "response_format" in planner._payload("show rice instead", context)
+
+
+def test_short_cart_prompt_is_limited_to_unambiguous_absolute_quantities():
+    planner = Planner(None, "http://127.0.0.1:8089/v1", "qwen2.5-1.5b")
+    cart = {"step": 1, "cart": [{"name": "unrelated description"}]}
+    for text in (
+        "please make that four",
+        "change it to 3",
+        "do kar do",
+        "make that a pair",
+    ):
+        data = planner._payload(text, cart)
+        assert "unrelated description" not in json.dumps(data)
+        assert "change" in data["grammar"] and "clarify" in data["grammar"]
+        assert "add" not in data["grammar"]
+        assert "response_format" in planner._payload(
+            text, dict(cart, cart=cart["cart"] * 2)
+        )
+    for text in (
+        "change it to two or three",
+        "make it two more",
+        "not two",
+        "make it two under ₹500",
+        "make that two, then pay",
+        "make it two without nuts",
+    ):
+        assert "response_format" in planner._payload(text, cart), text
+
+
+@pytest.mark.parametrize("route", ["change", "clarify", "track", "add", "pay"])
+def test_count_proposal_accepts_only_its_own_two_labels(route):
+    async def exercise():
+        def respond(request):
+            assert "quantity" in json.loads(request.content)["messages"][0]["content"]
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": route}}]}
+            )
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+            planner = Planner(client, "http://localhost:8089/v1", "qwen2.5-1.5b")
+            return await planner.propose(
+                "make that three", {"step": 1, "cart": [{"name": "tea"}]}
+            )
+
+    if route in ("change", "clarify"):
+        assert asyncio.run(exercise()).action == route
+    else:
+        with pytest.raises(ValueError, match="Invalid constrained"):
+            asyncio.run(exercise())
