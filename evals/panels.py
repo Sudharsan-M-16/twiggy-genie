@@ -17,6 +17,8 @@ LEGACY = {
 OTHER = {"development", "independent", "route-contrast"}
 
 FROZEN = {
+    "revisions",
+    "revisions-reserve",
     "counter",
     "late-menu",
     "crossing",
