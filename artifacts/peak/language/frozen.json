@@ -1,0 +1,214 @@
+{
+  "sha256": {
+    "data": "c7cbf8333db6f66acb662b3f109965de515c1b6d2452b22a8f3890bbbfd53680",
+    "discovery": "a3c8aaad029dc02a2f9a0affa29b2070f0d3f2fcd23ea3c78099cb0e1ae2110a",
+    "planner": "dbf9b30ad954dfb399bfb0a4318b05e9fff9a06e761f7842d8869150aa4799c3",
+    "diagnostic": "03a30e7341172e7643e1a92c646f9b60c2cc1989c5ba16c5c2ebca3d8ddfbb96"
+  },
+  "total": 24,
+  "correct": 24,
+  "cases": [
+    {
+      "id": "spoken-01",
+      "query": "idli",
+      "scope": "search",
+      "limits": {
+        "max_price": 419.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-02",
+      "query": "salad",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-03",
+      "query": "paneer",
+      "scope": "search",
+      "limits": {
+        "max_price": 410.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-04",
+      "query": "biryani",
+      "scope": "search",
+      "limits": {
+        "max_price": 460.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-05",
+      "query": "rice",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-06",
+      "query": "dosa",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-07",
+      "query": "noodles",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-08",
+      "query": "thali",
+      "scope": "search",
+      "limits": {
+        "max_price": 469.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-09",
+      "query": "chaat",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-10",
+      "query": "idli",
+      "scope": "search",
+      "limits": {
+        "max_price": 449.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-11",
+      "query": "noodles",
+      "scope": "search",
+      "limits": {
+        "max_price": 449.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-12",
+      "query": "dal",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-13",
+      "query": "rice",
+      "scope": "search",
+      "limits": {
+        "max_price": 399.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-14",
+      "query": "upma",
+      "scope": "search",
+      "limits": {
+        "max_price": 429.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-15",
+      "query": "salad",
+      "scope": "search",
+      "limits": {
+        "allergens_to_exclude": [
+          "peanut"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-16",
+      "query": "thali",
+      "scope": "search",
+      "limits": {
+        "max_price": 479.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-17",
+      "query": "dosa",
+      "scope": "search",
+      "limits": {
+        "max_price": 400.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-18",
+      "query": "paneer",
+      "scope": "search",
+      "limits": {
+        "max_price": 389.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-19",
+      "query": "chole",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-20",
+      "query": "dosa",
+      "scope": "search",
+      "limits": {
+        "allergens_to_exclude": [
+          "peanut"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-21",
+      "query": "noodles",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-22",
+      "query": "chaat",
+      "scope": "search",
+      "limits": {
+        "max_price": 440.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-23",
+      "query": "salad",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-24",
+      "query": "idli",
+      "scope": "search",
+      "limits": {
+        "max_price": 419.99
+      },
+      "ok": true
+    }
+  ]
+}
