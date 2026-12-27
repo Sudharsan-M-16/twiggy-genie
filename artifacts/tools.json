@@ -555,18 +555,6 @@
     "update_cart_item": {
       "additionalProperties": false,
       "properties": {
-        "dish_id": {
-          "maxLength": 64,
-          "minLength": 1,
-          "title": "Dish Id",
-          "type": "string"
-        },
-        "quantity": {
-          "maximum": 20,
-          "minimum": 1,
-          "title": "Quantity",
-          "type": "integer"
-        },
         "expected_revision": {
           "anyOf": [
             {
@@ -580,6 +568,18 @@
           "default": null,
           "description": "Revision from view_cart. Reject a stale edit with CART_CONFLICT.",
           "title": "Expected Revision"
+        },
+        "dish_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Dish Id",
+          "type": "string"
+        },
+        "quantity": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Quantity",
+          "type": "integer"
         }
       },
       "required": [
@@ -592,6 +592,20 @@
     "remove_from_cart": {
       "additionalProperties": false,
       "properties": {
+        "expected_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Revision from view_cart. Reject a stale edit with CART_CONFLICT.",
+          "title": "Expected Revision"
+        },
         "dish_id": {
           "maxLength": 64,
           "minLength": 1,
@@ -608,6 +622,20 @@
     "replace_cart_item": {
       "additionalProperties": false,
       "properties": {
+        "expected_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Revision from view_cart. Reject a stale edit with CART_CONFLICT.",
+          "title": "Expected Revision"
+        },
         "dish_id": {
           "maxLength": 64,
           "minLength": 1,
@@ -630,8 +658,23 @@
     },
     "clear_cart": {
       "additionalProperties": false,
-      "properties": {},
-      "title": "Input",
+      "properties": {
+        "expected_revision": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Revision from view_cart. Reject a stale edit with CART_CONFLICT.",
+          "title": "Expected Revision"
+        }
+      },
+      "title": "RevisionCheck",
       "type": "object"
     },
     "preview_order": {

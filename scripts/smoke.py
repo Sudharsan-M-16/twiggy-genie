@@ -1,20 +1,119 @@
-"""External bearer, cross-owner, protocol, race and cancellation receipt. Demo only."""
+"""Check a Twiggy demo. Creates evaluation profiles, places and cancels simulated orders."""
 
+import argparse
 import asyncio
+import hashlib
 import json
+import logging
+import os
+import re
+import subprocess
 import sys
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from importlib.metadata import version
 from pathlib import Path
 
 import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = "artifacts/tools.json"
+COMMIT = "fabf1850ced18295134e91f5882819c4d385987c"
+RELEASE = COMMIT[:12]
+RELEASE_DIGEST = "c44c0763c2e9703b5c4ffb936477341be572e81b4e6118804199efdf8f504d8b"
+
+
+class SmokeError(ValueError):
+    """A diagnostic safe to include in a public receipt."""
+
+
+def load_schema(receipt):
+    source = receipt["schema_source"]
+    if source == SCHEMA:
+        raw = (ROOT / SCHEMA).read_bytes()
+    else:
+        try:
+            raw = subprocess.check_output(
+                ["git", "--no-replace-objects", "cat-file", "blob", source],
+                cwd=ROOT,
+                timeout=5,
+                env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0"),
+                stderr=subprocess.PIPE,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise SmokeError(f"Use a full clone containing release {RELEASE}") from exc
+    digest = hashlib.sha256(raw).hexdigest()
+    if source != SCHEMA and digest != RELEASE_DIGEST:
+        raise SmokeError("Pinned schema digest mismatch")
+    receipt["schema_sha256"] = digest
+    return json.loads(raw)
+
+
+def differences(expected, actual, path):
+    """Use trusted field names only. Never echo server values or unknown keys."""
+    if type(expected) is not type(actual):
+        yield f"{path} type changed"
+    elif isinstance(expected, dict):
+        for key, value in expected.items():
+            if key not in actual:
+                yield f"{path}.{key} missing"
+            else:
+                yield from differences(value, actual[key], f"{path}.{key}")
+        extra = actual.keys() - expected.keys()
+        known = extra & {"expected_revision", "request_id"}
+        for key in sorted(known):
+            yield f"{path}.{key} unexpected"
+        if extra - known:
+            yield f"{path} has {len(extra - known)} unexpected fields"
+    elif isinstance(expected, list):
+        if len(expected) != len(actual):
+            yield f"{path} length changed"
+        else:
+            for i, value in enumerate(expected):
+                yield from differences(value, actual[i], f"{path}[{i}]")
+    elif expected != actual:
+        yield f"{path} changed"
+
+
+def check_tools(tools, snapshot):
+    inputs = {t.name: t.inputSchema for t in tools}
+    if len(inputs) != len(tools):
+        raise SmokeError("Schema mismatch, duplicate tool names")
+    changes = list(differences(snapshot["inputs"], inputs, "inputs"))
+    for tool in tools:
+        if tool.name in snapshot["inputs"]:
+            changes.extend(
+                differences(
+                    snapshot["shared_output"], tool.outputSchema, f"outputs.{tool.name}"
+                )
+            )
+    if changes:
+        raise SmokeError("Schema mismatch, " + ", ".join(changes))
+
+
+async def ready(http, base, receipt):
+    health = (await http.get(base + "/ready")).raise_for_status().json()
+    if health.get("simulated") is not True or health.get("ready") is not True:
+        raise SmokeError("Expected a ready simulated service")
+    serving = health.get("release")
+    if not isinstance(serving, str) or not re.fullmatch(
+        r"local|[a-f0-9]{7,40}", serving
+    ):
+        raise SmokeError("Missing or invalid serving release")
+    expected = receipt.get("release") or receipt["expected_release"]
+    receipt["release"] = serving
+    if expected and serving != expected:
+        raise SmokeError(f"Serving release mismatch, expected {expected}")
+    receipt.update(ready=True, simulated=True)
+    if health.get("model") in ("available", "unavailable", "configured", "offline"):
+        receipt["model"] = health["model"]
+
 
 @asynccontextmanager
 async def client(base, budget=300, allergy="peanuts"):
-    async with httpx.AsyncClient(timeout=20) as http:
+    async with httpx.AsyncClient(timeout=20, trust_env=False) as http:
         response = await http.post(
             base + "/api/eval/token",
             json={
@@ -34,39 +133,45 @@ async def client(base, budget=300, allergy="peanuts"):
             yield s
 
 
-async def smoke(base):
-    receipt = {
-        "utc": datetime.now(UTC).isoformat(),
-        "host": httpx.URL(base).host,
-        "checks": [],
-    }
-    async with httpx.AsyncClient() as http:
-        health = (await http.get(base + "/ready")).raise_for_status().json()
-        assert health["simulated"] and health["ready"]
-        receipt.update(health)
-        assert (await http.post(base + "/mcp")).status_code == 401
-        assert (
-            await http.post(
-                base + "/mcp", headers={"origin": "https://foreign.invalid"}
-            )
-        ).status_code == 403
+async def smoke(base, receipt):
+    if not __debug__:
+        raise SmokeError("Run without Python optimization to enable all assertions")
+    snapshot = load_schema(receipt)
+    async with httpx.AsyncClient(trust_env=False) as http:
+        await ready(http, base, receipt)
+        if (await http.post(base + "/mcp")).status_code != 401:
+            raise SmokeError("Missing bearer did not yield HTTP 401")
+        foreign = await http.post(
+            base + "/mcp", headers={"origin": "https://foreign.invalid"}
+        )
+        if foreign.status_code != 403:
+            raise SmokeError("Foreign origin did not yield HTTP 403")
         receipt["checks"].extend(["missing bearer 401", "foreign origin 403"])
+        await transactions(base, snapshot, receipt)
+        await ready(http, base, receipt)
+
+
+async def transactions(base, snapshot, receipt):
     async with client(base) as a, client(base) as b:
         negotiated = await asyncio.gather(a.initialize(), b.initialize())
-        snapshot = json.loads(Path("artifacts/tools.json").read_text())
-        assert all(i.protocolVersion == snapshot["protocol"] for i in negotiated)
+        if any(i.protocolVersion != snapshot["protocol"] for i in negotiated):
+            raise SmokeError("MCP protocol version mismatch")
         receipt["protocol"] = snapshot["protocol"]
-        tools = (await a.list_tools()).tools
-        assert {t.name: t.inputSchema for t in tools} == snapshot["inputs"]
-        assert all(t.outputSchema == snapshot["shared_output"] for t in tools)
-        receipt["tools"] = len(tools)
+        listing = await a.list_tools()
+        if listing.nextCursor is not None:
+            raise SmokeError("Incomplete MCP tool listing")
+        check_tools(listing.tools, snapshot)
+        receipt["tools"] = len(listing.tools)
 
         async def call(session, name, expected=None, **args):
             res = await session.call_tool(name, args)
             data = res.structuredContent
-            assert (
-                data and data.get("error") == expected and res.isError == bool(expected)
-            ), name
+            if (
+                not data
+                or data.get("error") != expected
+                or res.isError != bool(expected)
+            ):
+                raise SmokeError(f"{name} expected {expected or 'ok'}")
             receipt["checks"].append(name + " " + (expected or "ok"))
             return data
 
@@ -193,8 +298,62 @@ async def smoke(base):
                     host, "place_order", "CONFIRMATION_REQUIRED", confirmation_id=ref
                 )
                 await call(host, "cancel_order", order_id=placed["order_id"])
+
+
+def diagnostic(exc):
+    # AnyIO wraps failures from the session and transport in nested groups.
+    if isinstance(exc, BaseExceptionGroup):
+        return ", ".join(diagnostic(cause) for cause in exc.exceptions)
+    if isinstance(exc, SmokeError):
+        return str(exc)
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code}"
+    return type(exc).__name__
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("base", help="HTTPS origin, or HTTP on localhost or 127.0.0.1")
+    parser.add_argument(
+        "--release",
+        action="append",
+        metavar=RELEASE,
+        help="Require this serving release and read its pinned Git schema. Default uses the working tree.",
+    )
+    args, unknown = parser.parse_known_args(argv)
+    if unknown or args.release not in (None, [RELEASE]):
+        parser.error(f"Expected one demo origin and optionally --release {RELEASE}")
+    try:
+        from twiggy.origin import canonical_origin
+
+        base = canonical_origin(args.base)
+    except ValueError:
+        parser.error(
+            "Use an HTTPS or local HTTP origin without credentials, path, query or fragment"
+        )
+    receipt = {
+        "utc": datetime.now(UTC).isoformat(),
+        "host": httpx.URL(base).host,
+        "target": base,
+        "expected_release": RELEASE if args.release else None,
+        "schema_source": f"{COMMIT}:{SCHEMA}" if args.release else SCHEMA,
+        "dependencies": {name: version(name) for name in ("mcp", "httpx", "pydantic")},
+        "checks": [],
+    }
+    # SDK parse errors can contain raw response bodies, including credentials.
+    previous = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        asyncio.run(smoke(base, receipt))
+    except Exception as exc:
+        print(json.dumps(receipt | {"error": diagnostic(exc)}), file=sys.stderr)
+        return 1
+    finally:
+        logging.disable(previous)
     print(json.dumps(receipt, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    asyncio.run(smoke(sys.argv[1].rstrip("/")))
+    sys.path.insert(0, str(ROOT / "backend"))
+    sys.exit(main())
