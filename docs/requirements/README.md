@@ -1,3 +1,9 @@
+# Current judging release · dcf657784711
+
+[Scope and methods](../owner-compliance.md) · [72 individual statuses](../../artifacts/voice-review/criteria.csv) · [Owner observations](../../artifacts/owner/2026-12-27.md) · [City check](../../artifacts/voice-review/live/cities.json). As of December 27, 59 verified including 49 mandatory within scope, 3 tested, 9 implemented and 1 blocked. Device evidence relates to the earlier release. The new controls have browser evidence. See the [release checks](../../artifacts/voice-review/README.md) for the distinction. The guest selector showed all six menus. A signed-in user changes city via their profile. The portal declaration remains with the owner.
+
+The December 27 [owner-supplied portal text](../owner-compliance.md#before-the-links-lock) confirms the deadline and the 50/50 project and walkthrough split. Link validation does not close the owner submission row. Experimental assistant and language branches receive no credit here.
+
 ## Release boundary · December 27
 
 All 72 public decisions remain pinned to [dcf657784711](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/artifacts/voice-review/criteria.csv). They include 59 verified within scope, 3 tested, 9 implemented and 1 owner-controlled. The [isolated tests](../../artifacts/assistant-hours/README.md) provide separate development evidence for language, consent, time limits and cart safety. They confer no new live status.

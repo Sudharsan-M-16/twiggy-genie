@@ -1,8 +1,8 @@
 # Where to find the evidence
 
-**Start here** · [Judging build fabf1850ced1](diner/release/README.md) · [Certificate, production probes and MCP](continuity/README.md) · [All 72 criteria](continuity/criteria.csv) · [Physical owner checks](owner/2026-12-27.md)
+Start with [the public checks](voice-review/README.md), [current criteria](voice-review/criteria.csv) and [the preceding language release](diner/release/README.md). Public **dcf657784711** is the judging build. The folders are dated engineering records. Some contain failed experiments or earlier products.
 
-[Local development only](continuity/field/README.md) covers the latest language and speed work. The judging app still uses the earlier source. Dated directories preserve first passes, failures and separate replays.
+[Development only](assistant-hours/README.md) covers time limits, consent, the language experiments and mobile layout.
 
 | Question | Evidence |
 |---|---|

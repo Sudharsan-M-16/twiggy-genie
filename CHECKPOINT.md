@@ -1,5 +1,7 @@
 # Candidate freeze · December 27
 
+[Judging checkpoint and release rules](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/CHECKPOINT.md). Production stays separate.
+
 **Keep dcf657784711 live.** Application 44caa67 on candidate/assistant-hours uses the 5d1d31e backend with an additional grant-expiry test and narrower playback controls. [Verified results](artifacts/assistant-hours/README.md) include the missed first-pass gates, the 23/24 diagnostic and the original layout failure. Keep the 72 public statuses separate. [Submission and practice](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/docs/submission.md) are on main.
 
 Continue with fresh independently authored cases that combine price changes and exclusions. Retain the exposed noodles example as a regression. Check the exact revision using GitHub Actions. Before any future deployment require a restored-data migration rehearsal, rollback with grant restrictions preserved, hosted integration checks and owner authorization. Recheck the public certificate by January 1 at 03:03 UTC. Leave the running instance, IP and February 1 shutdown unchanged.

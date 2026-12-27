@@ -1,6 +1,6 @@
-# Demonstrate the serving concierge · fabf1850ced1
+# Demonstrate the serving concierge · dcf657784711
 
-[Live](https://13.239.133.4/) · [Current receipts](../artifacts/diner/release/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
+[Live](https://13.239.133.4/) · [Current receipts](../artifacts/voice-review/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
 
 **Start with the [₹684 order exercise](owner-practice.md).** Follow the owner’s [14 device and account observations](../artifacts/owner/2026-12-27.md) through the exact deployed source. Explain why “Place my order now” could lead to a question about adding a dish. Use **Review order** on the live site and check the actual total. The candidate’s routing repair, browser session recovery and explicit recording discard are local changes.
 
@@ -15,13 +15,17 @@
 | 13–16 min | Show the Inspector tool list, exclusion logic, a failed attempt to order and a repeat suggestion that leaves the basket empty. | [Independent client](../artifacts/diner/release/live/inspector.json) · [repeat](../artifacts/diner/release/live/repeat_check.json) · `policy.py` · `group.py`. Explain why preference memory never authorizes a purchase. |
 | 16–20 min | Explain a failure, a rejected design and an operational limit. | An ambiguous “two or three” originally added one item. Use the [first trace](../artifacts/zenith/first.jsonl), then [replay](../artifacts/zenith/repaired.jsonl). The short-route prototype lost allergy discovery. Explain the full-plan guard and the original Pune miss and the repair. Show [phase timing](../artifacts/diner/release/phases.txt) and [the restore drill](../artifacts/diner/release/live/restore.txt). |
 
+### Voice demo in 45 seconds
+
+Select Hindi, dictate “Mujhe Rs 300 ke andar Jain khana dikhao”, edit the price and send. Point to the dietary context, price and tool activity. Switch languages to show the original reply. Choose an installed playback voice if available, adjust speed and interrupt playback. Demonstrate Discard on a second recording. On a phone without speech support, type the same request. Never read a confirmation aloud to authorize an order. The server and external clients still require explicit consent. See the [current view](../artifacts/voice-review/live/hindi-390.png).
+
 ### Show the safety checks in 90 seconds
 
 Use this during the cart segment. Keep the [recorded public MCP checks](../artifacts/continuity/live/smoke.json) open beside the guest app. The receipt uses separate disposable users for the allergy and checkout tests. Never copy an actual token or confirmation into a presentation.
 
 1. **Show an exclusion, 30 seconds.** In Chennai ask “I have a tree nut and peanut allergy. Find me vegetarian food under 300 rupees.” Point out both exclusions and the ₹299.99 effective cap. Check a dish label. Explain that the catalogue cannot establish cross-contact safety. For server enforcement, show [checks 7–9](../artifacts/continuity/live/smoke.json#L19-L21). A walnut exclusion rejected a dish labelled with the broader tree nut family, and the [client read the empty cart](../scripts/smoke.py#L192-L209).
 2. **Change a decision, 35 seconds.** Start a fresh guest session with a cap that covers two portions. Add one item, open **Review order** and read the quantity and total. Back out and change the quantity to two. Check the cart and reopen review. Do not confirm either order. If the budget blocks the change, explain the refusal and select a lower-priced dish.
-3. **Prove the server check, 25 seconds.** The browser alone cannot prove a stale code would fail. Show [checks 26–28](../artifacts/continuity/live/smoke.json#L38-L40) and the [client calls](../scripts/smoke.py#L256-L261). An SDK client saved a preview, changed quantity and sent the old code. The server returned `CART_CHANGED`. Open [the deployed transaction](https://github.com/Sudharsan-M-16/twiggy-genie/blob/fabf1850ced1/backend/twiggy/commerce.py#L335-L381) and find the fingerprint comparison before consumption.
+3. **Prove the server check, 25 seconds.** The browser alone cannot prove a stale code would fail. Show [checks 26–28](../artifacts/continuity/live/smoke.json#L38-L40) and the [client calls](../scripts/smoke.py#L150-L155). An SDK client saved a preview, changed quantity and sent the old code. The server returned `CART_CHANGED`. Open [the deployed transaction](https://github.com/Sudharsan-M-16/twiggy-genie/blob/dcf657784711/backend/twiggy/commerce.py#L335-L381) and find the fingerprint comparison before consumption.
 
 From a full local clone of the evidence branch, run `uv run --locked python -m evals.owner_evidence` to check the recorded sequence offline before presenting. It never sends a request.
 
@@ -152,7 +156,7 @@ Rehearse from the source, then close this guide and explain the three central de
 
 For the historical example, open artifacts/lifecycle-retry.jsonl next to scripts/lifecycle.py. Why are there eight connections for five stages? chat.py:183 emits changes and short keep-alive comments over a bounded stream. A new stream starts from the current order. The client deduplicates repeated states and compares the persisted event sequence at the end. The independent observer recorded PLACED at 08:54:03 UTC and DELIVERED at 09:09:08 UTC. The few seconds of difference from exactly 15 minutes reflect observation intervals. The first observer was interrupted. Its missing notification cannot be inferred from the retry.
 
-To identify what the judges are testing, compare /ready with fabf1850ced1 and [the release manifest](../artifacts/diner/discovery/serving.sha256). Explain why documentation and tests can move ahead while the runtime stays byte-identical.
+To identify what the judges are testing, compare /ready with dcf657784711 and [the release manifest](../artifacts/voice-review/serving.sha256). Explain why documentation and tests can move ahead while the runtime stays byte-identical.
 
 ### Day 2 diagnostic exercises
 

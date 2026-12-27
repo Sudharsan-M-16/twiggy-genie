@@ -10,6 +10,14 @@ The public release uses the [judging architecture](https://github.com/Sudharsan-
 
 The local [authorization server](backend/twiggy/oauth.py) exchanges single-use codes for resource-bound dining credentials. [The owner decision](backend/twiggy/assistant.py) and checkout share a profile lock. The [browser](frontend/src/main.tsx) displays kitchen conflicts and additional-portion shortfalls from the current snapshot. The server revalidates the cart before any purchase. The public endpoint still accepts ordinary bearer clients.
 
+### Judging release only
+
+[December 27 release checks](artifacts/voice-review/README.md) · [Live asset manifest](artifacts/voice-review/serving.sha256)
+
+The browser patch keeps the backend, model, deployment files and database schema from fabf1850ced1. In [main.tsx](frontend/src/main.tsx), a recognition session owns its callbacks. Discard or Escape abandons the recording without sending. Finishing recognition creates an editable draft. During a pending review the composer blocks dictated approval. The server continues to accept explicit text confirmation. A bearer client remains responsible for collecting consent.
+
+[voice.ts](frontend/src/voice.ts) selects supported Hindi messages for display without rewriting the server history. Matching device voices, rupee pronunciation and playback speed are presentation choices. Unsupported replies retain their source text. Browser speech services may depend on the user's platform. Order references come from the server receipt. A pending stream temporarily disables cancellation until the client can accept another command.
+
 ### How a spoken question reaches the menu
 
 A request such as “क्या आप थाली दिखा सकते हैं?” used to trigger an order-history lookup on the local control. The unchanged cart hid the routing error. [The new discovery parser](backend/twiggy/discovery.py) recognizes the words around the dish. [The planner](backend/twiggy/planner.py) retains the full request for dietary, price and exclusion checks, and treats the extracted subject as a search hint. A price-only correction can refine the previous search when the cart is empty. A bare edit such as “Woh hata do” needs one line and the same reviewed cart revision. The ordinary commerce tools still enforce ownership and policy.

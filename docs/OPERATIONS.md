@@ -1,4 +1,10 @@
-# December 27 · confirmed certificate rotation
+# Current handoff · dcf657784711
+
+Sydney, 27 December 2026 UTC. [Public service](https://13.239.133.4/) · [preflight and restore](../artifacts/voice-review/live/restore.txt) · [earlier cloud checks](../artifacts/diner/release/live/host.json) · [runtime checks](../artifacts/voice-review/live/probes.jsonl). Earlier dates in the [operations guide](../deploy/ops/README.md) are historical.
+
+For the local candidate see [rollback restrictions](assisted-checkout.md#recovery-boundary). Do not run its migration on this host.
+
+## December 27 · operator-triggered rotation
 
 At 12:00:07 UTC [the persistent timer](../artifacts/continuity/tls/timer.txt) invoked Certbot. It reported that the old certificate was not yet due. The post-run checker confirmed the same December 30 certificate on disk and in Nginx. An earlier [staging rehearsal](../artifacts/continuity/tls/rehearsal.log) succeeded. Neither event issued the new certificate.
 
@@ -12,13 +18,8 @@ The CA [suggested 11:27–14:38 UTC](../artifacts/continuity/tls/ari.txt). The n
 * [Free Plan](../artifacts/continuity/live/host.json) was active with about $155.27 in credits. Check remaining balance and expiry in Billing weekly. The ADR compute and IPv4 estimate of roughly $27 to shutdown excludes storage and other usage. No automatic paid upgrade. No Elastic IP is associated. **Do not stop or replace the instance**. Preserve the February 1 00:10 UTC timer and the previous application. Prior app compatibility does not authorize a database downgrade.
 * The temporary single-source windows for [timer inspection](../artifacts/continuity/tls/access-timer.json) and [rotation](../artifacts/continuity/tls/access-rotate.json) were revoked and rechecked. No public SSH rule, role change, host replacement or new monitoring service was introduced.
 
-## Earlier pre-rotation observations
 
-# Current handoff · fabf1850ced1
-
-### December 27 decision
-
-[Five external probes](../artifacts/peak/production-check.jsonl) matched the serving revision, TLS identity, model readiness and unsigned MCP rejection. Keep fabf1850ced1 and rollback 66538c71df4c. Confirm a **later** presented expiry by December 29 and inspect the renewal journal and Nginx reload if unchanged. Keep the February 1 shutdown. The app and deployment paths stay unchanged.
+The latest December 27 change is a browser patch. The catalogue, migrations, backend, Nginx rules and model are unchanged. The release source is dcf657784711. The `candidate/connected` prototype requires separate migration and consent review. Keep it off this deployment.
 
 ### Renewal delivery check
 
@@ -28,35 +29,29 @@ Inspect `sudo journalctl -u twiggy-renew.service --since '24 hours ago'` for a c
 
 Journal entries are local. External notification and independent monitoring remain open. To roll back just this check, move the single drop-in out of /etc/systemd/system/twiggy-renew.service.d/, run `sudo systemctl daemon-reload` and verify the timer and original deploy hook. Preserve the service, certificates, original renewal configuration and shutdown target.
 
-Before any future connected-assistant deployment, repeat a fresh isolated restore, test schema 25a5d989163a and exercise both the deployed fallback and the new code. [Local recovery tests](../tests/test_candidate_migrations.py) use synthetic data and a previous application. Preserve assistant, spending and request records. Do not downgrade tables as a rollback shortcut. No external backup, alert destination or new domain has been authorized.
-
-Sydney, 27 December 2026 UTC. [Public service](https://13.239.133.4/) · [preflight and restore](../artifacts/diner/release/live/restore.txt) · [cloud checks](../artifacts/diner/release/live/host.json) · [runtime checks](../artifacts/diner/release/live/probe.jsonl). Earlier dates in the [operations guide](../deploy/ops/README.md) are historical.
-
-The December 27 change updates four backend modules. The catalogue, migrations, static bundle, Nginx rules and model are unchanged. Release source lives on `candidate/grounded-discovery`. The `candidate/connected` prototype requires separate migration and consent review. Keep it off this deployment.
-
 ## Before each judging session
 
-Run `uv run --locked python scripts/probe.py https://13.239.133.4 fabf1850ced1` and `uv run --locked python scripts/check_release.py`. Expect five successful checks of the IP certificate, the right build, a ready database, a separately available model, rejection of unsigned MCP calls, and 116 matching public files including 92 WebPs. A successful static page alone says nothing about the planner. The probe is on demand. No external alert service was added.
+Run `uv run --locked python scripts/probe.py https://13.239.133.4 dcf657784711` and `uv run --locked python scripts/check_release.py`. Expect five successful checks of the IP certificate, the right build, a ready database, a separately available model, rejection of unsigned MCP calls, and 118 matching public files including 92 WebPs. A successful static page alone says nothing about the planner. The probe is on demand. No external alert service was added.
 
 * HTTPS currently presents a certificate valid from 24 December 04:33:36 through 30 December 20:33:35 UTC. The renew timer runs every six hours. The last observed check succeeded at 00:00 UTC on Dec 27. Verify that the expiry advances by Dec 29 UTC. If unchanged, inspect the renewal service result, ACME challenge route and Nginx reload immediately. Never suppress TLS checks. A timer firing does not prove a new certificate will be issued.
 * Recheck Free Plan status, recent usage, disk, swap and EC2 health before any change. USD 155.48 credit was observed on Dec 27. The previous [compute and IP projection](../artifacts/day7/README.md) was about USD 29 to shutdown, before storage and other activity. This is no guarantee of available balance. Stay on the existing plan and host. The stop timer targets 1 February 2027 at 00:10 UTC.
 * The daily 20:00 UTC archive is on the same disk. Before promotion, use the established backup and restore-check scripts in the current release. The latter checks a temporary 16/regress cluster, non-production port, 120 restaurants, 3,000 dishes and migration ab130c93cb00. Never test restore over the live database. An independent encrypted backup requires a destination, key custody and retention agreed with the owner. Disk or account loss remains an open risk.
 
-The host checked the [151-file manifest](../artifacts/diner/discovery/serving.sha256) and ran [three proposal probes](../deploy/ops/check-planner.py) on loopback before the switch. Check both route formats on a new release. During cutover three loopback connection attempts failed before readiness recovered. No uninterrupted-service claim is made. The temporary SSH rule was revoked and rechecked. One older unrelated single-address SSH rule remains. Confirm its owner before changing it.
+The host checked the [153-file manifest](../artifacts/voice-review/serving.sha256) and ran [three proposal probes](../deploy/ops/check-planner.py) on loopback before the switch. Check both route formats on a new release. During cutover three loopback connection attempts failed before readiness recovered. No uninterrupted-service claim is made. The temporary SSH rule was revoked and rechecked. One older unrelated single-address SSH rule remains. Confirm its owner before changing it.
 
 ## Containment and rollback
 
-If the public hash, catalogue or checkout invariant breaks, stop promotion. Under the existing authorization check the pinned host, allow only the current operator /32 for maintenance and revoke only the rule created for this window. Preserve live state and take a fresh archive. Confirm unchanged migrations and the old release's manifest at `/srv/twiggy/66538c71df4c/artifacts/zenith/selection/serving.sha256` relative to that directory. The previous virtualenv and tree were retained. Root-only rollback copies of the environment and Nginx site are in `/root/rollback-fabf1850ced1`.
+If the public hash, catalogue or checkout invariant breaks, stop promotion. Under the existing authorization check the pinned host, allow only the current operator /32 for maintenance and revoke only the rule created for this window. Preserve live state and take a fresh archive. Confirm unchanged migrations and the old release's manifest at `/srv/twiggy/fabf1850ced1/artifacts/diner/discovery/serving.sha256` relative to that directory. The previous virtualenv and tree were retained. Root-only rollback copies of the environment and Nginx site are in `/root/rollback-dcf657784711`.
 
-Restore those matching files and point `/srv/twiggy/current` back to the verified old directory. Restart Twiggy, validate and reload Nginx and rerun the probes with 66538c71df4c. Use `scripts.check_release.verify` with the matching 66538c7 selection manifest. Compare the public result with the database and model checks. Never reseed or roll back user data as part of a code rollback. Recheck access cleanup even on failure. The rollback path was prepared and checked. This release did not perform a live failback drill.
+Restore those matching files and point `/srv/twiggy/current` back to the verified old directory. Restart Twiggy, validate and reload Nginx and rerun the probes with fabf1850ced1. Use `scripts.check_release.verify` with the matching fabf1850ced1 discovery manifest. Compare the public result with the database and model checks. Never reseed or roll back user data as part of a code rollback. Recheck access cleanup even on failure. The rollback path was prepared and checked. This release did not perform a live failback drill.
 
 Older releases include 79a7b27f42ea, dbaa5a4da2bf, 759e74333eea, 324afdb84a5e, 6ed744c4076d and db95fdfe666c. Use the matching release manifest and archived configuration at each step. These promotions used separate archives, the existing schema and no reseed.
 
 ## Verifying a judging client
 
-Use the previously installed Inspector CLI binary. Run `uv run --locked python scripts/inspector_check.py fabf1850ced1 /absolute/path/to/mcp-inspector` from the repository root. The observed version was 2.20.0. This uses a disposable demo profile, a private temporary client configuration and a read of an empty cart. It checks every input schema against the contract and verifies the serving revision before and after. Never log the client configuration. For full simulated ordering use the authenticated Python checks in `scripts/smoke.py` under the existing test authorization.
+Use the previously installed Inspector CLI binary. Run `uv run --locked python scripts/inspector_check.py dcf657784711 /absolute/path/to/mcp-inspector` from the repository root. The observed version was 2.20.0. This uses a disposable demo profile, a private temporary client configuration and a read of an empty cart. It checks every input schema against the contract and verifies the serving revision before and after. Never log the client configuration. For full simulated ordering use the authenticated Python checks in `scripts/smoke.py` under the existing test authorization.
 
-Run public browser journeys sequentially with one worker. Set `APP_URL=https://13.239.133.4`, `EXPECT_RELEASE=fabf1850ced1`, `OFFICIAL=1` and `TEST_MODEL=1` for the verified target. From `frontend/` use `npm test -- --project=desktop` and then `npm test -- --project=mobile`. Keep the chat benchmark separate. A 429 is a real limit. Retain the failed trace, allow the window to reset, and check for parallel jobs on the same address. The official-mode fixture observes requests and waits between journeys. It never changes server limits or replays an operation.
+Run public browser journeys sequentially with one worker. Set `APP_URL=https://13.239.133.4`, `EXPECT_RELEASE=dcf657784711`, `OFFICIAL=1` and `TEST_MODEL=1` for the verified target. From `frontend/` use `npm test -- --project=desktop` and then `npm test -- --project=mobile`. Keep the chat benchmark separate. A 429 is a real limit. Retain the failed trace, allow the window to reset, and check for parallel jobs on the same address. The official-mode fixture observes requests and waits between journeys. It never changes server limits or replays an operation.
 
 ## Last pre-submission review
 

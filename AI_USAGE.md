@@ -176,6 +176,16 @@ Codex added owner-only approval withdrawal, decline and limit reductions and tes
 
 Codex isolated a browser-only change from the assistant experiments, implemented the Hindi response mappings and voice controls, improved discard, filter reset and receipt feedback, added browser regressions and checked the rendered views. Browser speech fixtures exercise software behavior. Owner listening on this version is outstanding. No inference or speech provider was added.
 
+## December 27 · browser release dcf657784711
+
+Codex prepared and applied the authorized browser release, checked the rollback manifest and fresh isolated restore, ran public browser, model, MCP and evaluation checks and assembled the release evidence. Speech callbacks were simulated. The owner performed the earlier physical tests. Codex did not submit the entry or attest to owner understanding.
+
+The default recovery command still selected the preceding report after the release change. Codex pinned it to the current 40-case report, added a regression check for the report path and repeated the five-case public recovery command. All five passed separately.
+
+## December 27 · submission form reconciliation
+
+Codex used the owner-supplied signed-in Round 2 form text to resolve the deadline, explain the 50/50 assessment, check the description length and clarify evaluator access. It surfaced the harder 10/24 local result in the README. The public code, declaration and competition entry were unchanged.
+
 Codex reconciled the public playback changes with the development-only spoken-input contract and connected assistant UI. The development browser test exercises an explicit dictated turn and server refusal. The public version guards recordings in the browser because its existing API accepts ordinary text.
 
 ## December 27 · assistant limits experiment

@@ -1,8 +1,8 @@
 # Run and verify Twiggy Genie
 
-[Overview](../README.md) · [Local setup](#run-locally) · [MCP client](#connect-an-assistant) · [Evaluation](#reproduce-the-results) · [Operations](OPERATIONS.md)
+[Project overview](../README.md) · [Live release](https://github.com/Sudharsan-M-16/twiggy-genie/tree/dcf657784711) · [MCP setup](#connect-an-assistant) · [Scoring](#reproduce-the-results)
 
-These instructions start the development branch on a fresh local database. For the judging code, use a separate clone of main at [fabf1850ced1](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) and its own migrations. Keep the two databases separate. The schema-aware smoke command below runs from the development checkout and reads the public schema from Git.
+Use an isolated local database for this branch. For the judging app, check out the public release separately.
 
 ## Run locally
 
@@ -94,7 +94,8 @@ From the repository root, run the backend checks and recompute the public result
 
 ```sh
 make verify
-python3 evals/receipts.py artifacts/diner/release/live/official.json
+python3 evals/receipts.py artifacts/voice-review/live/official.json
+# Historical benchmark and first-pass comparisons follow.
 python3 -m evals.release_summary artifacts/diner/release/live
 python3 -m evals.market_comparison
 ```

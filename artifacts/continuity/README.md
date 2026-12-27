@@ -1,4 +1,6 @@
-# Twiggy Genie · owner acceptance and release decision
+# Previous judging release · fabf1850ced1
+
+See [the current public release](../voice-review/README.md) for the new voice controls, reset behavior and public results. This page preserves the earlier owner observations.
 
 [Eight reported issues, Hindi dictation, order references and cancellation](voice/README.md) · Development only. The [latest public probes](voice/probes.jsonl) still identify fabf1850ced1.
 

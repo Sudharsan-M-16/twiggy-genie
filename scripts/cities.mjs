@@ -7,7 +7,7 @@ const { chromium } = createRequire(
 )("playwright");
 
 const origin = "https://13.239.133.4";
-const release = "fabf1850ced1";
+const release = "dcf657784711";
 const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
 const browser = await chromium.launch();
 try {

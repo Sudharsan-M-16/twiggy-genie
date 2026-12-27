@@ -1,3 +1,7 @@
+# Browser release · dcf657784711
+
+The spoken draft guard is client-side. An external bearer client must independently collect human consent. Per-assistant spending limits, OAuth, retry keys and owner-only delegated checkout remain on the development branch. Browser recognition and synthesis capabilities vary by platform. The server receives text. The app adds no speech service or voice recording store. [Current evidence](artifacts/voice-review/README.md).
+
 # Security boundaries for the simulation
 
 ### Connected-client checks on the candidate
