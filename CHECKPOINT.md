@@ -1,3 +1,5 @@
+**27 December · language candidate ca1f02a.** [Paired evidence](artifacts/diner/discovery/README.md) shows 47/48 fresh internal tasks, 179/180 on replay and 35/40 official locally. Candidate-only results. Keep the original 72 production statuses pinned until a completed public verification.
+
 # Release freeze · 26 December 2026 UTC
 
 [Offline cost scenarios](docs/inference-cost.md) use aggregate release telemetry. Self-hosted Qwen remains active. No hosted provider trial or grant usage.

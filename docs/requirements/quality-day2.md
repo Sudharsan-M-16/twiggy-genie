@@ -1,3 +1,5 @@
+**27 December · language candidate ca1f02a.** [Paired evidence](../../artifacts/diner/discovery/README.md) shows 47/48 fresh internal tasks, 179/180 on replay and 35/40 official locally. Candidate-only results. Keep the original 72 production statuses pinned until a completed public verification.
+
 # Serving evidence · 26 December 2026 UTC
 
 [Latest public checks and guest journey](../../artifacts/diner/live/README.md) · [Seven additional peer reviews](../competition-review.md) · [Experimental evidence](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner). All 72 serving statuses remain tied to 66538c71df4c. Candidate-only approvals, purchase caps and retry protection earn no production credit.

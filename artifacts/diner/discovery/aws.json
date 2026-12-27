@@ -1,0 +1,43 @@
+{
+  "utc": "2026-12-27 04:42:31.616852+00:00",
+  "hosts": [
+    {
+      "ip": "13.239.133.4",
+      "state": "running",
+      "kind": "t3.small",
+      "checks": [
+        [
+          "ok",
+          "ok",
+          "ok"
+        ]
+      ],
+      "ssh_sources": 1,
+      "world_open": false
+    }
+  ],
+  "plan": {
+    "accountPlanType": "FREE",
+    "accountPlanStatus": "ACTIVE",
+    "accountPlanRemainingCredits": "{'amount': 155.475778, 'unit': 'USD'}",
+    "accountPlanExpirationDate": "2027-06-09 20:25:22.435000+00:00"
+  },
+  "reads": [
+    [
+      "DescribeInstances",
+      "success"
+    ],
+    [
+      "DescribeInstanceStatus",
+      "success"
+    ],
+    [
+      "DescribeSecurityGroups",
+      "success"
+    ],
+    [
+      "GetAccountPlanState",
+      "success"
+    ]
+  ]
+}

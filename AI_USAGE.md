@@ -103,3 +103,7 @@ Codex inspected seven public Git snapshots and opened the supplied landing pages
 ### Planning costs · December 26 UTC
 
 Codex compared published rates against aggregate Qwen telemetry, implemented an [offline cost calculator](docs/inference-cost.md) and checked its arithmetic and telemetry guards. No external inference, credential, provider switch or production change.
+
+### December 27 · multilingual discovery
+
+Codex froze two internal cohorts before modifying the parser. It ran the serving code and two candidates on local Qwen with the same harness, audited forbidden actions, checked browser journeys, retained the failed thali request and fixed rate-window coupling in the test harness. [Local evidence](artifacts/diner/discovery/README.md). No hosted inference was invoked.

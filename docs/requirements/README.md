@@ -1,3 +1,5 @@
+**27 December · language candidate ca1f02a.** [Paired evidence](../../artifacts/diner/discovery/README.md) shows 47/48 fresh internal tasks, 179/180 on replay and 35/40 official locally. Candidate-only results. Keep the original 72 production statuses pinned until a completed public verification.
+
 # Serving evidence · 26 December 2026 UTC
 
 [Usage and cost assumptions](../inference-cost.md) document the measured self-hosted path. Hypothetical pricing adds no deployment or verification credit.

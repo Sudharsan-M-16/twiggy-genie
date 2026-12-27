@@ -2001,9 +2001,9 @@ def test_release_layout_keeps_static_cache_separate_from_sessions(
     ],
 )
 def test_budget_refinement_keeps_eligibility_without_replanning(
-    discovery_client, revision
+    review_client, revision
 ):
-    c = discovery_client
+    c = review_client
     h = user(c, allergens=[], budget=1200)
     found, _ = turn(c, h, text="Find lunch without eggs. Do not buy.")
     assert found["candidates"]
@@ -2019,8 +2019,14 @@ def test_budget_refinement_keeps_eligibility_without_replanning(
     )
 
 
-def test_deictic_removal_requires_an_unchanged_review(discovery_client):
-    c = discovery_client
+@pytest.fixture(scope="session")
+def review_client(service):
+    # Do not couple late cart-edit tests to the lookup suite's minute window.
+    yield from discovery_service(service)
+
+
+def test_deictic_removal_requires_an_unchanged_review(review_client):
+    c = review_client
     h = user(c, allergens=[], budget=2000)
     state, _ = turn(c, h, action="add", dish_id="r1-1")
     state, tools = turn(c, h, state["version"], text="Isko hatao please")
