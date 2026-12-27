@@ -32,6 +32,7 @@ FROZEN = {
     "dining-frozen",
     "dining-questions",
     "field",
+    "field-reserve",
     "final-transfer",
     "followup",
     "framing",

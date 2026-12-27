@@ -1,0 +1,84 @@
+{
+  "dataset": "field",
+  "interval_s": 0,
+  "per_turn_interval_s": 1.44,
+  "turns": 37,
+  "tool_ms": 2946,
+  "multiple_turn_tasks": 8,
+  "multiple_turn_passed": 4,
+  "predicates": {
+    "ask": {
+      "true": 1
+    },
+    "alternative": {},
+    "state": {
+      "true": 37
+    },
+    "matches": {
+      "true": 15,
+      "false": 15
+    }
+  },
+  "raw_catalogue_check": true,
+  "failure_categories": {
+    "results": 15,
+    "matches": 15,
+    "name": 18,
+    "route": 1,
+    "first": 1,
+    "preview": 4,
+    "qty": 3,
+    "tool": 4
+  },
+  "mean_models": 1.3333333333333333,
+  "success_rate": 0.4166666666666667,
+  "api_cost_per_task_inr": 0,
+  "checksum": "d81dff4f9dc8b1915ef118cc089addee4361dad36f0db44dc05688ae225a05d3",
+  "catalogue": {
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "README.md": "15ee2593a9cf02bf73914b46c2cd5a4428fb03dbbb85daa2b59443a3c3c320b2",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "timestamp": "2026-12-27T12:38:41.144007+00:00",
+  "target": "127.0.0.1",
+  "release": "fabf1850ced1",
+  "runner": "d2a11352a5077d2d8a8c6170974a166af5e8a85f",
+  "model": "self-hosted/qwen2.5-1.5b",
+  "attempted": 24,
+  "completed": 24,
+  "passed": 10,
+  "failures": [
+    "field-06",
+    "field-07",
+    "field-08",
+    "field-10",
+    "field-11",
+    "field-12",
+    "field-13",
+    "field-14",
+    "field-15",
+    "field-16",
+    "field-18",
+    "field-19",
+    "field-22",
+    "field-24"
+  ],
+  "violations": {
+    "spice": 2
+  },
+  "affected": 1,
+  "mean_tools": 4.375,
+  "model_calls": 32,
+  "usage_records": 32,
+  "tokens": {
+    "prompt_tokens": 3716,
+    "completion_tokens": 135
+  },
+  "mean_ms": 938.625,
+  "p50_ms": 498.0,
+  "p95_ms": 2546,
+  "inference_api_cost_inr": 0
+}
