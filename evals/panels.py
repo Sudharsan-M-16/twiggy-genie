@@ -18,6 +18,9 @@ OTHER = {"development", "independent", "route-contrast"}
 
 FROZEN = {
     "adversarial",
+    "apex",
+    "apex-eta",
+    "apex-sealed",
     "arithmetic",
     "assurance",
     "closure",

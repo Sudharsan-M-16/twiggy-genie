@@ -2,6 +2,8 @@
 
 [Live city verification and candidate changes](artifacts/continuity/city/README.md). Production stays fabf1850ced1. All six guest menu responses matched on the public domain. This branch adds signed-in header access, guest form cleanup, larger targets and an in-cart city warning. Local production build, lint and 116 browser checks passed. No server deployment. Keep the release and candidate migrations separate. No fresh language change. The previous 19/24 reserve remains a hold.
 
+The [APEX trials](artifacts/apex/README.md) are now archived here. The merge kept the application tree from a8f2069. The oracle registry initially flagged three omitted workloads. After registration all ten oracle tests and seven historical receipt audits passed. Check with `python -m evals.receipts artifacts/apex/*/apex*.json`.
+
 # December 27 · local language and follow-up comparison
 
 **Freeze production fabf1850ced1, main b9f78eb and fallback 66538c71df4c.** The development application is a8519d1344e8 on assurance/continuity. [New evidence](artifacts/continuity/field/README.md) · [live safety demonstration](docs/WALKTHROUGH_GUIDE.md#show-the-safety-checks-in-90-seconds) · [operator checklist](docs/OPERATIONS.md). No deployment, provider changes, account migration or submission. The owner checks the signed-in portal and keeps the receipt. Confirm a later served certificate by January 1, 03:03 UTC.

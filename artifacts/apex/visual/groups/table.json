@@ -1,0 +1,224 @@
+{
+  "base": "http://localhost:8000",
+  "chromium": "161.0.8219.4",
+  "rows": [
+    {
+      "width": 320,
+      "city": "Bengaluru",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 1222,
+          "feasible": 481,
+          "speed": 33,
+          "heat": 0,
+          "price": 37200,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 1092,
+          "feasible": 481,
+          "speed": 33,
+          "heat": 0,
+          "price": 37200,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 360,
+      "city": "Chennai",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 1036,
+          "feasible": 0,
+          "shortfall": 31600,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 994,
+          "feasible": 0,
+          "shortfall": 31600,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "city": "Pune",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 941,
+          "feasible": 491,
+          "speed": 30,
+          "heat": 0,
+          "price": 30000,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 844,
+          "feasible": 491,
+          "speed": 30,
+          "heat": 0,
+          "price": 30000,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "city": "Hyderabad",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 273,
+          "feasible": 0,
+          "shortfall": 31000,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 273,
+          "feasible": 0,
+          "shortfall": 31000,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "city": "Delhi",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 1021,
+          "feasible": 736,
+          "speed": 28,
+          "heat": 2,
+          "price": 27600,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 661,
+          "feasible": 444,
+          "speed": 28,
+          "heat": 2,
+          "price": 27600,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "city": "Mumbai",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 784,
+          "feasible": 0,
+          "shortfall": 18400,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 415,
+          "feasible": 0,
+          "shortfall": 31600,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "city": "Chennai",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 1036,
+          "feasible": 0,
+          "shortfall": 31600,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 994,
+          "feasible": 0,
+          "shortfall": 31600,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "city": "Bengaluru",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 1222,
+          "feasible": 481,
+          "speed": 33,
+          "heat": 0,
+          "price": 37200,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 1092,
+          "feasible": 481,
+          "speed": 33,
+          "heat": 0,
+          "price": 37200,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "city": "Pune",
+      "release": "local",
+      "posts": 0,
+      "evidence": [
+        {
+          "required": false,
+          "combinations": 941,
+          "feasible": 491,
+          "speed": 30,
+          "heat": 0,
+          "price": 30000,
+          "violations": []
+        },
+        {
+          "required": true,
+          "combinations": 844,
+          "feasible": 491,
+          "speed": 30,
+          "heat": 0,
+          "price": 30000,
+          "violations": []
+        }
+      ]
+    }
+  ]
+}

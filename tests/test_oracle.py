@@ -189,6 +189,9 @@ def test_frozen_transfer_suites_require_source_before_any_network(
     )
     for suite in (
         "owner-transfer",
+        "apex",
+        "apex-eta",
+        "apex-sealed",
         "field",
         "ticket-frozen",
         "day5-transfer",
