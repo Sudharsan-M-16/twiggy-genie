@@ -1,3 +1,7 @@
+## Candidate hold · December 27
+
+[Conversation results](artifacts/conversation-review/README.md) at c0bf344. Three first-pass gates missed. Keep dcf657784711 live. Continue in candidate/assistant-hours for the browse-only regression. Do not use replay to clear these gates.
+
 # December 27 · judging freeze
 
 **Public dcf657784711** · [Release evidence](artifacts/voice-review/README.md) · [72 criteria](artifacts/voice-review/criteria.csv) · [Submission copy](docs/submission.md) · [Owner practice](docs/owner-practice.md)
