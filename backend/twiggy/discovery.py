@@ -9,29 +9,45 @@ class Request(NamedTuple):
     explicit: bool
 
 
-_MODAL = r"(?:can|could|would|may)"
+_MODAL = r"(?:can|could|would|may|might)"
 _VERB = r"(?:see|(?:have |take )?a look at|look at|browse|view|find|show|suggest|recommend|list)"
-# Restrict auxiliaries and request complements to a clause opening. The same
-# words can be part of an unfamiliar restaurant or dish name elsewhere.
 _PROGRESSIVE = r"(?:i(?: am| was|['’]m)|we(?: are| were|['’]re))"
-_LOOKING = r"(?:finding|seeing|having|trying|getting|browsing)"
-_INDIRECT = (
-    rf"(?:{_PROGRESSIVE} (?:craving|(?:in the mood|looking) for"
-    rf"|(?:thinking (?:of|about)|considering) {_LOOKING}|hoping to (?:{_VERB}|get|try|have))"
-    rf"|(?:is there )?any chance of (?:{_LOOKING}|some)|(?:would|could) (?:i|we) try)"
+# The same lookup predicates can occur under a modal or an infinitive.
+# "Get me" remains transaction language and must reach the full planner.
+_LOOKUP = rf"(?:please )?(?:help (?:me|us) (?:to )?)?{_VERB}(?: (?:me|us))?"
+_DINER = rf"(?:{_LOOKUP}|get(?! me\b)|try|have|eat)"
+_LEAD = re.compile(r"^(?:(?:instead|actually|now|okay),? )?(?:please )?")
+# Select a complement by its grammatical head. A finite clause ("if you
+# could ...") or infinitive ("possible to ...") needs its own predicate.
+# A preference can take a noun phrase directly, with no intervening verb.
+_EMBEDDED = re.compile(
+    r"(?:(?:is there )?(?:any|a) chance(?: that)?"
+    rf"|(?:{_PROGRESSIVE} wondering|i wonder|we wonder) (?:if|whether)"
+    rf"|{_PROGRESSIVE} hoping(?: that)?"
+    rf"|(?:{_MODAL} you )?tell (?:me|us)(?: if| whether)?|do you think) "
 )
-# Strip a topic marker only together with a request verb. "Instead of tea"
-# must still reach the substitution guard, including in a nonempty cart.
+_FINITE = re.compile(
+    rf"(?:you {_MODAL} {_LOOKUP}|(?:i|we) {_MODAL} {_DINER}"
+    r"|you (?:have|serve)|there (?:is|are))\b"
+)
+_INFINITIVE = re.compile(
+    rf"(?:(?:is it|{_MODAL} it be) possible(?: for (?:me|us|you))?"
+    rf"|{_MODAL} (?:you|i|we) be able|{_PROGRESSIVE} hoping|(?:i|we)(?:['’]d| would) (?:like|love)) to "
+)
+_PREDICATE = re.compile(rf"{_DINER}\b")
+_PREFERENCE = re.compile(
+    rf"(?:{_PROGRESSIVE} (?:craving|(?:in the mood|looking|hoping) for)"
+    rf"|(?:{_PROGRESSIVE} (?:thinking (?:of|about)|considering)"
+    r"|(?:is there )?(?:any|a) chance of)"
+    r"(?: (?:finding|seeing|having|trying|getting|browsing|some))?)\b"
+)
 _OPEN = re.compile(
-    r"^(?:(?:instead|actually|now|okay),? )?(?:please )?(?:"
-    rf"(?:{_MODAL} (?:i|we|you) |let (?:me|us) |let['’]?s )?(?:please )?"
-    rf"(?:help (?:me|us) (?:to )?)?{_VERB}\b"
-    rf"|(?:i|we)(?:['’]d| would) (?:like|love) to {_VERB}\b"
-    r"|(?:would|do) you mind (?:finding|showing|listing|suggesting|recommending)\b"
-    rf"|(?:what|which) {_MODAL} you {_VERB}\b"
+    rf"(?:(?:{_MODAL} (?:i|we|you) |let (?:me|us) |let['’]?s )?{_LOOKUP}\b"
+    rf"|{_MODAL} (?:i|we) {_DINER}\b"
+    r"|(?:would|do) you mind (?:finding|showing|listing|suggesting|recommending)(?: (?:me|us))?\b"
+    rf"|(?:what|which) {_MODAL} you {_LOOKUP}\b"
     r"|(?:is|are) there\b|(?:do you (?:have|serve)|have you got|how about|what about)\b"
     r"|(?:i|we)(?:['’]d| would) (?:like|love)\b"
-    rf"|{_INDIRECT}\b"
     r"|(?:(?:kya|क्या) )?(?:aap|koi|mujhe|हमें|मैं|हम|हमे|आप|कोई)(?= |$))"
 )
 _QUESTION = re.compile(r"^(?:what|which) (?:(?:sorts?|kinds?|types?) of )?")
@@ -39,8 +55,8 @@ _QUESTION = re.compile(r"^(?:what|which) (?:(?:sorts?|kinds?|types?) of )?")
 # Keep both sides, including unknown modifiers, restrictions and action verbs.
 _INVERSION = re.compile(
     rf" (?:{_MODAL} you {_VERB}(?: (?:to )?(?:me|us))?"
-    r"|(?:could|can|may|might) (?:i|we) (?:have|see|get|try)"
-    r"|do you (?:serve|have)|(?:is |are )?on (?:your |the )?menu)(?= |$)"
+    rf"|{_MODAL} (?:i|we) {_DINER}"
+    rf"|you {_MODAL} {_LOOKUP}|(?:do )?you (?:serve|have)|(?:is |are )?on (?:your |the )?menu)(?= |$)"
 )
 _ENGLISH_END = re.compile(
     rf" (?:{_MODAL} you {_VERB}(?: me| us)?|do you (?:serve|have)|(?:is |are )?on (?:your |the )?menu)$"
@@ -58,7 +74,44 @@ _HINDI_VERB = re.compile(
     r"|dikh(?:aiye|aenge|ao|ana)|बताइए|दिखाना|मिलेगा|मिलेगी|mileg[ai]"
     r"|(?:hai|hain) kya|है क्या)(?: kya| क्या)?(?=$|[ ,.!?])"
 )
+_CLAUSE_END = re.compile(r"[!?;]|\.(?!\d)|\b(?:then|but)\b")
 _POLITE = re.compile(r"(?:,? please)?[.!?]*$")
+
+
+def _inversion(text: str) -> str | None:
+    question = _QUESTION.match(text)
+    if not question:
+        return None
+    stop = _CLAUSE_END.search(text, question.end())
+    # Include the space before a predicate with no intervening noun.
+    predicate = _INVERSION.search(
+        text, question.end() - 1, stop.start() if stop else len(text)
+    )
+    if not predicate:
+        return None
+    food = text[question.end() : predicate.start()]
+    return (food + text[predicate.end() :]).strip()
+
+
+def _opening(text: str) -> Request:
+    """Only consume a lead-in together with its complete complement."""
+    start = _LEAD.match(text)
+    pos = start.end() if start else 0
+    if head := _INFINITIVE.match(text, pos):
+        predicate = _PREDICATE.match(text, head.end())
+    elif nominal := _PREFERENCE.match(text, pos):
+        predicate = nominal
+    elif head := _EMBEDDED.match(text, pos):
+        if (subject := _inversion(text[head.end() :])) is not None:
+            return Request(subject, True)
+        predicate = _FINITE.match(text, head.end())
+    else:
+        predicate = _OPEN.match(text, pos)
+    if not predicate:
+        return Request(text, False)
+    subject = text[predicate.end() :].strip()
+    subject = re.sub(r"^instead (?!of )", "", subject)
+    return Request(subject.removesuffix(" instead").strip(), True)
 
 
 def parse_request(text: str) -> Request:
@@ -70,18 +123,9 @@ def parse_request(text: str) -> Request:
     """
     text = " ".join(text.casefold().split())
     text = _POLITE.sub("", text).strip()
-    opening = _OPEN.match(text)
-    if opening:
-        text = text[opening.end() :].strip()
-        text = re.sub(r"^(?:me |us )?(?:instead (?!of ))?", "", text)
-        text = text.removesuffix(" instead").strip()
-    question = _QUESTION.match(text)
-    if question:
-        predicate = _INVERSION.search(text, question.end())
-        if predicate:
-            food = text[question.end() : predicate.start()]
-            text = (food + text[predicate.end() :]).strip()
-            return Request(text, True)
+    text, opening = _opening(text)
+    if (subject := _inversion(text)) is not None:
+        return Request(subject, True)
     verb = _HINDI_VERB.search(text)
     if verb:
         food = re.sub(r"^(?:kya|क्या) ", "", text[: verb.start()])

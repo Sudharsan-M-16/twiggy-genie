@@ -582,11 +582,8 @@ def position(msg: str) -> int | None:
 
 
 def grounded_query(msg: str, proposal: str, limits: dict) -> str:
-    """A name must be grounded in this request even if the planner echoes a hint."""
-    actual = keywords(msg, limits).split()
-    mentioned = [w for w in keywords(proposal, limits).split() if w in actual]
-    # A shortened proposal must not turn a named dish into a broader search.
-    return " ".join(mentioned if set(mentioned) == set(actual) else actual)
+    """Keep the diner's token order and repetitions, even if a model changes them."""
+    return keywords(msg, limits)
 
 
 # For compound turns, authorization is the intersection of the clauses.
