@@ -279,3 +279,44 @@ def test_code_switched_discovery_preserves_compounds():
         msg = transliterate(text)
         assert tokens(grounded_query(msg, "pizza", extract(msg))) == tuple(name.split())
         assert read_scope(msg) == "search"
+
+
+@pytest.mark.parametrize("name", ["dragon fruit dosa", "rare basil tea", "mint house"])
+def test_context_is_not_a_dish_modifier(name):
+    for lead, tail in [
+        ("Do you reckon there is any ", " nearby?"),
+        ("Just got back from the office. Could we see ", "?"),
+        ("We missed lunch. Can you suggest ", " after the match?"),
+        ("Do we have any ", " available right now?"),
+        ("I was really hoping for ", " for a quick bite"),
+        ("Is there a way to browse ", " for dinner?"),
+        ("Our guests are over. Show us ", " options"),
+        ("Would ", " be possible tonight?"),
+        ("Koi ", " hai kya, bas dikhana."),
+        ("", " mil sakti hai kya aaj?"),
+        ("", " मिलेगी क्या? बस देखना है।"),
+    ]:
+        msg = (lead + name + tail).casefold()
+        assert grounded_query(msg, "", extract(msg)) == name, msg
+        assert read_scope(msg) == "search", msg
+
+
+def test_conversational_veto_and_group_question_are_read_only():
+    from twiggy.retrieval import transliterate
+
+    for raw, expected in [
+        ("अभी केवल चावल दिखाइए, कुछ मत खरीदना।", "rice"),
+        ("Any mint dosa for me and a friend? Just browsing, no order.", "mint dosa"),
+    ]:
+        text = transliterate(raw.casefold())
+        part = discovery_only(text)
+        assert part and grounded_query(part, "", extract(text)) == expected
+    assert discovery_only("only browsing, no order") == ""
+    for msg in (
+        "i missed garlic. show us rice",
+        "match cafe. could you show tea",
+        "show me mint for a quick bite cafe",
+    ):
+        assert any(
+            w in grounded_query(msg, "", extract(msg)) for w in ["garlic", "cafe"]
+        )
