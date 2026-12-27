@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_indirect_heads_preserve_clause_boundaries_and_direct_noun_phrases ____
+
+    def test_indirect_heads_preserve_clause_boundaries_and_direct_noun_phrases():
+>       assert parse_request("i'm craving seeing stars cafe").subject == "seeing stars cafe"
+E       AssertionError: assert 'stars cafe' == 'seeing stars cafe'
+E
+E         - seeing stars cafe
+E         + stars cafe
+
+tests/test_request_spans.py:115: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_request_spans.py::test_indirect_heads_preserve_clause_boundaries_and_direct_noun_phrases
+1 failed, 14 deselected in 0.34s

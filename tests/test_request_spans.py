@@ -109,3 +109,35 @@ def test_nested_request_keeps_populated_cart_when_model_proposes_incorrect_read_
                 assert state["cart"]["items"] == [item] and "pending" not in state
 
     asyncio.run(exercise())
+
+
+def test_indirect_heads_preserve_clause_boundaries_and_direct_noun_phrases():
+    assert parse_request("i'm craving seeing stars cafe").subject == "seeing stars cafe"
+    assert (
+        parse_request("we're hoping for finding nemo rolls").subject
+        == "finding nemo rolls"
+    )
+    assert parse_request("we're considering us pizza").subject == "us pizza"
+    for phrase in (
+        "could you tell me what rice. you serve saffron",
+        "i'm wondering if you would never show me rice",
+        "would you be able to order tea",
+    ):
+        assert parse_request(phrase).subject == phrase
+    for prefix in ("i was wondering if i could", "would it be possible to", "can i"):
+        assert read_scope(f"{prefix} get me rice") is None
+    for text in (
+        "is there a chance you can recommend smoked rice",
+        "we were hoping you could find smoked rice",
+        "would you be able to suggest smoked rice",
+        "could you tell me which smoked rice you would suggest",
+        "could you tell me what you serve with smoked rice",
+    ):
+        assert read_scope(text) == "search"
+        assert grounded_query(text, "", {}) == "smoked rice"
+
+
+def test_inverted_lookup_cannot_consume_a_transaction_or_a_reference():
+    assert read_scope("what could i get me for lunch") is None
+    assert read_scope("could you tell me what rice can i get me for lunch") is None
+    assert read_scope("what can you show me that one") == "clarify"

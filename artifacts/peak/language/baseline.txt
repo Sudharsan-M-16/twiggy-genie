@@ -12,7 +12,7 @@ prefix = 'any chance you could show me'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'any chance y...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + any chance you could show me chance cafe under ₹330 within 27 minutes without sesame
 E             ? ++++       +++++++++++++++++++++++++
@@ -30,7 +30,7 @@ prefix = 'is there any chance we might try'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'any chance w...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + any chance we might try chance cafe under ₹330 within 27 minutes without sesame
 E             ? ++++       ++++++++++++++++++++
@@ -48,7 +48,7 @@ prefix = 'i was wondering whether you could recommend'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'i was wonder...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + i was wondering whether you could recommend chance cafe under ₹330 within 27 minutes without sesame
 
@@ -65,7 +65,7 @@ prefix = 'we’re wondering if you can help us find'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'we’re wonder...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + we’re wondering if you can help us find chance cafe under ₹330 within 27 minutes without sesame
 
@@ -82,7 +82,7 @@ prefix = 'would it be possible to see'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'would it be ...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + would it be possible to see chance cafe under ₹330 within 27 minutes without sesame
 E             ? ++++++++++++++++++++++++++++
@@ -100,7 +100,7 @@ prefix = 'is it possible for us to have a look at'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'is it possib...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + is it possible for us to have a look at chance cafe under ₹330 within 27 minutes without sesame
 
@@ -117,7 +117,7 @@ prefix = "we're considering"
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           assert "we're consid...ithout sesame" == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + we're considering chance cafe under ₹330 within 27 minutes without sesame
 E             ? ++++++++++++++++++
@@ -135,7 +135,7 @@ prefix = 'i am thinking about'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'i am thinkin...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + i am thinking about chance cafe under ₹330 within 27 minutes without sesame
 E             ? ++++++++++++++++++++
@@ -153,7 +153,7 @@ prefix = 'we were hoping for'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'we were hopi...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + we were hoping for chance cafe under ₹330 within 27 minutes without sesame
 E             ? +++++++++++++++++++
@@ -171,7 +171,7 @@ prefix = 'could you tell me what'
             msg = f"{prefix} {name}{predicate}{limits}?"
 >           assert parse_request(msg).subject == name + limits
 E           AssertionError: assert 'could you te...ithout sesame' == 'chance cafe ...ithout sesame'
-E             
+E
 E             - chance cafe under ₹330 within 27 minutes without sesame
 E             + could you tell me what chance cafe you serve under ₹330 within 27 minutes without sesame
 E             ? +++++++++++++++++++++++           ++++++++++
@@ -182,7 +182,7 @@ ____ test_model_cannot_reorder_or_change_multiplicity_of_the_requested_name ____
     def test_model_cannot_reorder_or_change_multiplicity_of_the_requested_name():
 >       assert grounded_query("find plum plum tart", "tart plum", {}) == "plum plum tart"
 E       AssertionError: assert 'tart plum' == 'plum plum tart'
-E         
+E
 E         - plum plum tart
 E         + tart plum
 
@@ -209,7 +209,7 @@ _________ test_no_partial_wrapper_or_unbounded_search_for_a_predicate __________
             "we're considering rice with galactic fennel", "rice", {}
         ) == ("rice galactic fennel")
 E       AssertionError: assert 'we re consid...lactic fennel' == 'rice galactic fennel'
-E         
+E
 E         - rice galactic fennel
 E         + we re considering rice galactic fennel
 
@@ -242,11 +242,11 @@ _ test_nested_request_keeps_populated_cart_when_model_proposes_incorrect_read_or
                     assert bot.search.await_args.args[0]["query"] == "rose tea"
                     assert state["limits"] == extract(msg)
                     assert state["cart"]["items"] == [item] and "pending" not in state
-    
+
 >       asyncio.run(exercise())
 
-tests/test_request_spans.py:111: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_request_spans.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 /home/sudharsan/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:195: in run
     return runner.run(main)
            ^^^^^^^^^^^^^^^^
@@ -264,19 +264,19 @@ backend/twiggy/agent.py:724: in reason
 backend/twiggy/agent.py:552: in recent
     order = await self.call("recent_order")
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = <AsyncMock id='123605852840368'>, args = ('recent_order',), kwargs = {}
 
     async def _execute_mock_call(self, /, *args, **kwargs):
         # This is nearly just like super(), except for special handling
         # of coroutines
-    
+
         _call = _Call((args, kwargs), two=True)
         self.await_count += 1
         self.await_args = _call
         self.await_args_list.append(_call)
-    
+
         effect = self.side_effect
         if effect is not None:
             if _is_exception(effect):
