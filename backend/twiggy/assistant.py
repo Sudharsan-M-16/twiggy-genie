@@ -1,6 +1,5 @@
 """Optional MCP delegation. Only a signed-in owner can release a purchase."""
 
-import os
 import secrets
 from datetime import timedelta
 from typing import Literal
@@ -13,13 +12,33 @@ from . import db as d
 from .auth import engine
 from .commerce import Refusal, digest, execute, now
 from .db import assistants as grants
+from .origin import origin
 from .policy import Input, Label, Money, paise
 
 router = APIRouter(prefix="/api/assistant")
-link = os.getenv("PUBLIC_ORIGIN", "http://localhost:8000").rstrip("/") + "/#assistant"
+link = origin + "/#assistant"
+resource_uri = origin + "/mcp"
 
-
-resource_uri = link.removesuffix("/#assistant") + "/mcp"
+# The fixed dining grant never inherits a newly registered commerce tool.
+# Cancellation stays with the owner. Checkout has additional controls below.
+DINING_TOOLS = frozenset(
+    {
+        "search_restaurants",
+        "get_menu",
+        "view_cart",
+        "recent_order",
+        "track_order",
+        "add_to_cart",
+        "restrict_cart",
+        "update_cart_item",
+        "remove_from_cart",
+        "replace_cart_item",
+        "clear_cart",
+        "preview_order",
+        "approve_high_value",
+        "place_order",
+    }
+)
 
 
 class Limits(Input):
@@ -43,14 +62,10 @@ def spent(row):
 
 def lookup(secret):
     with engine.connect() as conn:
-        return conn.scalar(
-            select(grants.c.user_id).where(
-                grants.c.secret == secret,
-                grants.c.expires > now(),
-                grants.c.oauth_resource.is_(None)
-                | (grants.c.oauth_resource == resource_uri),
-            )
-        )
+        row = conn.execute(
+            select(grants).where(grants.c.secret == secret)
+        ).one_or_none()
+        return row.user_id if row and active(row) else None
 
 
 def lock(conn, uid):
@@ -64,13 +79,32 @@ def lock(conn, uid):
     return version, row
 
 
-def active(row):
-    return bool(
-        row
-        and row.secret
-        and row.expires > now()
-        and row.oauth_resource in (None, resource_uri)
+def owner_lock(conn, request: Request):
+    # Middleware may have admitted this request before logout or expiry. Recheck
+    # after waiting for commerce, and serialize the decision with token deletion.
+    uid = request.state.uid
+    state = lock(conn, uid)
+    token_id = digest(request.headers["authorization"].partition(" ")[2])
+    expiry = conn.scalar(
+        select(d.tokens.c.expires)
+        .where(d.tokens.c.user_id == uid, d.tokens.c.id == token_id)
+        .with_for_update(read=True)
     )
+    if not expiry or expiry <= now():
+        raise HTTPException(
+            401, "AUTH_REQUIRED", headers={"WWW-Authenticate": "Bearer"}
+        )
+    return state
+
+
+def active(row):
+    if not row or not row.secret or row.expires <= now():
+        return False
+    # Only manual grants have neither OAuth field. A missing audience cannot
+    # turn an OAuth bearer into a manual one, including after middleware.
+    if row.oauth_client is None:
+        return row.oauth_resource is None
+    return row.oauth_resource == resource_uri
 
 
 def change(conn, uid, **fields):
@@ -78,12 +112,20 @@ def change(conn, uid, **fields):
 
 
 def connect(
-    uid, limits, *, token=None, code=None, client=None, challenge=None, resource=None
+    request: Request,
+    limits,
+    *,
+    token=None,
+    code=None,
+    client=None,
+    challenge=None,
+    resource=None,
 ):
     # Connection rotation never resets today’s spend. An authorization code
     # is a pending grant and cannot act until its bound client redeems it.
+    uid = request.state.uid
     with engine.begin() as conn:
-        _, row = lock(conn, uid)
+        _, row = owner_lock(conn, request)
         if not conn.scalar(select(d.users.c.email).where(d.users.c.id == uid)):
             raise HTTPException(403, "SIGN_IN_REQUIRED")
         values = dict(
@@ -108,25 +150,29 @@ def connect(
 @router.post("")
 def issue(request: Request, body: Limits):
     token = "tg_" + secrets.token_urlsafe(32)
-    connect(request.state.uid, body, token=token)
+    connect(request, body, token=token)
     return {"token": token}
+
+
+def disconnect(conn, uid):
+    # Caller holds the profile lock. Keep the daily ledger and order receipts.
+    change(
+        conn,
+        uid,
+        secret=None,
+        review=None,
+        oauth_code=None,
+        challenge=None,
+        oauth_client=None,
+        oauth_resource=None,
+    )
 
 
 @router.delete("")
 def revoke(request: Request):
-    uid = request.state.uid
     with engine.begin() as conn:
-        lock(conn, uid)
-        change(
-            conn,
-            uid,
-            secret=None,
-            review=None,
-            oauth_code=None,
-            challenge=None,
-            oauth_client=None,
-            oauth_resource=None,
-        )
+        owner_lock(conn, request)
+        disconnect(conn, request.state.uid)
     return {"active": False}
 
 
@@ -157,7 +203,7 @@ def current(conn, uid, row, version):
 def status(request: Request):
     uid = request.state.uid
     with engine.begin() as conn:
-        version, row = lock(conn, uid)
+        version, row = owner_lock(conn, request)
         orders = d.orders.c
         source = d.assistant_orders.c
         history = (
@@ -195,7 +241,7 @@ def status(request: Request):
 def approve(request: Request, body: Approval):
     uid = request.state.uid
     with engine.begin() as conn:
-        version, row = lock(conn, uid)
+        version, row = owner_lock(conn, request)
         review = current(conn, uid, row, version)
         if (
             row is None
@@ -222,7 +268,7 @@ def delegated(conn, uid, secret, name, args):
     version, row = lock(conn, uid)
     if not active(row) or row.secret != secret:
         raise Refusal("AUTH_REQUIRED")
-    if name == "cancel_order":
+    if name not in DINING_TOOLS:
         raise Refusal("OWNER_ONLY")
     if name in ("place_order", "approve_high_value"):
         confirmation = args.get("confirmation_id")

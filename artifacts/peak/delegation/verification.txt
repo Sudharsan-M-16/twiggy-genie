@@ -1,0 +1,80 @@
+27 December 2026 UTC  |  peak/oauth  |  base 7a903af
+Python 3.12.16  mcp 1.30.0  httpx 0.29.0  pgserver 0.1.4  fastapi 0.168.3  sqlalchemy 2.0.59  pytest 9.2.0
+
+Initial regression checks on synthetic data
+
+FAILED tests/test_public_origin.py::test_public_origin_requires_a_single_secure_authority
+FAILED tests/test_flow.py::test_oauth_connection_is_not_checkout_consent[twiggy-claude-Claude-claude.ai-/api/mcp/auth_callback]
+FAILED tests/test_flow.py::test_oauth_connection_is_not_checkout_consent[twiggy-chatgpt-ChatGPT-chatgpt.com-/connector_platform_oauth_redirect]
+FAILED tests/test_flow.py::test_oauth_revoke_rejects_ambiguous_inputs - asser...
+FAILED tests/test_flow.py::test_owner_logout_before_locked_consent - Failed: ...
+5 failed, 1 passed, 130 deselected in 4.60s
+
+11 passed, 125 deselected in 5.45s
+
+FAILED tests/test_flow.py::test_sdk_oauth_roundtrip_to_real_mcp - assert 400 ...
+FAILED tests/test_flow.py::test_oauth_public_metadata_and_origin - AssertionE...
+2 failed, 134 deselected in 4.96s
+
+16 passed, 121 deselected in 6.35s
+
+FAILED tests/test_flow.py::test_delegation_revoked_after_middleware_and_incomplete_results
+1 failed, 1 passed, 134 deselected in 4.47s
+
+ruff format --check . && ruff check . && pyright && git diff --check
+149 files already formatted
+All checks passed!
+0 errors, 0 warnings, 0 informations
+
+Full suite, first attempt. The shell exited 143 before results.
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 61%]
+...
+The temporary PostgreSQL cluster was stopped and the next attempt isolated temporary files.
+
+One bounded retry. CHECK_PREVIOUS_RELEASE=1 pytest -q -rs --cov --cov-report=term-missing --cov-report=json:.coverage.json
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 61%]
+.............................................................s.......... [ 76%]
+........................................................................ [ 91%]
+........................................                                 [100%]
+=============================== warnings summary ===============================
+tests/test_flow.py::test_database_outage_and_reconnect
+  <virtualenv>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                          Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------
+backend/twiggy/agent.py         507      3    270      4    99%   459->466, 830, 859, 910
+backend/twiggy/app.py           154      0     38      0   100%
+backend/twiggy/assistant.py     136      0     38      0   100%
+backend/twiggy/auth.py           88      0     10      0   100%
+backend/twiggy/chat.py          126      0     22      0   100%
+backend/twiggy/commerce.py      229      0    132      0   100%
+backend/twiggy/contracts.py      78      0      0      0   100%
+backend/twiggy/db.py             37      0      0      0   100%
+backend/twiggy/discovery.py      28      0      6      0   100%
+backend/twiggy/group.py          95      0     38      0   100%
+backend/twiggy/oauth.py         137      1     34      1    99%   125
+backend/twiggy/official.py       82      0     24      0   100%
+backend/twiggy/origin.py         15      0      4      0   100%
+backend/twiggy/planner.py       289      1    124      1    99%   274
+backend/twiggy/policy.py         74      0     26      0   100%
+backend/twiggy/retrieval.py      39      0     16      0   100%
+backend/twiggy/seed.py           83      0     26      0   100%
+-------------------------------------------------------------------------
+TOTAL                          2197      5    808      6    99%
+Coverage JSON written to file .coverage.json
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_menu_preflight.py:57: Organizer data is local only
+471 passed, 1 skipped, 1 warning in 65.30s (0:01:05)
+
+Branch coverage 802/808 (99.26%)

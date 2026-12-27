@@ -13,7 +13,7 @@ from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import Field
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
@@ -22,10 +22,11 @@ from . import assistant
 from .auth import engine
 from .commerce import digest, now
 from .db import assistants
+from .origin import LOOPBACK
+from .origin import origin as issuer
 from .policy import Input
 
 router = APIRouter()
-issuer = assistant.link.removesuffix("/#assistant")
 resource = assistant.resource_uri
 metadata = "/.well-known/oauth-protected-resource/mcp"
 challenge_header = f'Bearer resource_metadata="{issuer}{metadata}", scope="dining"'
@@ -38,7 +39,7 @@ clients = {
         "https://chatgpt.com/connector_platform_oauth_redirect",
     ),
 }
-if urlsplit(issuer).hostname in {"localhost", "127.0.0.1"}:
+if urlsplit(issuer).hostname in LOOPBACK:
     clients["twiggy-local"] = (
         "Local MCP client",
         "http://127.0.0.1:6274/oauth/callback",
@@ -62,6 +63,8 @@ def authorization_server():
         issuer=issuer,
         authorization_endpoint=issuer + "/oauth/authorize",
         token_endpoint=issuer + "/oauth/token",
+        revocation_endpoint=issuer + "/oauth/revoke",
+        revocation_endpoint_auth_methods_supported=["none"],
         authorization_response_iss_parameter_supported=True,
         response_types_supported=["code"],
         grant_types_supported=["authorization_code"],
@@ -71,7 +74,11 @@ def authorization_server():
     )
 
 
-def parse(encoded: str, *, authorization: bool):
+class InvalidScope(ValueError):
+    pass
+
+
+def parameters(encoded: str):
     if len(encoded) > 4096:
         raise ValueError
     pairs = parse_qsl(
@@ -82,15 +89,18 @@ def parse(encoded: str, *, authorization: bool):
         errors="strict",
     )
     params = dict(pairs)
-    client = clients.get(params.get("client_id", ""))
-    if (
-        not client
-        or len(params) != len(pairs)
-        or params.get("redirect_uri") != client[1]
-        or params.get("resource") != resource
-        or params.get("scope", "dining") != "dining"
-    ):
+    if len(params) != len(pairs) or params.get("client_id") not in clients:
         raise ValueError
+    return params
+
+
+def parse(encoded: str, *, authorization: bool):
+    params = parameters(encoded)
+    client = clients[params["client_id"]]
+    if params.get("redirect_uri") != client[1] or params.get("resource") != resource:
+        raise ValueError
+    if params.get("scope", "dining") != "dining":
+        raise InvalidScope
     allowed = {"client_id", "redirect_uri", "resource", "scope"}
     if authorization:
         allowed.update(
@@ -122,6 +132,8 @@ def parse(encoded: str, *, authorization: bool):
 def authorize(request: Request):
     try:
         params = parse(request.url.query, authorization=True)
+    except InvalidScope:
+        return JSONResponse({"error": "invalid_scope"}, 400)
     except ValueError:
         # No redirect on unvalidated input.
         return JSONResponse({"error": "invalid_request"}, 400)
@@ -159,7 +171,7 @@ def decide(request: Request, body: Decision):
     if body.allow:
         result["code"] = secrets.token_urlsafe(32)
         assistant.connect(
-            request.state.uid,
+            request,
             body,
             code=result["code"],
             client=params["client_id"],
@@ -213,19 +225,64 @@ def redeem(params):
     return None
 
 
+async def form_body(request: Request):
+    if (
+        request.headers.get("content-type", "").split(";")[0].lower()
+        != "application/x-www-form-urlencoded"
+        or len(request.headers.getlist("content-type")) != 1
+        or "authorization" in request.headers
+        or request.url.query
+    ):
+        raise ValueError
+    return (await request.body()).decode()
+
+
 @router.post("/oauth/token")
 async def token(request: Request):
     try:
-        if (
-            request.headers.get("content-type", "").split(";")[0].lower()
-            != "application/x-www-form-urlencoded"
-            or "authorization" in request.headers
-        ):
-            raise ValueError
-        params = parse((await request.body()).decode(), authorization=False)
+        params = parse(await form_body(request), authorization=False)
+    except InvalidScope:
+        return JSONResponse({"error": "invalid_scope"}, 400)
     except ValueError:
         return JSONResponse({"error": "invalid_request"}, 400)
     result = await run_in_threadpool(redeem, params)
     if not result:
         return JSONResponse({"error": "invalid_grant"}, 400)
     return JSONResponse(result, headers={"Pragma": "no-cache"})
+
+
+def disconnect_client(client_id: str, token: str):
+    secret = digest(token)
+    with engine.begin() as conn:
+        uid = conn.scalar(
+            select(assistants.c.user_id).where(assistants.c.secret == secret)
+        )
+        if uid:
+            # A replacement may have committed while this request waited.
+            _, row = assistant.lock(conn, uid)
+            if (
+                row
+                and row.secret == secret
+                and row.oauth_client == client_id
+                and row.oauth_resource == resource
+            ):
+                assistant.disconnect(conn, uid)
+
+
+@router.post("/oauth/revoke")
+async def revoke(request: Request):
+    """RFC 7009 public clients. No refresh tokens or client secrets are issued."""
+    try:
+        params = parameters(await form_body(request))
+        if not params.get("token") or params.keys() - {
+            "client_id",
+            "token",
+            "token_type_hint",
+        }:
+            raise ValueError
+    except ValueError:
+        return JSONResponse({"error": "invalid_request"}, 400)
+    # Unknown hints are ignored. Do not disclose whether a submitted token
+    # exists, has expired or belongs to a different registered client.
+    await run_in_threadpool(disconnect_client, params["client_id"], params["token"])
+    return Response(status_code=200)
