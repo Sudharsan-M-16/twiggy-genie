@@ -17,6 +17,11 @@ LEGACY = {
 OTHER = {"development", "independent", "route-contrast"}
 
 FROZEN = {
+    "late-menu",
+    "crossing",
+    "crossing-reserve",
+    "dinner-call",
+    "dinner-call-reserve",
     "adversarial",
     "apex",
     "apex-eta",
