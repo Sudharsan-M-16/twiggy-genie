@@ -267,6 +267,9 @@ class Planner:
                 max_tokens=4,
                 grammar=_grammar(routes),
             )
+        return self._structured_payload(text, context)
+
+    def _structured_payload(self, text: str, context: dict) -> dict:
         messages = [
             dict(role="system", content=PROMPT),
             dict(

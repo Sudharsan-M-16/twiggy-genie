@@ -36,7 +36,9 @@ def payload(planner, case, compact):
         "previous": ["show lunch ideas"],
         "step": 1,
     }
-    request = planner._payload(text, context)
+    # This historical experiment compares JSON encodings only. The
+    # compact route has a plain-text payload and is measured separately.
+    request = planner._structured_payload(text, context)
     user = request["messages"][-1]
     if compact:
         user["content"] = json.dumps(

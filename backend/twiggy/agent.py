@@ -422,7 +422,7 @@ class Agent:
                     self.s.update(pending=p, stage=stage)
                 if self.s.get("hindi"):
                     return (
-                        "आवाज़ से ऑर्डर की पुष्टि नहीं हो सकती। कार्ट जाँचकर पुष्टि का बटन दबाएँ।"
+                        "आवाज़ से ऑर्डर की पुष्टि नहीं हो सकती। कार्ट जाँचकर पुष्टि का बटन दबाएँ। Review before confirming."
                     )
                 return "Voice input cannot approve a purchase. Review your cart and use the confirmation button."
             action = "approve"

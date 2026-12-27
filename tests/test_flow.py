@@ -3155,6 +3155,7 @@ def test_web_session_requires_cookie_client_binding_and_expiry(service):
 def test_optional_google_login(service, monkeypatch):
     """Offline issuer fixture. No developer account, Google traffic or real identities."""
     import time
+    from contextlib import closing
     from urllib.parse import parse_qs, urlsplit
 
     import jwt
@@ -3212,7 +3213,10 @@ def test_optional_google_login(service, monkeypatch):
         return httpx.Response(200, json={"id_token": token})
 
     monkeypatch.setattr(gl, "transport", httpx.MockTransport(provider))
-    with TestClient(app, base_url="https://localhost", follow_redirects=False) as c:
+    # Exercise web routes without starting the process-wide MCP manager a second time.
+    with closing(
+        TestClient(app, base_url="https://localhost", follow_redirects=False)
+    ) as c:
         assert not c.get(config).json()["enabled"]
         assert c.post(start, headers=headers).status_code == 404
         monkeypatch.setenv("GENIE_GOOGLE_CLIENT_ID", cid)
