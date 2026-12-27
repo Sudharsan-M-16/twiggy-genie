@@ -36,7 +36,7 @@ _INFINITIVE = re.compile(
 )
 _PREDICATE = re.compile(rf"{_DINER}\b")
 _PREFERENCE = re.compile(
-    rf"(?:{_PROGRESSIVE} (?:craving|(?:in the mood|looking|hoping) for)"
+    rf"(?:(?:i|we) feel like|{_PROGRESSIVE} (?:craving|(?:in the mood|looking|hoping) for)"
     rf"|(?:{_PROGRESSIVE} (?:thinking (?:of|about)|considering)"
     r"|(?:is there )?(?:any|a) chance of)"
     r"(?: (?:finding|seeing|having|trying|getting|browsing|some))?)\b"
@@ -68,10 +68,12 @@ _AVAILABILITY = re.compile(
 # never the following budget, ingredients, qualifications or commands.
 _HINDI_VERB = re.compile(
     r" (?:"
-    r"(?:mil|dikha|bata|suggest) (?:sakt[aei] (?:hai|hain|ho)|jayeg[ai]|kar(?:na|o))"
-    r"|(?:मिल|दिखा|बता) (?:सकता|सकती|सकते) (?:है|हैं|हो)"
+    # A borrowed verb can take the light verb kar before the modal.
+    # Do not remove standalone kar, which may introduce a cart action.
+    r"(?:mil|dikha|bata|मिल|दिखा|बता|(?:suggest|recommend|show|list)(?: kar)?) "
+    r"(?:sakt[aei] (?:hai|hain|ho)|(?:सकता|सकती|सकते) (?:है|हैं|हो)|jayeg[ai]|kar(?:na|o))"
     r"|(?:चाहता|चाहती|चाहते) (?:हूँ|हूं|हैं)"
-    r"|dikh(?:aiye|aenge|ao|ana)|बताइए|दिखाना|मिलेगा|मिलेगी|mileg[ai]"
+    r"|dikh(?:aiye|aenge|ao|ana)|बताइए|दिखाना|मिलेगा|मिलेगी|मिलेंगे|मिलेंगी|milen?g[aei]"
     r"|(?:hai|hain) kya|है क्या)(?: kya| क्या)?(?=$|[ ,.!?])"
 )
 _CLAUSE_END = re.compile(r"[!?;]|\.(?!\d)|\b(?:then|but)\b")

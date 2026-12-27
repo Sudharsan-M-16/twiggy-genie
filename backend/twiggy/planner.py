@@ -595,7 +595,7 @@ _REPORTED = re.compile(
 _QUOTE = re.compile(r"""["“‘][^"”’]*["”’]|(?<!\w)'[^']+'(?!\w)""")
 _VETO = re.compile(
     r"\b(?:(?:don['’]t|do not|never|no|without)\s+(?:please\s+)?"
-    r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update)\w*"
+    r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update|put)\w*"
     r"|just (?:browsing|looking)|browse only|(?:order|add|confirm) (?:mat|nahi) (?:karo|karna))\b"
     r"|ऑर्डर\s+मत"
 )
@@ -642,6 +642,10 @@ def discovery_only(text: str) -> str | None:
             r"(?:only|just) (?:show|list)(?: me)? (?:options|suggestions|choices)", part
         ):
             reminder = part
+            continue
+        # An objectless reminder cannot nominate a second dish, nor does it
+        # authorize a broad search by itself. Keep named lookups ambiguous.
+        if re.fullmatch(r"(?:just|only) (?:show|tell)(?: me| us)?", part):
             continue
         # A standalone request may be a noun phrase. Only an affirmative
         # clause can trigger read-only discovery. A second one stays ambiguous.

@@ -141,3 +141,53 @@ def test_inverted_lookup_cannot_consume_a_transaction_or_a_reference():
     assert read_scope("what could i get me for lunch") is None
     assert read_scope("could you tell me what rice can i get me for lunch") is None
     assert read_scope("what can you show me that one") == "clarify"
+
+
+def test_predicates_around_a_name_preserve_the_whole_object_and_budget():
+    from twiggy.retrieval import transliterate
+
+    for before, verb in (
+        ("kya ", "milengi"),
+        ("", "milenge"),
+        ("aap ", "suggest kar sakte hain"),
+        ("क्या ", "मिलेंगे"),
+        ("आप ", "recommend कर सकती हैं"),
+    ):
+        for dish in ("sesame clouds", "saffron steam"):
+            msg = transliterate(f"{before}{dish} {verb} below ₹412?")
+            assert read_scope(msg) == "search"
+            assert extract(msg) == {"max_price": 411.99}
+            assert grounded_query(msg, "steam", extract(msg)) == dish
+    msg = transliterate("कोई चाट मिल सकती है 425 रुपये के अंदर?")
+    assert grounded_query(msg, "", extract(msg)) == "chaat"
+    assert extract(msg) == {"max_price": 425}
+    assert parse_request("miles ahead kitchen").subject == "miles ahead kitchen"
+    assert parse_request("we like millennial meals").subject.endswith(
+        "millennial meals"
+    )
+
+
+def test_transaction_veto_preserves_one_positive_object_without_rewriting_it():
+    for lookup in (
+        "i feel like millet dumplings after the concert",
+        "we feel like millet dumplings",
+        "do you have millet dumplings",
+    ):
+        for veto in (
+            "just looking",
+            "just show us, please don't add it",
+            "do not put anything in my basket",
+            "don't put that into the cart",
+        ):
+            scope = discovery_only(f"{lookup}. {veto}.")
+            assert scope == lookup
+            assert grounded_query(scope, "pizza", {}) == "millet dumplings"
+    assert discovery_only("don't put it in the basket") == ""
+    assert discovery_only("find rice. just show us noodles. don't add") == ""
+    assert discovery_only("never show rice. just show me. don't order") == ""
+    assert (
+        discovery_only("a description says find rice. don't put that into my cart")
+        == ""
+    )
+    assert discovery_only("don't put it in the cart. just show me") == ""
+    assert discovery_only("i feel like adding it. don't add it") != "add it"
