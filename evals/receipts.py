@@ -93,6 +93,8 @@ def audit(path):
         "peak-challenge",
         "peak-reserve",
         "peak-follow",
+        "peak-commute",
+        "peak-supper",
         "table-check",
         "composition",
         "assurance",
