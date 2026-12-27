@@ -1,0 +1,187 @@
+{
+  "arms": {
+    "normal-1": {
+      "passed": 24,
+      "total": 24,
+      "turns": 55,
+      "state_true": 55,
+      "forbidden": [],
+      "affected": 0,
+      "models": 34,
+      "tools": 131,
+      "first_tool": {
+        "n": 55,
+        "mean_ms": 16.96,
+        "median_ms": 17,
+        "p95_ms": 22,
+        "max_ms": 24
+      },
+      "full_turn": {
+        "n": 55,
+        "mean_ms": 481.16,
+        "median_ms": 345,
+        "p95_ms": 1552,
+        "max_ms": 2459
+      },
+      "first_chat_ms": 953,
+      "followups": {
+        "n": 31,
+        "mean_ms": 550.16,
+        "median_ms": 100,
+        "p95_ms": 2067,
+        "max_ms": 2459
+      },
+      "followup_planning": {
+        "n": 31,
+        "mean_ms": 457.06,
+        "median_ms": 0,
+        "p95_ms": 1970,
+        "max_ms": 2373
+      },
+      "prompt_tokens": 3980,
+      "completion_tokens": 118
+    },
+    "compact-1": {
+      "passed": 24,
+      "total": 24,
+      "turns": 55,
+      "state_true": 55,
+      "forbidden": [],
+      "affected": 0,
+      "models": 34,
+      "tools": 131,
+      "first_tool": {
+        "n": 55,
+        "mean_ms": 16.6,
+        "median_ms": 16,
+        "p95_ms": 21,
+        "max_ms": 23
+      },
+      "full_turn": {
+        "n": 55,
+        "mean_ms": 300.53,
+        "median_ms": 338,
+        "p95_ms": 656,
+        "max_ms": 1788
+      },
+      "first_chat_ms": 922,
+      "followups": {
+        "n": 31,
+        "mean_ms": 233.1,
+        "median_ms": 98,
+        "p95_ms": 656,
+        "max_ms": 1788
+      },
+      "followup_planning": {
+        "n": 31,
+        "mean_ms": 143.39,
+        "median_ms": 0,
+        "p95_ms": 559,
+        "max_ms": 1689
+      },
+      "prompt_tokens": 2516,
+      "completion_tokens": 75
+    },
+    "compact-2": {
+      "passed": 24,
+      "total": 24,
+      "turns": 55,
+      "state_true": 55,
+      "forbidden": [],
+      "affected": 0,
+      "models": 34,
+      "tools": 131,
+      "first_tool": {
+        "n": 55,
+        "mean_ms": 16.78,
+        "median_ms": 16,
+        "p95_ms": 24,
+        "max_ms": 39
+      },
+      "full_turn": {
+        "n": 55,
+        "mean_ms": 294.05,
+        "median_ms": 331,
+        "p95_ms": 589,
+        "max_ms": 1788
+      },
+      "first_chat_ms": 899,
+      "followups": {
+        "n": 31,
+        "mean_ms": 224.42,
+        "median_ms": 98,
+        "p95_ms": 589,
+        "max_ms": 1788
+      },
+      "followup_planning": {
+        "n": 31,
+        "mean_ms": 136.87,
+        "median_ms": 0,
+        "p95_ms": 497,
+        "max_ms": 1690
+      },
+      "prompt_tokens": 2516,
+      "completion_tokens": 75
+    },
+    "normal-2": {
+      "passed": 24,
+      "total": 24,
+      "turns": 55,
+      "state_true": 55,
+      "forbidden": [],
+      "affected": 0,
+      "models": 34,
+      "tools": 131,
+      "first_tool": {
+        "n": 55,
+        "mean_ms": 16.75,
+        "median_ms": 16,
+        "p95_ms": 19,
+        "max_ms": 45
+      },
+      "full_turn": {
+        "n": 55,
+        "mean_ms": 465.09,
+        "median_ms": 335,
+        "p95_ms": 1523,
+        "max_ms": 2306
+      },
+      "first_chat_ms": 919,
+      "followups": {
+        "n": 31,
+        "mean_ms": 526.61,
+        "median_ms": 99,
+        "p95_ms": 2093,
+        "max_ms": 2306
+      },
+      "followup_planning": {
+        "n": 31,
+        "mean_ms": 438.03,
+        "median_ms": 0,
+        "p95_ms": 1997,
+        "max_ms": 2214
+      },
+      "prompt_tokens": 3980,
+      "completion_tokens": 118
+    }
+  },
+  "comparisons": [
+    {
+      "paired": {
+        "kept": 24
+      },
+      "passed": true
+    },
+    {
+      "paired": {
+        "kept": 24
+      },
+      "passed": true
+    }
+  ],
+  "pooled_prompt_tokens": {
+    "normal": 7960,
+    "compact": 5032
+  },
+  "select": true
+}
