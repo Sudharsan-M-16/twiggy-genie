@@ -1,4 +1,4 @@
-import { Assistant } from "./Assistant";
+import { Assistant, Consent } from "./Assistant";
 import { Compare } from "./Compare";
 import { Columns2 } from "lucide-react";
 import { Group } from "./Group";
@@ -53,6 +53,8 @@ import "./style.css";
 import "./ticket.css";
 import "./concierge.css";
 
+const isConnection = () =>
+  location.hash === "#assistant" || location.hash.startsWith("#connect?");
 const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
 import { initial, openDemo, takeStartup } from "./demo";
 const empty: State = { version: 0, history: [], online: false };
@@ -329,7 +331,7 @@ function Account({
           <div className="welcomeNote">
             <img src="/aura.svg" alt="" width="74" height="74" />
             <p>
-              {location.hash === "#assistant"
+              {isConnection()
                 ? "Sign in to connect your assistant or review its cart."
                 : "Sign in for your usual order, saved preferences and connected assistants."}
             </p>
@@ -555,10 +557,15 @@ function App() {
     bag = useRef<HTMLElement>(null),
     guard = useRef(false),
     input = useRef<HTMLInputElement>(null);
+  const [connectionRequest, setConnectionRequest] = useState("");
   const [connection, setConnection] = useState(false);
   useEffect(() => {
     const show = () => {
-      if (token && location.hash === "#assistant") {
+      setConnectionRequest(
+        location.hash.startsWith("#connect?") ? location.hash.slice(9) : "",
+      );
+      if (!isConnection()) setConnection(false);
+      if (token && isConnection()) {
         if (account) setConnection(true);
         else setLogin(true);
       }
@@ -568,7 +575,8 @@ function App() {
     return () => window.removeEventListener("hashchange", show);
   }, [token, account]);
   function closeAccount() {
-    if (location.hash === "#assistant")
+    setConnectionRequest("");
+    if (isConnection())
       history.replaceState(null, "", location.pathname + location.search);
     setLogin(false);
     setConnection(false);
@@ -841,7 +849,7 @@ function App() {
       ...(mode === "signup" ? { profile: p } : {}),
     });
     await boot(await json<Profile>("profile", res.token), res.token, true);
-    if (location.hash === "#assistant") setConnection(true);
+    if (isConnection()) setConnection(true);
   }
   const official = food.some((x) => x.dish_id.startsWith("D"));
   const alternatives = !!state.alternatives?.length;
@@ -1782,7 +1790,16 @@ function App() {
           : "Synthetic menu"}{" "}
         · Illustrative artwork · No real purchases
       </footer>
-      {connection && account && (
+      {connection && account && connectionRequest && (
+        <Consent
+          key={connectionRequest}
+          request={connectionRequest}
+          token={token}
+          budget={profile.budget}
+          close={closeAccount}
+        />
+      )}
+      {connection && account && !connectionRequest && (
         <Assistant
           token={token}
           budget={profile.budget}
@@ -1794,7 +1811,7 @@ function App() {
           profile={profile}
           account={account}
           close={(saved) => {
-            if (location.hash === "#assistant" && saved) setLogin(false);
+            if (isConnection() && saved) setLogin(false);
             else closeAccount();
           }}
           connect={() => {

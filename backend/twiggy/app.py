@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
-from . import assistant
+from . import assistant, oauth
 from .auth import engine, identify, router
 from .chat import router as chat_router
 from .commerce import Refusal, digest, execute
@@ -106,6 +106,7 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan)
 app.include_router(router)
 app.include_router(assistant.router)
+app.include_router(oauth.router)
 app.include_router(chat_router)
 app.include_router(group_router)
 
@@ -173,7 +174,18 @@ class Boundary:
             return await JSONResponse(
                 {"error": error},
                 status,
-                headers={"WWW-Authenticate": "Bearer"} if status == 401 else {},
+                headers={
+                    "Cache-Control": "no-store",
+                    **(
+                        {
+                            "WWW-Authenticate": oauth.challenge_header
+                            if path in ("/mcp", "/mcp/")
+                            else "Bearer"
+                        }
+                        if status == 401
+                        else {}
+                    ),
+                },
             )(scope, receive, send)
 
         if r.headers.get("origin", origin) != origin:
@@ -187,7 +199,13 @@ class Boundary:
         if self.window != minute:
             self.window = minute
             self.hits.clear()
-        rates = {"/api/login": 30, "/api/signup": 30, "/api/eval/token": 120}
+        rates = {
+            "/oauth/authorize": 60,
+            "/oauth/token": 60,
+            "/api/login": 30,
+            "/api/signup": 30,
+            "/api/eval/token": 120,
+        }
         buckets = rates | {"/api/chat": 60, "/api/group": 60}
         key = (r.client.host if r.client else "", path if path in buckets else "*")
         self.hits[key] += 1

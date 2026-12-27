@@ -160,4 +160,14 @@ assistants = table(
     field("spent", I),
     field("day", sa.Date),
     C("review", JSON),
+    C("oauth_code", S, unique=True),
+    C("oauth_client", S),
+    C("oauth_resource", S),
+    C("challenge", S),
+)
+
+assistant_orders = table(
+    "assistant_orders",
+    C("order_id", FK("orders.id"), primary_key=True),
+    field("client", S),
 )

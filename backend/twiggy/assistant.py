@@ -19,6 +19,9 @@ router = APIRouter(prefix="/api/assistant")
 link = os.getenv("PUBLIC_ORIGIN", "http://localhost:8000").rstrip("/") + "/#assistant"
 
 
+resource_uri = link.removesuffix("/#assistant") + "/mcp"
+
+
 class Limits(Input):
     per_order: Money
     per_day: Money
@@ -42,7 +45,10 @@ def lookup(secret):
     with engine.connect() as conn:
         return conn.scalar(
             select(grants.c.user_id).where(
-                grants.c.secret == secret, grants.c.expires > now()
+                grants.c.secret == secret,
+                grants.c.expires > now(),
+                grants.c.oauth_resource.is_(None)
+                | (grants.c.oauth_resource == resource_uri),
             )
         )
 
@@ -59,26 +65,36 @@ def lock(conn, uid):
 
 
 def active(row):
-    return bool(row and row.secret and row.expires > now())
+    return bool(
+        row
+        and row.secret
+        and row.expires > now()
+        and row.oauth_resource in (None, resource_uri)
+    )
 
 
 def change(conn, uid, **fields):
     conn.execute(update(grants).where(grants.c.user_id == uid).values(**fields))
 
 
-@router.post("")
-def issue(request: Request, body: Limits):
-    uid = request.state.uid
-    token = "tg_" + secrets.token_urlsafe(32)
+def connect(
+    uid, limits, *, token=None, code=None, client=None, challenge=None, resource=None
+):
+    # Connection rotation never resets today’s spend. An authorization code
+    # is a pending grant and cannot act until its bound client redeems it.
     with engine.begin() as conn:
         _, row = lock(conn, uid)
         if not conn.scalar(select(d.users.c.email).where(d.users.c.id == uid)):
             raise HTTPException(403, "SIGN_IN_REQUIRED")
         values = dict(
-            secret=digest(token),
-            expires=now() + timedelta(hours=24),
-            per_order=paise(body.per_order),
-            per_day=paise(body.per_day),
+            secret=digest(token) if token else None,
+            oauth_code=digest(code) if code else None,
+            oauth_client=client,
+            oauth_resource=resource,
+            challenge=challenge,
+            expires=now() + (timedelta(minutes=2) if code else timedelta(hours=24)),
+            per_order=paise(limits.per_order),
+            per_day=paise(limits.per_day),
             review=None,
         )
         if row:
@@ -87,6 +103,12 @@ def issue(request: Request, body: Limits):
             conn.execute(
                 insert(grants).values(user_id=uid, day=today(), spent=0, **values)
             )
+
+
+@router.post("")
+def issue(request: Request, body: Limits):
+    token = "tg_" + secrets.token_urlsafe(32)
+    connect(request.state.uid, body, token=token)
     return {"token": token}
 
 
@@ -95,7 +117,16 @@ def revoke(request: Request):
     uid = request.state.uid
     with engine.begin() as conn:
         lock(conn, uid)
-        change(conn, uid, secret=None, review=None)
+        change(
+            conn,
+            uid,
+            secret=None,
+            review=None,
+            oauth_code=None,
+            challenge=None,
+            oauth_client=None,
+            oauth_resource=None,
+        )
     return {"active": False}
 
 
@@ -127,10 +158,31 @@ def status(request: Request):
     uid = request.state.uid
     with engine.begin() as conn:
         version, row = lock(conn, uid)
+        orders = d.orders.c
+        source = d.assistant_orders.c
+        history = (
+            conn.execute(
+                select(
+                    source.order_id, source.client, orders.created, orders.total_paise
+                )
+                .join_from(d.orders, d.assistant_orders, source.order_id == orders.id)
+                .where(orders.user_id == uid)
+                .order_by(orders.created.desc(), orders.id.desc())
+                .limit(5)
+            )
+            .mappings()
+            .all()
+        )
         if row is None or not active(row):
-            return {"active": False}
+            return {
+                "active": False,
+                "orders": history,
+                "pending": bool(row and row.oauth_code and row.expires > now()),
+            }
         return dict(
             active=True,
+            orders=history,
+            client=row.oauth_client,
             expires=row.expires,
             per_order=row.per_order,
             per_day=row.per_day,
@@ -202,8 +254,14 @@ def delegated(conn, uid, secret, name, args):
         )
         result.message = f"Open {link} in the signed-in owner's browser to approve. Keep this preview until approved."
     if name == "place_order":
-        if result.total_paise is None:
+        if result.total_paise is None or not result.order_id:
             raise Refusal("CONFIRMATION_REQUIRED")
+        # Only the locked server grant determines the recorded connection.
+        conn.execute(
+            insert(d.assistant_orders).values(
+                order_id=result.order_id, client=row.oauth_client or "manual"
+            )
+        )
         change(
             conn, uid, spent=spent(row) + result.total_paise, day=today(), review=None
         )

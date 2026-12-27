@@ -45,11 +45,13 @@ def service(tmp_path_factory):
 
 
 @contextmanager
-def running_api(env):
+def running_api(env, *, own_issuer=False):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}"
+    if own_issuer:
+        env = dict(env, PUBLIC_ORIGIN=base)
     proc = subprocess.Popen(
         [
             sys.executable,
@@ -2161,7 +2163,7 @@ def connected_service(service):
         DATABASE_URL=db.url.render_as_string(hide_password=False),
         PYTHONPATH="backend",
     )
-    with running_api(env) as client:
+    with running_api(env, own_issuer=True) as client:
         yield client, db
 
 
@@ -2426,3 +2428,274 @@ def test_dictation_cannot_revive_stale_cart(connected_service):
     held, tools = turn(c, h, state["version"], text="yes", input_mode="dictated")
     assert not held["preview"] and tools == ["view_cart"]
     assert not held["cart"]["items"]
+
+
+@pytest.mark.parametrize(
+    ("client", "name", "host", "callback"),
+    [
+        ("twiggy-claude", "Claude", "claude.ai", "/api/mcp/auth_callback"),
+        (
+            "twiggy-chatgpt",
+            "ChatGPT",
+            "chatgpt.com",
+            "/connector_platform_oauth_redirect",
+        ),
+    ],
+)
+def test_oauth_connection_is_not_checkout_consent(
+    connected_service, client, name, host, callback
+):
+    import base64
+    import hashlib
+    import secrets
+    from urllib.parse import parse_qs, urlsplit
+
+    c, db = connected_service
+    root = str(c.base_url).rstrip("/")
+    resource = root + "/mcp"
+    discovery = c.post("/mcp")
+    assert discovery.status_code == 401
+    meta = "/.well-known/oauth-protected-resource/mcp"
+    assert root + meta in discovery.headers["www-authenticate"]
+    assert c.get(meta).json()["resource"] == resource
+    config = c.get("/.well-known/oauth-authorization-server").json()
+    assert config["issuer"] == root
+    assert config["code_challenge_methods_supported"] == ["S256"]
+    owner = delegate_owner(c, client)
+    verifier = secrets.token_urlsafe(48)
+    challenge = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+        .decode()
+        .rstrip("=")
+    )
+    args = dict(
+        client_id=client,
+        redirect_uri="https://" + host + callback,
+        resource=resource,
+        response_type="code",
+        scope="dining",
+        state=secrets.token_urlsafe(),
+        code_challenge_method="S256",
+        code_challenge=challenge,
+    )
+
+    def start(params):
+        return c.get("/oauth/authorize", params=params, follow_redirects=False)
+
+    for invalid in (
+        dict(redirect_uri="https://example.org/callback"),
+        dict(client_id="other"),
+        dict(resource=root),
+        dict(scope="admin"),
+        dict(code_challenge_method="plain"),
+        dict(state=""),
+        dict(redirect_uri=args["redirect_uri"] + "#other"),
+    ):
+        assert start(args | invalid).status_code == 400
+    assert start(list(args.items()) + [("state", "other")]).status_code == 400
+    assert start(args | dict(extra="unexpected")).status_code == 400
+    assert start(args | dict(state="a" * 4200)).status_code == 400
+    assert c.post("/oauth/token", json={}).status_code == 400
+    assert c.post("/oauth/token", data={"grant_type": "password"}).status_code == 400
+    assert (
+        c.post(
+            "/api/assistant/oauth/details", json={"request": "state=bad"}, headers=owner
+        ).status_code
+        == 400
+    )
+    redirect = start(args)
+    assert redirect.status_code == 303
+    request = urlsplit(redirect.headers["location"]).fragment.removeprefix("connect?")
+    body = dict(request=request)
+    details = "/api/assistant/oauth/details"
+    approve = "/api/assistant/oauth/decision"
+    assert c.post(details, json=body).status_code == 401
+    assert c.post(details, json=body, headers=owner).json()["name"] == name
+    assert (
+        c.post(approve, json=body | dict(allow=True), headers=owner).status_code == 422
+    )
+
+    def decide(allow=True):
+        response = c.post(
+            approve,
+            headers=owner,
+            json=body | dict(allow=allow, per_order=300, per_day=300),
+        )
+        redirect = urlsplit(response.raise_for_status().json()["redirect"])
+        assert redirect.hostname == host
+        result = parse_qs(redirect.query)
+        assert result["state"] == [args["state"]] and result["iss"] == [root]
+        return result
+
+    assert decide(False)["error"] == ["access_denied"]
+    assert not c.get("/api/assistant", headers=owner).json()["active"]
+
+    def exchange(code, **overrides):
+        data = dict(
+            grant_type="authorization_code",
+            client_id=args["client_id"],
+            redirect_uri=args["redirect_uri"],
+            code=code,
+            resource=resource,
+            code_verifier=verifier,
+        )
+        return c.post("/oauth/token", data=data | overrides)
+
+    code = decide()["code"][0]
+    for invalid in (
+        dict(code_verifier="x" * 64),
+        dict(redirect_uri="https://example.org/"),
+        dict(
+            client_id="twiggy-chatgpt" if client == "twiggy-claude" else "twiggy-claude"
+        ),
+        dict(resource=root),
+    ):
+        assert exchange(code, **invalid).status_code == 400
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(exchange, [code, code]))
+    assert sorted(r.status_code for r in results) == [200, 400]
+    token = next(r for r in results if r.status_code == 200)
+    assert "no-store" in token.headers["cache-control"]
+    headers = {"Authorization": "Bearer " + token.json()["access_token"]}
+    assert c.get("/api/profile", headers=headers).status_code == 401
+    assert c.post(approve, headers=headers, json=body).status_code == 401
+    assert delegate_run(c, headers, "add_to_cart", dish_id="r1-1")["ok"]
+    preview = delegate_run(c, headers, "preview_order")
+    placed = delegate_run(
+        c, headers, "place_order", confirmation_id=preview["confirmation_id"]
+    )
+    assert placed["error"] == "OWNER_APPROVAL_REQUIRED"
+
+    def history():
+        return c.get("/api/assistant", headers=owner).json()["orders"]
+
+    assert history() == []
+    review = c.get("/api/assistant", headers=owner).json()["review"]
+    c.post(
+        "/api/assistant/approve",
+        headers=owner,
+        json=dict(review_id=review["id"], stage="confirm", total_paise=15000),
+    ).raise_for_status()
+    receipt = delegate_run(
+        c, headers, "place_order", confirmation_id=preview["confirmation_id"]
+    )
+    assert receipt["ok"]
+    assert c.delete("/api/assistant", headers=owner).status_code == 200
+    (recent,) = history()
+    assert recent["client"] == client and recent["total_paise"] == 15000
+    assert recent["order_id"] == receipt["order_id"]
+    other = delegate_owner(c, client + "-other")
+    assert not c.get("/api/assistant", headers=other).json()["orders"]
+    assert c.post("/mcp", headers=headers).status_code == 401
+    cancelled = decide()["code"][0]
+    c.delete("/api/assistant", headers=owner).raise_for_status()
+    assert exchange(cancelled).status_code == 400
+    old = decide()["code"][0]
+    with db.begin() as tx:
+        tx.execute(
+            text("update assistants set expires=now() where oauth_code is not null")
+        )
+    assert exchange(old).status_code == 400
+
+
+def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
+    """Exercise discovery, S256 and the SDK's own authenticated retry path."""
+    from urllib.parse import parse_qs, urlsplit
+
+    from mcp.client.auth import OAuthClientProvider
+    from mcp.shared.auth import OAuthClientInformationFull, OAuthClientMetadata
+
+    c, db = connected_service
+    issuer = str(c.base_url).rstrip("/")
+    endpoint = issuer + "/mcp"
+    owner = delegate_owner(c, "sdk")
+    metadata = OAuthClientMetadata.model_validate(
+        dict(
+            redirect_uris=["http://127.0.0.1:6274/oauth/callback"],
+            grant_types=["authorization_code"],
+            token_endpoint_auth_method="none",
+            scope="dining",
+        )
+    )
+
+    class Storage:
+        tokens = None
+        info = OAuthClientInformationFull(
+            client_id="twiggy-local", issuer=issuer, **metadata.model_dump()
+        )
+
+        async def get_tokens(self):
+            return self.tokens
+
+        async def set_tokens(self, tokens):
+            self.tokens = tokens
+
+        async def get_client_info(self):
+            return self.info
+
+        async def set_client_info(self, client_info):
+            self.info = client_info
+
+    storage = Storage()
+    callback = {}
+
+    async def redirect(url):
+        assert url.startswith(issuer + "/oauth/authorize?")
+        launch = c.get(url, follow_redirects=False)
+        assert launch.status_code == 303
+        consent = c.post(
+            "/api/assistant/oauth/decision",
+            headers=owner,
+            json=dict(
+                request=launch.headers["location"].split("#connect?")[1],
+                allow=True,
+                per_order=300,
+                per_day=500,
+            ),
+        )
+        callback.update(
+            parse_qs(urlsplit(consent.raise_for_status().json()["redirect"]).query)
+        )
+
+    async def receive():
+        assert callback["iss"] == [issuer]
+        return callback["code"][0], callback["state"][0]
+
+    async def run():
+        auth = OAuthClientProvider(
+            server_url=endpoint,
+            client_metadata=metadata,
+            storage=storage,
+            redirect_handler=redirect,
+            callback_handler=receive,
+        )
+        async with httpx.AsyncClient(auth=auth) as http:
+            async with streamable_http_client(endpoint, http_client=http) as (
+                read,
+                write,
+                _,
+            ):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    assert len((await session.list_tools()).tools) == 15
+                    result = await session.call_tool("view_cart", {})
+                    assert (
+                        not result.isError
+                        and result.structuredContent
+                        and result.structuredContent["ok"]
+                    )
+
+    asyncio.run(run())
+    assert storage.tokens
+    with db.begin() as tx:
+        tx.execute(
+            text(
+                "update assistants set oauth_resource='https://example.org/mcp' where oauth_client='twiggy-local'"
+            )
+        )
+    assert (
+        c.post(
+            "/mcp", headers={"Authorization": "Bearer " + storage.tokens.access_token}
+        ).status_code
+        == 401
+    )

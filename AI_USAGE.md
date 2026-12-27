@@ -1,3 +1,5 @@
+Codex implemented authorization code exchange, consent UI, per-connection receipt history and regression tests. It exercised the Python SDK against local PostgreSQL and inspected Playwright renders. **27 December · candidate/connected only.** [OAuth, order attribution and owner review](artifacts/diner/connected/README.md) passed local protocol checks and 62 browser journeys. 463 backend tests passed. One active assistant per owner. Native Claude and ChatGPT, public deployment and the separate language candidate are outside this test. The 72 serving statuses remain pinned to 66538c71df4c.
+
 # AI usage log
 
 23 December 2026 UTC · Codex authored and froze eight follow-up tasks, measured the miss and replay, strengthened nut handling and strict rupee bounds, labelled cart actions, instrumented timings, compared prompts, exercised local bursts and deployed 2f3cda1b0035 on the existing host. [Receipts and limitations](artifacts/closure/README.md). Physical audio and owner comprehension require human review.

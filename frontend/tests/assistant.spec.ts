@@ -106,6 +106,11 @@ test("registered owner reviews one external order then revokes the connection", 
     form.getByRole("button", { name: "Create connection" }),
   ).toBeVisible();
   expect((await run("view_cart")).error).toBe("revoked");
+  await expect(
+    form
+      .getByRole("region", { name: "Orders through assistants" })
+      .getByText("Manual token"),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(form).toHaveCount(0);
   await expect(page.getByTestId("tracking")).toBeVisible();
@@ -145,4 +150,92 @@ test("home screen launch icons work without a private response cache", async ({
         : 0,
     ),
   ).toBe(0);
+});
+
+test("OAuth shows verified destination and requires a separate review", async ({
+  page,
+  baseURL,
+}) => {
+  test.skip(
+    !/^http:\/\/(localhost|127\.0\.0\.1):/.test(baseURL ?? ""),
+    "Loopback only",
+  );
+  const callback = "http://127.0.0.1:6274/oauth/callback";
+  const issuer = new URL(baseURL!).origin;
+  const start =
+    "/oauth/authorize?" +
+    new URLSearchParams({
+      client_id: "twiggy-local",
+      redirect_uri: callback,
+      resource: issuer + "/mcp",
+      response_type: "code",
+      state: "opaque",
+      code_challenge_method: "S256",
+      code_challenge: "a".repeat(43),
+    });
+  await page.route(callback + "**", (r) =>
+    r.fulfill({ contentType: "text/plain", body: "Return to client" }),
+  );
+  await page.addInitScript({ content: axe.source });
+  await page.goto(start);
+  const form = page.getByRole("dialog");
+  await form.getByText("Create account").first().click();
+  const email = "oauth-" + Date.now() + "@example.org";
+  const password = "local-only-" + Date.now();
+  async function identify() {
+    await form.getByLabel("Email").fill(email);
+    await form.getByLabel("Password").fill(password);
+  }
+  async function signIn() {
+    await identify();
+    await form.getByRole("button", { name: "Sign in", exact: true }).click();
+  }
+  await identify();
+  await form.getByLabel("Address").fill("Demo street");
+  await form.getByRole("button", { name: "Register" }).click();
+  await expect(form.getByText("Connect Local MCP client?")).toBeVisible();
+  await expect(form.getByText(/127.0.0.1:6274/)).toBeVisible();
+  await expect(
+    form.getByRole("button", { name: "Allow access" }),
+  ).toBeDisabled();
+  await form.getByRole("button", { name: "Decline" }).click();
+  await page.waitForURL(callback + "**");
+  expect(new URL(page.url()).searchParams.get("error")).toBe("access_denied");
+  await page.goto(start);
+  await signIn();
+  await form.getByLabel("Per order").fill("250");
+  await form.getByLabel("Per day").fill("400");
+  expect(
+    await page.evaluate(async () =>
+      (
+        await window.axe.run("dialog[open]", {
+          runOnly: {
+            type: "tag",
+            values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+          },
+        })
+      ).violations.map((v) => v.id),
+    ),
+  ).toEqual([]);
+  await form.getByRole("checkbox").check();
+  await form.getByRole("button", { name: "Allow access" }).click();
+  await page.waitForURL(callback + "**");
+  const result = new URL(page.url()).searchParams;
+  expect(result.get("iss")).toBe(issuer);
+  expect(result.get("state")).toBe("opaque");
+  expect(result.has("code") && !result.has("access_token")).toBeTruthy();
+  await page.goto("/#assistant");
+  await signIn();
+  await expect(form.getByText(/Waiting for your assistant/)).toBeVisible();
+  await form.getByRole("button", { name: "Revoke access" }).click();
+  await expect(
+    form.getByRole("button", { name: "Create connection" }),
+  ).toBeVisible();
+  await page.goto("/#connect?client_id=fake");
+  await expect(form.getByRole("alert")).toBeVisible();
+  await expect(form.getByRole("button", { name: "Allow access" })).toHaveCount(
+    0,
+  );
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
 });

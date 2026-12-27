@@ -1,3 +1,5 @@
+**27 December · candidate/connected only.** [OAuth, order attribution and owner review](artifacts/diner/connected/README.md) passed local protocol checks and 62 browser journeys. 463 backend tests passed. One active assistant per owner. Native Claude and ChatGPT, public deployment and the separate language candidate are outside this test. The 72 serving statuses remain pinned to 66538c71df4c.
+
 > **Local candidate only** · [Connect an assistant](docs/assisted-checkout.md) · [Comparison and release hold](artifacts/diner/README.md). The public links and public numbers below describe the retained release.
 
 **Discovery experiment** · [23/24 on development replay and 14/24 on a fresh internal set](artifacts/diner/README.md#discovery-results--26-december-utc). Prior experimental code scored 9/24 on the same fresh set. Keep the public version.

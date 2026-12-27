@@ -1275,3 +1275,40 @@ dialog.bridge[open],
 .accountView input::placeholder {
   color: var(--muted);
 }
+.consent .verifyClient {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.consent .verifyClient input {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  accent-color: var(--green);
+}
+.consent button.primary {
+  flex: 1;
+}
+.consent h2 {
+  text-wrap: balance;
+}
+.bridge > .row:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.bridge .connectedOrders .row {
+  border-top: 1px solid var(--border);
+  padding-block: 8px;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.consent .primary:disabled {
+  background: #ebdad1;
+  color: #665249;
+  opacity: 1;
+}

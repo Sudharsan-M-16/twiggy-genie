@@ -3,8 +3,23 @@ import { Copy, KeyRound, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { json, money, type Cart } from "./api";
 import { useExpired } from "./Ticket";
 
+const connectionName = (id: string) =>
+  ({
+    "twiggy-chatgpt": "ChatGPT",
+    "twiggy-claude": "Claude",
+    "twiggy-local": "Local MCP client",
+  })[id] ?? "Manual token";
+
 type Connection = {
+  orders: {
+    order_id: string;
+    client: string;
+    created: string;
+    total_paise: number;
+  }[];
   active: boolean;
+  pending?: boolean;
+  client?: string;
   per_order: number;
   per_day: number;
   spent_paise: number;
@@ -129,6 +144,9 @@ export function Assistant({
             <div>
               {money(grant.per_order)} per order ·{" "}
               {money(Math.max(0, grant.per_day - grant.spent_paise))} left today
+              {grant.client && (
+                <small>Connected via {connectionName(grant.client)}</small>
+              )}
               <small>Resets at midnight IST · Access ends {expiresAt}</small>
             </div>
           </div>
@@ -184,6 +202,24 @@ export function Assistant({
           )}
         </>
       )}
+      {!!grant?.orders.length && (
+        <section
+          aria-label="Orders through assistants"
+          className="connectedOrders"
+        >
+          <h3>Assistant orders</h3>
+          <small>Last five placements, including any later cancellations</small>
+          {grant.orders.map((order) => (
+            <div className="row" key={order.order_id}>
+              <span>
+                {connectionName(order.client)}
+                <small>{time(order.created)}</small>
+              </span>
+              <strong>{money(order.total_paise)}</strong>
+            </div>
+          ))}
+        </section>
+      )}
       {key && (
         <section className="credential">
           <label>
@@ -222,7 +258,13 @@ export function Assistant({
       </small>
       {error && <p role="alert">{error}</p>}
       {feedback && <p role="status">{feedback}</p>}
-      {grant && !grant.active && (
+      {grant?.pending && (
+        <p role="status">
+          Waiting for your assistant to finish connecting. Revoke access to
+          cancel.
+        </p>
+      )}
+      {grant && !grant.active && !grant.pending && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -233,22 +275,7 @@ export function Assistant({
             });
           }}
         >
-          <div className="row">
-            {["order", "day"].map((unit) => (
-              <label key={unit}>
-                Per {unit} (₹)
-                <input
-                  type="number"
-                  name={unit}
-                  min="1"
-                  max="1000000"
-                  required
-                  step="0.01"
-                  defaultValue={budget}
-                />
-              </label>
-            ))}
-          </div>
+          <SpendFields budget={budget} />
           <button className="primary" disabled={busy}>
             <KeyRound size={16} /> Create connection
           </button>
@@ -257,7 +284,7 @@ export function Assistant({
           </small>
         </form>
       )}
-      {(grant?.active || error) && (
+      {(grant?.active || grant?.pending || error) && (
         <div className="row">
           <button disabled={busy} onClick={() => void act("refresh")}>
             <RefreshCw size={16} />
@@ -273,6 +300,180 @@ export function Assistant({
         </div>
       )}
       {!grant && !error && <p role="status">Checking access…</p>}
+    </dialog>
+  );
+}
+
+function SpendFields({ budget }: { budget: number }) {
+  return (
+    <div className="row">
+      {["order", "day"].map((unit) => (
+        <label key={unit}>
+          Per {unit} (₹)
+          <input
+            type="number"
+            name={unit}
+            min="1"
+            max="1000000"
+            required
+            step="0.01"
+            defaultValue={budget}
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function Consent({
+  request,
+  token,
+  budget,
+  close,
+}: {
+  request: string;
+  token: string;
+  budget: number;
+  close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [client, setClient] = useState<{ name: string; host: string }>();
+  const [checked, setChecked] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const previous = document.activeElement;
+    dialog.current?.showModal();
+    const controller = new AbortController();
+    json<{ name: string; host: string }>(
+      "assistant/oauth/details",
+      token,
+      { request },
+      "POST",
+      controller.signal,
+    )
+      .then(setClient)
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError(
+            "This connection request is invalid. Restart from your assistant.",
+          );
+      });
+    return () => {
+      controller.abort();
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, [request, token]);
+  async function decide(allow: boolean, data?: FormData) {
+    if (!client || busy || (allow && !checked)) return;
+    setBusy(true);
+    try {
+      const result = await json<{ redirect: string }>(
+        "assistant/oauth/decision",
+        token,
+        {
+          request,
+          allow,
+          per_order: Number(data?.get("order") ?? budget),
+          per_day: Number(data?.get("day") ?? budget),
+        },
+      );
+      const url = new URL(result.redirect);
+      if (
+        url.host !== client.host ||
+        url.username ||
+        url.password ||
+        (url.protocol !== "https:" &&
+          !(url.protocol === "http:" && url.hostname === "127.0.0.1"))
+      )
+        throw new Error();
+      if (dialog.current?.open) location.replace(url.href);
+    } catch {
+      setError(
+        "Couldn’t verify the connection. Check Your assistant before trying again.",
+      );
+      setBusy(false);
+    }
+  }
+  return (
+    <dialog
+      className="bridge consent"
+      aria-labelledby="connectionTitle"
+      ref={dialog}
+      onCancel={(e) => (busy ? e.preventDefault() : close())}
+    >
+      <div className="row">
+        <h2 id="connectionTitle">
+          {client ? "Connect " + client.name + "?" : "Connect an assistant"}
+        </h2>
+        <button
+          type="button"
+          aria-label="Close"
+          disabled={busy}
+          onClick={close}
+        >
+          <X />
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {!client && !error && <p role="status">Checking connection…</p>}
+      {client && !error && (
+        <>
+          <p>
+            For 24 hours, this assistant can browse dishes, edit your cart, read
+            orders and request checkout.
+          </p>
+          <div className="limits">
+            <ShieldCheck aria-hidden="true" size={21} />
+            <div>
+              <strong>You approve every order</strong>
+              <small>
+                Review the exact cart in Genie. Above ₹2,000, confirm the total
+                a second time.
+              </small>
+            </div>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void decide(true, new FormData(e.currentTarget));
+            }}
+          >
+            <SpendFields budget={budget} />
+            <small>
+              Your profile budget still applies. Connecting replaces any current
+              assistant and keeps today’s spend until midnight IST.
+            </small>
+            <label className="verifyClient">
+              <input
+                type="checkbox"
+                required
+                checked={checked}
+                onChange={(e) => setChecked(e.target.checked)}
+              />
+              <span>
+                I started this request at <strong>{client.host}</strong>.
+              </span>
+            </label>
+            <div className="row">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void decide(false)}
+              >
+                Decline
+              </button>
+              <button
+                className="primary"
+                type="submit"
+                disabled={!checked || busy}
+              >
+                Allow access
+              </button>
+            </div>
+          </form>
+        </>
+      )}
     </dialog>
   );
 }
