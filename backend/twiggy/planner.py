@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import Field
 
-from .discovery import parse_request
+from .discovery import OCCASION, parse_request
 from .policy import KINDS, TREE_NUTS, Diet, Input, allergens
 from .retrieval import normalize, transliterate
 
@@ -309,14 +309,6 @@ DESCRIPTORS = set(
 )
 
 
-# Remove only closed classes of meal framing from retrieval. The original
-# message still supplies safety constraints, vetoes and all action checks.
-_OCCASION = re.compile(
-    r"\b(?:before|after) (?:(?:the|my|our) )?"
-    r"(?:work|class|train|flight|movie|concert|meeting|gym|lunch|dinner|shift|practice|office)\b"
-    r"(?=$|[,.!?]| (?:under|below|with|without|for|today|tonight|please)\b)",
-    re.I,
-)
 _MEAL_CONTEXT = re.compile(
     r"\b(?:early|late|good|great|nice)\s+(?=(?:breakfast|brunch|lunch|dinner|snacks?|meals?|suggestions|options)\b)"
     r"|\b(?:just )?(?:what (?:(?:can|could) i|i (?:can|could)) (?:eat|have|get)|just|same (?:filters|restrictions|limits))\b"
@@ -362,7 +354,7 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
     # A leading "instead" can introduce a new lookup. Keep checking the
     # entire remainder for substitution, safety and transaction language.
     # "before the flight" describes timing. A bare "before" can refer to history.
-    if _PERSONAL.search(_OCCASION.sub(" ", plain)) or _FULL_PLAN_LANGUAGE.search(
+    if _PERSONAL.search(OCCASION.sub(" ", plain)) or _FULL_PLAN_LANGUAGE.search(
         frame.subject
     ):
         return None
@@ -404,6 +396,7 @@ _PRIOR_LIMITS = (
 BUDGET_FOLLOWUP = re.compile(
     rf"(?:(?:actually|now|ab|अब|same|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
     r"(?:(?:can|could|would) (?:we|you|i) )?"
+    rf"(?:(?:show|list|find)(?: (?:me|us))? (?:(?:the )?same|{_PRIOR_LIMITS}) )?"
     r"(?:(?:keep (?:it|that|the budget) )?(?:only )?(?:only|under|below|up to|budget|within|"
     r"at most|less than|limit (?:it|that) to) )?"
     r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: *se kam| *ke andar)?"
@@ -413,6 +406,8 @@ BUDGET_FOLLOWUP = re.compile(
 
 def keywords(raw: str, limits: dict) -> str:
     raw = parse_request(raw).subject
+    raw = re.sub(r"^(?:a )?few (?=(?:options|suggestions|recommendations)\b)", "", raw)
+    raw = re.sub(r"^(?:a )?few (?=.+ options\b)", "", raw)
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
@@ -426,7 +421,6 @@ def keywords(raw: str, limits: dict) -> str:
         r"(?<!\w)(?:मेरे|हमारे|mere|hama?re)\s+(?:for|liye)(?!\w)", " ", raw, flags=re.I
     )
     raw = _DAYPART_MEAL.sub(" ", raw)
-    raw = _OCCASION.sub(" ", raw)
     raw = _MEAL_CONTEXT.sub(" ", raw)
     raw = re.sub(r"\bthat['’]s\b", "that", raw, flags=re.I)
     excluded = set(limits.get("allergens_to_exclude", []))

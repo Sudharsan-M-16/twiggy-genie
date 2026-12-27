@@ -153,6 +153,8 @@ def test_budget_only_correction_does_not_swallow_food_or_actions():
         for msg in (
             f"could we keep it {price}?",
             f"same choices, but {price}",
+            f"show me the same {price}",
+            f"list those options {price}",
             f"{price} would be great",
         ):
             assert BUDGET_FOLLOWUP.fullmatch(msg), msg
@@ -160,6 +162,8 @@ def test_budget_only_correction_does_not_swallow_food_or_actions():
             f"order {price}",
             f"no {price}",
             f"show dosa {price}",
+            f"show the same dosa {price}",
+            f"buy the same {price}",
             f"under 500 and also {price}",
         ):
             assert not BUDGET_FOLLOWUP.fullmatch(msg)

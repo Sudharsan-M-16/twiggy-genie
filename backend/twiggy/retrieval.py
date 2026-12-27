@@ -62,6 +62,8 @@ WORDS = {
     "मिठाइयाँ": "desserts",
     "चावल": "rice",
     "पनीर": "paneer",
+    "अभी": "abhi",
+    "सिर्फ": "sirf",
     "दाल": "dal",
     "मसाला": "masala",
     "डोसा": "dosa",
@@ -123,9 +125,20 @@ def normalize(text: str) -> str:
     return " ".join(WORDS.get(w, w) for w in re.split(r"[\s_.,!?/()–-]+", text) if w)
 
 
+# Keep the original spellings in request spans, including mixed proper
+# names. Apply these aliases at the catalogue matching boundary only.
+_DISH_ALIASES = {
+    "पराठा": "paratha",
+    "पराठे": "paratha",
+    "छोले": "chole",
+    "वड़ा": "vada",
+    "उपमा": "upma",
+}
+
+
 @lru_cache(maxsize=4096)
 def tokens(text: str) -> tuple[str, ...]:
-    return tuple(normalize(text).split())
+    return tuple(_DISH_ALIASES.get(w, w) for w in normalize(text).split())
 
 
 def near(a: str, b: str) -> bool:

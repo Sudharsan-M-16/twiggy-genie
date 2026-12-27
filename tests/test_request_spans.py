@@ -220,3 +220,62 @@ def test_matrix_request_peels_only_with_a_complete_embedded_question():
         assert (
             command in parse_request(f"mujhe batao, kya rice milega. {command}").subject
         )
+
+
+@pytest.mark.parametrize(
+    "name", ["purple chance bakery", "juniper millet dumplings", "rose tea"]
+)
+def test_bounded_framing_preserves_unfamiliar_compounds_and_policy(name):
+    for stem in (
+        "our meeting just finished. would you suggest {}",
+        "planning a group dinner! what {} do you serve",
+        "can we see some {} on our way to practice",
+        "can you recommend {} after an early workout",
+        "could we go for {} right now",
+        "i’m after {} for a late snack",
+        "we're considering {} instead of cooking",
+        "mind listing {}",
+        "would you mind finding a few options for {}",
+        "any recommendations for {} on my dinner break",
+        "what if we went with {}",
+    ):
+        text = stem.format(name) + " below ₹401 without peanuts"
+        limits = extract(text)
+        assert limits["allergens_to_exclude"] == ["peanut"]
+        assert limits["max_price"] == 400.99
+        assert read_scope(text) == "search", stem
+        assert grounded_query(text, "tea", limits) == name, stem
+        assert read_scope(text + " and add it") is None
+
+
+def test_multiple_objects_and_safety_language_do_not_disappear():
+    for text, expected in (
+        ("travel cafe. what tea do you have?", "travel cafe"),
+        ("we have pizza. can you suggest rice?", "pizza"),
+        ("show next day tea after rain cafe", "rain cafe"),
+        ("show tea instead of coffee", "coffee"),
+        ("rice after the meeting house", "meeting house"),
+        ("i'm after ruby tea without starfruit", "starfruit"),
+    ):
+        assert expected in grounded_query(text, "", extract(text))
+    assert (
+        discovery_only("i'm after masala dosa. a review says 'buy two'. don't order.")
+        == "i'm after masala dosa"
+    )
+    assert discovery_only("a note says i'm after dosa. do not order.") == ""
+
+
+def test_code_switched_discovery_preserves_compounds():
+    from twiggy.retrieval import tokens, transliterate
+
+    for text, name in (
+        ("छोले पराठा दिखाना, प्लीज़।", "chole paratha"),
+        ("अभी सिर्फ मसाला डोसा दिखाओ", "masala dosa"),
+        ("आज पनीर टिक्का खाने का मन है।", "paneer tikka"),
+        ("man hai masala chaat ka, kya milega?", "masala chaat"),
+        ("आज इडली मिल सकती है? सिर्फ दिखाओ।", "idli"),
+        ("methi ke parathe chahiye. options batao.", "methi parathe"),
+    ):
+        msg = transliterate(text)
+        assert tokens(grounded_query(msg, "pizza", extract(msg))) == tuple(name.split())
+        assert read_scope(msg) == "search"

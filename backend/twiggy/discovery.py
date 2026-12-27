@@ -15,7 +15,7 @@ _PROGRESSIVE = r"(?:i(?: am| was|['’]m)|we(?: are| were|['’]re))"
 # The same lookup predicates can occur under a modal or an infinitive.
 # "Get me" remains transaction language and must reach the full planner.
 _LOOKUP = rf"(?:please )?(?:help (?:me|us) (?:to )?)?{_VERB}(?: (?:me|us))?"
-_DINER = rf"(?:{_LOOKUP}|get(?! me\b)|try|have|eat)"
+_DINER = rf"(?:{_LOOKUP}|get(?! me\b)|try|have|eat|go for)"
 _LEAD = re.compile(r"^(?:(?:instead|actually|now|okay),? )?(?:please )?")
 # Select a complement by its grammatical head. A finite clause ("if you
 # could ...") or infinitive ("possible to ...") needs its own predicate.
@@ -36,15 +36,20 @@ _INFINITIVE = re.compile(
 )
 _PREDICATE = re.compile(rf"{_DINER}\b")
 _PREFERENCE = re.compile(
-    rf"(?:(?:i|we) feel like|{_PROGRESSIVE} (?:craving|(?:in the mood|looking|hoping) for)"
+    rf"(?:(?:i|we) feel like|{_PROGRESSIVE} (?:craving|after|(?:in the mood|looking|hoping) for)"
     rf"|(?:{_PROGRESSIVE} (?:thinking (?:of|about)|considering)"
     r"|(?:is there )?(?:any|a) chance of)"
     r"(?: (?:finding|seeing|having|trying|getting|browsing|some))?)\b"
 )
 _OPEN = re.compile(
     rf"(?:(?:{_MODAL} (?:i|we|you) |let (?:me|us) |let['’]?s )?{_LOOKUP}\b"
+    r"|(?:i|we) (?:can|could|might) go for\b"
     rf"|{_MODAL} (?:i|we) {_DINER}\b"
-    r"|(?:would|do) you mind (?:finding|showing|listing|suggesting|recommending)(?: (?:me|us))?\b"
+    rf"|{_MODAL} (?:i|we) trouble you (?:to {_LOOKUP}|for)\b"
+    r"|what if (?:we|i) (?:went with|tried|had)\b"
+    r"|(?:any |a few |some )?(?:(?:good|great) )?(?:suggestions?|recommendations?|options?) for\b"
+    r"|anything (?:good|nice) for\b"
+    r"|(?:(?:would|do) you )?mind (?:finding|showing|listing|suggesting|recommending)(?: (?:me|us))?\b"
     rf"|(?:what|which) {_MODAL} you {_LOOKUP}\b"
     r"|(?:is|are) there\b|(?:do you (?:have|serve)|have you got|how about|what about)\b"
     r"|(?:i|we)(?:['’]d| would) (?:like|love)\b"
@@ -79,11 +84,39 @@ _HINDI_VERB = re.compile(
     r"(?:mil|dikha|bata|मिल|दिखा|बता|(?:suggest|recommend|show|list)(?: kar)?) "
     r"(?:sakt[aei] (?:hai|hain|ho)|(?:सकता|सकती|सकते) (?:है|हैं|हो)|jayeg[ai]|kar(?:na|o))"
     r"|(?:चाहता|चाहती|चाहते) (?:हूँ|हूं|हैं)"
-    r"|dikh(?:aiye|aenge|ao|ana)|बताइए|दिखाना|मिलेगा|मिलेगी|मिलेंगे|मिलेंगी|milen?g[aei]"
+    r"|chahiye|dikh(?:aiye|aenge|ao|ana)|बताइए|दिखाना|मिलेगा|मिलेगी|मिलेंगे|मिलेंगी|milen?g[aei]"
+    r"|(?:khane|khaane) (?:ka|का) (?:mann? hai|मन है)"
     r"|(?:hai|hain) kya|है क्या)(?: kya| क्या)?(?=$|[ ,.!?])"
 )
 _CLAUSE_END = re.compile(r"[!?;]|\.(?!\d)|\b(?:then|but)\b")
-_POLITE = re.compile(r"(?:,? please)?[.!?]*$")
+_POLITE = re.compile(r"(?:,? (?:please|प्लीज़?))?[.!?]*$")
+
+# Separate *typed* situation clauses from the food object. Never discard
+# arbitrary text either side of a punctuation mark. Policy and purchase
+# verbs are checked against the complete turn in the agent.
+_EVENT = (
+    r"(?:(?:the|my|our|an?|your) )?(?:(?:early|late|morning|evening) )?"
+    r"(?:work|class|train|flight|movie|concert|meeting|gym|lunch|dinner|shift|practice|office|workout)"
+)
+OCCASION = re.compile(
+    rf"\b(?:(?:before|after|on (?:my|our|the) way (?:to|from)) {_EVENT}"
+    r"|on (?:my|our|a) (?:lunch|dinner|tea|coffee) break|right now|instead of cooking)"
+    r"(?=$|[,.!?]| (?:under|below|with|without|for|today|tonight|please)\b)",
+    re.I,
+)
+_SCENE = re.compile(
+    rf"^(?:{_EVENT} (?:just )?(?:finished|ended|is over)"
+    r"|(?:(?:i am|we are) )?planning (?:a |our )?(?:(?:group|team|family) )?(?:lunch|dinner|breakfast|meal)"
+    r"|(?:we|i) have (?:friends|guests|family) (?:coming|over))"
+    r"[.!?] +"
+)
+_FOOTER = re.compile(
+    r"[.!?] +(?:(?:i|we)(?:['’]ll| will) (?:decide|choose) later"
+    r"|(?:abhi |अभी )?(?:sirf |सिर्फ )?(?:options )?(?:dikhao|batao|बताओ))$"
+)
+# The genitive marker in a name (e.g. makke ka paratha) stays in the
+# subject. Only consume an outer pair that wraps the entire request.
+_DESIRE = re.compile(r"^mann? hai (.+) ka(?:,? kya (?:mil sakt[aei] hai|mileg[ai]))?$")
 
 
 def _inversion(text: str) -> str | None:
@@ -131,6 +164,13 @@ def parse_request(text: str) -> Request:
     """
     text = " ".join(text.casefold().split())
     text = _POLITE.sub("", text).strip()
+    text = _FOOTER.sub("", text)
+    if scene := _SCENE.match(text):
+        clause = text[scene.end() :]
+        if _opening(clause).explicit or _inversion(clause) is not None:
+            text = clause
+    if desire := _DESIRE.fullmatch(text):
+        return Request(desire[1], True)
     if intro := _REPORT_INTRO.match(text):
         clause = text[intro.end() :]
         # A Hindi question can put its verb after the food. Leave the
@@ -141,12 +181,17 @@ def parse_request(text: str) -> Request:
                 text = clause
         elif _OPEN.match(clause):
             text = clause
+    # Strip scheduling adjuncts before parsing an inverted question.
+    # Keep a bare occasion for the normal planner if there is no object.
+    text = OCCASION.sub(" ", text).strip() or text
     text, opening = _opening(text)
     if (subject := _inversion(text)) is not None:
         return Request(subject, True)
     verb = _HINDI_VERB.search(text)
     if verb:
-        food = re.sub(r"^(?:kya|क्या) ", "", text[: verb.start()])
+        food = re.sub(
+            r"^(?:(?:kya|क्या) )?(?:abhi )?(?:sirf )?", "", text[: verb.start()]
+        )
         rest = text[verb.end() :].lstrip(" ,")
         return Request(f"{food} {rest}".strip(), True)
     end = _ENGLISH_END.search(text)

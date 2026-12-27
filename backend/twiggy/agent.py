@@ -534,6 +534,7 @@ class Agent:
         delta = portion_delta(msg)
         remove = re.fullmatch(
             r"(?:(?:please )?(?:remove|delete) (?:that|it|this)(?: one| item| dish)?"
+            r"|(?:please )?take (?:it|that|this)(?: item| dish)? out(?: of (?:my|the) cart)?"
             r"|(?:woh|wo|ise|isko|ye|it) (?:hata do|hatao))(?: please)?[.!]?",
             msg,
         )
