@@ -3249,6 +3249,12 @@ def test_optional_google_login(service, monkeypatch):
             args | {"code": ["one", "two"]},
         ]:
             assert c.get(callback, params=params).headers["location"] == "/#login-error"
+        args = begin()
+        from types import SimpleNamespace
+
+        with monkeypatch.context() as later:
+            later.setattr(gl, "time", SimpleNamespace(time=lambda: time.time() + 301))
+            assert c.get(callback, params=args).headers["location"] == "/#login-error"
         assert not sent
         for invalid_claims in [
             dict(nonce="different"),

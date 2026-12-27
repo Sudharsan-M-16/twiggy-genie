@@ -63,12 +63,12 @@ _SAME_KITCHEN = re.compile(
 # Match the checkout verb in context. A bare "order" can still introduce
 # a dish. Keep Hindi order verbs local to review, never to cart mutation.
 _ORDER_REQUEST = re.compile(
-    r"(?<!\w)(?:place (?:(?:my|our|this|the|an) )?order|check ?out"
+    r"(?<!\w)(?:(?:place|review|preview) (?:(?:my|our|this|the|an) )?order|check ?out"
     r"|(?:order|ऑर्डर) (?:(?:abhi|अब|ab) )?(?:(?:place|प्लेस|पक्का) )?"
     r"(?:kar (?:do|dijiye|dein|दीजिए|दीजिये|दें)|karo|करो|kariye|करिए))(?!\w)"
 )
 _CHECKOUT = re.compile(
-    r"(?:(?:can|could|would) you )?(?:(?:please|कृपया) )?"
+    r"(?:(?:can|could|would|may) (?:i|we|you) )?(?:(?:please|कृपया) )?"
     r"(?:(?:now|abhi|अब|ab) )?(?:(?:mera|मेरा) )?"
     + _ORDER_REQUEST.pattern
     + r"(?: now| abhi)?(?:,? please)?[.!?]*"
@@ -421,7 +421,7 @@ class Agent:
                 if p and p.get("revision") == self.s["cart"].get("revision"):
                     self.s.update(pending=p, stage=stage)
                 if self.s.get("hindi"):
-                    return "आवाज़ से ऑर्डर की पुष्टि नहीं हो सकती। कार्ट जाँचकर पुष्टि का बटन दबाएँ। Review before confirming."
+                    return "आवाज़ से ऑर्डर की पुष्टि नहीं हो सकती। “Review order” में कार्ट जाँचकर पुष्टि का बटन दबाएँ।"
                 return "Voice input cannot approve a purchase. Review your cart and use the confirmation button."
             action = "approve"
         if action in ("approve", "extra"):

@@ -10,7 +10,7 @@ class Request(NamedTuple):
 
 
 _MODAL = r"(?:can|could|would|may|might)"
-_VERB = r"(?:see|(?:have |take )?a look at|look at|browse|view|find|show|suggest|recommend|list)"
+_VERB = r"(?:see|(?:have |take |get )?a look at|look at|browse|view|find|show|suggest|recommend|list)"
 _PROGRESSIVE = r"(?:i(?: am| was|['’]m)|we(?: are| were|['’]re))"
 # The same lookup predicates can occur under a modal or an infinitive.
 # "Get me" remains transaction language and must reach the full planner.
@@ -38,7 +38,7 @@ _INFINITIVE = re.compile(
 )
 _PREDICATE = re.compile(rf"{_DINER}\b")
 _PREFERENCE = re.compile(
-    rf"(?:(?:i|we) feel like|{_PROGRESSIVE} (?:(?:really|kinda|quite|kind of|sort of) )?(?:craving|after|(?:in the mood|looking|hoping) for)"
+    rf"(?:(?:i|we) feel like(?: (?:having|trying|seeing|getting|eating))?|{_PROGRESSIVE} (?:(?:really|kinda|quite|kind of|sort of) )?(?:craving|after|(?:in the mood|looking|hoping) for)"
     rf"|(?:{_PROGRESSIVE} (?:thinking (?:of|about)|considering)"
     r"|(?:is there )?(?:any|a) chance of)"
     r"(?: (?:finding|seeing|having|trying|getting|browsing|some))?)\b"
@@ -111,6 +111,7 @@ _SCENE = re.compile(
     r"|(?:(?:i am|we are) )?planning (?:a |our )?(?:(?:group|team|family) )?(?:lunch|dinner|breakfast|meal)"
     r"|(?:we|i) have (?:friends|guests|family) (?:coming|over)"
     r"|(?:my|our) (?:friends|guests|parents) (?:are|came) (?:here|over)"
+    r"|(?:i|we) have a sweet tooth(?: today| tonight)?"
     r"|(?:i|we) (?:skipped|missed) (?:breakfast|lunch|dinner)"
     rf"|(?:(?:i|we) )?(?:just )?(?:got (?:out of|back from)|left|finished) {_EVENT})"
     r"[.!?] +"
@@ -134,7 +135,7 @@ _PURPOSE = re.compile(
     r" (?:for (?:a (?:quick |light )?bite|(?:me|myself) and (?:a|my) (?:friend|guest|colleague|partner)))$"
 )
 _HINDI_TAIL = re.compile(
-    r"^(?:aaj|आज|abhi|अभी|(?:bas|sirf|केवल|बस) (?:dikhana|dikhao|batana|batao|दिखाना|दिखाओ))$"
+    r"^(?:aaj|आज|abhi|अभी|(?:क्या|kya) (?:मिलेगा|मिलेगी|मिलेंगे|milega|milegi)|(?:bas|sirf|केवल|बस) (?:dikhana|dikhao|batana|batao|दिखाना|दिखाओ))$"
 )
 
 
@@ -186,7 +187,11 @@ def parse_request(text: str) -> Request:
     text = _FOOTER.sub("", text)
     if scene := _SCENE.match(text):
         clause = text[scene.end() :]
-        if _opening(clause).explicit or _inversion(clause) is not None:
+        if (
+            _opening(clause).explicit
+            or _inversion(clause) is not None
+            or clause.startswith("any ")
+        ):
             text = clause
     if desire := _DESIRE.fullmatch(text):
         return Request(desire[1], True)
@@ -215,7 +220,7 @@ def parse_request(text: str) -> Request:
     verb = _HINDI_VERB.search(text)
     if verb:
         food = re.sub(
-            r"^(?:(?:kya|क्या) )?(?:(?:abhi|अभी) )?(?:(?:sirf|सिर्फ|केवल|keval) )?",
+            r"^(?:(?:kya|क्या) )?(?:(?:abhi|अभी|aaj|आज|today) )?(?:(?:sirf|सिर्फ|केवल|keval) )?",
             "",
             text[: verb.start()],
         )

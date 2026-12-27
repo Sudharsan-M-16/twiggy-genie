@@ -174,3 +174,12 @@ def test_hindi_no_match_keeps_budget_and_separate_alternatives(monkeypatch):
     assert bot.s["limits"] == {"max_price": 300, "diet": "jain"}
     assert not bot.s["candidates"] and bot.s["alternatives"][0]["name"] == "Rice"
     assert "₹300" in reply and "विकल्प" in reply and reply.count("?") == 1
+
+
+@pytest.mark.parametrize("subject", ["we", "I", "you"])
+@pytest.mark.parametrize("action", ["check out", "place our order", "review the order"])
+def test_modal_checkout_remains_preview_only(subject, action, monkeypatch):
+    bot = diner(monkeypatch)
+    asyncio.run(bot.turn(Turn(version=1, text=f"Can {subject} {action} now?")))
+    assert bot.call.await_args_list == [call("view_cart"), call("preview_order")]
+    assert bot.s["stage"] == "confirm"

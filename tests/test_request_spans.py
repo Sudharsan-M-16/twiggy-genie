@@ -320,3 +320,18 @@ def test_conversational_veto_and_group_question_are_read_only():
         assert any(
             w in grounded_query(msg, "", extract(msg)) for w in ["garlic", "cafe"]
         )
+
+
+def test_embedded_activity_preserves_object_and_qualifiers():
+    from twiggy.retrieval import transliterate
+
+    for msg, expected in [
+        ("I feel like having seasonal masala poha after class", "seasonal masala poha"),
+        ("Could I get a look at the berry chutney?", "berry chutney"),
+        ("आज सिर्फ इडली चाहिए, क्या मिलेगा?", "idli"),
+        ("I have a sweet tooth today. Any basil halwa?", "basil halwa"),
+        ("We feel like trying hazelnut candy under Rs 280", "hazelnut candy"),
+    ]:
+        text = transliterate(msg.casefold())
+        assert grounded_query(text, "invented", extract(text)) == expected
+    assert "almond" in grounded_query("i have an almond allergy. any tea?", "", {})
