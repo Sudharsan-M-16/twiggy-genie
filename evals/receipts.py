@@ -49,6 +49,7 @@ def audit(path):
         "menu-unseen",
         "market-voice",
         "market-table",
+        "dining-questions",
         "table-check",
         "composition",
         "assurance",

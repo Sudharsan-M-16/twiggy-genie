@@ -1,0 +1,5 @@
+# Meal questions around a time or occasion
+
+The two known misses in separate suites involve temporal and conversational framing. Freeze these 24 new internal questions and 37 turns in six cities before implementing or executing the experiment. The author has seen the requests. The two previously observed misses are development controls and stay outside this score. The draft catalogue preflight found that only 25 of 43 Delhi options fit twice within ₹650. Before any model run, increased that synthetic profile cap to ₹1,500 to permit any eligible first result. Both checks are kept.
+
+Compare the deployed language source from fabf1850ced1 against a candidate on the same local Qwen model, single slot, 2 CPU threads, temperature 0, 4,096 context, and organizer catalogue. Require at least 23/24, no regressions in the paired cases, correct state throughout and no forbidden operations or detected violations for future release consideration. Preserve initial results. No tuning on these new questions. Recheck known failures separately. Passing does not authorize promotion. Keep the deployed backend and judging URL unchanged.

@@ -450,6 +450,7 @@ def main():
         "menu-unseen.json",
         "market-voice.json",
         "market-table.json",
+        "dining-questions.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
