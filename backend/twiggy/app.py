@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
-from . import assistant, oauth
+from . import assistant, browser, oauth
 from .auth import engine, identify, router
 from .chat import router as chat_router
 from .commerce import Refusal, digest, execute
@@ -205,6 +205,7 @@ class Boundary:
             "/oauth/revoke": 60,
             "/api/login": 30,
             "/api/signup": 30,
+            "/api/session": 60,
             "/api/eval/token": 120,
         }
         buckets = rates | {"/api/chat": 60, "/api/group": 60}
@@ -220,6 +221,18 @@ class Boundary:
             try:
                 auth = r.headers["authorization"]
                 scheme, _, token = auth.partition(" ")
+                if not mcp and scheme.lower() == "session":
+                    resolved = browser.resolve(r, token)
+                    if not resolved:
+                        return await reject(401, "AUTH_REQUIRED")
+                    # Forward the actual bearer only inside the app to the existing
+                    # authorization and loopback MCP paths. Do not change MCP ingress.
+                    scope["headers"] = [
+                        (k, resolved.encode() if k == b"authorization" else value)
+                        for k, value in scope["headers"]
+                    ]
+                    auth = resolved
+                    r.state.browser = True
                 if (
                     mcp
                     and scheme.lower() == "bearer"

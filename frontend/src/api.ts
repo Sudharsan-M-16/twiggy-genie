@@ -74,7 +74,13 @@ export async function request(
     method,
     signal,
     headers: {
-      ...(token ? { Authorization: "Bearer " + token } : {}),
+      ...(token
+        ? {
+            Authorization: token.startsWith("Session ")
+              ? token
+              : "Bearer " + token,
+          }
+        : {}),
       ...(data ? { "Content-Type": "application/json" } : {}),
     },
     body: data ? JSON.stringify(data) : undefined,

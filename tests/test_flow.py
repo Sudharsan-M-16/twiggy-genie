@@ -3056,3 +3056,97 @@ def test_displayed_revision_survives_external_cart_write(review_client, action):
     s, tools = turn(c, h, s["version"], text="yes")
     assert "place_order" not in tools
     assert call(c, h, "view_cart")["items"] == new["items"]
+
+
+def test_reset_and_clear_return_the_saved_profile_budget(review_client):
+    c = review_client
+    h = user(c, allergens=[], budget=900)
+    s, _ = turn(c, h, action="browse", max_price=240, max_spice=4)
+    assert s["cart"]["budget_paise"] == 24000
+    s, calls = turn(c, h, s["version"], action="reset")
+    assert "clear_cart" in calls
+    assert s["cart"] == {
+        k: v for k, v in call(c, h, "view_cart").items() if v is not None
+    }
+    assert s["cart"]["budget_paise"] == 90000
+    assert not s["limits"] and not s.get("candidates")
+    s, _ = turn(c, h, s["version"], action="browse", max_price=250)
+    s, _ = turn(c, h, s["version"], action="add", dish_id="r1-1")
+    before = s["cart"]
+    s, calls = turn(c, h, s["version"], action="reset")
+    assert calls == ["view_cart"]
+    assert s["cart"] == before and s["limits"]["max_price"] == 250
+    s, _ = turn(c, h, s["version"], action="clear")
+    assert s["cart"] == {
+        k: v for k, v in call(c, h, "view_cart").items() if v is not None
+    }
+    assert s["cart"]["budget_paise"] == 90000 and not s["limits"]
+
+
+def test_web_session_requires_cookie_client_binding_and_expiry(service):
+    from twiggy.origin import origin
+
+    c, db = service
+    data = dict(
+        email="sessions@example.org",
+        password="only-for-local-session-tests",
+        profile=dict(profile, address="Demo street"),
+    )
+    endpoint = "/api/signup?browser=true"
+    assert c.post(endpoint, json=data).status_code == 403
+    response = c.post(endpoint, json=data, headers={"Origin": origin})
+    assert response.status_code == 200
+    session = response.cookies["__Host-twiggy"]
+    marker = response.json()["binding"]
+    assert session not in response.text and "token" not in response.json()
+    assert (
+        "HttpOnly" in response.headers["set-cookie"]
+        and "Secure" in response.headers["set-cookie"]
+    )
+    assert (
+        "SameSite=strict" in response.headers["set-cookie"]
+        and "Max-Age" not in response.headers["set-cookie"]
+    )
+    browser = {"Cookie": "__Host-twiggy=" + session}
+    bound = {**browser, "Authorization": "Session " + marker}
+    assert c.post("/api/session", headers=browser).status_code == 403
+    assert (
+        c.post("/api/session", headers={**browser, "Origin": origin}).json()["binding"]
+        == marker
+    )
+    assert c.get("/api/profile", headers=browser).status_code == 401
+    assert (
+        c.get(
+            "/api/profile", headers={**bound, "Authorization": "Session wrong"}
+        ).status_code
+        == 401
+    )
+    assert c.get("/api/profile", headers=bound).status_code == 200
+    assert c.post("/mcp", headers=bound, json={}).status_code == 401
+    assert c.post("/api/logout", headers=bound, json={}).status_code == 200
+    assert c.get("/api/profile", headers=bound).status_code == 401
+    again = c.post(
+        "/api/login?browser=true&remember=true",
+        headers={"Origin": origin},
+        json={k: v for k, v in data.items() if k != "profile"},
+    )
+    assert "Max-Age=86400" in again.headers["set-cookie"]
+    newer = again.cookies["__Host-twiggy"]
+    assert (
+        c.get(
+            "/api/profile", headers={**bound, "Cookie": "__Host-twiggy=" + newer}
+        ).status_code
+        == 401
+    )
+    import hashlib
+
+    with db.begin() as conn:
+        conn.execute(
+            text("UPDATE tokens SET expires=now() WHERE id=:key"),
+            {"key": hashlib.sha256(newer.encode()).hexdigest()},
+        )
+    stale = c.post(
+        "/api/session", headers={"Origin": origin, "Cookie": "__Host-twiggy=" + newer}
+    )
+    assert stale.status_code == 200 and stale.json() == {"binding": None}
+    assert "Max-Age=0" in stale.headers["set-cookie"]

@@ -19,8 +19,15 @@ export function openDemo(profile: Profile, signal?: AbortSignal) {
 
 // One module instance per page. Discard the promise after first use so that
 // logout, retry and city changes cannot re-enter the previous demo session.
-let startup: ReturnType<typeof openDemo> | undefined = openDemo(initial);
-void startup.catch(() => {}); // The component surfaces even an early rejection.
+// The readable flag has no authority. Ask the server to validate the
+// HttpOnly credential before allocating a guest or rendering guest data.
+export const resuming = document.cookie
+  .split("; ")
+  .includes("__Host-twiggy-account=1");
+let startup: ReturnType<typeof openDemo> | undefined = resuming
+  ? undefined
+  : openDemo(initial);
+void startup?.catch(() => {}); // The component surfaces even an early rejection.
 export function takeStartup() {
   const pending = startup;
   startup = undefined;

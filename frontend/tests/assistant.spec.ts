@@ -201,6 +201,8 @@ test("OAuth shows verified destination and requires a separate review", async ({
   await form.getByRole("button", { name: "Decline" }).click();
   await page.waitForURL(callback + "**");
   expect(new URL(page.url()).searchParams.get("error")).toBe("access_denied");
+  // Exercise approval with an expired browser session as well as an active one.
+  await page.context().clearCookies();
   await page.goto(start);
   await signIn();
   await form.getByLabel("Per order").fill("250");
@@ -225,7 +227,7 @@ test("OAuth shows verified destination and requires a separate review", async ({
   expect(result.get("state")).toBe("opaque");
   expect(result.has("code") && !result.has("access_token")).toBeTruthy();
   await page.goto("/#assistant");
-  await signIn();
+  await expect(form.getByLabel("Email")).toHaveCount(0);
   await expect(form.getByText(/Waiting for your assistant/)).toBeVisible();
   await form.getByRole("button", { name: "Revoke access" }).click();
   await expect(

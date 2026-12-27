@@ -3,11 +3,12 @@ from datetime import timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import Field
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
+from . import browser as web
 from . import db as d
 from .commerce import digest, execute, now
 from .planner import configured
@@ -86,11 +87,43 @@ def evaluation(body: Profile, discovery: bool = False):
 
 
 @router.post("/signup")
-def signup(body: Signup):
-    return create(body.profile, body)
+def signup(
+    body: Signup,
+    request: Request,
+    response: Response,
+    browser: bool = False,
+    remember: bool = False,
+):
+    if browser:
+        web.same_origin(request)
+    session = create(body.profile, body)
+    return web.establish(response, session["token"], remember) if browser else session
 
 
 @router.post("/login")
+def start_login(
+    body: Login,
+    request: Request,
+    response: Response,
+    browser: bool = False,
+    remember: bool = False,
+):
+    if browser:
+        web.same_origin(request)
+    session = login(body)
+    return web.establish(response, session["token"], remember) if browser else session
+
+
+@router.post("/session")
+def resume(request: Request, response: Response):
+    web.same_origin(request)
+    token = web.cookie(request)
+    if token and identify("Bearer " + token):
+        return {"binding": web.binding(token)}
+    web.forget(response)
+    return {"binding": None}
+
+
 def login(body: Login):
     with engine.begin() as conn:
         record = conn.execute(
@@ -160,7 +193,7 @@ def revise(request: Request, body: Account):
 
 
 @router.post("/logout")
-def logout(request: Request):
+def logout(request: Request, response: Response):
     with engine.begin() as conn:
         conn.execute(
             delete(d.tokens).where(
@@ -168,4 +201,6 @@ def logout(request: Request):
                 d.tokens.c.id == digest(request.headers["authorization"].split(" ")[1]),
             )
         )
+    if getattr(request.state, "browser", False):
+        web.forget(response)
     return {"ok": True}

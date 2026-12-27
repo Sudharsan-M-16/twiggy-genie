@@ -1,0 +1,118 @@
+import { expect, test } from "./journey";
+
+test("reset clears the submitted form and menu but keeps the profile", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const first = page.locator("article").first();
+  await expect(first).toBeVisible();
+  const name = await first.locator(".dish").innerText();
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const query = page.getByLabel("Search dishes");
+  const limit = page.getByLabel("Maximum rupees");
+  await query.fill("no match here");
+  await limit.fill("105");
+  await page.locator("form.filters button.primary").click();
+  await expect(page.locator(".contextLine")).toContainText("105");
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(page.locator(".contextLine")).toContainText("500");
+  await expect(first.locator(".dish")).toHaveText(name);
+  expect(await query.inputValue()).toBe("");
+  expect(await limit.inputValue()).toBe("");
+});
+
+test("an active microphone can finish, discard or escape without sending", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    class Recognition {
+      onstart!: () => void;
+      onresult!: (e: unknown) => void;
+      start() {
+        this.onstart();
+        document.addEventListener(
+          "late",
+          () => this.onresult({ results: [[{ transcript: "yes" }]] }),
+          { once: true },
+        );
+      }
+      abort() {}
+      stop() {
+        this.onresult({ results: [[{ transcript: "new draft" }]] });
+      }
+    }
+    Object.defineProperty(window, "webkitSpeechRecognition", {
+      value: Recognition,
+    });
+  });
+  await page.goto("/");
+  const input = page.getByLabel("Message Genie");
+  await input.fill("keep this draft");
+  const sends: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/api/chat"))
+      sends.push(r.method());
+  });
+  for (const command of ["discard", "escape", "finish"]) {
+    await page.getByRole("button", { name: "Dictate message" }).click();
+    const discard = page.getByRole("button", { name: "Discard recording" });
+    await expect(discard).toBeVisible({ timeout: 1200 });
+    expect((await discard.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if (command === "discard") await discard.click();
+    else if (command === "escape") await page.keyboard.press("Escape");
+    else await page.getByRole("button", { name: "Stop listening" }).click();
+    await page.evaluate(() => document.dispatchEvent(new Event("late")));
+    await expect(input).toHaveValue(
+      command === "finish" ? "new draft" : "keep this draft",
+    );
+    await expect(input).toBeFocused();
+    expect(sends).toEqual([]);
+  }
+});
+
+test("reload restores the account, then logout survives reload", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in" }).first().click();
+  const form = page.getByRole("dialog");
+  await form.getByText("Create account").first().click();
+  await form.getByLabel("Email").fill("refresh" + Date.now() + "@example.org");
+  await form.getByLabel("Password").fill("temporary-fixture-" + Date.now());
+  await form.getByLabel("Address").fill("Demo street");
+  await form.getByLabel(/Keep me signed in/).check();
+  await form.getByRole("button", { name: "Register" }).click();
+  const profile = page.getByRole("button", { name: "My profile" });
+  await expect(profile).toBeVisible();
+  const guests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/eval/token")) guests.push(r.method());
+  });
+  await page.reload();
+  await expect(profile).toBeVisible({ timeout: 2000 });
+  expect(guests).toEqual([]);
+  // Recreate a browser with persistent cookies only. Never write the session to disk.
+  const cookies = (await page.context().cookies()).filter((c) => c.expires > 0);
+  expect(
+    cookies.some((c) => c.httpOnly && c.secure && c.sameSite === "Strict"),
+  ).toBe(true);
+  const restart = await browser.newContext({ baseURL });
+  try {
+    await restart.addCookies(cookies);
+    const tab = await restart.newPage();
+    await tab.goto("/");
+    await expect(tab.getByRole("button", { name: "My profile" })).toBeVisible();
+  } finally {
+    await restart.close();
+  }
+  await profile.click();
+  await form.getByText("Sign out").click();
+  await expect(
+    page.getByRole("button", { name: "Sign in" }).first(),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator("article").first()).toBeVisible();
+  await expect(profile).toHaveCount(0);
+});

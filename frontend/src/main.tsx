@@ -54,7 +54,7 @@ import "./concierge.css";
 const isConnection = () =>
   location.hash === "#assistant" || location.hash.startsWith("#connect?");
 const cities = ["Chennai", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"];
-import { initial, openDemo, takeStartup } from "./demo";
+import { initial, openDemo, takeStartup, resuming } from "./demo";
 const empty: State = { version: 0, history: [], online: false };
 const label = (x: string) => x.replaceAll("_", " ").toLowerCase();
 const cuisines = [
@@ -320,6 +320,7 @@ function Account({
     mode: string,
     email: string,
     password: string,
+    remember: boolean,
   ) => Promise<void>;
   logout: () => void;
 }) {
@@ -355,6 +356,7 @@ function Account({
         mode,
         val("email"),
         String(f.get("password") || ""),
+        f.has("remember"),
       );
       close(true);
     } catch (e) {
@@ -476,6 +478,12 @@ function Account({
             </label>
           </>
         )}
+        {mode !== "edit" && (
+          <label className="staySigned">
+            <input name="remember" type="checkbox" />
+            Keep me signed in for 24 hours on this device
+          </label>
+        )}
         {error && <p role="alert">{error}</p>}
         <button className="primary" disabled={saving} aria-busy={saving}>
           {saving
@@ -539,6 +547,9 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
   return (
     <section data-testid="tracking">
       <h3>Latest order · {money(order.total_paise)}</h3>
+      <small className="reference">
+        Order reference <bdi>{order.order_id}</bdi>
+      </small>
       <div className="purchase">
         {order.items.map((line) => (
           <div className="item" key={line.dish_id}>
@@ -598,12 +609,14 @@ type VoiceSession = {
   onstart: () => void;
   onerror: () => void;
   start: () => void;
+  stop?: () => void;
   abort: () => void;
   onend: () => void;
 };
 
 const messageLimit = 700;
 function App() {
+  const [restoring, setRestoring] = useState(resuming);
   const [token, setToken] = useState(""),
     [account, setAccount] = useState(false),
     [profile, setProfile] = useState(initial),
@@ -622,6 +635,7 @@ function App() {
     [category, setCategory] = useState("All"),
     [view, setView] = useState(false);
   const busy = working || disconnected;
+  const filterForm = useRef<HTMLFormElement>(null);
   const bottom = useRef<HTMLDivElement>(null),
     bag = useRef<HTMLElement>(null),
     guard = useRef(false),
@@ -761,10 +775,41 @@ function App() {
   }
   useEffect(() => {
     const ctrl = new AbortController();
-    boot(initial, "", false, ctrl.signal).catch(() => {
-      if (!ctrl.signal.aborted)
-        setError("Unable to load the demo. Refresh to retry.");
-    });
+    async function start() {
+      if (resuming) {
+        const result = await json<{ binding: string | null }>(
+          "session",
+          "",
+          {},
+          "POST",
+          ctrl.signal,
+        );
+        if (result.binding) {
+          const key = "Session " + result.binding;
+          const saved = await json<Profile>(
+            "profile",
+            key,
+            undefined,
+            "GET",
+            ctrl.signal,
+          );
+          return boot(saved, key, true, ctrl.signal);
+        }
+      }
+      return boot(initial, "", false, ctrl.signal);
+    }
+    start()
+      .catch(() => {
+        if (!ctrl.signal.aborted)
+          setError(
+            resuming
+              ? "Unable to resume this session. Reload to retry."
+              : "Unable to load the demo. Refresh to retry.",
+          );
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setRestoring(false);
+      });
     return () => ctrl.abort();
   }, []);
   useEffect(() => {
@@ -810,6 +855,7 @@ function App() {
     setTrace([]);
     setProgress(body.text ? "Reading your request…" : "Checking your cart…");
     let complete = false;
+    let cleared = false;
     try {
       await stream(
         await request("chat", token, {
@@ -834,7 +880,10 @@ function App() {
               )[e.name] || label(e.name)) + "…",
             );
           if (e.type === "planning") setProgress("Finding your next step…");
-          if (e.type === "tool") setTrace((t) => [...t, e]);
+          if (e.type === "tool") {
+            if (e.name === "clear_cart" && e.ok) cleared = true;
+            setTrace((t) => [...t, e]);
+          }
           if (e.type === "error") setError(e.message);
           if (e.type === "done") {
             complete = true;
@@ -858,6 +907,22 @@ function App() {
           }
         },
       );
+      if (cleared && complete) {
+        filterForm.current?.reset();
+        setCompare(false);
+        // The initial signed-in menu may already have been filtered.
+        setFood([]);
+        const refreshed = await json<Cart & { ok: boolean }>(
+          "tools/search_restaurants",
+          token,
+          {
+            limit: 40,
+          },
+        );
+        if (!refreshed.ok)
+          throw new Error("Filters cleared. Reopen the menu to refresh.");
+        setFood(discoveryFeed(refreshed.items));
+      }
       if (!complete)
         throw new Error(
           "Connection interrupted. Review your cart before retrying.",
@@ -912,18 +977,24 @@ function App() {
     mode: string,
     email: string,
     password: string,
+    remember: boolean,
   ) {
     if (mode === "edit") {
       await json("profile", token, p, "PUT");
       await boot(p, token, true);
       return;
     }
-    const res = await json<{ token: string }>(mode, "", {
-      email,
-      password,
-      ...(mode === "signup" ? { profile: p } : {}),
-    });
-    await boot(await json<Profile>("profile", res.token), res.token, true);
+    const res = await json<{ binding: string }>(
+      mode + "?browser=true&remember=" + remember,
+      "",
+      {
+        email,
+        password,
+        ...(mode === "signup" ? { profile: p } : {}),
+      },
+    );
+    const key = "Session " + res.binding;
+    await boot(await json<Profile>("profile", key), key, true);
     if (isConnection()) setConnection(true);
   }
   const official = food.some((x) => x.dish_id.startsWith("D"));
@@ -944,9 +1015,9 @@ function App() {
     "Limit " +
     money(Math.round(effectiveCap * 100)) +
     (exclusions.length ? " · Avoid " + exclusions.join(", ") : "");
-  const [voice, setVoice] = useState<"idle" | "requesting" | "listening">(
-    "idle",
-  );
+  const [voice, setVoice] = useState<
+    "idle" | "requesting" | "listening" | "finishing"
+  >("idle");
   const [locale, setLocale] = useState("en-IN");
   const listening = voice !== "idle";
   const [playing, setPlaying] = useState<number | null>(null);
@@ -957,12 +1028,35 @@ function App() {
     setPlaying(null);
   }
   const recognizer = useRef<VoiceSession | null>(null);
+  const voiceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  function discardVoice() {
+    stopMic();
+    input.current?.focus();
+  }
+  useEffect(() => {
+    if (!listening) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        discardVoice();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [listening]);
   // Losing the active conversation also withdraws permission to populate its draft.
   function stopMic() {
+    clearTimeout(voiceTimer.current);
     const previous = recognizer.current;
     recognizer.current = null;
     setVoice("idle");
-    previous?.abort();
+    try {
+      previous?.abort();
+    } catch {
+      /* Recognition already ended. */
+    }
   }
   useEffect(() => {
     function interrupt() {
@@ -1006,7 +1100,15 @@ function App() {
   function dictate() {
     if (!Speech) return;
     if (recognizer.current) {
-      stopMic();
+      if (voice === "finishing") return;
+      if (voice === "listening" && recognizer.current.stop) {
+        setVoice("finishing");
+        try {
+          recognizer.current.stop();
+        } catch {
+          discardVoice();
+        }
+      } else discardVoice();
       return;
     }
     let rec: VoiceSession;
@@ -1044,6 +1146,7 @@ function App() {
         rec.abort();
       }
     }, 15000);
+    voiceTimer.current = timer;
     rec.onresult = (e) => {
       if (!finish()) return;
       const spoken = e.results?.[0]?.[0]?.transcript;
@@ -1071,6 +1174,17 @@ function App() {
     if (index === playing) return;
     const speech = new SpeechSynthesisUtterance(reply);
     speech.lang = /[\u0900-\u097F]/.test(reply) ? "hi-IN" : "en-IN";
+    // Prefer an installed local Indian voice. The browser keeps its
+    // default when none is available. Never initiate a provider request.
+    const voice = window.speechSynthesis
+      .getVoices?.()
+      .find(
+        (v) =>
+          v.localService &&
+          v.lang.replace("_", "-").toLowerCase() === speech.lang.toLowerCase(),
+      );
+    if (voice) speech.voice = voice;
+    speech.rate = 0.96;
     activeSpeech.current = speech;
     setPlaying(index);
     const finish = () => {
@@ -1111,6 +1225,13 @@ function App() {
       if (prev instanceof HTMLElement && mq.matches) prev.focus();
     };
   }, [view]);
+  if (restoring)
+    return (
+      <main className="resume">
+        <Logo />
+        <p role="status">Restoring your account…</p>
+      </main>
+    );
   const showCart = () => {
     setView(true);
     setTimeout(() => bag.current?.scrollIntoView({ block: "nearest" }), 30);
@@ -1196,9 +1317,12 @@ function App() {
                 <h2>
                   <Sparkles /> Genie
                 </h2>
-                <button disabled={busy} onClick={() => act("reset")}>
+                <button
+                  disabled={busy}
+                  onClick={() => (qty ? showCart() : act("reset"))}
+                >
                   <RefreshCw size={15} />
-                  Reset filters
+                  {qty ? "Review cart to reset" : "Reset filters"}
                 </button>
               </div>
               <div className="messages" aria-live="polite">
@@ -1310,10 +1434,18 @@ function App() {
             </small>
           )}
           {listening && (
-            <div role="status">
-              {voice === "requesting"
-                ? "Waiting for microphone access…"
-                : "Listening… Tap the microphone to stop."}
+            <div className="micPanel">
+              <span role="status">
+                {voice === "requesting"
+                  ? "Waiting for microphone access…"
+                  : voice === "finishing"
+                    ? "Finishing transcript…"
+                    : "Listening… Tap the microphone to stop."}
+              </span>
+              <button type="button" onClick={discardVoice}>
+                <X size={17} />
+                Discard recording
+              </button>
             </div>
           )}
           {progress && (
@@ -1413,6 +1545,7 @@ function App() {
           {filters && (
             <form
               className="filters"
+              ref={filterForm}
               onSubmit={(e) => {
                 e.preventDefault();
                 const data = new FormData(e.currentTarget);
@@ -1477,6 +1610,21 @@ function App() {
                 max="5"
               />
               <button className="primary">Search</button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (qty) showCart();
+                  else if (state.history.length) void act("reset");
+                  else {
+                    filterForm.current?.reset();
+                    setCategory("All");
+                    setPageIndex(0);
+                  }
+                }}
+              >
+                {qty ? "Review cart" : "Clear filters"}
+              </button>
             </form>
           )}
           <div className="menuTools">
@@ -1824,6 +1972,10 @@ function App() {
                   Review order <ChevronRight size={18} />
                 </button>
               )}
+              <small className="resetNote">
+                To reset request filters, clear the cart. Your saved preferences
+                stay active.
+              </small>
               <button
                 className="sub"
                 disabled={busy}
@@ -1932,9 +2084,19 @@ function App() {
             setLogin(false);
             setConnection(true);
           }}
-          logout={() => {
+          logout={async () => {
             setLogin(false);
-            void request("logout", token, {}).catch(() => undefined);
+            setBusy(true);
+            try {
+              await request("logout", token, {});
+            } catch {
+              setError(
+                "Sign-out could not be confirmed. Reload and check before leaving this device.",
+              );
+              setBusy(false);
+              return;
+            }
+            setBusy(false);
             setState(empty);
             setAccount(false);
             setToken("");
