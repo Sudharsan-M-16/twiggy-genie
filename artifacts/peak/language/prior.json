@@ -1,0 +1,214 @@
+{
+  "sha256": {
+    "data": "c7cbf8333db6f66acb662b3f109965de515c1b6d2452b22a8f3890bbbfd53680",
+    "discovery": "aaa326f5669005a703c8cf41441eca72218af4ea9a8482ddabb4f6083bd5b7b8",
+    "planner": "faf16a211334c92d78ad6b50c34a2d5145a424e51076861f962b5de2f39e5d0f",
+    "diagnostic": "03a30e7341172e7643e1a92c646f9b60c2cc1989c5ba16c5c2ebca3d8ddfbb96"
+  },
+  "total": 24,
+  "correct": 21,
+  "cases": [
+    {
+      "id": "spoken-01",
+      "query": "idli",
+      "scope": "search",
+      "limits": {
+        "max_price": 419.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-02",
+      "query": "chance salad",
+      "scope": null,
+      "limits": {},
+      "ok": false
+    },
+    {
+      "id": "spoken-03",
+      "query": "paneer",
+      "scope": "search",
+      "limits": {
+        "max_price": 410.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-04",
+      "query": "biryani",
+      "scope": "search",
+      "limits": {
+        "max_price": 460.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-05",
+      "query": "rice",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-06",
+      "query": "dosa",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-07",
+      "query": "noodles",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-08",
+      "query": "thali",
+      "scope": "search",
+      "limits": {
+        "max_price": 469.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-09",
+      "query": "chaat",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-10",
+      "query": "idli",
+      "scope": "search",
+      "limits": {
+        "max_price": 449.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-11",
+      "query": "we re considering noodles",
+      "scope": null,
+      "limits": {
+        "max_price": 449.99
+      },
+      "ok": false
+    },
+    {
+      "id": "spoken-12",
+      "query": "dal",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-13",
+      "query": "rice",
+      "scope": "search",
+      "limits": {
+        "max_price": 399.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-14",
+      "query": "upma",
+      "scope": "search",
+      "limits": {
+        "max_price": 429.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-15",
+      "query": "salad",
+      "scope": "search",
+      "limits": {
+        "allergens_to_exclude": [
+          "peanut"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-16",
+      "query": "thali",
+      "scope": "search",
+      "limits": {
+        "max_price": 479.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-17",
+      "query": "dosa",
+      "scope": "search",
+      "limits": {
+        "max_price": 400.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-18",
+      "query": "paneer",
+      "scope": "search",
+      "limits": {
+        "max_price": 389.99
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-19",
+      "query": "chole",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-20",
+      "query": "dosa",
+      "scope": "search",
+      "limits": {
+        "allergens_to_exclude": [
+          "peanut"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-21",
+      "query": "be noodles",
+      "scope": null,
+      "limits": {},
+      "ok": false
+    },
+    {
+      "id": "spoken-22",
+      "query": "chaat",
+      "scope": "search",
+      "limits": {
+        "max_price": 440.0
+      },
+      "ok": true
+    },
+    {
+      "id": "spoken-23",
+      "query": "salad",
+      "scope": "search",
+      "limits": {},
+      "ok": true
+    },
+    {
+      "id": "spoken-24",
+      "query": "idli",
+      "scope": "search",
+      "limits": {
+        "max_price": 419.99
+      },
+      "ok": true
+    }
+  ]
+}
