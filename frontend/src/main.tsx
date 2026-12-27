@@ -900,7 +900,13 @@ function App() {
     }
   }
   const act = (action: string, extra: Command = {}) =>
-    send({ action, ...extra });
+    send({
+      action,
+      ...extra,
+      ...(cart && ["update", "remove", "reset", "clear"].includes(action)
+        ? { expected_revision: cart.revision }
+        : {}),
+    });
   async function save(
     p: Profile,
     mode: string,
@@ -1753,6 +1759,16 @@ function App() {
               </div>
             </div>
           ))}
+          {!busy &&
+            trace.some(
+              (step) =>
+                step.error === "CART_CONFLICT" && step.name !== "add_to_cart",
+            ) && (
+              <p role="alert">
+                Your cart changed. Review the updated items before editing
+                again.
+              </p>
+            )}
           {cart?.error && <p role="alert">{label(cart.error)}</p>}
           {qty > 0 && cart && (
             <>

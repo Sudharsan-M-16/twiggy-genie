@@ -8,7 +8,7 @@ from typing import Literal
 from mcp import ClientSession
 from pydantic import Field, model_validator
 
-from .contracts import TOOLS, Result
+from .contracts import TOOLS, Result, RevisionCheck
 from .planner import (
     BUDGET_FOLLOWUP,
     Planner,
@@ -24,7 +24,7 @@ from .planner import (
     serving_number,
     uncertain_count,
 )
-from .policy import Input, Label
+from .policy import Label
 from .retrieval import normalize, transliterate
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -74,7 +74,7 @@ def daypart(instant: datetime) -> str:
     return "late night"
 
 
-class Turn(Input):
+class Turn(RevisionCheck):
     version: int = Field(ge=0, strict=True)
     text: str = Field("", max_length=700)
     input_mode: Literal["typed", "dictated"] = "typed"
@@ -112,8 +112,10 @@ class Turn(Input):
         allowed = {
             "message": {"text", "visible_ids", "input_mode"},
             "add": {"dish_id", "quantity"},
-            "update": {"dish_id", "quantity"},
-            "remove": {"dish_id"},
+            "update": {"dish_id", "quantity", "expected_revision"},
+            "remove": {"dish_id", "expected_revision"},
+            "clear": {"expected_revision"},
+            "reset": {"expected_revision"},
             "cancel": {"order_id"},
             "browse": {
                 "restaurant_id",
@@ -234,7 +236,9 @@ class Agent:
                 )
             self.s["cart"] = out
         if not out["ok"] and name != "view_cart":
-            if out["error"] == "CART_CONFLICT" and name == "update_cart_item":
+            if out["error"] == "CART_CONFLICT" and issubclass(
+                TOOLS[name][0], RevisionCheck
+            ):
                 await self.call("view_cart")
                 raise StopTurn(
                     "Your cart changed. Check the new quantity before editing again."
@@ -399,7 +403,9 @@ class Agent:
         if action == "reset" or action == "clear":
             if action == "reset" and self.s["cart"]["items"]:
                 return "Empty your cart before starting a new request."
-            await self.call("clear_cart")
+            await self.call(
+                "clear_cart", expected_revision=self.edit_revision(t.expected_revision)
+            )
             self.s.update(limits={}, hinglish=False)
             self.s.pop("candidates", None)
             return "Cart and request filters cleared. Your profile still applies."
@@ -453,7 +459,9 @@ class Agent:
             if not t.dish_id:
                 raise StopTurn("Select a dish first.")
             before = self.s["cart"]["items"]
-            reply = await self.mutate(action, t.dish_id, t.quantity)
+            reply = await self.mutate(
+                action, t.dish_id, t.quantity, t.expected_revision
+            )
             items = before if action == "remove" else self.s["cart"]["items"]
             item = next((x for x in items if x["dish_id"] == t.dish_id), None)
             if item:
@@ -610,18 +618,26 @@ class Agent:
             return "From your last order. Add it again?"
         return "From your last order. Which dish would you like again?"
 
-    async def mutate(self, action, key, q):
+    def edit_revision(self, displayed: int | None) -> int:
+        # A newly refreshed cart cannot grant consent for an older UI action.
+        return self.s["cart"]["revision"] if displayed is None else displayed
+
+    async def mutate(self, action, key, q, displayed=None):
         if action == "add":
             return await self.edit(
                 "add_to_cart", dish_id=key, quantity=q, **self.s.get("limits", {})
             )
         if action == "remove":
-            return await self.edit("remove_from_cart", dish_id=key)
+            return await self.edit(
+                "remove_from_cart",
+                dish_id=key,
+                expected_revision=self.edit_revision(displayed),
+            )
         return await self.edit(
             "update_cart_item",
             dish_id=key,
             quantity=q,
-            expected_revision=self.s["cart"]["revision"],
+            expected_revision=self.edit_revision(displayed),
         )
 
     async def alternatives(self, params, spice, count):
@@ -820,6 +836,7 @@ class Agent:
                         "replace_cart_item",
                         dish_id=line["dish_id"],
                         new_dish_id=choices[0]["dish_id"],
+                        expected_revision=self.s["cart"]["revision"],
                     )
                 if action == "change" and editing:
                     if doubling:

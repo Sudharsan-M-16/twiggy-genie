@@ -1,4 +1,5 @@
 import { expect, test } from "./journey";
+import { cartLine } from "./cart-line";
 
 test("ticket binds kitchen, line total, remaining spend and local expiry to the review", async ({
   page,
@@ -76,4 +77,40 @@ test("built demo overlaps session discovery with the application bundle", async 
     };
   });
   expect(result).toEqual({ count: 1, overlap: true });
+});
+
+test("a second client changing a displayed cart prevents stale clearing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const line = await cartLine(page);
+  const adding = page.waitForRequest("**/api/chat");
+  await page
+    .getByRole("button", { name: "Add " + line.name, exact: true })
+    .first()
+    .click();
+  await expect(page.getByTestId("preview")).toBeVisible();
+  const original = await adding;
+  const auth = await original.headerValue("authorization");
+  if (!auth) throw new Error("No guest session available");
+  const write = await page.request.post("/api/tools/add_to_cart", {
+    headers: { Authorization: auth },
+    data: { dish_id: original.postDataJSON().dish_id, quantity: 1 },
+  });
+  const changed = await write.json();
+  expect(changed.ok).toBe(true);
+  const clearing = page.waitForRequest("**/api/chat");
+  const ticket = page.locator("aside");
+  await ticket.getByRole("button", { name: "Clear cart" }).click();
+  const cmd = (await clearing).postDataJSON();
+  expect(cmd.expected_revision).toBe(changed.revision - 1);
+  await expect(ticket.getByRole("alert")).toContainText("cart changed");
+  await expect(ticket.getByTestId("preview")).toHaveCount(0);
+  const check = await page.request.post("/api/tools/view_cart", {
+    headers: { Authorization: auth },
+    data: {},
+  });
+  const current = await check.json();
+  expect(current.revision).toBe(changed.revision);
+  expect(current.items[0].quantity).toBe(2);
 });

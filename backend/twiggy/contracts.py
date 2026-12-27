@@ -35,7 +35,16 @@ class Menu(Search):
     restaurant_id: Label
 
 
-class Item(Input):
+class RevisionCheck(Input):
+    expected_revision: int | None = Field(
+        None,
+        strict=True,
+        ge=0,
+        description="Revision from view_cart. Reject a stale edit with CART_CONFLICT.",
+    )
+
+
+class Item(RevisionCheck):
     dish_id: Label
 
 
@@ -53,12 +62,6 @@ class Add(Limits):
 
 class Update(Item):
     quantity: Quantity
-    expected_revision: int | None = Field(
-        None,
-        strict=True,
-        ge=0,
-        description="Revision from view_cart. Reject a stale edit with CART_CONFLICT.",
-    )
 
 
 class Swap(Item):
@@ -142,11 +145,17 @@ TOOLS: dict[str, tuple[type[Input], str]] = {
         Update,
         "Set an absolute quantity (1–20). For relative edits read view_cart first and send expected_revision. Refresh on conflict.",
     ),
-    "remove_from_cart": (Item, "Remove one line."),
-    "replace_cart_item": (Swap, "Swap one line atomically keeping quantity."),
+    "remove_from_cart": (
+        Item,
+        "Remove one line. Send the view_cart revision as expected_revision to protect concurrent changes.",
+    ),
+    "replace_cart_item": (
+        Swap,
+        "Swap one line atomically keeping quantity. Pass expected_revision from view_cart.",
+    ),
     "clear_cart": (
-        Input,
-        "Empty cart and reset its extra limits only with user permission.",
+        RevisionCheck,
+        "Empty cart and reset its extra limits only with user permission. Bind expected_revision to the displayed cart.",
     ),
     "preview_order": (
         Input,

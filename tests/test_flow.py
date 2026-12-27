@@ -2985,3 +2985,74 @@ def test_oauth_public_metadata_and_origin(service):
             c.get("/oauth/authorize", params=params, headers=conflicting).status_code
             == 403
         )
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments"),
+    [
+        ("remove_from_cart", {"dish_id": "r1-1"}),
+        ("replace_cart_item", {"dish_id": "r1-1", "new_dish_id": "r1-2"}),
+        ("clear_cart", {}),
+    ],
+)
+def test_destructive_edit_is_bound_to_read_under_concurrent_writes(
+    service, name, arguments
+):
+    c, _ = service
+    h = user(c, allergens=[], budget=1800)
+    baseline = call(c, h, "add_to_cart", dish_id="r1-1")
+    revision = baseline["revision"]
+    with ThreadPoolExecutor(2) as pool:
+        futures = [
+            pool.submit(
+                c.post,
+                "/api/tools/" + operation,
+                headers=h,
+                json=dict(payload, expected_revision=revision),
+            )
+            for operation, payload in [
+                (name, arguments),
+                ("update_cart_item", dict(dish_id="r1-1", quantity=2)),
+            ]
+        ]
+    responses = [f.result() for f in futures]
+    assert [r.status_code for r in responses] == [200, 200]
+    values = [r.json() for r in responses]
+    assert sum(r["ok"] for r in values) == 1, values
+    assert [r["error"] for r in values if not r["ok"]] == ["CART_CONFLICT"]
+    cart = call(c, h, "view_cart")
+    winner = next(v for v in values if v["ok"])
+    assert cart["revision"] == revision + 1 == winner["revision"]
+    assert cart["items"] == winner["items"]
+    refused = call(c, h, name, **arguments, expected_revision=revision)
+    assert refused["error"] == "CART_CONFLICT"
+    assert call(c, h, "view_cart") == cart
+
+
+@pytest.mark.parametrize("action", ["remove", "clear", "update"])
+def test_displayed_revision_survives_external_cart_write(review_client, action):
+    c = review_client
+    h = user(c, allergens=[], budget=1900)
+    s, _ = turn(c, h, action="add", dish_id="r1-1")
+    revision = s["cart"]["revision"]
+    new = call(c, h, "add_to_cart", dish_id="r1-1")
+    fields = {
+        "update": dict(dish_id="r1-1", quantity=3),
+        "remove": dict(dish_id="r1-1"),
+        "clear": {},
+    }[action]
+    s, tools = turn(
+        c, h, s["version"], action=action, expected_revision=revision, **fields
+    )
+    operation = {
+        "update": "update_cart_item",
+        "remove": "remove_from_cart",
+        "clear": "clear_cart",
+    }[action]
+    assert tools == ["view_cart", operation, "view_cart"]
+    assert s["cart"]["revision"] == new["revision"]
+    assert s["cart"]["items"] == new["items"] and not s["preview"]
+    assert "changed" in s["history"][-1]["reply"]
+    s, tools = turn(c, h, s["version"], text="yes")
+    assert "place_order" not in tools
+    assert call(c, h, "view_cart")["items"] == new["items"]
