@@ -1,4 +1,4 @@
-"""Independently reconstruct a fixed public replay panel from saved task traces."""
+"""Independently reconstruct a fixed replay panel from saved task traces."""
 
 import json
 import math
@@ -38,21 +38,88 @@ def times(values):
     }
 
 
-def summarize(folder: Path):
+def select_receipt(folder: Path, recovery: Path | None, name: str) -> Path:
+    """Opt in to one matched retry after pre-action throttling. Keep both receipts."""
+    first = folder / f"{name}.json"
+    if recovery is None:
+        return first
+    second = recovery / first.name
+    if not second.exists():
+        return first
+    if not first.exists():
+        if first.with_suffix(".jsonl").exists():
+            raise ValueError(f"Unfinished first trace for {name}")
+        return second
+    original = json.loads(first.read_bytes())
+    if original["completed"] == original["attempted"]:
+        raise ValueError(f"Cannot replace a complete run of {name}")
+    with redirect_stdout(sys.stderr):
+        audit(first)
+    trace = [
+        json.loads(line)
+        for line in first.with_suffix(".jsonl").read_bytes().splitlines()
+    ]
+    failed = [task for task in trace if "failure" in task]
+    if (
+        not failed
+        or not original["raw_catalogue_check"]
+        or original["predicates"]["state"] != {"true": original["turns"]}
+        or original["affected"]
+        or original["passed"] != original["completed"]
+        or any(
+            r.get("status") != 429
+            or r["failure"] != "HTTPStatusError"
+            or r["steps"]
+            or r["tools"]
+            or r["models"]
+            or r["usage"]
+            for r in failed
+        )
+    ):
+        raise ValueError(f"Only clean pre-action throttling may be retried for {name}")
+    replay = json.loads(second.read_bytes())
+    fields = (
+        "target",
+        "release",
+        "runner",
+        "catalogue",
+        "dataset",
+        "checksum",
+        "model",
+        "interval_s",
+        "per_turn_interval_s",
+    )
+    if (
+        any(original[k] != replay[k] for k in fields)
+        or replay["timestamp"] <= original["timestamp"]
+    ):
+        raise ValueError(f"Unmatched replay protocol for {name}")
+    return second
+
+
+def summarize(folder: Path, recovery: Path | None = None):
     official = json.loads((folder / "official.json").read_bytes())
     with redirect_stdout(sys.stderr):
         audit(folder / "official.json")
+    published_suite(official, official)
+    pacing = None
     cases = []
     by_suite = {}
     missed = []
     for name in SUITES:
-        path = folder / f"{name}.json"
+        path = select_receipt(folder, recovery, name)
         receipt = json.loads(path.read_bytes())
         if receipt["dataset"] != name or receipt["runner"] != official["runner"]:
             raise ValueError(f"Unexpected source for {name}")
         with redirect_stdout(sys.stderr):
             audit(path)
         published_suite(official, receipt)
+        if recovery is not None:
+            # Official cases run at their own cadence. Check only the replay suites.
+            current = (receipt["interval_s"], receipt["per_turn_interval_s"])
+            if pacing is not None and pacing != current:
+                raise ValueError(f"Inconsistent replay pacing for {name}")
+            pacing = current
         rows = [
             json.loads(s) for s in path.with_suffix(".jsonl").read_bytes().splitlines()
         ]
@@ -80,7 +147,7 @@ def summarize(folder: Path):
                 )
     turns = [step for row in cases for step in row["steps"]]
     multi = [r for r in cases if len(r["steps"]) > 1]
-    return dict(
+    report = dict(
         release=official["release"],
         runner=official["runner"],
         suites=by_suite,
@@ -105,6 +172,25 @@ def summarize(folder: Path):
         ),
     )
 
+    if recovery is not None:
+        report["resumed"] = [
+            name for name in SUITES if (recovery / f"{name}.json").exists()
+        ]
+        report["repeated"] = [
+            name for name in report["resumed"] if (folder / f"{name}.json").exists()
+        ]
+    return report
+
 
 if __name__ == "__main__":
-    print(json.dumps(summarize(Path(sys.argv[1])), indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument(
+        "--recovery",
+        type=Path,
+        help="resume missing suites after throttling, preserving original failed trials",
+    )
+    args = parser.parse_args()
+    print(json.dumps(summarize(args.folder, args.recovery), indent=2))

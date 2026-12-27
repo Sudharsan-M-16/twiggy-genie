@@ -13,3 +13,7 @@ The old reason() veto caught “do not” anywhere and stopped even a standalone
 ### Parsing spoken questions · December 27
 
 [Request framing](../../backend/twiggy/discovery.py) strips bounded introductions and question endings around a subject, preserving unknown dish names. Constraints still come from the original request. [Planner](../../backend/twiggy/planner.py) handles price-only revisions separately. [Agent](../../backend/twiggy/agent.py) applies a single-item edit only to the matching reviewed revision. This keeps inference out of consent. [Matched trial](../../artifacts/diner/discovery/README.md) records a remaining inverted question failure and the two baseline history reads.
+
+### Candidate 0153f72 · scope and qualification
+
+An inverted question can put a request verb between two meaningful spans. Remove only the recognized predicate after a leading question, preserve both spans and test action words against the original request. Share the bounded occasion matcher between history routing and keyword extraction. Bare “before” can still mean history. [Paired local results](../../artifacts/diner/questions/README.md) retained all controls and gained eleven tasks. Indirect speech and modifiers following a Hinglish verb still need evaluation. No changes to writes, authentication, transaction checks or model settings.

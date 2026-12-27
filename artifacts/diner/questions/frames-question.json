@@ -1,0 +1,76 @@
+{
+  "rows": 3000,
+  "unique": 230,
+  "frames": {
+    "direct": {
+      "name": 230,
+      "cap": 230,
+      "peanut": 230,
+      "read": 230,
+      "total": 230,
+      "all": 230
+    },
+    "recommend": {
+      "name": 230,
+      "cap": 230,
+      "peanut": 230,
+      "read": 230,
+      "total": 230,
+      "all": 230
+    },
+    "availability": {
+      "name": 230,
+      "cap": 230,
+      "peanut": 230,
+      "read": 230,
+      "total": 230,
+      "all": 230
+    },
+    "shared": {
+      "name": 230,
+      "cap": 230,
+      "peanut": 230,
+      "read": 230,
+      "total": 230,
+      "all": 230
+    },
+    "indirect": {
+      "name": 0,
+      "cap": 230,
+      "peanut": 230,
+      "read": 0,
+      "total": 230,
+      "all": 0
+    },
+    "polite": {
+      "name": 230,
+      "cap": 230,
+      "peanut": 230,
+      "read": 230,
+      "total": 230,
+      "all": 230
+    },
+    "mixed": {
+      "name": 0,
+      "cap": 230,
+      "peanut": 230,
+      "read": 230,
+      "total": 230,
+      "all": 0
+    },
+    "spoken": {
+      "name": 0,
+      "cap": 230,
+      "peanut": 230,
+      "read": 0,
+      "total": 230,
+      "all": 0
+    }
+  },
+  "sha256": {
+    "catalogue": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "audit": "d9282f7b5d4691c029009edb434816ec9403d856e309b21700fac0cac7f6288f",
+    "planner": "4648c97793a5c30dd40c0a97ab1fed0fb6c0b78f045a67f5259674dfaa045c2d",
+    "discovery": "3dc63cea22938d0b0c3a4e3069121736eed4b1bea72f8a3cf8e68b98f0b6a7f2"
+  }
+}

@@ -111,3 +111,7 @@ Codex froze two internal cohorts before modifying the parser. It ran the serving
 ### December 27, 2026 · public language release
 
 Codex deployed fabf1850ced1 through the existing reversible process, with a fresh restore on the same host and verification of temporary access removal. It exercised the real self-hosted Qwen planner, MCP SDK, Inspector and Playwright on the simulator. It wrote the paired-case and timing checks, verified the exact public build and retained the original comparison records. The internal 48 tasks were frozen in advance. Their author could see them. The public rerun is a replay. Browser voice uses controlled events. Device microphone and speaker checks require the owner. No hosted model or paid speech service was invoked. The separate connected-assistant development branch carries no public OAuth claim.
+
+### December 27 · local occasion-question experiment
+
+Codex wrote the internal 24-task set, two language-module changes, regression tests, a rate-limited replay audit and a menu-name diagnostic. Local Qwen handled test conversations. The internal author could see the examples. First-pass, repeated and incomplete trials are [preserved separately](artifacts/diner/questions/README.md). No additional external model, credits, public cutover, account or competition submission was used for this experiment.

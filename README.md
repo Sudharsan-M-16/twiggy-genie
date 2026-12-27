@@ -1,3 +1,5 @@
+> **Experimental branch** · [Meal questions](artifacts/diner/questions/README.md) improved from 12 to 23 of 24 in paired local tests. The live demo and results below describe the [public release](https://github.com/Sudharsan-M-16/twiggy-genie/tree/2197f50), which remains the judging build.
+
 <div align="center">
 
 # <img src="frontend/public/genie.svg" width="32" alt=""> Twiggy Genie

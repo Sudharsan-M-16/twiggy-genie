@@ -1,3 +1,11 @@
+# Candidate only · occasion questions · December 27, 2026 UTC
+
+**Public judging build stays fabf1850ced1.** The [main branch](https://github.com/Sudharsan-M-16/twiggy-genie/tree/2197f50) and [its CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52064622424) are separate from this experiment. Do not run the serving manifest check against the modified local files. Use main for deployment operations.
+
+On candidate/occasion-questions, aaeb61e froze 24 tasks and 0153f72 changed two language modules. [Comparison](artifacts/diner/questions/README.md) 12/24 → 23/24 locally, 37/37 state checks, no forbidden actions. One contraction failed. Earlier 48/48 on replay, 179/180 on the wider panel. Score the original 18/24 throttled attempt separately from the 24/24 complete transfer run. Local 467 tests and 72 browser workflows passed. [Branch checks](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Acandidate%2Foccasion-questions).
+
+Resume with the [parser diagnostic](evals/frame_audit.py) frozen at da2af9b. Investigate indirect requests and trailing constraints without changing the frozen tests. Require an independent new test set and permission to change the judged version after checking submission status. Keep checkout changes, OAuth, paid APIs and migrations separate. Five [fresh public checks](artifacts/diner/questions/production-check.jsonl) still show Dec 30 expiry. Verify a later date by Dec 29. The owner still needs physical voice tests and submission.
+
 # Release freeze · December 27, 2026 UTC
 
 **Production fabf1850ced1** · [Demo](https://13.239.133.4/) · [MCP](https://13.239.133.4/mcp) · [Scorecard](artifacts/diner/release/README.md) · [72 criteria](artifacts/diner/release/criteria.csv) · [Source CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52061329132) · [Owner walkthrough](docs/WALKTHROUGH_GUIDE.md) · [Rollback procedure](docs/OPERATIONS.md).

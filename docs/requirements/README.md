@@ -1,3 +1,5 @@
+**Local experiment only** · [Occasion and meal questions](../../artifacts/diner/questions/README.md) improved 12/24 → 23/24 while retaining 37/37 state checks. Independent catalogue-name transformations passed five of eight sentence patterns. Public statuses and the 72-criterion denominator below are unchanged.
+
 # Serving evidence · December 27, 2026 UTC
 
 **fabf1850ced1** · [All 72 criteria](../../artifacts/diner/release/criteria.csv) · [Public scorecard](../../artifacts/diner/release/README.md) · [Fourteen competitive gaps](../competition-review.md) · [Walkthrough](../WALKTHROUGH_GUIDE.md).

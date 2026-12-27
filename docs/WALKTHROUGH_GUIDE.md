@@ -237,3 +237,7 @@ Read [Ticket.tsx](../frontend/src/Ticket.tsx) and explain what happens if the br
 3. **Why keep the existing model and release?** Read the [paired comparison](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner). A perfect replay followed by an 11/20 first pass exposed poor transfer. The stable backend scored 8/20 locally on the same reserve. Both require work. No external provider was tested here.
 
 For physical verification, use the two owner exercises above. The new video uses typed Hinglish in a guest session. It does not replace phone, microphone or speaker checks.
+
+### If asked about “Which thali would you recommend for lunch?”
+
+On the public revision the question returned alternatives. The [local experiment](../artifacts/diner/questions/README.md) found five direct candidates by recognizing the request in the middle and retaining the food and time qualifiers. Distinguish the earlier 47/48 first exposure, the new 23/24 internal trial and 48/48 development replay. Show the raw tool trace if asked. Explain why probing the parser with 230 names and eight sentence frames says little about how often strangers phrase a request that way.
