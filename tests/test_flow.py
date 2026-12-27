@@ -2784,7 +2784,17 @@ def check_client_disconnect(c, owner, client, endpoint, fresh):
     assert c.get("/api/assistant", headers=owner).json()["spent_paise"] == 15000
 
 
-def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
+@pytest.mark.parametrize(
+    ("client_id", "registered_callback"),
+    [
+        ("twiggy-local", "http://127.0.0.1:6274/oauth/callback"),
+        ("twiggy-chatgpt", "https://chatgpt.com/connector_platform_oauth_redirect"),
+        ("twiggy-claude", "https://claude.ai/api/mcp/auth_callback"),
+    ],
+)
+def test_sdk_oauth_roundtrip_to_real_mcp(
+    connected_service, client_id, registered_callback
+):
     """Exercise discovery, S256 and the SDK's own authenticated retry path."""
     from urllib.parse import parse_qs, urlsplit
 
@@ -2794,10 +2804,10 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
     c, db = connected_service
     issuer = str(c.base_url).rstrip("/")
     endpoint = issuer + "/mcp"
-    owner = delegate_owner(c, "sdk")
+    owner = delegate_owner(c, "sdk-" + client_id)
     metadata = OAuthClientMetadata.model_validate(
         dict(
-            redirect_uris=["http://127.0.0.1:6274/oauth/callback"],
+            redirect_uris=[registered_callback],
             grant_types=["authorization_code"],
             token_endpoint_auth_method="none",
             scope="dining",
@@ -2807,7 +2817,7 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
     class Storage:
         tokens = None
         info = OAuthClientInformationFull(
-            client_id="twiggy-local", issuer=issuer, **metadata.model_dump()
+            client_id=client_id, issuer=issuer, **metadata.model_dump()
         )
 
         async def get_tokens(self):
@@ -2840,6 +2850,10 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
                 per_order=300,
                 per_day=500,
             ),
+        )
+        assert (
+            consent.raise_for_status().json()["redirect"].partition("?")[0]
+            == registered_callback
         )
         callback.update(
             parse_qs(urlsplit(consent.raise_for_status().json()["redirect"]).query)
@@ -2891,7 +2905,7 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
                     previous = storage.tokens.access_token
                     c.post(
                         "/oauth/revoke",
-                        data=dict(client_id="twiggy-local", token=previous),
+                        data=dict(client_id=client_id, token=previous),
                     ).raise_for_status()
                     # The SDK reauthorizes after 401 through the signed-in fixture.
                     # Its automatic retry cannot revive the old purchase approval.
@@ -2974,7 +2988,7 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
                         observed["spent_paise"] == 15000 and observed["review"] is None
                     )
                     assert len(observed["orders"]) == 1
-                    assert observed["orders"][0]["client"] == "twiggy-local"
+                    assert observed["orders"][0]["client"] == client_id
                     assert observed["orders"][0]["order_id"] == order_id
                     repeat = await session.call_tool("place_order", fresh)
                     assert repeat.isError and state() == observed

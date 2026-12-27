@@ -21,7 +21,10 @@ from mcp.client.streamable_http import streamable_http_client
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "artifacts/tools.json"
 COMMIT = "fabf1850ced18295134e91f5882819c4d385987c"
-RELEASE = COMMIT[:12]
+PINS = {
+    commit[:12]: commit
+    for commit in (COMMIT, "dcf65778471188095e37f7bef613ce459df0c9d8")
+}
 RELEASE_DIGEST = "c44c0763c2e9703b5c4ffb936477341be572e81b4e6118804199efdf8f504d8b"
 
 
@@ -43,7 +46,9 @@ def load_schema(receipt):
                 stderr=subprocess.PIPE,
             )
         except (OSError, subprocess.SubprocessError) as exc:
-            raise SmokeError(f"Use a full clone containing release {RELEASE}") from exc
+            raise SmokeError(
+                f"Use a full clone containing release {source[:12]}"
+            ) from exc
     digest = hashlib.sha256(raw).hexdigest()
     if source != SCHEMA and digest != RELEASE_DIGEST:
         raise SmokeError("Pinned schema digest mismatch")
@@ -317,12 +322,17 @@ def main(argv=None):
     parser.add_argument(
         "--release",
         action="append",
-        metavar=RELEASE,
+        metavar="|".join(PINS),
         help="Require this serving release and read its pinned Git schema. Default uses the working tree.",
     )
     args, unknown = parser.parse_known_args(argv)
-    if unknown or args.release not in (None, [RELEASE]):
-        parser.error(f"Expected one demo origin and optionally --release {RELEASE}")
+    if unknown or (
+        args.release and (len(args.release) != 1 or args.release[0] not in PINS)
+    ):
+        parser.error(
+            "Expected one demo origin and optionally --release " + "|".join(PINS)
+        )
+    pin = args.release[0] if args.release else None
     try:
         from twiggy.origin import canonical_origin
 
@@ -335,8 +345,8 @@ def main(argv=None):
         "utc": datetime.now(UTC).isoformat(),
         "host": httpx.URL(base).host,
         "target": base,
-        "expected_release": RELEASE if args.release else None,
-        "schema_source": f"{COMMIT}:{SCHEMA}" if args.release else SCHEMA,
+        "expected_release": pin,
+        "schema_source": f"{PINS[pin]}:{SCHEMA}" if pin else SCHEMA,
         "dependencies": {name: version(name) for name in ("mcp", "httpx", "pydantic")},
         "checks": [],
     }

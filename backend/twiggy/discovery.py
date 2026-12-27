@@ -36,7 +36,7 @@ _FINITE = re.compile(
 )
 _INFINITIVE = re.compile(
     rf"(?:(?:is there|do we have) (?:a|any) way|(?:is it|{_MODAL} it be) possible(?: for (?:me|us|you))?"
-    rf"|{_MODAL} (?:you|i|we) be able|{_PROGRESSIVE} hoping|(?:i|we)(?:['’]d| would) (?:like|love)) to "
+    rf"|{_MODAL} (?:you|i|we) be able|{_PROGRESSIVE} hoping|(?:i|we)(?:['’]d| would) (?:like|love)|(?:i|we) (?:want|need)) to "
 )
 _PREDICATE = re.compile(rf"{_DINER}\b")
 _PREFERENCE = re.compile(
@@ -96,6 +96,7 @@ _HINDI_VERB = re.compile(
     r"(?:mil|dikha|bata|मिल|दिखा|बता|(?:suggest|recommend|show|list)(?: kar)?) "
     r"(?:sakt[aei] (?:hai|hain|ho)|(?:सकता|सकती|सकते) (?:है|हैं|हो)|jayeg[ai]|kar(?:na|o))"
     r"|(?:चाहता|चाहती|चाहते) (?:हूँ|हूं|हैं)"
+    r"|(?:dikha|bata|दिखा|बता) (?:do|दो|dijiye|दीजिए)"
     r"|chahiye|dikh(?:aiye|aenge|ao|ana)|बताइए|दिखाना|मिलेगा|मिलेगी|मिलेंगे|मिलेंगी|milen?g[aei]"
     r"|(?:khane|khaane) (?:ka|का) (?:mann? hai|मन है)"
     r"|(?:hai|hain) kya|है क्या)(?: kya| क्या)?(?=$|[ ,.!?])"
@@ -275,6 +276,8 @@ def parse_request(text: str) -> Request:
             "",
             text[: verb.start()].removeprefix("yaar, "),
         )
+        # Strip a generic category only immediately before a search predicate.
+        food = re.sub(r" (?:ke|के) (?:व्यंजन|vyanjan|dishes|options)$", "", food)
         # An indefinite pronoun belongs to the request when bracketed
         # by a Hindi beneficiary and verb. Preserve names in other slots.
         if opening and re.search(

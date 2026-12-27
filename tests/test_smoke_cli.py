@@ -112,29 +112,35 @@ def transport(monkeypatch, release, tools=None):
     return requests
 
 
-def test_pinned_release_checked_before_any_post(monkeypatch, capsys):
+@pytest.mark.parametrize(
+    "commit",
+    [
+        "fabf1850ced18295134e91f5882819c4d385987c",
+        "dcf65778471188095e37f7bef613ce459df0c9d8",
+    ],
+)
+def test_pinned_release_checked_before_any_post(monkeypatch, capsys, commit):
+    pin = commit[:12]
     if os.getenv("CHECK_PREVIOUS_RELEASE") != "1":
         # CI checkouts can be shallow. Use a local fixture for the pinned Git read.
         fixture = Path("artifacts/tools.json").read_bytes()
 
         def git(args, **kwargs):
-            assert (
-                "fabf1850ced18295134e91f5882819c4d385987c:artifacts/tools.json" in args
-            )
+            assert f"{commit}:artifacts/tools.json" in args
             assert kwargs["timeout"] > 0
             return fixture
 
         monkeypatch.setattr(subprocess, "check_output", git)
         monkeypatch.setattr(smoke, "RELEASE_DIGEST", sha256(fixture).hexdigest())
     requests = transport(monkeypatch, "ab130c93cb00")
-    assert smoke.main([ORIGIN, "--release", RELEASE]) == 1
+    assert smoke.main([ORIGIN, "--release", pin]) == 1
     assert requests == ["/ready"]
     capture = capsys.readouterr()
     assert not capture.out and PRIVATE not in capture.err
     evidence = json.loads(capture.err)
     assert evidence["release"] == "ab130c93cb00"
-    assert evidence["expected_release"] == RELEASE
-    assert evidence["schema_source"].startswith(RELEASE)
+    assert evidence["expected_release"] == pin
+    assert evidence["schema_source"].startswith(pin)
     assert "release" in evidence["error"]
 
 
@@ -206,3 +212,21 @@ def test_duplicate_tool_names_fail_even_if_schemas_match():
     smoke.check_tools(tools, schema)
     with pytest.raises(ValueError, match="duplicate"):
         smoke.check_tools([*tools, tools[0]], schema)
+
+
+def test_candidate_schema_changes_are_limited_to_reviewed_extensions():
+    """Compare against the canonical JSON digest of dcf657784711:artifacts/tools.json."""
+    snapshot = json.loads((smoke.ROOT / smoke.SCHEMA).read_bytes())
+    for tool in ("add_to_cart", "replace_cart_item", "remove_from_cart", "clear_cart"):
+        field = "request_id" if tool == "add_to_cart" else "expected_revision"
+        schema = snapshot["inputs"][tool]
+        assert field not in schema.get("required", [])
+        assert schema["properties"].pop(field)["default"] is None
+    clear = snapshot["inputs"]["clear_cart"]
+    assert clear["title"] == "RevisionCheck"
+    clear["title"] = "Input"
+    canonical = json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()
+    assert (
+        sha256(canonical).hexdigest()
+        == "06785b88f9fe11bf7e69c1e17dadfc7b7455ead9510d5c645f2a4e77a49ebf56"
+    )
