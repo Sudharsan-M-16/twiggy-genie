@@ -2,6 +2,10 @@
 
 [Live](https://13.239.133.4/) · [Current receipts](../artifacts/diner/release/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
 
+**If asked about the experimental parser**, the [cost model](inference-cost.md) is an offline estimate. The [fresh language test](../artifacts/diner/README.md#discovery-results--26-december-utc) improved from 9/24 to 14/24 across two local versions. Both are outside the serving release. Describe the Pune menu gap and the ₹682 request under ₹650 to explain why a useful evaluation needs both availability and state checks.
+
+[Live](https://13.239.133.4/) · [Receipts](../artifacts/zenith/selection/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
+
 | Time | Show the judge | Point to the implementation |
 |---|---|---|
 | 0–3 min | Pick Bengaluru, vegetarian, ₹500. Open Compare, set two portions and switch between Lowest total, Soonest and Mildest. Read the kitchen and balance. Show that the cart remains empty. | [The released comparison](../artifacts/zenith/selection/live/decision/pair-1440.jpg) found a ₹248 pair. Explain why [choosePair](../frontend/src/pairing.ts) checks the maximum ETA and one kitchen, and why two servings in the table differ from two distinct dishes. |

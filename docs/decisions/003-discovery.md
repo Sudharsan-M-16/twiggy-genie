@@ -21,3 +21,7 @@ An inverted question can put a request verb between two meaningful spans. Remove
 ### December 27 · retain both sides of a Hindi request verb
 
 The [language candidate](../../artifacts/diner/qualifiers/README.md) retains names before the verb and limits following it. Indirect English verbs are interpreted only at the beginning of a clause. All eight known framing checks passed on all 230 distinct names. Three new indirect phrasings still failed in real conversations. End-to-end evidence takes precedence, so keep this research branch outside the release.
+
+## Local candidate · 26 December 2026
+
+[Matched study](../../artifacts/diner/README.md#discovery-results--26-december-utc). Parse an outer request and its optional topic change before extracting names. Keep unfamiliar modifiers and Indic combining marks. The remaining text still goes through the sensitive language check. A budget alone can refine a prior search only with the existing empty-cart and parsed-money checks. A lookup never authorizes an edit. Keep the original text for consent, allergy and budget processing. The five gains on a fresh internal comparison do not clear the acceptance threshold. Retain the serving backend.

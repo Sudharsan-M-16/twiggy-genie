@@ -77,6 +77,7 @@ def daypart(instant: datetime) -> str:
 class Turn(Input):
     version: int = Field(ge=0, strict=True)
     text: str = Field("", max_length=700)
+    input_mode: Literal["typed", "dictated"] = "typed"
     visible_ids: list[Label] | None = Field(None, max_length=12)
     action: Literal[
         "message",
@@ -109,7 +110,7 @@ class Turn(Input):
     @model_validator(mode="after")
     def single_intent(self):
         allowed = {
-            "message": {"text", "visible_ids"},
+            "message": {"text", "visible_ids", "input_mode"},
             "add": {"dish_id", "quantity"},
             "update": {"dish_id", "quantity"},
             "remove": {"dish_id"},
@@ -183,6 +184,9 @@ class Agent:
         self.emit = emit
         self.count = 0
         self.action_label = None
+        # Local to this turn. An old order in persisted history is never proof
+        # that an in-flight checkout completed.
+        self.placement: Literal["unknown", "placed"] | None = None
 
     async def call(self, name, **args):
         self.count += 1
@@ -295,12 +299,35 @@ class Agent:
                     confirmation_id=key,
                     total_paise=p["total_paise"],
                 )
+            self.placement = "unknown"
             order = await self.call("place_order", confirmation_id=key)
         except StopTurn as e:
+            self.placement = None
             if str(e).startswith("Confirmation expired"):
                 return "That preview expired. " + await self.preview()
             raise
+
+        def lines(receipt):
+            return sorted(
+                (x["restaurant_id"], x["dish_id"], x["quantity"], x["price_paise"])
+                for x in receipt["items"]
+            )
+
+        # Result also describes reads and cart edits. A generic ok is not
+        # enough to show an order. Never infer a failed write from a lost read.
+        if (
+            not order.get("order_id")
+            or order.get("status") != "PLACED"
+            or order.get("total_paise") != p["total_paise"]
+            or not order["items"]
+            or lines(order) != lines(p)
+            or sum(x["price_paise"] * x["quantity"] for x in order["items"])
+            != p["total_paise"]
+        ):
+            raise ValueError("Incomplete placement receipt")
+        self.placement = "placed"
         self.s.update(order=order, limits={})
+        self.s.pop("cart", None)
         self.s.pop("candidates", None)
         await self.call("view_cart")
         if self.s.get("hinglish"):
@@ -360,6 +387,10 @@ class Agent:
         ):
             self.s["hinglish"] = True
         if action == "message" and msg in ("yes", "yes!", "haan", "han", "हाँ"):
+            if t.input_mode == "dictated":
+                if p and p.get("revision") == self.s["cart"].get("revision"):
+                    self.s.update(pending=p, stage=stage)
+                return "Voice input cannot approve a purchase. Review your cart and use the confirmation button."
             action = "approve"
         if action in ("approve", "extra"):
             return await self.consent(p, stage, action)
@@ -862,6 +893,12 @@ class Agent:
                 if venue:
                     return "No eligible matches at that kitchen. Which other restaurant should I check?"
                 return await self.alternatives(params, spice, count)
+            if not buy and re.search(
+                r"\b(?:cheap(?:est)?|inexpensive|economical|low[ -]cost)\b", msg
+            ):
+                # Only rank eligible results returned by this lookup.
+                rows.sort(key=lambda item: item["price_paise"])
+                self.s["candidates"] = rows[:12]
             self.s["servings"] = count
             if not buy:
                 self.s["discovery"] = dict(

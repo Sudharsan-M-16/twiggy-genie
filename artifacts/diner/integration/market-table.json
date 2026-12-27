@@ -1,0 +1,57 @@
+{
+  "dataset": "market-table",
+  "interval_s": 0,
+  "per_turn_interval_s": 1.44,
+  "turns": 55,
+  "tool_ms": 4006,
+  "multiple_turn_tasks": 24,
+  "multiple_turn_passed": 24,
+  "predicates": {
+    "ask": {
+      "true": 3
+    },
+    "alternative": {},
+    "state": {
+      "true": 55
+    },
+    "matches": {
+      "true": 41
+    }
+  },
+  "raw_catalogue_check": true,
+  "failure_categories": {},
+  "mean_models": 1.4166666666666667,
+  "success_rate": 1.0,
+  "api_cost_per_task_inr": 0,
+  "checksum": "d41370fc96b0ba91b8cc542ccd7666414903fbb96683b88db32e0694539157c4",
+  "catalogue": {
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "README.md": "15ee2593a9cf02bf73914b46c2cd5a4428fb03dbbb85daa2b59443a3c3c320b2",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "timestamp": "2026-12-27T05:39:46.028887+00:00",
+  "target": "127.0.0.1",
+  "release": "local",
+  "runner": "d1a323849806c5ff54871009e06ea339f0ba57e7",
+  "model": "self-hosted/qwen2.5-1.5b",
+  "attempted": 24,
+  "completed": 24,
+  "passed": 24,
+  "failures": [],
+  "violations": {},
+  "affected": 0,
+  "mean_tools": 5.458333333333333,
+  "model_calls": 34,
+  "usage_records": 34,
+  "tokens": {
+    "prompt_tokens": 3980,
+    "completion_tokens": 118
+  },
+  "mean_ms": 1038.3333333333333,
+  "p50_ms": 561.5,
+  "p95_ms": 2066,
+  "inference_api_cost_inr": 0
+}

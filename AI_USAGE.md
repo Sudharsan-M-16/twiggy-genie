@@ -1,3 +1,5 @@
+Codex implemented authorization code exchange, consent UI, per-connection receipt history and regression tests. It exercised the Python SDK against local PostgreSQL and inspected Playwright renders. **27 December · candidate/connected only.** [OAuth, order attribution and owner review](artifacts/diner/connected/README.md) passed local protocol checks and 62 browser journeys. 463 backend tests passed. One active assistant per owner. Native Claude and ChatGPT, public deployment and the separate language candidate are outside this test. The 72 serving statuses remain pinned to 66538c71df4c.
+
 # AI usage log
 
 23 December 2026 UTC · Codex authored and froze eight follow-up tasks, measured the miss and replay, strengthened nut handling and strict rupee bounds, labelled cart actions, instrumented timings, compared prompts, exercised local bursts and deployed 2f3cda1b0035 on the existing host. [Receipts and limitations](artifacts/closure/README.md). Physical audio and owner comprehension require human review.
@@ -96,6 +98,10 @@ Codex released 66538c71df4c on the existing host after CI and a fresh isolated r
 
 26 December 2026 UTC · Codex separated [turn and dialogue measurements](artifacts/apex/stable/turns.json), tested compressed input using 50 loopback model requests including warmups and preserved the [negative result](artifacts/apex/stable/context.jsonl). The public application's model, input encoding and serving files are unchanged.
 
+### Assisted checkout candidate · December 26 UTC
+
+Codex authored the two internal frozen workloads and predicates, carried the earlier experimental changes into a separate branch, edited routing, built the scoped MCP and approval flow, retry ledger, browser controls, tests and documentation. Observed through self-hosted Qwen, PostgreSQL, real Streamable HTTP and Chromium, with mocked browser speech. The [reserve missed the selection threshold](artifacts/diner/README.md). No inference provider change, cloud migration, paid service or submission.
+
 ### Final public source comparison · December 26 UTC
 
 Codex inspected seven public Git snapshots and opened the supplied landing pages in desktop and mobile Chromium. No competitor software was installed or accounts created there. It drove one simulated guest checkout and cancellation on the public release using typed Hinglish, recorded the browser, encoded a silent MP4 and ran the HTTPS probe. It revised GitHub metadata, this documentation and the [peer comparison](docs/competition-review.md). The separate [local candidate and rejected gate](https://github.com/Sudharsan-M-16/twiggy-genie/tree/1d5ac8875d0348b30a91be3a71c2797ae65153b1/artifacts/diner) remain outside the serving release. No new model provider, infrastructure or submission.
@@ -127,3 +133,13 @@ Codex wrote an internal first-pass suite, extended the English and Hindi request
 ### December 27 · validate evaluation predicates
 
 Codex reproduced six cases where the offline verifier accepted altered copies of successful traces. It checked the requested predicates against recorded flags and observations, retained original failures and ran local verification. The [separate parser trial](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) used a self-hosted model and missed its release threshold. No runtime or hosting changes were made for this follow-up.
+
+### Discovery follow-ups · December 26 UTC
+
+Codex wrote and froze two 24-case internal cohorts at 5b4baf6 before revising request parsing. It tested real local Qwen, inspected both gains and failures, compared the old backend separately, and added a [catalogue preflight](evals/menu_preflight.py). The [14/24 first pass](artifacts/diner/menu-final/menu-unseen.json) fell short. The full gate exposed an ambiguous-reference regression and Codex corrected the parser. No hosted inference request, public rollout or submission.
+
+Codex ran the candidate's desktop and mobile browser workflows with the licensed menu and local Qwen. It wrote and exercised an isolated PostgreSQL upgrade, snapshot, restore and schema downgrade test, then verified authenticated reads through the previous FastAPI build on that copy. The full checkout path uses the pinned repository source. All rehearsals used synthetic local data.
+
+### December 27 · isolated integration
+
+Codex merged the language and connected-assistant branches in a separate worktree. It kept the deployed grammar, both sets of release tests, the isolated cart fixture, owner-level approval, receipt validation and cheapest-first ranking. It removed duplicate handling of simple removal commands. Local verification used a disposable PostgreSQL database. The combined code is excluded from the public release.
