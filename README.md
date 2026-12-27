@@ -1,7 +1,3 @@
-> **Research branch on hold** · [Spoken qualifiers](artifacts/diner/qualifiers/README.md) improved 5/24 → 21/24 against the earlier language candidate in a new first pass. The threshold was 23/24. The public release remains fabf1850ced1.
-
-> **Experimental branch** · [Meal questions](artifacts/diner/questions/README.md) improved from 12 to 23 of 24 in paired local tests. The live demo and results below describe the [public release](https://github.com/Sudharsan-M-16/twiggy-genie/tree/2197f50), which remains the judging build.
-
 <div align="center">
 
 # <img src="frontend/public/genie.svg" width="32" alt=""> Twiggy Genie
@@ -22,6 +18,8 @@ Five requests had no matching dish in the selected city. In a separate check, Ge
 [Evidence index](artifacts/README.md) · [Compare scoring methods](docs/competition-review.md) · [AI usage](AI_USAGE.md)
 
 </div>
+
+> **Live demo · [fabf1850ced1](artifacts/diner/release/README.md)** · This branch previews the [new phone menu](artifacts/peak/gallery/welcome-390.jpg), [cart review](artifacts/peak/gallery/cart-shortcut.png) and [owner-approved assistant ordering](docs/assisted-checkout.md). They run locally. The [release decision](artifacts/peak/README.md) explains why the public build stays frozen.
 
 [![Twiggy Genie in Chennai with a voice orb, meal suggestions and a ₹500 vegetarian profile](artifacts/diner/release/live/concierge/welcome-1440.jpg)](https://13.239.133.4/)
 
@@ -93,7 +91,7 @@ Both the concierge and external assistants use the same authenticated MCP tools.
 
 [72 criteria](artifacts/diner/release/criteria.csv) · [Comparison with seven projects](docs/competition-review.md) · [Evaluation history](docs/evaluation-history.md) · [20-minute walkthrough](docs/WALKTHROUGH_GUIDE.md)
 
-**Can Genie answer the thali question?** On the live demo it returned alternatives. A [local experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) found five direct matches. On 24 new meal questions the same change improved first-pass success from 12 to 23. A [second local study](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) improved indirect requests from 5/24 to 21/24. It missed the 23/24 release threshold. Both studies stay on separate branches.
+**Can Genie answer the thali question?** On the live demo it returned alternatives. A [local experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) found five direct matches. On 24 new meal questions the same change improved first-pass success from 12 to 23. A [second local study](https://github.com/Sudharsan-M-16/twiggy-genie/tree/947f06a/artifacts/diner/qualifiers) improved indirect requests from 5/24 to 21/24. It missed the 23/24 release threshold. The [combined candidate](artifacts/peak/README.md) improved from 15 to 42 successes across two further local trials, retaining every earlier success. Both trials missed the individual 23/24 threshold.
 
 **Experimental branch.** [Connected assistants](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) demonstrates OAuth with the Python MCP SDK, explicit owner approval, spending limits and assistant order history on loopback. The public server uses bearer authentication. The [integrated local branch](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) preserved 47/48 on replay. Real Claude and ChatGPT orders remain unverified.
 
@@ -138,6 +136,8 @@ This uses the separate `.pg-official` cluster. The [loader](backend/twiggy/offic
 </details>
 
 ## Connect an assistant
+
+**On this branch** you can also [connect a registered client locally](docs/assisted-checkout.md), cap its spending and approve the exact basket in your own browser. Use the header-based instructions below for the judging server.
 
 Use **Streamable HTTP** at `https://13.239.133.4/mcp` or `http://localhost:8000/mcp`. Your client must support custom authorization headers. Run this [one-command demo](scripts/discover.py) from the repository root with uv. It obtains a private demo token, lists the tools, cross-checks a Chennai dish with the kitchen menu and confirms the empty cart revision stayed the same.
 
@@ -211,3 +211,7 @@ The competition demo runs on a single Sydney EC2 instance with Nginx, FastAPI, P
 | Ranking, portions and eligibility | [Retrieval](backend/twiggy/retrieval.py) · [Pair comparison](frontend/src/pairing.ts) · [Policy](backend/twiggy/policy.py) |
 | Automated verification | [Backend tests](tests/) · [Browser tests](frontend/tests/) · [Evaluators](evals/) |
 | Release and project history | [Decisions](docs/decisions/) · [Checkpoint](CHECKPOINT.md) · [Submission guide](docs/submission.md) |
+
+## Reuse and credits
+
+This repository has no project-wide open-source license. The [frontend package](frontend/package.json) lists ISC. [Browser dependency notices](frontend/public/third-party-notices.txt) cover the shipped third-party components and font. The organizer catalogue is supplied separately. Obtain permission before redistributing data or assets. To refresh the notices after a dependency change, run `node notices.mjs > public/third-party-notices.txt` in `frontend` after `npm ci`.

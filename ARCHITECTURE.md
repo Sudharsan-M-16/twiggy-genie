@@ -1,5 +1,11 @@
 # Serving concierge · fabf1850ced1
 
+### Changes confined to the integration branch
+
+[Discovery](backend/twiggy/discovery.py) locates an affirmative request inside the user’s original clause. [The planner](backend/twiggy/planner.py) retains the ordering and repetition of food words. The agent evaluates constraints and prohibitions over the full turn. An embedded question can name a dish even when a conversational lead-in is present. A proposed query cannot grant an edit or override an allergy. This bounded parser can still misread unfamiliar syntax. [Paired results and failure examples](artifacts/peak/README.md).
+
+The local [authorization server](backend/twiggy/oauth.py) exchanges single-use codes for resource-bound dining credentials. [The owner decision](backend/twiggy/assistant.py) and checkout share a profile lock. The [browser](frontend/src/main.tsx) displays kitchen conflicts and additional-portion shortfalls from the current snapshot. The server revalidates the cart before any purchase. The public endpoint still accepts ordinary bearer clients.
+
 ### How a spoken question reaches the menu
 
 A request such as “क्या आप थाली दिखा सकते हैं?” used to trigger an order-history lookup on the local control. The unchanged cart hid the routing error. [The new discovery parser](backend/twiggy/discovery.py) recognizes the words around the dish. [The planner](backend/twiggy/planner.py) retains the full request for dietary, price and exclusion checks, and treats the extracted subject as a search hint. A price-only correction can refine the previous search when the cart is empty. A bare edit such as “Woh hata do” needs one line and the same reviewed cart revision. The ordinary commerce tools still enforce ownership and policy.

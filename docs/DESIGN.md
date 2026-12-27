@@ -1,5 +1,11 @@
 # Personal concierge · public fabf1850ced1
 
+### Phone study on peak/integration
+
+[Public phone](../artifacts/diner/release/live/concierge/welcome-390.jpg) · [Candidate phone](../artifacts/peak/gallery/welcome-390.jpg) · [Cart shortcut](../artifacts/peak/gallery/cart-shortcut.png) · [Desktop](../artifacts/peak/gallery/welcome-1440.jpg).
+
+The first screen keeps the orb, composer and four [illustrated requests](../frontend/src/Shortcuts.tsx) together. Only the current category has an underline. Compare and Filters sit beside the menu. An occupied basket gets a thumb-height review control with count and total. Another kitchen or a shortfall changes Add into Review, which opens the current ticket without submitting an edit. The [phone checks](../frontend/tests/mobile.spec.ts) measure first-image position, selected touch targets, reflow, focus and actual cart behavior. The short ETA label is contained in its accessible name. Device speech and screen-reader comprehension remain owner exercises.
+
 The December 27 language release preserves all client assets. [Current public files](../artifacts/diner/release/live/files.json) match the browser portion of the [release manifest](../artifacts/diner/discovery/serving.sha256). The current gallery shows the same design on the new language release. The [private connection sheet](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) was inspected separately at 320, 390 and 1440 pixels.
 
 The current release retains the prior visual bundle. Two [independent-context](../artifacts/diner/release/live/cold.json) [passes](../artifacts/diner/release/live/cold-repeat.json) tested nine widths from 320 to 1920 pixels. Recorded LCP ranged from 1,916 to 2,496 ms in Chromium. Earlier [comparison checks](../artifacts/zenith/selection/live/decision/comparison.json) cover all six cities, including a shortfall, with no comparison-triggered writes. Physical speech acceptance and full assistive technology coverage remain open.

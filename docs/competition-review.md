@@ -4,22 +4,22 @@
 
 The seven source reviews below remain pinned to the versions inspected. No competitor ran our frozen requests. Scores reported under different acceptance rules cannot establish a ranking.
 
-| Gap | Public release fabf1850ced1 | Separate connected-assistant branch |
+| Gap | Public release fabf1850ced1 | Local integrated candidate |
 |---|---|---|
 | Availability and naming | [TLS, release and model checks](../artifacts/diner/release/live/probe.jsonl) use the established HTTPS IP. Continue checking renewal. | No new hosting or public domain. |
-| Conversation | [Local paired trial](../artifacts/diner/discovery/README.md) improved from 22 to 47 of 48 frozen tasks. The language parser remains bounded. | Uses the earlier checkout language baseline. |
-| Score clarity and unseen requests | Report 35/40 separately from safe no-match recovery, first exposure and repeats. | [Earlier first exposure](https://github.com/Sudharsan-M-16/twiggy-genie/tree/45f2b02/artifacts/diner) remains recorded. |
-| Repo clarity | [Start with the evidence map](../artifacts/README.md). | [Connection setup](https://github.com/Sudharsan-M-16/twiggy-genie/blob/20d3425/docs/assisted-checkout.md). |
+| Conversation | [Local paired trial](../artifacts/diner/discovery/README.md) improved from 22 to 47 of 48 frozen tasks. The language parser remains bounded. | [Two new first passes](../artifacts/peak/summary.json) gained 27 tasks with no lost successes, below both release gates. |
+| Score clarity and unseen requests | Report 35/40 separately from safe no-match recovery, first exposure and repeats. | [22/24 and 20/24](../artifacts/peak/README.md) on the first pair, then 23/24 on related transfer. Internal data only. |
+| Repo clarity | [Start with the evidence map](../artifacts/README.md). | [Connection setup](assisted-checkout.md). |
 | Retry on add | Inspect the cart first after a lost response. | Same ID and arguments return a single applied change. |
 | Independent human approval | Ordinary bearer clients must ask for consent. | Registered owners tap to approve. Above ₹2,000 a separate confirmation is required. |
 | Streaming | Tool progress streams. The server constructs the final text after validating results. | Same streaming model. |
 | OAuth | Public endpoint accepts a bearer header. | Python MCP SDK authorization code with S256 passed on loopback. Native apps remain unverified. |
 | Connection page | [External SDK and CLI evidence](../artifacts/diner/release/live/inspector.json). | Account sheet with access review, revocation and placement history. |
-| Voice | English and Hindi browser locales. Hinglish text depends on recognition. | Editable transcripts with separate consent handling. |
+| Voice | English and Hindi browser locales. Hinglish text depends on recognition. | Separate consent, editable drafts, interruption and empty or overlong input checks. Physical audio pending. |
 | Context | India-time meal suggestions use eligible catalogue results. | No weather feed or added data sharing. |
 | Spending | Shared profile and transaction caps. | One active assistant, order and daily limits, spend survives rotation. |
 | Installability | Responsive browser app. | Manifest and icons tested. Device installation pending. |
-| Demo | Automatic isolated guest session on arrival. | Explicit return to guest discovery. |
+| Demo | Automatic isolated guest session on arrival. | [Phone shortcuts](../artifacts/peak/gallery/welcome-390.jpg), explicit guest return and [cart-aware review](../artifacts/peak/gallery/cart-shortcut.png). |
 
 [Connected trial and limitations](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) · [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52060693545). Registered callback fixtures cannot establish a real Claude or ChatGPT order. A [later integration](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) combined both branches and repeated 176 local state checks. It adds four migration files and remains outside the judged service.
 

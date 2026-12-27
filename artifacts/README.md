@@ -1,5 +1,7 @@
 # Where to find the evidence
 
+For the local integration branch start with the [paired results, phone captures and release decision](peak/README.md). The `peak/serving` folder contains a **local copy** of the public backend. Its timings are loopback timings.
+
 Start with the [release decision](diner/release/README.md). Public **fabf1850ced1** is the judging build. The folders are dated engineering records. Some contain failed experiments or earlier products.
 
 | Question | Evidence |

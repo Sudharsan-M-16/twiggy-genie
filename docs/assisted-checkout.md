@@ -1,5 +1,7 @@
 # Ordering through a connected assistant
 
+**Local integration only.** [Connection and revocation checks](../artifacts/peak/delegation/README.md) cover the Python SDK and registered callback fixtures. A registered public client may send its own client_id and token as form fields to POST /oauth/revoke. Treat disconnect as idempotent. Reconnect explicitly after expiry. A hosted ChatGPT or Claude purchase has not been demonstrated.
+
 This candidate requires the database at `25a5d989163a`. These instructions apply to this branch locally. The judged release still uses its original MCP interface.
 
 1. Start the local app and open [Your assistant](http://localhost:8000/#assistant). Sign in with a local test identity. The same entry is in the profile and cart. Set an order and daily limit in rupees. The stricter profile budget still applies.

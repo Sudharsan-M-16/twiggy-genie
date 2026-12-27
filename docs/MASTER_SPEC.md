@@ -1338,3 +1338,7 @@ The [paired protocol](../artifacts/diner/discovery/README.md) supersedes the pri
 ### December 27 · isolated question experiment
 
 Keep the [internal meal questions](../artifacts/diner/questions/README.md) and name-preservation diagnostic separate from public evidence. Record incomplete trials including pre-action HTTP 429 responses. A complete repeat may enter a recovered panel only with the original trace, same protocol, explicit labels and independent state checks. The live registry remains pinned to fabf1850ced1.
+
+## December 27 integration decision
+
+The [locked protocol](../artifacts/peak/protocol.md) requires 23 of 24 first-pass successes on each paired suite, full state coverage, no lost successes, no detected violations and no forbidden calls. [Evidence](../artifacts/peak/README.md) keeps the judging deployment on fabf1850ced1. Passing a later transfer or replay cannot override this gate. A future release needs a new predeclared assessment, owner confirmation of the judging window and full migration and recovery gates. Public rules and event dates conflict. Check the signed-in portal before any change to the submission.

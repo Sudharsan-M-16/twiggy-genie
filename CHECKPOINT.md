@@ -1,8 +1,19 @@
+# December 27, 2026 · integrated candidate frozen
+
+**Judging release fabf1850ced1 · main b9f78eb · fallback 66538c71df4c.** Use [the public scorecard](artifacts/diner/release/README.md), [all 72 public rows](artifacts/diner/release/criteria.csv) and [the walkthrough](docs/WALKTHROUGH_GUIDE.md). No AWS changes or submission. Owner must check the signed-in portal immediately. [Rules](https://acciojob.com/aiopen/rules) say December 26 at 23:59 IST and the [timeline](https://acciojob.com/aiopen) says December 27. Hold any new promotion now, even before the internal 18:00 IST limit.
+
+**Local branch peak/integration** · [Scorecard](artifacts/peak/README.md) · [CI for the exact pushed SHA](https://github.com/Sudharsan-M-16/twiggy-genie/actions?query=branch%3Apeak%2Fintegration). Backend 4eb27df, final UI b760d28, local verification 011cc26. [Local gate](artifacts/peak/engineering.txt) 544 passed, 830/834 branches, policy 26/26. Browser 74/74 seeded and 98/98 with local Qwen. Same strict 35/40 and 5/5 separate recoveries. The paired challenge and reserve first passes improved 10→22 and 5→20 of 24. The initial 23/24 gate failed twice. Keep this result separate from 24/24 development replays, 23/24 subsequent transfer and 106/106 final regression. No new provider, external credentials or cash.
+
+1. Owner checks the real microphone and speaker (13/15 signed off), judges' form and walkthrough. Keep the current demo, original benchmark denominator and public claims. No native vendor OAuth, installed PWA or independent accessibility claim.
+2. [Five probes](artifacts/peak/production-check.jsonl) matched release, model, TLS and unsigned MCP rejection. By December 29 verify a later certificate expiry than December 30 20:33:35 UTC. Follow [operations](docs/OPERATIONS.md) and keep February 1 shutdown. Off-host exports and alerts require an approved destination.
+3. For further isolated work, fetch the candidate and check out peak/integration. Run `uv run --locked python -m evals.peak_summary | diff - artifacts/peak/summary.json`. Freeze a new independent mixed-language panel before tuning. Preserve the reserve latency regression, four pending coverage branches and release boundary. Require fresh migration and restore sign-off before any future integration. Never downgrade a production schema to roll back an app.
+4. See the [14-gap comparison](docs/competition-review.md). The following entries are historical records.
+
 # Indirect speech study · December 27, 2026 UTC
 
 **Hold candidate/spoken-qualifiers.** a463c48 froze [24 cases](evals/spoken-qualifiers.json). a4dde20 modified two language modules. [Evidence and commands](artifacts/diner/qualifiers/README.md). Prior c627adf with main documentation merged scored 5/24 locally. The candidate scored 21/24 despite passing all eight known parser frames. Preserve those first passes. Zero detected violations, 35/35 state checks, no lost successes. This branch leaves [the existing deployment](artifacts/diner/release/README.md) untouched.
 
-Next, compare grounded span selection with rule-based parsing on a different predeclared workload. Use the current cases only for replay. Test preservation of uncommon compound names, negation, allergy and budget restrictions and unrequested tool use. Retain local-only status until the quality gates and public release review pass. Owner acceptance, TLS follow-up and submission remain open.
+Prior plan, now superseded. Compare grounded span selection with rule-based parsing on a different predeclared workload. Use the current cases only for replay. Test preservation of uncommon compound names, negation, allergy and budget restrictions and unrequested tool use. Retain local-only status until the quality gates and public release review pass. Owner acceptance, TLS follow-up and submission remain open.
 
 # Candidate only · occasion questions · December 27, 2026 UTC
 

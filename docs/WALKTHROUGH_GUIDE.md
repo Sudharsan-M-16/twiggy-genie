@@ -2,9 +2,7 @@
 
 [Live](https://13.239.133.4/) · [Current receipts](../artifacts/diner/release/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
 
-**If asked about the experimental parser**, the [cost model](inference-cost.md) is an offline estimate. The [fresh language test](../artifacts/diner/README.md#discovery-results--26-december-utc) improved from 9/24 to 14/24 across two local versions. Both are outside the serving release. Describe the Pune menu gap and the ₹682 request under ₹650 to explain why a useful evaluation needs both availability and state checks.
-
-[Live](https://13.239.133.4/) · [Receipts](../artifacts/zenith/selection/README.md) · [Safety](../SECURITY.md). Use a disposable demo and simulated orders. Keep bearer tokens, raw previews, private dashboards and personal information off screen.
+**One-minute candidate comparison, only if asked.** Keep [the phone study](../artifacts/peak/README.md) separate from the live demonstration. The public URL uses the original bearer-client contract. The experimental checkout requires a separate owner decision and adds spending limits, OAuth fixtures and retry history. Use the six timed sections below for the actual deployment.
 
 | Time | Show the judge | Point to the implementation |
 |---|---|---|
@@ -249,3 +247,12 @@ For physical verification, use the two owner exercises above. The new video uses
 ### If asked about “Which thali would you recommend for lunch?”
 
 On the public revision the question returned alternatives. The [local experiment](../artifacts/diner/questions/README.md) found five direct candidates by recognizing the request in the middle and retaining the food and time qualifiers. Distinguish the earlier 47/48 first exposure, the new 23/24 internal trial and 48/48 development replay. Show the raw tool trace if asked. Explain why probing the parser with 230 names and eight sentence frames says little about how often strangers phrase a request that way.
+
+## Candidate defense and local exercises
+
+* **What did the language work change?** Trace “Mujhe batao, kya dosa mil sakta hai?” through [discovery](../backend/twiggy/discovery.py), [grounding](../backend/twiggy/planner.py) and [action selection](../backend/twiggy/agent.py). The first transfer queried “batao kya dosa”. The corrected question boundary preserves the noun. Compare [before](../artifacts/peak/development/peak-follow.jsonl) and [after](../artifacts/peak/verification/peak-follow.jsonl). The successful rerun is a replay.
+* **What if the model picks an unsafe action?** Show [turn validation](../backend/twiggy/agent.py), [the shared policy](../backend/twiggy/policy.py) and [locked checkout](../backend/twiggy/commerce.py). Change a quantity after preview and check refusal of the old ID. A clean cart alone cannot prove that the right tool ran.
+* **Who spends?** In the [local connection flow](assisted-checkout.md), a credential can propose an order. The signed-in owner approves the exact preview. Change the cart, then repeat with a fresh approval. Disconnect and verify rejection. Above ₹2,000 a second decision is required. [Tests](../tests/test_flow.py) include SDK exchange and two callback fixtures. Real vendor orders remain open.
+* **What can the meal comparison prove?** [Table selection](../frontend/src/pairing.ts) compares eligible dishes within one kitchen. Ask for a mild seat and switch priorities in [Compare](../frontend/src/Compare.tsx). A theoretical combination does not change the basket or guarantee restaurant availability later.
+* **What stays on the device?** The app receives text from browser dictation. The browser may send audio to its own service. Interrupt the microphone by opening sign-in and verify a late result is ignored. Repeat on a real phone. In a guest session, dictate an English dish and a Hindi request, check editing, cancel once, and ensure nothing is placed. Play a result aloud and stop it. Record device, browser, locale and both outcomes separately.
+* **Why hold this build?** The two first passes missed 23/24, even though the transfer reached it. Compare [the frozen protocol](../artifacts/peak/protocol.md) with [the results](../artifacts/peak/summary.json). A model change, cloud dependency or a destructive migration would add unverified risk. Rehearse [the isolated restore](OPERATIONS.md) and explain why old app compatibility cannot reconstruct dropped ledgers.

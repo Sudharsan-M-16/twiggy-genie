@@ -1,3 +1,7 @@
+## December 27 · integrated candidate
+
+Codex combined the earlier language and assistant branches, authored internal evaluation sets and tests, implemented clause selection and authorization fixes, drew the inline menu illustrations, adjusted phone layout and speech handling, and produced the local evidence and documentation. The two initial 24-task sets were frozen separately from parser work. Their failures informed repairs and design of the later transfer set. All are internal. The runtime used the existing self-hosted Qwen model. No new provider, credit expenditure, deployment or submission was requested by this work. [Results, limits and provenance](artifacts/peak/README.md).
+
 Codex implemented authorization code exchange, consent UI, per-connection receipt history and regression tests. It exercised the Python SDK against local PostgreSQL and inspected Playwright renders. **27 December · candidate/connected only.** [OAuth, order attribution and owner review](artifacts/diner/connected/README.md) passed local protocol checks and 62 browser journeys. 463 backend tests passed. One active assistant per owner. Native Claude and ChatGPT, public deployment and the separate language candidate are outside this test. The 72 serving statuses remain pinned to 66538c71df4c.
 
 # AI usage log

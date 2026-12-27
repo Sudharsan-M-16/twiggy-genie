@@ -1,0 +1,103 @@
+Local integration, 2026-12-27 UTC. Full Git history and licensed catalogue present.
+Backend and migration tests at 011cc26. CHECK_PREVIOUS_RELEASE=1 make verify
+uv sync --locked
+Resolved 61 packages in 0.90ms
+Checked 57 packages in 0.27ms
+uv pip check
+Using Python 3.12.16 environment at: <repo>/.venv
+Checked 57 packages in 0.48ms
+All installed packages are compatible
+uv run --locked ruff format --check .
+167 files already formatted
+uv run --locked ruff check .
+All checks passed!
+uv run --locked pyright
+0 errors, 0 warnings, 0 informations
+uv run --locked pytest -q --cov --cov-report=term-missing --cov-report=json:.coverage.json
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 52%]
+........................................................................ [ 66%]
+........................................................................ [ 79%]
+........................................................................ [ 92%]
+........................................                                 [100%]
+=============================== warnings summary ===============================
+tests/test_flow.py::test_database_outage_and_reconnect
+  <repo>/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                          Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------
+backend/twiggy/agent.py         507      2    270      3    99%   459->466, 859, 910
+backend/twiggy/app.py           154      0     38      0   100%
+backend/twiggy/assistant.py     136      0     38      0   100%
+backend/twiggy/auth.py           88      0     10      0   100%
+backend/twiggy/chat.py          126      0     22      0   100%
+backend/twiggy/commerce.py      229      0    132      0   100%
+backend/twiggy/contracts.py      78      0      0      0   100%
+backend/twiggy/db.py             37      0      0      0   100%
+backend/twiggy/discovery.py      78      0     30      0   100%
+backend/twiggy/group.py          95      0     38      0   100%
+backend/twiggy/oauth.py         137      0     34      0   100%
+backend/twiggy/official.py       82      0     24      0   100%
+backend/twiggy/origin.py         15      0      4      0   100%
+backend/twiggy/planner.py       291      1    126      1    99%   275
+backend/twiggy/policy.py         74      0     26      0   100%
+backend/twiggy/retrieval.py      39      0     16      0   100%
+backend/twiggy/seed.py           83      0     26      0   100%
+-------------------------------------------------------------------------
+TOTAL                          2249      3    834      4    99%
+Coverage JSON written to file .coverage.json
+544 passed, 1 warning in 66.31s (0:01:06)
+python3 -c "import json; print('Branch coverage', json.load(open('.coverage.json'))['totals']['percent_branches_covered'])"
+Branch coverage 99.52038369304556
+
+Missing branches, unchanged guards in agent.py and planner.py
+459 -> 466  no item label after a successful typed mutation
+858 -> 859  invalid ordinal already returned before search
+725 -> 910  bounded action loop fallback
+247 -> 275  bounded planner retry fallback
+No exclusions added. Policy 26/26 branches. OAuth 34/34.
+
+Browser build b760d28, npm run build and npm run lint
+
+> frontend@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 2239 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         1.27 kB gzip:  0.54 kB
+dist/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2   36.93 kB
+dist/assets/index-oJW7hgof.css                         46.95 kB gzip: 12.19 kB
+dist/assets/demo-BFvQn49d.js                            1.21 kB gzip:  0.79 kB
+dist/assets/index-BLXYiMQM.js                         281.74 kB gzip: 90.78 kB
+
+✓ built in 233ms
+
+> frontend@1.0.0 lint
+> eslint src
+
+
+
+Locked production dependency scans (same lockfiles as main)
+make audit
+Resolved 61 packages in 0.83ms
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+npm audit --omit=dev --audit-level=high
+found 0 vulnerabilities
+
+History scan through d5975fb
+10:04AM INF 210 commits scanned.
+10:04AM INF no leaks found
+10:04AM INF 0 commits scanned.
+10:04AM INF no leaks found
