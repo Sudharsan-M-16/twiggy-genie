@@ -272,7 +272,7 @@ def parse_request(text: str) -> Request:
     if verb:
         # Require both a comma and a Hindi predicate for informal address.
         food = re.sub(
-            r"^(?:(?:kya|क्या) )?(?:(?:abhi|अभी|aaj|आज|today) )?(?:(?:sirf|सिर्फ|केवल|keval) )?",
+            r"^(?:(?:kya|क्या) )?(?:(?:abhi|अभी|(?:aaj|आज|today)(?: (?:ka|का))?) )?(?:(?:sirf|सिर्फ|केवल|keval) )?",
             "",
             text[: verb.start()].removeprefix("yaar, "),
         )

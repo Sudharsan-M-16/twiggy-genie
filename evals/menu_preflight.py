@@ -19,9 +19,15 @@ def examine(cases, rows):
         if profile["diet"] != "veg":
             raise ValueError("Only the vegetarian discovery contract is supported")
         cap = round(profile["budget"] * 100)
+        # The oracle consumes declared checks, never the agent's own output.
+        # Carry forward newly prohibited allergens through later price edits.
+        exclusions = set(profile["allergens"])
         turns = case["turns"]
         for index, (_, check) in enumerate(turns):
             cap = min(cap, check.get("cap", cap))
+            exclusions.update(check.get("exclude", []))
+            if "restriction" in check:
+                exclusions.add(check["restriction"])
             if not (check.get("matches") and check.get("name")):
                 continue
             city = [
@@ -36,7 +42,7 @@ def examine(cases, rows):
                 if row["available"]
                 and row["kind"] in ("veg", "jain")
                 and row["price_paise"] <= cap
-                and not allergy_overlap(row["allergens"], profile["allergens"])
+                and not allergy_overlap(row["allergens"], exclusions)
             ]
             # In a single-line journey a test that adds the first dish and
             # doubles it is conditional on the ranking of that first dish.

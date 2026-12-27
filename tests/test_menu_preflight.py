@@ -70,3 +70,35 @@ def test_frozen_preflight_risks_do_not_change_task_scoring():
         "menu-language-22",
         "menu-unseen-17",
     ]
+
+
+def test_preflight_accumulates_exclusions_across_edits_without_changing_profile():
+    profile = dict(city="Pune", diet="veg", budget=450, allergens=["peanut"])
+    find = dict(name="noodles", matches=True)
+    cases = [
+        dict(
+            id="edit",
+            profile=profile,
+            turns=[
+                ["Show noodles", find],
+                ["No soy", dict(restriction="soy")],
+                ["Under 345", dict(find, cap=34499)],
+                ["Without dairy", dict(find, exclude=["dairy"])],
+            ],
+        )
+    ]
+    rows = [
+        dict(
+            city="Pune",
+            available=True,
+            name="Noodles",
+            kind="veg",
+            price_paise=34000,
+            allergens=[allergen],
+        )
+        for allergen in ("peanut", "soy", "dairy")
+    ]
+    results = examine(cases, rows)
+    assert [r["eligible"] for r in results] == [2, 1, 0]
+    assert results[-1]["risk"] == "no-match"
+    assert profile["allergens"] == ["peanut"]

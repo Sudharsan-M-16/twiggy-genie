@@ -6,6 +6,9 @@ from twiggy.retrieval import transliterate
 @pytest.mark.parametrize(
     ("request_text", "food"),
     [
+        ("Aaj ka veg paneer tikka dikha do", "paneer tikka"),
+        ("आज का paneer dikhao", "paneer"),
+        ("मक्के का पराठा दिखाओ", "मक्के का पराठा"),
         ("I want to browse paratha", "paratha"),
         ("We need to view mushroom soup", "mushroom soup"),
         ("Idli dikha do, bas dekhna hai", "idli"),
