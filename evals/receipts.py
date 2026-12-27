@@ -50,6 +50,7 @@ def audit(path):
         "market-voice",
         "market-table",
         "dining-questions",
+        "spoken-qualifiers",
         "table-check",
         "composition",
         "assurance",
