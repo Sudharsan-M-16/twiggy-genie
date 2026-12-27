@@ -1,0 +1,130 @@
+[
+  {
+    "mode": "guest",
+    "width": 320,
+    "content": 320,
+    "cityHeight": 44,
+    "lastEdge": 307.1875,
+    "loginHeight": 44
+  },
+  {
+    "mode": "guest",
+    "width": 390,
+    "content": 390,
+    "cityHeight": 44,
+    "lastEdge": 374.390625,
+    "loginHeight": 44
+  },
+  {
+    "mode": "guest",
+    "width": 768,
+    "content": 768,
+    "cityHeight": 44.25,
+    "lastEdge": 737.265625,
+    "loginHeight": 44
+  },
+  {
+    "mode": "guest",
+    "width": 820,
+    "content": 820,
+    "cityHeight": 44.25,
+    "lastEdge": 787.1875,
+    "loginHeight": 44
+  },
+  {
+    "mode": "guest",
+    "width": 821,
+    "content": 821,
+    "cityHeight": 44.25,
+    "lastEdge": 784.046875,
+    "loginHeight": 44
+  },
+  {
+    "mode": "guest",
+    "width": 1024,
+    "content": 1024,
+    "cityHeight": 44.25,
+    "lastEdge": 977.90625,
+    "loginHeight": 44
+  },
+  {
+    "mode": "guest",
+    "width": 1440,
+    "content": 1440,
+    "cityHeight": 44.25,
+    "lastEdge": 1310,
+    "loginHeight": 44
+  },
+  {
+    "mode": "guest",
+    "width": 1920,
+    "content": 1920,
+    "cityHeight": 44.25,
+    "lastEdge": 1550,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 320,
+    "content": 320,
+    "cityHeight": 44,
+    "lastEdge": 307.1875,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 390,
+    "content": 390,
+    "cityHeight": 44,
+    "lastEdge": 374.390625,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 768,
+    "content": 768,
+    "cityHeight": 44.25,
+    "lastEdge": 737.265625,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 820,
+    "content": 820,
+    "cityHeight": 44.25,
+    "lastEdge": 787.1875,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 821,
+    "content": 821,
+    "cityHeight": 44.25,
+    "lastEdge": 784.046875,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 1024,
+    "content": 1024,
+    "cityHeight": 44.25,
+    "lastEdge": 977.90625,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 1440,
+    "content": 1440,
+    "cityHeight": 44.25,
+    "lastEdge": 1310,
+    "loginHeight": 44
+  },
+  {
+    "mode": "account",
+    "width": 1920,
+    "content": 1920,
+    "cityHeight": 44.25,
+    "lastEdge": 1550,
+    "loginHeight": 44
+  }
+]

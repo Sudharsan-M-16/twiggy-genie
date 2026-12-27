@@ -51,9 +51,30 @@ header nav {
   margin-left: 3px;
 }
 .location {
+  min-height: 44px;
   padding-left: 18px;
   border-color: #cdaea1;
   color: #503735;
+}
+.location select {
+  height: 100%;
+}
+.cityName {
+  display: grid;
+  text-align: left;
+  line-height: 1.25;
+  gap: 1px;
+  white-space: nowrap;
+}
+.cityName small {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--green);
+}
+.location:hover .cityName small {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .location svg,
 .profileChip svg,
@@ -633,6 +654,20 @@ main .working,
     }
   }
 }
+@media (min-width: 821px) and (max-width: 990px) {
+  header nav {
+    gap: 8px;
+  }
+  header .login,
+  header .cartToggle,
+  .profileChip {
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .logo {
+    font-size: 23px;
+  }
+}
 @media (max-width: 820px) {
   header nav,
   main {
@@ -670,9 +705,7 @@ main .working,
   header .login {
     border-radius: 14px;
   }
-  .location {
-    min-height: 44px;
-  }
+
   .profileChip,
   .bagLabel,
   header .login span {

@@ -1,3 +1,7 @@
+# December 27 · city selector
+
+[Live and candidate scope](../../artifacts/continuity/city/README.md). All six public guest sessions returned dishes from the selected city. A local change improves findability on signed-in accounts. No new public release or criterion upgrade.
+
 ## Development evidence only · December 27
 
 [Language, retrieval, policy and speed](../../artifacts/continuity/field/README.md) cover local a8519d1. Both new first-pass gates failed. The [serving ledger](../../artifacts/continuity/criteria.csv) stays at 59 verified, 3 tested, 9 implemented and 1 blocked. No extra live credit for local fixes. The owner controls S2.

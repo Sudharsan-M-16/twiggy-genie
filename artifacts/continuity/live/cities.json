@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-27T14:46:28.485Z",
+  "origin": "https://13.239.133.4",
+  "release": "fabf1850ced1",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "161.0.8219.4",
+  "rows": [
+    {
+      "city": "Chennai",
+      "eligibleReturned": 40,
+      "visible": 6,
+      "allInCity": true,
+      "cartEmpty": true
+    },
+    {
+      "city": "Bengaluru",
+      "eligibleReturned": 40,
+      "visible": 6,
+      "allInCity": true,
+      "cartEmpty": true
+    },
+    {
+      "city": "Mumbai",
+      "eligibleReturned": 40,
+      "visible": 6,
+      "allInCity": true,
+      "cartEmpty": true
+    },
+    {
+      "city": "Delhi",
+      "eligibleReturned": 40,
+      "visible": 6,
+      "allInCity": true,
+      "cartEmpty": true
+    },
+    {
+      "city": "Hyderabad",
+      "eligibleReturned": 40,
+      "visible": 6,
+      "allInCity": true,
+      "cartEmpty": true
+    },
+    {
+      "city": "Pune",
+      "eligibleReturned": 40,
+      "visible": 6,
+      "allInCity": true,
+      "cartEmpty": true
+    }
+  ]
+}

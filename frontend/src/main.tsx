@@ -304,6 +304,7 @@ function Bag() {
   );
 }
 function Account({
+  focusCity,
   profile,
   account,
   connect,
@@ -311,6 +312,7 @@ function Account({
   save,
   logout,
 }: {
+  focusCity: boolean;
   profile: Profile;
   account: boolean;
   connect: () => void;
@@ -373,13 +375,15 @@ function Account({
     }
   }
   const ref = useRef<HTMLDialogElement>(null);
+  const city = useRef<HTMLSelectElement>(null);
   useEffect(() => {
     const opener = document.activeElement;
     ref.current?.showModal();
+    if (focusCity) city.current?.focus();
     return () => {
       if (opener instanceof HTMLElement) opener.focus();
     };
-  }, []);
+  }, [focusCity]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -476,7 +480,7 @@ function Account({
             <div className="row">
               <label>
                 City
-                <select name="city" defaultValue={profile.city}>
+                <select ref={city} name="city" defaultValue={profile.city}>
                   {cities.map((x) => (
                     <option key={x}>{x}</option>
                   ))}
@@ -681,7 +685,9 @@ function App() {
   const [token, setToken] = useState(""),
     [account, setAccount] = useState(false),
     [profile, setProfile] = useState(initial),
-    [login, setLogin] = useState(location.hash === "#login-error");
+    [login, setLogin] = useState<boolean | "city">(
+      location.hash === "#login-error",
+    );
   const [state, setState] = useState<State>(empty),
     [food, setFood] = useState<Item[]>([]),
     [working, setBusy] = useState(false),
@@ -820,6 +826,10 @@ function App() {
     setToken(key);
     setMsg("");
     setDictated(false);
+    if (p.city !== profile.city || key !== token) {
+      filterForm.current?.reset();
+      setCompare(false);
+    }
     setProfile(p);
     setAccount(registered);
     setState({
@@ -1041,6 +1051,10 @@ function App() {
     remember: boolean,
   ) {
     if (mode === "edit") {
+      if (qty && p.city !== profile.city)
+        throw new Error(
+          "Finish or clear your cart before switching cities. Your changes haven’t been saved.",
+        );
       await json("profile", token, p, "PUT");
       await boot(p, token, true);
       return;
@@ -1297,42 +1311,67 @@ function App() {
     setView(true);
     setTimeout(() => bag.current?.scrollIntoView({ block: "nearest" }), 30);
   };
+  const locationLabel = (
+    <>
+      <MapPin size={17} aria-hidden="true" />
+      <span className="cityName">
+        {profile.city}
+        <small>Change city</small>
+      </span>
+      <ChevronDown size={15} aria-hidden="true" />
+    </>
+  );
   return (
     <>
       <header inert={view}>
         <nav>
           <Logo />
-          <label className="location">
-            <MapPin size={17} />
-            {profile.city}
-            {!account && (
-              <>
-                <ChevronDown size={14} />
-                <select
-                  aria-label="Demo city"
-                  disabled={busy || !token}
-                  value={profile.city}
-                  onChange={(e) => {
-                    if (
-                      (qty || preview) &&
-                      !window.confirm(
-                        "Start a new demo in another city? This session and cart will no longer be accessible.",
-                      )
+          {account ? (
+            <button
+              className="location"
+              disabled={busy}
+              onClick={() => setLogin("city")}
+              aria-label={`Change city, ${profile.city}`}
+              aria-haspopup="dialog"
+            >
+              {locationLabel}
+            </button>
+          ) : (
+            <label className="location">
+              {locationLabel}
+              <select
+                aria-label="Demo city"
+                disabled={busy || !token}
+                value={profile.city}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (
+                    (qty ||
+                      preview ||
+                      state.history.length ||
+                      order ||
+                      msg.trim()) &&
+                    !window.confirm(
+                      `Start a new demo in ${next}? You’ll lose this guest chat, cart and any temporary filters.`,
                     )
-                      return;
-                    setBusy(true);
-                    void boot({ ...initial, city: e.target.value })
-                      .catch(() => setError("Could not switch city."))
-                      .finally(() => setBusy(false));
-                  }}
-                >
-                  {cities.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </>
-            )}
-          </label>
+                  )
+                    return;
+                  setBusy(true);
+                  void boot({ ...initial, city: next })
+                    .catch(() =>
+                      setError(
+                        "Could not switch city. Your previous menu is still open.",
+                      ),
+                    )
+                    .finally(() => setBusy(false));
+                }}
+              >
+                {cities.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="grow" />
           <button className="profileChip" onClick={() => setLogin(true)}>
             <Leaf size={16} />
@@ -2135,6 +2174,7 @@ function App() {
       )}
       {login && (
         <Account
+          focusCity={login === "city"}
           profile={profile}
           account={account}
           close={(saved) => {
