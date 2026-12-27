@@ -26,9 +26,9 @@ from .commerce import Refusal, digest, execute
 from .contracts import TOOLS, Result
 from .db import dishes
 from .group import router as group_router
+from .origin import origin
 from .planner import configured
 
-origin = os.getenv("PUBLIC_ORIGIN", "http://localhost:8000")
 host = urlsplit(origin).netloc
 server = Server("Twiggy Genie • simulated")
 manager = StreamableHTTPSessionManager(
@@ -188,7 +188,7 @@ class Boundary:
                 },
             )(scope, receive, send)
 
-        if r.headers.get("origin", origin) != origin:
+        if r.headers.getlist("origin") not in ([], [origin]):
             return await reject(403, "FORBIDDEN")
         if (
             r.headers.get("content-length", "0").isdigit()
@@ -202,6 +202,7 @@ class Boundary:
         rates = {
             "/oauth/authorize": 60,
             "/oauth/token": 60,
+            "/oauth/revoke": 60,
             "/api/login": 30,
             "/api/signup": 30,
             "/api/eval/token": 120,

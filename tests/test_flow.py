@@ -2420,6 +2420,13 @@ def test_delegation_revoked_after_middleware_and_incomplete_results(
     def run(name, **kw):
         return delegate_run(c, key, name, **kw)
 
+    # Adding a tool to the commerce registry does not extend existing grants.
+    from twiggy.contracts import TOOLS
+
+    monkeypatch.setitem(TOOLS, "new_order_control", TOOLS["view_cart"])
+    with pytest.raises(Refusal, match="OWNER_ONLY"), db.begin() as conn:
+        assistant.delegated(conn, uid, secret, "new_order_control", {})
+
     run("add_to_cart", dish_id="r1-1")
 
     def incomplete(conn, owner, name, args):
@@ -2530,6 +2537,7 @@ def test_oauth_connection_is_not_checkout_consent(
         dict(redirect_uri=args["redirect_uri"] + "#other"),
     ):
         assert start(args | invalid).status_code == 400
+    assert start(args | dict(scope="dining admin")).json() == {"error": "invalid_scope"}
     assert start(list(args.items()) + [("state", "other")]).status_code == 400
     assert start(args | dict(extra="unexpected")).status_code == 400
     assert start(args | dict(state="a" * 4200)).status_code == 400
@@ -2580,6 +2588,7 @@ def test_oauth_connection_is_not_checkout_consent(
         return c.post("/oauth/token", data=data | overrides)
 
     code = decide()["code"][0]
+    assert exchange(code, scope="admin").json() == {"error": "invalid_scope"}
     for invalid in (
         dict(code_verifier="x" * 64),
         dict(redirect_uri="https://example.org/"),
@@ -2635,6 +2644,54 @@ def test_oauth_connection_is_not_checkout_consent(
         )
     assert exchange(old).status_code == 400
 
+    assert config["revocation_endpoint"] == root + "/oauth/revoke"
+    assert config["revocation_endpoint_auth_methods_supported"] == ["none"]
+    fresh = exchange(decide()["code"][0]).raise_for_status().json()["access_token"]
+    check_client_disconnect(c, owner, client, config["revocation_endpoint"], fresh)
+
+
+def check_client_disconnect(c, owner, client, endpoint, fresh):
+    # A delayed disconnect must retire only this grant and approval.
+    # Spend and add retry records survive all of these changes.
+    new_headers = {"Authorization": "Bearer " + fresh}
+    item = dict(dish_id="r1-1", request_id="reconnected-lunch")
+    added = delegate_run(c, new_headers, "add_to_cart", **item)
+    assert added["total_paise"] == 15000
+    assert delegate_run(c, new_headers, "preview_order")["ok"]
+    status = c.get("/api/assistant", headers=owner).json()
+    assert status["review"] and status["spent_paise"] == 15000
+    approval = dict(
+        review_id=status["review"]["id"], stage="confirm", total_paise=15000
+    )
+    c.post("/api/assistant/approve", headers=owner, json=approval).raise_for_status()
+    form = dict(client_id=client, token=fresh, token_type_hint="access_token")
+    other_client = "twiggy-chatgpt" if client == "twiggy-claude" else "twiggy-claude"
+    assert c.post(endpoint, data=form | dict(client_id=other_client)).status_code == 200
+    assert delegate_run(c, new_headers, "view_cart")["ok"]
+    for _ in range(2):
+        reply = c.post(endpoint, data=form)
+        assert reply.status_code == 200 and not reply.content
+        assert "no-store" in reply.headers["cache-control"]
+    assert c.post("/mcp", headers=new_headers).status_code == 401
+    assert (
+        c.post("/api/assistant/approve", headers=owner, json=approval).status_code
+        == 409
+    )
+    after = c.get("/api/assistant", headers=owner).json()
+    assert not after["active"] and len(after["orders"]) == 1
+    assert call(c, owner, "view_cart")["total_paise"] == 15000
+    manual = issue_delegate(c, owner)
+    assert c.post(endpoint, data=form).status_code == 200
+    assert (
+        c.post(
+            endpoint, data=form | dict(token=manual["Authorization"][7:])
+        ).status_code
+        == 200
+    )
+    retried = delegate_run(c, manual, "add_to_cart", **item)
+    assert retried["total_paise"] == 15000 and retried["revision"] == added["revision"]
+    assert c.get("/api/assistant", headers=owner).json()["spent_paise"] == 15000
+
 
 def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
     """Exercise discovery, S256 and the SDK's own authenticated retry path."""
@@ -2676,8 +2733,10 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
 
     storage = Storage()
     callback = {}
+    decisions = 0
 
     async def redirect(url):
+        nonlocal decisions
         assert url.startswith(issuer + "/oauth/authorize?")
         launch = c.get(url, follow_redirects=False)
         assert launch.status_code == 303
@@ -2694,6 +2753,7 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
         callback.update(
             parse_qs(urlsplit(consent.raise_for_status().json()["redirect"]).query)
         )
+        decisions += 1
 
     async def receive():
         assert callback["iss"] == [issuer]
@@ -2723,17 +2783,185 @@ def test_sdk_oauth_roundtrip_to_real_mcp(connected_service):
                         and result.structuredContent["ok"]
                     )
 
+                    item = {"dish_id": "r1-1", "request_id": "sdk-dinner"}
+                    added = await session.call_tool("add_to_cart", item)
+                    assert added.structuredContent["total_paise"] == 15000
+                    quote = await session.call_tool("preview_order", {})
+                    code = quote.structuredContent["confirmation_id"]
+                    review = c.get("/api/assistant", headers=owner).json()["review"]
+                    c.post(
+                        "/api/assistant/approve",
+                        headers=owner,
+                        json=dict(
+                            review_id=review["id"], stage="confirm", total_paise=15000
+                        ),
+                    ).raise_for_status()
+                    assert decisions == 1
+                    previous = storage.tokens.access_token
+                    c.post(
+                        "/oauth/revoke",
+                        data=dict(client_id="twiggy-local", token=previous),
+                    ).raise_for_status()
+                    # The SDK reauthorizes after 401 through the signed-in fixture.
+                    # Its automatic retry cannot revive the old purchase approval.
+                    denied = await session.call_tool(
+                        "place_order", {"confirmation_id": code}
+                    )
+                    assert decisions == 2 and previous != storage.tokens.access_token
+                    assert (
+                        denied.isError
+                        and denied.structuredContent["error"]
+                        == "OWNER_APPROVAL_REQUIRED"
+                    )
+                    replay = await session.call_tool("add_to_cart", item)
+                    assert (
+                        replay.structuredContent["revision"]
+                        == added.structuredContent["revision"]
+                    )
+                    assert replay.structuredContent["total_paise"] == 15000
+                    assert call(c, owner, "recent_order")["error"] == "NOT_FOUND"
+
     asyncio.run(run())
-    assert storage.tokens
-    with db.begin() as tx:
-        tx.execute(
-            text(
-                "update assistants set oauth_resource='https://example.org/mcp' where oauth_client='twiggy-local'"
+    assert storage.tokens and storage.tokens.scope == "dining"
+    from twiggy.commerce import digest
+
+    for audience in ("https://example.org/mcp", None):
+        with db.begin() as tx:
+            tx.execute(
+                text("update assistants set oauth_resource=:uri where secret=:digest"),
+                {"uri": audience, "digest": digest(storage.tokens.access_token)},
             )
+        denied = c.post(
+            "/mcp", headers={"Authorization": "Bearer " + storage.tokens.access_token}
+        )
+        assert denied.status_code == 401
+        assert not c.get("/api/assistant", headers=owner).json()["active"]
+
+
+def test_oauth_revoke_rejects_ambiguous_inputs(connected_service):
+    c, _ = connected_service
+    endpoint = "/oauth/revoke"
+    form = dict(client_id="twiggy-local", token="unknown")
+    for response in (
+        c.post(endpoint, json=form),
+        c.post(endpoint, data=form, headers={"Authorization": "Basic ignored"}),
+        c.post(endpoint, data=form | dict(client_id="unknown")),
+        c.post(endpoint, data=form | dict(token="")),
+        c.post(endpoint, data=form | dict(token=["first", "last"])),
+        c.post(endpoint, data=form | dict(client_secret="unrecognized")),
+    ):
+        assert (
+            response.status_code == 400
+            and response.json()["error"] == "invalid_request"
         )
     assert (
-        c.post(
-            "/mcp", headers={"Authorization": "Bearer " + storage.tokens.access_token}
-        ).status_code
-        == 401
+        c.post(endpoint, data=form | dict(token_type_hint="unknown")).status_code == 200
     )
+
+
+def test_owner_logout_before_locked_consent(connected_service, monkeypatch):
+    """Simulate logout committing between authentication and taking the owner lock."""
+    from starlette.requests import Request
+
+    c, db = connected_service
+    monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
+    from fastapi import HTTPException
+    from twiggy import assistant
+    from twiggy.commerce import digest
+
+    monkeypatch.setattr(assistant, "engine", db)
+    h = delegate_owner(c, "logout-consent")
+    key = issue_delegate(c, h)
+    delegate_run(c, key, "add_to_cart", dish_id="r1-1")
+    delegate_run(c, key, "preview_order")
+    review = c.get("/api/assistant", headers=h).json()["review"]
+    with db.connect() as conn:
+        uid = conn.scalar(
+            text("select user_id from tokens where id=:id"),
+            {"id": digest(h["Authorization"][7:])},
+        )
+    assert uid
+    request = Request(
+        dict(type="http", headers=[(b"authorization", h["Authorization"].encode())])
+    )
+    request.state.uid = uid
+    c.post("/api/logout", headers=h).raise_for_status()
+    with pytest.raises(HTTPException) as refused:
+        assistant.approve(
+            request,
+            assistant.Approval(
+                review_id=review["id"], stage="confirm", total_paise=15000
+            ),
+        )
+    assert refused.value.status_code == 401
+    with pytest.raises(HTTPException) as stale:
+        assistant.issue(
+            request, assistant.Limits.model_validate({"per_order": 500, "per_day": 500})
+        )
+    assert stale.value.status_code == 401
+    assert delegate_run(c, key, "view_cart")["ok"]
+
+
+def test_oauth_public_metadata_and_origin(service):
+    """The API runs only on loopback. HTTPS is the configured external authority."""
+    _, db = service
+    env = dict(
+        os.environ,
+        DATABASE_URL=db.url.render_as_string(hide_password=False),
+        PYTHONPATH="backend",
+        PUBLIC_ORIGIN="https://Dining.Example:443/",
+    )
+    issuer = "https://dining.example"
+    endpoint = issuer + "/mcp"
+    with running_api(env) as c:
+        c.headers.update(
+            {
+                "Host": "dining.example",
+                "Origin": issuer,
+                "X-Forwarded-Host": "untrusted.invalid",
+            }
+        )
+        meta = (
+            c.get("/.well-known/oauth-authorization-server").raise_for_status().json()
+        )
+        assert meta["issuer"] == issuer
+        assert meta["revocation_endpoint"] == issuer + "/oauth/revoke"
+        resource = c.get("/.well-known/oauth-protected-resource/mcp").json()
+        assert resource["resource"] == endpoint and resource[
+            "authorization_servers"
+        ] == [issuer]
+        assert resource["scopes_supported"] == meta["scopes_supported"] == ["dining"]
+        discovery = c.post("/mcp")
+        assert discovery.status_code == 401
+        assert (
+            f'resource_metadata="{issuer}/.well-known/oauth-protected-resource/mcp"'
+            in discovery.headers["www-authenticate"]
+        )
+        params = dict(
+            client_id="twiggy-local",
+            redirect_uri="http://127.0.0.1:6274/oauth/callback",
+            response_type="code",
+            state="example",
+            code_challenge_method="S256",
+            code_challenge="x" * 43,
+            resource=endpoint,
+        )
+        assert c.get("/oauth/authorize", params=params).status_code == 400
+        params.update(
+            client_id="twiggy-claude",
+            redirect_uri="https://claude.ai/api/mcp/auth_callback",
+        )
+        approved = c.get("/oauth/authorize", params=params)
+        assert approved.status_code == 303
+        assert approved.headers["location"].startswith(issuer + "/#connect?")
+        assert (
+            c.get(
+                "/oauth/authorize", params=params, headers={"Host": "untrusted.invalid"}
+            ).status_code
+            == 400
+        )
+        conflicting = [("Origin", issuer), ("Origin", "https://untrusted.invalid")]
+        assert (
+            c.get("/oauth/authorize", params=params, headers=conflicting).status_code
+            == 403
+        )
