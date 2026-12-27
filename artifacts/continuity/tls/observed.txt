@@ -1,0 +1,79 @@
+Sun Dec 27 10:28:36 UTC 2026
+/srv/twiggy/fabf1850ced1
+Sun 2026-12-27 12:00:00 UTC       1h 31min Sun 2026-12-27 06:00:07 UTC 4h 28min ago twiggy-renew.timer             twiggy-renew.service
+Sun 2026-12-27 20:00:00 UTC             9h Sat 2026-12-26 20:00:07 UTC      14h ago twiggy-backup.timer            twiggy-backup.service
+Mon 2027-02-01 00:10:00 UTC 1 month 5 days -                                      - twiggy-stop.timer              poweroff.target
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:00:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+
+[Unit]
+Description=Renew short-lived demo certificate
+[Service]
+Type=oneshot
+ExecStart=/opt/twig-env/bin/certbot renew --quiet --deploy-hook "/usr/bin/systemctl reload nginx"
+
+[Unit]
+Description=End Twiggy demo
+[Timer]
+OnCalendar=2027-02-01 00:10:00 UTC
+Persistent=true
+Unit=poweroff.target
+[Install]
+WantedBy=timers.target
+Result=success
+ExecMainExitTimestamp=Sun 2026-12-27 06:00:07 UTC
+ExecMainStatus=0
+2026-12-25T18:00:07+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-25T18:00:07+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+2026-12-26T00:00:07+00:00 systemd[1]: Starting twiggy-renew.service - Renew short-lived demo certificate...
+2026-12-26T00:00:08+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-26T00:00:08+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+2026-12-26T06:00:07+00:00 systemd[1]: Starting twiggy-renew.service - Renew short-lived demo certificate...
+2026-12-26T06:00:07+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-26T06:00:07+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+2026-12-26T12:00:07+00:00 systemd[1]: Starting twiggy-renew.service - Renew short-lived demo certificate...
+2026-12-26T12:00:08+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-26T12:00:08+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+2026-12-26T18:00:07+00:00 systemd[1]: Starting twiggy-renew.service - Renew short-lived demo certificate...
+2026-12-26T18:00:07+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-26T18:00:07+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+2026-12-27T00:00:07+00:00 systemd[1]: Starting twiggy-renew.service - Renew short-lived demo certificate...
+2026-12-27T00:00:08+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-27T00:00:08+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+2026-12-27T06:00:07+00:00 systemd[1]: Starting twiggy-renew.service - Renew short-lived demo certificate...
+2026-12-27T06:00:07+00:00 systemd[1]: twiggy-renew.service: Deactivated successfully.
+2026-12-27T06:00:07+00:00 systemd[1]: Finished twiggy-renew.service - Renew short-lived demo certificate.
+13.239.133.4.conf
+version = 5.12.1
+preferred_profile = shortlived
+authenticator = webroot
+webroot_path = /var/www/html,
+server = https://acme-v02.api.letsencrypt.org/directory
+key_type = ecdsa
+renew_hook = /usr/bin/systemctl reload nginx
+13.239.133.4 = /var/www/html
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+    location ^~ /.well-known/acme-challenge/ { root /var/www/html; }
+    listen 443 ssl default_server;
+    ssl_certificate /etc/letsencrypt/live/13.239.133.4/fullchain.pem;
+notBefore=Dec 21 04:45:30 2026 GMT
+notAfter=Dec 27 20:45:29 2026 GMT
+notBefore=Dec 24 04:33:36 2026 GMT
+notAfter=Dec 30 20:33:35 2026 GMT
+2026-12-27 06:00:07,793:DEBUG:certbot._internal.display.obj:Notifying user: Certificate not yet due for renewal
+11G 39%
+1197
+nginx active enabled
+twiggy active enabled
+postgresql active enabled
+twiggy-renew.timer active enabled
+twiggy-backup.timer active enabled
+twiggy-stop.timer active enabled
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+certbot 5.12.1
+Result=success
+ExecMainExitTimestamp=Sat 2026-12-26 20:00:07 UTC
+ExecMainStatus=0

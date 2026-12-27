@@ -1,0 +1,16 @@
+Sun Dec 27 10:30:03 UTC 2026
+2026-12-27 10:28:52,913:DEBUG:urllib3.connectionpool:Starting new HTTPS connection (1): acme-staging-v02.api.letsencrypt.org:443
+2026-12-27 10:28:53,985:INFO:certbot._internal.auth_handler:http-01 challenge for Identifier(typ=IdentifierType(ip), value='13.239.133.4')
+preferred_profile = shortlived
+authenticator = webroot
+webroot_path = /var/www/html,
+server = https://acme-v02.api.letsencrypt.org/directory
+renew_hook = /usr/bin/systemctl reload nginx
+NextElapseUSecRealtime=Sun 2026-12-27 12:00:00 UTC
+LastTriggerUSec=Sun 2026-12-27 06:00:07 UTC
+UnitFileState=enabled
+NextElapseUSecRealtime=Mon 2027-02-01 00:10:00 UTC
+UnitFileState=enabled
+Result=success
+ExecMainExitTimestamp=Sun 2026-12-27 06:00:07 UTC
+Sun Dec 27 10:30:03 UTC 2026
