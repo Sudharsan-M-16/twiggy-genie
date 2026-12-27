@@ -48,3 +48,9 @@ The manual issue and OAuth consent bodies support optional `rolling` (boolean), 
 ### Recovery boundary
 
 Before returning to a build that lacks these controls, revoke all affected manual and OAuth connections, including pending codes, under the current implementation. The downgrade refuses to discard live restrictions. An older application running against the expanded schema could ignore them. Never switch binaries first. Rehearse on a restored, isolated copy. Preserve assistant history and retry keys and avoid destructive production downgrades.
+
+### Populated history and fallback builds
+
+The integration branch refuses table drops when assistant order attribution, assistant grants or cart request history contain records. A table lock protects each check through the DDL transaction. Revoking a grant leaves its history. Never delete history to make a downgrade pass. Stop writes before recovery, preserve a verified backup, and restore to an isolated database before choosing a compatible application. Repointing an older binary alone can silently disable purchase limits or retry protection. The disposable migration test explicitly clears only its own fixture rows to exercise the empty-schema path.
+
+Run `CHECK_PREVIOUS_RELEASE=1 uv run --locked pytest -q tests/test_candidate_migrations.py` in a full checkout. The drill checks the public dcf657784711 build, rollback fabf1850ced1 and earlier 66538c71df4c against the restored copy for account access, existing basket and last order. Passing these reads does not certify safe writes from older clients.

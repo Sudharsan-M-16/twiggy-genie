@@ -147,7 +147,8 @@ def test_upgrade_restore_and_schema_rollback(tmp_path):
         assert snapshot(restored, db.meta.tables) == snapshot(live, db.meta.tables)
         if os.getenv("CHECK_PREVIOUS_RELEASE") == "1":
             for revision in (
-                "fabf1850ced18295134e91f5882819c4d385987c",  # judging build
+                "dcf65778471188095e37f7bef613ce459df0c9d8",  # judging build
+                "fabf1850ced18295134e91f5882819c4d385987c",  # current rollback
                 "66538c71df4c9301c4c34aa0bc6d5ba995c455c5",  # fallback
             ):
                 verify_old_api(
@@ -183,13 +184,24 @@ def test_upgrade_restore_and_schema_rollback(tmp_path):
         with restored.begin() as c:
             assert c.scalar(select(db.assistants.c.rolling)) is True
             c.execute(db.assistants.update().values(oauth_code=None))
+        # Neither revoking access nor keeping the old cart makes it safe to
+        # discard spend, attribution or retry history. Exercise every barrier.
+        for table in (db.assistant_orders, db.assistants, db.cart_requests):
+            preserved = snapshot(restored, db.meta.tables)
+            with pytest.raises(subprocess.CalledProcessError):
+                migrate(restored, "alembic", "downgrade", original)
+            assert snapshot(restored, db.meta.tables) == preserved
+            assert snapshot(restored, legacy) == after
+            # Only this disposable clone is cleared to reach the next guard.
+            with restored.begin() as c:
+                assert c.execute(table.delete()).rowcount > 0
         migrate(restored, "alembic", "downgrade", original)
         assert set(inspect(restored).get_table_names()) == legacy | {"alembic_version"}
         assert snapshot(restored, legacy) == after
         assert len(after["orders"]) == 1
         migrate(restored, "alembic", "upgrade", "head")
         assert snapshot(restored, legacy) == after
-        # Reapplying DDL cannot reconstruct spend, replay history or attribution.
+        # DDL alone cannot reconstruct data removed from the disposable clone.
         assert snapshot(restored, ledgers) == {name: [] for name in ledgers}
     finally:
         restored.dispose()
