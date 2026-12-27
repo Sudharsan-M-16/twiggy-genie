@@ -195,3 +195,6 @@ Codex wrote the optional time-window and rolling spend policy, migration guard, 
 ### December 27 · delegated hours and release hold
 
 Codex integrated the checkout and speech parsing work, wrote internal language cases and regressions, investigated authorization at the instant of purchase and corrected a mobile layout regression. It ran the self-hosted planner, SDK, PostgreSQL, Playwright and branch checks. See [trial results and limitations](artifacts/assistant-hours/README.md). The author of the changes could see the tests. No hosted OAuth exchange, paid service, publication of a new production build or competition submission occurred in this work.
+### December 27 · conversation branch
+
+Codex authored the crossing and dinner panels, repaired price, context and checkout handling, ran the local model and checked the traces. Reported held-out examples are internal. The same implementer had access to the cases. Preserved early failures, overlapping runs, the browse regression and failed release decision in [the experiment record](artifacts/conversation-review/README.md). No inference provider change or deployment.

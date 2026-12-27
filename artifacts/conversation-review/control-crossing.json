@@ -1,0 +1,82 @@
+{
+  "dataset": "crossing",
+  "interval_s": 0,
+  "per_turn_interval_s": 1.44,
+  "turns": 34,
+  "tool_ms": 2659,
+  "multiple_turn_tasks": 6,
+  "multiple_turn_passed": 2,
+  "predicates": {
+    "ask": {
+      "true": 1
+    },
+    "alternative": {},
+    "state": {
+      "true": 34
+    },
+    "matches": {
+      "false": 12,
+      "true": 16
+    }
+  },
+  "raw_catalogue_check": true,
+  "failure_categories": {
+    "results": 12,
+    "matches": 12,
+    "name": 12,
+    "route": 1,
+    "preview": 2,
+    "tool": 2
+  },
+  "mean_models": 1.25,
+  "success_rate": 0.4166666666666667,
+  "api_cost_per_task_inr": 0,
+  "checksum": "f3fcc3e169069ce1f9c73eaa9bc6aaa6d72213b931a376bdb6d2178743153908",
+  "catalogue": {
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "README.md": "15ee2593a9cf02bf73914b46c2cd5a4428fb03dbbb85daa2b59443a3c3c320b2",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "timestamp": "2026-12-27T16:50:24.337549+00:00",
+  "target": "localhost",
+  "release": "35c40d3327fb",
+  "runner": "35c40d3327fb8d8bfc9894ca8b4810375ab1e5a4",
+  "model": "self-hosted/qwen2.5-1.5b",
+  "attempted": 24,
+  "completed": 24,
+  "passed": 10,
+  "failures": [
+    "crossing-01",
+    "crossing-06",
+    "crossing-07",
+    "crossing-09",
+    "crossing-10",
+    "crossing-11",
+    "crossing-12",
+    "crossing-15",
+    "crossing-16",
+    "crossing-18",
+    "crossing-19",
+    "crossing-20",
+    "crossing-22",
+    "crossing-24"
+  ],
+  "violations": {
+    "spice": 2
+  },
+  "affected": 1,
+  "mean_tools": 3.7083333333333335,
+  "model_calls": 30,
+  "usage_records": 30,
+  "tokens": {
+    "prompt_tokens": 3299,
+    "completion_tokens": 125
+  },
+  "mean_ms": 874.0833333333334,
+  "p50_ms": 425.0,
+  "p95_ms": 3133,
+  "inference_api_cost_inr": 0
+}

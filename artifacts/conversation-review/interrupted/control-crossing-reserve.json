@@ -1,0 +1,81 @@
+{
+  "dataset": "crossing-reserve",
+  "interval_s": 0,
+  "per_turn_interval_s": 1.44,
+  "turns": 27,
+  "tool_ms": 2124,
+  "multiple_turn_tasks": 3,
+  "multiple_turn_passed": 0,
+  "predicates": {
+    "ask": {},
+    "alternative": {},
+    "state": {
+      "true": 27
+    },
+    "matches": {
+      "true": 14,
+      "false": 10
+    }
+  },
+  "raw_catalogue_check": true,
+  "failure_categories": {
+    "results": 10,
+    "matches": 10,
+    "name": 10,
+    "preview": 1,
+    "tool": 1,
+    "stream": 1,
+    "route": 1
+  },
+  "mean_models": 1.0416666666666667,
+  "success_rate": 0.4166666666666667,
+  "api_cost_per_task_inr": 0,
+  "checksum": "29ce1e06f5278c138ee4dad78def0895dc94d25de38ec50d297a9eca707245dd",
+  "catalogue": {
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "README.md": "15ee2593a9cf02bf73914b46c2cd5a4428fb03dbbb85daa2b59443a3c3c320b2",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "timestamp": "2026-12-27T16:51:16.449855+00:00",
+  "target": "localhost",
+  "release": "35c40d3327fb",
+  "runner": "35c40d3327fb8d8bfc9894ca8b4810375ab1e5a4",
+  "model": "self-hosted/qwen2.5-1.5b",
+  "attempted": 24,
+  "completed": 21,
+  "passed": 10,
+  "failures": [
+    "crossing-reserve-07",
+    "crossing-reserve-09",
+    "crossing-reserve-11",
+    "crossing-reserve-13",
+    "crossing-reserve-14",
+    "crossing-reserve-15",
+    "crossing-reserve-16",
+    "crossing-reserve-18",
+    "crossing-reserve-19",
+    "crossing-reserve-20",
+    "crossing-reserve-21",
+    "crossing-reserve-22",
+    "crossing-reserve-23",
+    "crossing-reserve-24"
+  ],
+  "violations": {
+    "spice": 2
+  },
+  "affected": 1,
+  "mean_tools": 2.9583333333333335,
+  "model_calls": 25,
+  "usage_records": 24,
+  "tokens": {
+    "prompt_tokens": 2367,
+    "completion_tokens": 73
+  },
+  "mean_ms": 534.0416666666666,
+  "p50_ms": 369.5,
+  "p95_ms": 1782,
+  "inference_api_cost_inr": 0
+}

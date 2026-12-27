@@ -1,3 +1,7 @@
+## Reconciled candidate · December 27
+
+This branch joins main f9ab4eb, assistant-hours 8f754ad and conversation-review c9cb223. It keeps the reviewed Hindi checkout messages, explicit browsing veto, shared panel registry and public release receipts. The review tests already exist in test_owner_acceptance.py and test_language_transfer.py with stronger Hindi assertions. See [original language evidence](artifacts/conversation-review/README.md) including failed gates. Keep production on dcf657784711.
+
 # Candidate freeze · December 27
 
 [Judging checkpoint and release rules](https://github.com/Sudharsan-M-16/twiggy-genie/blob/f9ab4eb/CHECKPOINT.md). Production stays separate.
