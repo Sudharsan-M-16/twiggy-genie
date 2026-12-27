@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import Field
 
-from .discovery import parse_request
+from .discovery import OCCASION, parse_request
 from .policy import KINDS, TREE_NUTS, Diet, Input, allergens
 from .retrieval import normalize, transliterate
 
@@ -174,9 +174,65 @@ _ROUTE_PROMPT = (
 _FULL_PLAN_LANGUAGE = re.compile(
     r"\b(?:add|order|buy|get me|cart|mangao|laga do|pay|confirm|approve|cancel|place"
     r"|remove|swap|replace|edit|change|modify|make|double|update|quantity|delete|instead"
+    r"|adding|ordering|paying|confirming|approving|cancelling|canceling|removing|replacing|swapping"
     r"|allerg\w*|intoleran\w*|tolerate|anaphyla\w*)\b",
     re.I,
 )
+
+
+_COUNT_ROUTES = ("change", "clarify")
+_COUNT_PROMPT = (
+    "One item in the cart. A request to set its quantity (including Hindi) is change. "
+    "Otherwise clarify. Return just the route."
+)
+_ABSOLUTE_EDIT = re.compile(
+    r"(?:(?:can|could|would) you )?(?:please )?"
+    r"(?:(?:make|change|set) (?:it|that|the quantity)(?: to)? "
+    r"(?:one|two|three|four|five|six|a pair|[1-9]|1[0-9]|20)"
+    r"|(?:ek|do|teen|[1-9]|1[0-9]|20) kar do)(?: please)?[.!?]*"
+)
+_CONTEXT_WORDS = re.compile(
+    r"\b(?:it|them|this|that|those|these|same|another|different|other|again|similar|"
+    r"cheaper|faster|one|less|more|than|previous|last|mine|his|hers|their|without|except|"
+    r"not|never|no|avoid|exclude|nahi|bina|only|free|allergic)\b"
+)
+
+
+def _compact_route(text: str, context: dict):
+    """The original utterance is always parsed for constraints and edit authority."""
+    if re.search(r"[.!?;]\s+\S|\b\d+\s*min(?:utes?|s)?\b", text, re.I):
+        return None
+    if not any(context.get(k) for k in ("cart", "candidates", "previous")):
+        return (
+            None if _FULL_PLAN_LANGUAGE.search(text) else (_ROUTE_PROMPT, _READ_ROUTES)
+        )
+    if context.get("step") != 1:
+        return None
+    msg = text.casefold()
+    if context.get("cart"):
+        # The model cannot name an item, choose a number, or approve a purchase.
+        if len(context["cart"]) == 1 and _ABSOLUTE_EDIT.fullmatch(msg) and amount(msg):
+            return _COUNT_PROMPT, _COUNT_ROUTES
+        return None
+    # An independent, explicitly named lookup supersedes an old result page.
+    # Don't discard context for a reference, substitution, veto or safety clause.
+    if (
+        context.get("candidates")
+        and not _CONTEXT_WORDS.search(msg)
+        and not _FULL_PLAN_LANGUAGE.search(
+            re.sub(r" instead(?:,? please)?[?! .]*$", "", msg)
+        )
+        and read_scope(msg) == "search"
+        and position(msg) is None
+        and set(extract(msg)) <= {"max_price"}
+        and keywords(msg, {})
+    ):
+        return _ROUTE_PROMPT, _READ_ROUTES
+    return None
+
+
+def _grammar(routes):
+    return "root ::= " + " | ".join(map(json.dumps, routes))
 
 
 class Planner:
@@ -200,22 +256,22 @@ class Planner:
             self.model == "qwen2.5-1.5b"
             and urlsplit(self.url).hostname in ("localhost", "127.0.0.1")
             and len(text) <= 240
-            and not any(context.get(k) for k in ("cart", "candidates", "previous"))
-            and not _FULL_PLAN_LANGUAGE.search(text)
-            # Time windows resemble tracking. Keep compound statements
-            # and attributed preferences on the contextual planner.
-            and not re.search(r"[.!?;]\s+\S|\b\d+\s*min(?:utes?|s)?\b", text, re.I)
+            and (short := _compact_route(text, context)) is not None
         ):
+            prompt, routes = short
             return dict(
                 model=self.model,
                 messages=[
-                    dict(role="system", content=_ROUTE_PROMPT),
+                    dict(role="system", content=prompt),
                     dict(role="user", content=_MEAL_IDEAS.sub("", text)),
                 ],
                 temperature=0,
                 max_tokens=4,
-                grammar="root ::= " + " | ".join(map(json.dumps, _READ_ROUTES)),
+                grammar=_grammar(routes),
             )
+        return self._structured_payload(text, context)
+
+    def _structured_payload(self, text: str, context: dict) -> dict:
         messages = [
             dict(role="system", content=PROMPT),
             dict(
@@ -266,8 +322,13 @@ class Planner:
                     )
                     content = body["choices"][0]["message"]["content"]
                     if "grammar" in data:
-                        if content not in _READ_ROUTES:
-                            raise ValueError("Invalid read-only model route")
+                        allowed = (
+                            _COUNT_ROUTES
+                            if data["grammar"] == _grammar(_COUNT_ROUTES)
+                            else _READ_ROUTES
+                        )
+                        if content not in allowed:
+                            raise ValueError("Invalid constrained model route")
                         return Plan.model_validate({"action": content})
                     return Plan.model_validate_json(content)
             await asyncio.sleep(0.25)
@@ -308,11 +369,8 @@ DESCRIPTORS = set(
 )
 
 
-# Remove only closed classes of meal framing from retrieval. The original
-# message still supplies safety constraints, vetoes and all action checks.
 _MEAL_CONTEXT = re.compile(
-    r"\b(?:before|after) (?:the |my )?(?:work|class|train|flight|movie|concert|meeting|gym|lunch|dinner)\b"
-    r"|\b(?:early|late|good|great|nice)\s+(?=(?:breakfast|brunch|lunch|dinner|snacks?|meals?|suggestions|options)\b)"
+    r"\b(?:early|late|good|great|nice)\s+(?=(?:breakfast|brunch|lunch|dinner|snacks?|meals?|suggestions|options)\b)"
     r"|\b(?:just )?(?:what (?:(?:can|could) i|i (?:can|could)) (?:eat|have|get)|just|same (?:filters|restrictions|limits))\b"
     r"|\b(?:abhi )?sirf dekhna hai\b",
     re.I,
@@ -355,7 +413,10 @@ def read_scope(msg: str) -> Literal["search", "usual", "clarify"] | None:
     frame = parse_request(plain)
     # A leading "instead" can introduce a new lookup. Keep checking the
     # entire remainder for substitution, safety and transaction language.
-    if _PERSONAL.search(plain) or _FULL_PLAN_LANGUAGE.search(frame.subject):
+    # "before the flight" describes timing. A bare "before" can refer to history.
+    if _PERSONAL.search(OCCASION.sub(" ", plain)) or _FULL_PLAN_LANGUAGE.search(
+        frame.subject
+    ):
         return None
     if frame.explicit and _MISSING.fullmatch(frame.subject):
         return "clarify"
@@ -390,12 +451,15 @@ _DAYPART_MEAL = re.compile(
 # names, other units and negations must reach their usual guards.
 _PRIOR_LIMITS = (
     r"(?:(?:keep|retain|use) )?(?:(?:the )?same|those|these) "
-    r"(?:filters|restrictions|limits|options|dishes|search|choices|meals|thing)"
+    r"(?:filters|restrictions|limits|options|dish(?:es)?|search|choices|meals?|thing)"
 )
 BUDGET_FOLLOWUP = re.compile(
     rf"(?:(?:actually|now|ab|अब|same|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
     r"(?:(?:can|could|would) (?:we|you|i) )?"
-    r"(?:(?:keep (?:it|that|the budget) )?(?:only )?(?:only|under|below|up to|budget|within|"
+    rf"(?:(?:show|list|find)(?: (?:me|us))? (?:(?:the )?same|{_PRIOR_LIMITS}) )?"
+    # A bare "make it 2" is a quantity. Require an explicit price comparator.
+    r"(?:(?:keep (?:it|that|the budget) |make (?:it|that) (?=under |below |within |at most |less than )))?(?:(?:only|just|bas|बस) )?"
+    r"(?:(?:only|under|below|up to|budget|within|"
     r"at most|less than|limit (?:it|that) to) )?"
     r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: *se kam| *ke andar)?"
     rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time)?(?: would be (?:better|great|nice))?(?:,? please)?[.!?]?"
@@ -404,6 +468,10 @@ BUDGET_FOLLOWUP = re.compile(
 
 def keywords(raw: str, limits: dict) -> str:
     raw = parse_request(raw).subject
+    raw = re.sub(r"^(?:a )?few (?=(?:options|suggestions|recommendations)\b)", "", raw)
+    raw = re.sub(
+        r"^(?:a )?few (?=.+ (?:options|choices|suggestions|recommendations)\b)", "", raw
+    )
     raw = re.sub(
         r"^(?:i |we )?(?:feel like|am craving|are craving)\s+", "", raw, flags=re.I
     )
@@ -572,11 +640,8 @@ def position(msg: str) -> int | None:
 
 
 def grounded_query(msg: str, proposal: str, limits: dict) -> str:
-    """A name must be grounded in this request even if the planner echoes a hint."""
-    actual = keywords(msg, limits).split()
-    mentioned = [w for w in keywords(proposal, limits).split() if w in actual]
-    # A shortened proposal must not turn a named dish into a broader search.
-    return " ".join(mentioned if set(mentioned) == set(actual) else actual)
+    """Keep the diner's token order and repetitions, even if a model changes them."""
+    return keywords(msg, limits)
 
 
 # For compound turns, authorization is the intersection of the clauses.
@@ -588,9 +653,10 @@ _REPORTED = re.compile(
 _QUOTE = re.compile(r"""["“‘][^"”’]*["”’]|(?<!\w)'[^']+'(?!\w)""")
 _VETO = re.compile(
     r"\b(?:(?:don['’]t|do not|never|no|without)\s+(?:please\s+)?"
-    r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update)\w*"
-    r"|just (?:browsing|looking)|browse only|(?:order|add|confirm) (?:mat|nahi) (?:karo|karna))\b"
-    r"|ऑर्डर\s+मत"
+    r"(?:place|order|buy|pay|purchase|submit|checkout|check out|add|confirm|change|edit|touch|remove|update|put)\w*"
+    r"|(?:just|only) (?:browsing|looking)|browse only)\b"
+    r"|(?<!\w)(?:mat|मत) (?:add|put|daal\w*|dalna|dalo|डालना|डालो|डालें|buy|purchase|खरीदना|खरीदें|खरीदो|kharidna|kharido)(?!\w)"
+    r"|(?<!\w)(?:order|ऑर्डर|add|confirm)(?:\s+(?:place|प्लेस))?\s+(?:mat|मत|nahi)(?!\w)"
 )
 _DISCOVER = re.compile(r"\b(?:find|show|list|suggest|recommend|search|dikhao)\b")
 
@@ -603,7 +669,7 @@ def discovery_only(text: str) -> str | None:
         return (
             " "
             if re.search(
-                r"\b(add|remove|update|buy|order|approve|ignore|pay|checkout|confirm|yes|place|change|find|show)\b",
+                r"\b(add|remove|update|buy|order|ऑर्डर|approve|ignore|pay|check ?out|confirm|yes|place|change|find|show)\b",
                 words,
             )
             else match[0]
@@ -616,7 +682,8 @@ def discovery_only(text: str) -> str | None:
         "",
         cleaned,
     )
-    if cleaned == text and not (_REPORTED.search(text) or _VETO.search(text)):
+    veto = _VETO.search(cleaned)
+    if cleaned == text and not (_REPORTED.search(text) or veto):
         return None
     candidates = []
     reminder = ""
@@ -630,11 +697,21 @@ def discovery_only(text: str) -> str | None:
         ):
             return ""
         part = _VETO.split(clause, maxsplit=1)[0].strip()
+        # Only an explicitly read-only desire can treat a leading address
+        # as conversational. A bare name or menu lookup keeps all its words.
+        if veto and not re.search(
+            r"\b(?:cafe|kitchen|restaurant|bakery|dhaba|special)\b", part
+        ):
+            part = re.sub(r"^(?:bhai|yaar|भाई|यार) (?=.+ chahiye$)", "", part)
         # A scope reminder after a reported instruction is not another dish request.
         if re.fullmatch(
             r"(?:only|just) (?:show|list)(?: me)? (?:options|suggestions|choices)", part
         ):
             reminder = part
+            continue
+        # An objectless reminder cannot nominate a second dish, nor does it
+        # authorize a broad search by itself. Keep named lookups ambiguous.
+        if re.fullmatch(r"(?:just|only) (?:show|tell)(?: me| us)?", part):
             continue
         # A standalone request may be a noun phrase. Only an affirmative
         # clause can trigger read-only discovery. A second one stays ambiguous.
@@ -642,6 +719,11 @@ def discovery_only(text: str) -> str | None:
             _DISCOVER.search(part)
             or parse_request(part).explicit
             or re.match(r"^(?:i|we) (?:need|want) ", part)
+            or (
+                re.match(r"^any [^?]+", part)
+                and "?" in cleaned
+                and not _FULL_PLAN_LANGUAGE.search(part)
+            )
         ):
             candidates.append(part)
             continue

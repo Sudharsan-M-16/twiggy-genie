@@ -153,6 +153,8 @@ def test_budget_only_correction_does_not_swallow_food_or_actions():
         for msg in (
             f"could we keep it {price}?",
             f"same choices, but {price}",
+            f"show me the same {price}",
+            f"list those options {price}",
             f"{price} would be great",
         ):
             assert BUDGET_FOLLOWUP.fullmatch(msg), msg
@@ -160,6 +162,8 @@ def test_budget_only_correction_does_not_swallow_food_or_actions():
             f"order {price}",
             f"no {price}",
             f"show dosa {price}",
+            f"show the same dosa {price}",
+            f"buy the same {price}",
             f"under 500 and also {price}",
         ):
             assert not BUDGET_FOLLOWUP.fullmatch(msg)
@@ -280,3 +284,105 @@ def test_menu_nouns_survive_script_changes_without_dropping_unknown_words():
     ):
         msg = transliterate(f"क्या मुझे शाही {devanagari} मिल सकती है?")
         assert grounded_query(msg, latin, {}) == "शाही " + latin
+
+
+def test_inverted_lookup_preserves_occasion_limits_and_dish_modifiers():
+    from twiggy.planner import read_scope
+
+    cases = [
+        ("Which thali would you recommend for lunch?", "thali"),
+        ("What kinds of rose lassi can you show me before the flight?", "rose lassi"),
+        ("Which mushroom biryani might we have for dinner?", "mushroom biryani"),
+        ("Which cumin rice can you suggest to me below ₹290?", "cumin rice"),
+        ("What masala dosa do you serve this morning?", "masala dosa"),
+    ]
+    for message, dish in cases:
+        text = message.casefold()
+        assert read_scope(text) == "search"
+        assert grounded_query(text, "rice", extract(text)) == dish
+    assert extract(cases[3][0])["max_price"] == 289.99
+
+
+def test_inverted_lookup_is_not_permission_or_a_general_word_remover():
+    from twiggy.discovery import parse_request
+    from twiggy.planner import read_scope
+
+    for phrase in (
+        "after eight gelato",
+        "office canteen",
+        "shift special",
+        "work station",
+    ):
+        assert parse_request(phrase).subject == phrase
+    assert read_scope("which meal can you suggest and add it") is None
+    phrase = "what can you serve without dairy, then place an order?"
+    assert "place an order" in parse_request(phrase).subject
+    assert "dairy" in extract(phrase)["allergens_to_exclude"]
+    assert "saffron" in grounded_query(
+        "which rice do you have with saffron?", "rice", {}
+    )
+    assert grounded_query("show after work cafe", "", {}) == "after work cafe"
+    assert read_scope("what rice have i had before") is None
+    assert read_scope("which rice did i order before work") is None
+
+
+def test_food_subject_survives_indirect_requests_and_contracted_speech():
+    from twiggy.planner import read_scope
+
+    for request in (
+        "I’m craving smoked rice",
+        "We're thinking of getting smoked rice",
+        "I am considering trying smoked rice",
+        "Any chance of finding smoked rice",
+        "Any chance of some smoked rice",
+        "We are hoping to try smoked rice",
+    ):
+        text = request.casefold() + " under ₹350 without peanut"
+        limits = extract(text)
+        assert (
+            limits["max_price"] == 349.99 and "peanut" in limits["allergens_to_exclude"]
+        )
+        assert grounded_query(text, "rice", limits) == "smoked rice"
+        assert read_scope(text) == "search"
+
+
+def test_indic_question_verb_before_a_limit_keeps_trailing_terms():
+    from twiggy.planner import read_scope
+
+    for text in (
+        "kya aap rose lassi dikha sakte ho under ₹400 without peanut",
+        "rose lassi mil sakti hai, under ₹400 without peanut",
+        "क्या आप rose lassi दिखा सकते हैं under ₹400 without peanut",
+        "क्या rose lassi मिल सकती है under ₹400 without peanut",
+        "rose lassi बताइए, under ₹400 without peanut",
+    ):
+        msg = transliterate(text)
+        limits = extract(msg)
+        assert grounded_query(msg, "", limits) == "rose lassi"
+        assert read_scope(msg) == "search"
+        assert limits["max_price"] == 399.99
+        assert "peanut" in limits["allergens_to_exclude"]
+
+
+def test_extra_speech_frames_never_hide_action_words_or_unknown_modifiers():
+    from twiggy.discovery import parse_request
+    from twiggy.planner import read_scope
+
+    for phrase in (
+        "chance cafe",
+        "thinking cup",
+        "craving house",
+        "kya corner",
+        "mil outlet",
+    ):
+        assert parse_request(phrase).subject == phrase
+    for phrase in (
+        "any chance of adding two",
+        "we're thinking of ordering rice",
+        "we're thinking of getting rice and paying",
+        "i'm craving tea instead of rice",
+        "rice dikha sakte ho then place order",
+    ):
+        assert read_scope(phrase) is None
+    assert "copper" in grounded_query("lassi dikha sakte ho under ₹400 copper", "", {})
+    assert read_scope("we're thinking of getting that one") == "clarify"

@@ -40,6 +40,10 @@ WORDS = {
     "लिये": "for",
     "में": "mein",
     "सलाद": "salad",
+    "चाट": "chaat",
+    "पापड़ी": "papdi",
+    "पानी": "pani",
+    "पुरी": "puri",
     "थाली": "thali",
     "गुलाब": "gulab",
     "जामुन": "jamun",
@@ -58,6 +62,8 @@ WORDS = {
     "मिठाइयाँ": "desserts",
     "चावल": "rice",
     "पनीर": "paneer",
+    "अभी": "abhi",
+    "सिर्फ": "sirf",
     "दाल": "dal",
     "मसाला": "masala",
     "डोसा": "dosa",
@@ -119,13 +125,29 @@ def normalize(text: str) -> str:
     return " ".join(WORDS.get(w, w) for w in re.split(r"[\s_.,!?/()–-]+", text) if w)
 
 
+# Keep the original spellings in request spans, including mixed proper
+# names. Apply these aliases at the catalogue matching boundary only.
+_DISH_ALIASES = {
+    "पराठा": "paratha",
+    "पराठे": "paratha",
+    "छोले": "chole",
+    "वड़ा": "vada",
+    "उपमा": "upma",
+}
+
+
 @lru_cache(maxsize=4096)
 def tokens(text: str) -> tuple[str, ...]:
-    return tuple(normalize(text).split())
+    return tuple(_DISH_ALIASES.get(w, w) for w in normalize(text).split())
 
 
 def near(a: str, b: str) -> bool:
     """A single insertion, deletion, substitution or adjacent swap in a longer word."""
+    # Four-letter menu words are too short for generic edit distance.
+    # Only allow a repeated keystroke in the typed token, never a missing
+    # letter, a substitution, or the inverse (e.g. a different dish).
+    if len(a) == 5 and len(b) == 4 and a.isascii() and a.isalpha():
+        return any(a[i] == a[i - 1] and a[:i] + a[i + 1 :] == b for i in range(1, 5))
     if (
         min(len(a), len(b)) < 5
         or abs(len(a) - len(b)) > 1

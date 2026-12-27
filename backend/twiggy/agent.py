@@ -9,6 +9,7 @@ from mcp import ClientSession
 from pydantic import Field, model_validator
 
 from .contracts import TOOLS, Result
+from .discovery import parse_request
 from .planner import (
     BUDGET_FOLLOWUP,
     Planner,
@@ -24,8 +25,15 @@ from .planner import (
     serving_number,
     uncertain_count,
 )
-from .policy import Input, Label
+from .policy import ORIGINS, Input, Label
 from .retrieval import normalize, transliterate
+
+# Only a location inside "your <city> ... menu/options" is a city slot.
+# Leave regional names like "Delhi chaat" intact. Search validates the city
+# against the authenticated profile and rejects cross-city requests.
+_CITY_MENU = re.compile(
+    r"your (" + "|".join(ORIGINS) + r") (.+) (?:menu|options|choices)", re.I
+)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -58,6 +66,20 @@ _BARE_PORTIONS = re.compile(
 _SAME_KITCHEN = re.compile(
     r"(?:what else (?:is available|can i (?:get|have))|(?:(?:show|find|list)(?: me)?|any) (?:other|more) (?:dishes|options))"
     r" (?:at|from) (?:the same|this|that) (?:restaurant|kitchen)(?: please)?[.!?]*"
+)
+
+# Match the checkout verb in context. A bare "order" can still introduce
+# a dish. Keep Hindi order verbs local to review, never to cart mutation.
+_ORDER_REQUEST = re.compile(
+    r"(?<!\w)(?:(?:place|review|preview) (?:(?:my|our|this|the|an) )?order|check ?out"
+    r"|(?:order|ऑर्डर) (?:(?:abhi|अब|ab) )?(?:(?:place|review|preview|रिव्यू|प्लेस|पक्का) )?"
+    r"(?:kar (?:do|dijiye|dein|दीजिए|दीजिये|दें)|karo|करो|kariye|करिए))(?!\w)"
+)
+_CHECKOUT = re.compile(
+    r"(?:(?:can|could|would|may) (?:i|we|you) )?(?:(?:please|कृपया) )?"
+    r"(?:(?:now|abhi|अब|ab) )?(?:(?:mera|मेरा) )?"
+    + _ORDER_REQUEST.pattern
+    + r"(?: now| abhi)?(?:,? please)?[.!?]*"
 )
 
 
@@ -327,7 +349,10 @@ class Agent:
         )
         rows = res["items"]
         if spice == "spicy":
-            rows = [x for x in rows if x["spice_level"] >= 3]
+            # Prefer clearly hot dishes when available. Moderate spice still
+            # qualifies if the eligible menu contains no hotter options.
+            hot = [x for x in rows if x["spice_level"] >= 4]
+            rows = hot or [x for x in rows if x["spice_level"] == 3]
         if spice == "mild":
             rows = [x for x in rows if x["spice_level"] <= 1]
         # Keep spoken indices identical to the cards, choosing the best ranked duplicate.
@@ -481,6 +506,15 @@ class Agent:
                 return await self.alternatives(params, spice, 1)
             self.s["discovery"] = dict(params=params, spice=spice)
             return "Here are matching dishes. No items added or order placed."
+        # Always get a new preview, even if the previous turn had one.
+        # Mixed requests cannot confer edit authority through the word "order".
+        checkout_text = " ".join(msg.split())
+        if _ORDER_REQUEST.search(checkout_text):
+            if not _CHECKOUT.fullmatch(checkout_text):
+                return "What should I change before reviewing the order?"
+            if not self.s["cart"]["items"]:
+                return "Your cart is empty."
+            return await self.preview()
         # A price-only refinement repeats the preceding discovery, never a cart action.
         if (
             discovery
@@ -851,6 +885,12 @@ class Agent:
             ):
                 spice = "spicy"
             params = dict(query=query, cuisine=cuisine)
+            if not buy and not venue and scope == "search" and not cuisine:
+                menu = _CITY_MENU.fullmatch(parse_request(msg).subject)
+                if menu:
+                    params.update(
+                        city=menu[1].title(), query=grounded_query(menu[2], "", limits)
+                    )
             count = serving or 1
             remaining = self.s["cart"]["budget_paise"] - self.s["cart"]["total_paise"]
             if remaining < count:
@@ -862,10 +902,17 @@ class Agent:
                 if venue:
                     return "No eligible matches at that kitchen. Which other restaurant should I check?"
                 return await self.alternatives(params, spice, count)
+            if not buy and re.search(
+                r"\b(?:cheap(?:est)?|inexpensive|economical|low[ -]cost)\b", msg
+            ):
+                # Only rank eligible results returned by this lookup.
+                rows.sort(key=lambda item: item["price_paise"])
+                self.s["candidates"] = rows[:12]
             self.s["servings"] = count
             if not buy:
                 self.s["discovery"] = dict(
-                    params=dict(query=query, cuisine=cuisine), spice=spice
+                    params={k: v for k, v in params.items() if k != "max_price"},
+                    spice=spice,
                 )
                 if self.s.get("hinglish"):
                     return "Ye options aapke filters se match karte hain."
