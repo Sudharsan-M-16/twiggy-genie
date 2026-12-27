@@ -220,3 +220,78 @@ def test_read_only_request_can_disambiguate_an_informal_address():
             discovery_only(f"show me {lead} cafe, order mat karna")
             == f"show me {lead} cafe"
         )
+
+
+@pytest.mark.parametrize("address", ["Bhai", "Yaar", "भाई"])
+@pytest.mark.parametrize("dish", ["methi paratha", "apple rose chaat", "spicy paneer"])
+def test_address_needs_both_a_bound_and_request_predicate(address, dish):
+    for phrase in ("256 rupaye se kam mein", "under ₹310", "Rs 410 ke andar"):
+        text = transliterate(f"{address} {phrase} {dish} dikhao").casefold()
+        assert grounded_query(text, "", extract(text)) == dish.removeprefix("spicy ")
+    text = f"{address} 54 bakery".casefold()
+    assert grounded_query(text, "", {}).endswith("bakery")
+    assert grounded_query(text, "", {}).split()[0] == address.casefold()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "this time below ₹351 please",
+        "for now keep it under ₹380",
+        "this time under ₹390, no peanuts",
+        "below ₹329, without soy",
+        "no dairy, under ₹401 please",
+        "under ₹398, vegetarian only",
+    ],
+)
+def test_price_change_retains_subject_and_all_prior_limits(monkeypatch, text):
+    monkeypatch.setattr("twiggy.agent.configured", lambda: True)
+    menu = dict(params=dict(query="arbi masala", city="Delhi"), spice="any")
+    cart = dict(items=[], total_paise=0, budget_paise=29500, revision=4)
+    state = dict(
+        discovery=menu,
+        cart=cart,
+        limits=dict(max_price=295, allergens_to_exclude=["egg"]),
+        servings=2,
+    )
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.call = AsyncMock(
+        return_value={"items": [dict(name="Arbi masala", spice_level=1)]}
+    )
+    bot.planner.propose.side_effect = AssertionError(
+        "Should only rerun the previous search"
+    )
+    asyncio.run(bot.turn(Turn(version=2, text=text)))
+    assert bot.call.await_args_list[-1].args == ("search_restaurants",)
+    kw = bot.call.await_args_list[-1].kwargs
+    assert (kw["query"], kw["city"], kw["max_price"]) == (
+        "arbi masala",
+        "Delhi",
+        147.50,
+    )
+    assert set(kw["allergens_to_exclude"]) == {
+        "egg",
+        *extract(text).get("allergens_to_exclude", []),
+    }
+    if "vegetarian" in text:
+        assert kw["diet"] == "veg"
+    assert state["servings"] == 2 and state["discovery"] == menu
+
+
+def test_compound_refinement_rejects_unparsed_clauses():
+    from twiggy.planner import price_refinement
+
+    for text in (
+        "under ₹300, no truffle",
+        "under ₹300, no soy on the first",
+        "no peanuts, order the first under ₹300",
+        "under ₹300, instead show pasta",
+        "no peanuts, under ₹300, make it three",
+        "under 30 minutes",
+        "make it 2",
+        "under ₹310 for each guest",
+        "below ₹310, not vegetarian",
+        "no peanuts, but place it",
+        "no soy, this time find paneer below ₹400",
+    ):
+        assert not price_refinement(text, extract(text)), text

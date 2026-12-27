@@ -454,7 +454,7 @@ _PRIOR_LIMITS = (
     r"(?:filters|restrictions|limits|options|dish(?:es)?|search|choices|meals?|thing)"
 )
 BUDGET_FOLLOWUP = re.compile(
-    rf"(?:(?:actually|now|ab|अब|same|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
+    rf"(?:(?:actually|now|ab|अब|same|for now|this time|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
     r"(?:(?:can|could|would) (?:we|you|i) )?"
     rf"(?:(?:show|list|find)(?: (?:me|us))? (?:(?:the )?same|{_PRIOR_LIMITS}) )?"
     # A bare "make it 2" is a quantity. Require an explicit price comparator.
@@ -466,8 +466,44 @@ BUDGET_FOLLOWUP = re.compile(
 )
 
 
+def price_refinement(msg: str, limits: dict) -> bool:
+    """Prove that every clause is a recognized constraint on the previous search.
+
+    Only the original turn may supply new limits. Unknown conditions, serving
+    counts, new dishes and edit requests always go through the full route.
+    """
+    if "max_price" not in limits:
+        return False
+    if BUDGET_FOLLOWUP.fullmatch(msg):
+        return set(limits) == {"max_price"}
+    fields = set()
+    for part in re.split(r",\s+|\s+and\s+", msg.strip(" .!?")):
+        if BUDGET_FOLLOWUP.fullmatch(part) and "max_price" in extract(part):
+            fields.add("max_price")
+        elif re.fullmatch(
+            r"(?:no|without|avoid|exclude|bina) (?:peanuts?|tree nuts?|milk|dairy|gluten|eggs?|soy|sesame)",
+            part,
+        ):
+            fields.add("allergens_to_exclude")
+        elif re.fullmatch(r"(?:veg(?:etarian)?|jain|eggetarian)(?: only)?", part):
+            fields.add("diet")
+        else:
+            return False
+    return fields == set(limits)
+
+
 def keywords(raw: str, limits: dict) -> str:
-    raw = parse_request(raw).subject
+    frame = parse_request(raw)
+    raw = frame.subject
+    # Use the same monetary lexer that supplied the enforced limit. A name
+    # such as Bhai 54 Bakery has neither a currency span nor a request head.
+    if frame.explicit and "max_price" in limits:
+        address = re.match(r"(?:bhai|yaar|भाई|यार) ", raw)
+        if address and any(
+            price.match(raw, address.end())
+            for price in (_MONEY_BEFORE, _MONEY_STRICT, _MONEY_AFTER)
+        ):
+            raw = raw[address.end() :]
     raw = re.sub(r"^(?:a )?few (?=(?:options|suggestions|recommendations)\b)", "", raw)
     raw = re.sub(
         r"^(?:a )?few (?=.+ (?:options|choices|suggestions|recommendations)\b)", "", raw

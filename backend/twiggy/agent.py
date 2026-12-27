@@ -11,7 +11,6 @@ from pydantic import Field, model_validator
 from .contracts import TOOLS, Result
 from .discovery import parse_request
 from .planner import (
-    BUDGET_FOLLOWUP,
     Planner,
     amount,
     configured,
@@ -21,6 +20,7 @@ from .planner import (
     merge,
     portion_delta,
     position,
+    price_refinement,
     read_scope,
     serving_number,
     uncertain_count,
@@ -515,13 +515,8 @@ class Agent:
             if not self.s["cart"]["items"]:
                 return "Your cart is empty."
             return await self.preview()
-        # A price-only refinement repeats the preceding discovery, never a cart action.
-        if (
-            discovery
-            and not self.s["cart"]["items"]
-            and set(limits) == {"max_price"}
-            and BUDGET_FOLLOWUP.fullmatch(msg)
-        ):
+        # A price refinement with optional further restrictions repeats the preceding discovery, never a cart action.
+        if discovery and not self.s["cart"]["items"] and price_refinement(msg, limits):
             cap = self.s["cart"]["budget_paise"] // previous_servings
             if not cap:
                 return "These servings exceed your remaining budget."
