@@ -3558,17 +3558,18 @@ def test_ist_order_window_includes_start_excludes_end(connected_service, monkeyp
         assert in_hours(None, None, now)
 
 
-def test_window_closes_while_commerce_is_creating_the_receipt(
-    connected_service, monkeypatch
+@pytest.mark.parametrize("refusal", ["OUTSIDE_ORDER_HOURS", "AUTH_REQUIRED"])
+def test_authority_ends_while_commerce_is_creating_the_receipt(
+    connected_service, monkeypatch, refusal
 ):
-    """If an operation crosses the end minute, even its receipt must roll back."""
+    """A closing window or expiring grant must roll back the entire purchase."""
     from datetime import timedelta
 
     c, db = connected_service
     monkeypatch.setenv("DATABASE_URL", db.url.render_as_string(hide_password=False))
     from twiggy import assistant, commerce
 
-    h = delegate_owner(c, "edge")
+    h = delegate_owner(c, "edge-" + refusal.lower().replace("_", "-"))
     key = issue_delegate(c, h)
     secret = commerce.digest(key["Authorization"][7:])
     assert delegate_run(c, key, "add_to_cart", dish_id="r1-1")["ok"]
@@ -3592,10 +3593,18 @@ def test_window_closes_while_commerce_is_creating_the_receipt(
                 secret=secret,
             ),
         )
+        if refusal == "AUTH_REQUIRED":
+            conn.execute(
+                text(
+                    "UPDATE assistants SET start_at=NULL,end_at=NULL,expires=:expiry "
+                    "WHERE user_id=:uid"
+                ),
+                dict(expiry=receipt, uid=uid),
+            )
     monkeypatch.setattr(assistant, "now", lambda: entry)
     monkeypatch.setattr(commerce, "now", lambda: receipt)
     with (
-        pytest.raises(commerce.Refusal, match="OUTSIDE_ORDER_HOURS"),
+        pytest.raises(commerce.Refusal, match=refusal),
         db.begin() as conn,
     ):
         assistant.delegated(
@@ -3607,5 +3616,17 @@ def test_window_closes_while_commerce_is_creating_the_receipt(
         )
     assert call(c, h, "recent_order")["error"] == "NOT_FOUND"
     assert call(c, h, "view_cart")["total_paise"] == 15000
-    state = c.get("/api/assistant", headers=h).json()
-    assert state["spent_paise"] == 0 and state["review"]["stage"] == "approved"
+    # Inspect persisted state directly. The API can hide an expired grant.
+    with db.connect() as conn:
+        spent, stage, used = conn.execute(
+            text(
+                "SELECT a.spent, a.review->>'stage', p.used FROM assistants a "
+                "JOIN confirmations p ON p.user_id=a.user_id "
+                "WHERE a.user_id=:uid AND p.id=:cid"
+            ),
+            dict(uid=uid, cid=commerce.digest(preview["confirmation_id"])),
+        ).one()
+        assert (spent, stage, used) == (0, "approved", False)
+    if refusal == "OUTSIDE_ORDER_HOURS":
+        state = c.get("/api/assistant", headers=h).json()
+        assert state["spent_paise"] == 0 and state["review"]["stage"] == "approved"

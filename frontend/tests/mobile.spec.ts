@@ -11,7 +11,7 @@ test("menu surfaces food and preserves touch targets through filtering", async (
     await page.setViewportSize({ width, height: 844 });
     const layout = await page.evaluate(() => {
       const controls = document.querySelectorAll(
-        "header button, .prompts button, .composer button, .categories button, .menuActions button, .desc [aria-label^='Add ']",
+        "header button, .prompts button, .composer button, .categories button, .menuActions button, .reading summary, .desc [aria-label^='Add ']",
       );
       return {
         narrow: Array.from(controls)

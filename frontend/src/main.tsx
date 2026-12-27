@@ -1645,56 +1645,58 @@ function App() {
                 ? " · Within " + String(state.limits.max_eta_minutes) + " min"
                 : ""}
             </div>
-          </div>
-          {"speechSynthesis" in window && !listening && (
-            <details className="reading">
-              <summary>Playback settings</summary>
-              <div>
-                <label>
-                  Device voice
-                  <select
-                    value={
-                      voiceList.some((v) => v.voiceURI === voiceURI)
-                        ? voiceURI
-                        : ""
-                    }
-                    onChange={(e) => {
-                      stopPlayback();
-                      setVoiceURI(e.target.value);
-                    }}
-                  >
-                    <option value="">
-                      {voiceList.length ? "Automatic" : "Browser default"}
-                    </option>
-                    {voiceList.map((v) => (
-                      <option key={v.voiceURI} value={v.voiceURI}>
-                        {v.name}
+            {"speechSynthesis" in window && !listening && (
+              <details className="reading">
+                <summary aria-label="Playback settings">
+                  Playback <span>settings</span>
+                </summary>
+                <div>
+                  <label>
+                    Device voice
+                    <select
+                      value={
+                        voiceList.some((v) => v.voiceURI === voiceURI)
+                          ? voiceURI
+                          : ""
+                      }
+                      onChange={(e) => {
+                        stopPlayback();
+                        setVoiceURI(e.target.value);
+                      }}
+                    >
+                      <option value="">
+                        {voiceList.length ? "Automatic" : "Browser default"}
                       </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Reading speed
-                  <select
-                    value={readingSpeed}
-                    onChange={(e) => {
-                      stopPlayback();
-                      setReadingSpeed(Number(e.target.value));
-                    }}
-                  >
-                    <option value="0.85">Relaxed · 0.85×</option>
-                    <option value="0.96">Natural · 0.96×</option>
-                    <option value="1.12">Brisk · 1.12×</option>
-                  </select>
-                </label>
-              </div>
-              <small>
-                {voiceList.length
-                  ? "Change the voice here, then use Read reply to listen."
-                  : "No matching device voice found. Playback depends on your browser."}
-              </small>
-            </details>
-          )}
+                      {voiceList.map((v) => (
+                        <option key={v.voiceURI} value={v.voiceURI}>
+                          {v.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Reading speed
+                    <select
+                      value={readingSpeed}
+                      onChange={(e) => {
+                        stopPlayback();
+                        setReadingSpeed(Number(e.target.value));
+                      }}
+                    >
+                      <option value="0.85">Relaxed · 0.85×</option>
+                      <option value="0.96">Natural · 0.96×</option>
+                      <option value="1.12">Brisk · 1.12×</option>
+                    </select>
+                  </label>
+                </div>
+                <small>
+                  {voiceList.length
+                    ? "Change the voice here, then use Read reply to listen."
+                    : "No matching device voice found. Playback depends on your browser."}
+                </small>
+              </details>
+            )}
+          </div>
           <div className="row menuTitle" id="menu">
             <h2>
               {alternatives
