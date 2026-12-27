@@ -81,3 +81,78 @@ def test_a_menu_location_stays_bound_to_the_lookup(monkeypatch):
             call("view_cart"),
             call("search_restaurants", **expected, limit=40),
         ]
+
+
+@pytest.mark.parametrize(
+    "prefix", ["same choices, just", "same restrictions, only", "ab bas", "now just"]
+)
+def test_short_budget_refinement_uses_only_the_previous_eligible_results(
+    monkeypatch, prefix
+):
+    monkeypatch.setattr("twiggy.agent.configured", lambda: True)
+    menu = dict(params={"query": "lemon soup", "city": "Pune"}, spice="spicy")
+    before = dict(items=[], revision=1, budget_paise=70000, total_paise=0)
+    after = dict(before, revision=2, budget_paise=39999)
+    state = dict(
+        cart=before,
+        discovery=menu,
+        servings=2,
+        limits=dict(allergens_to_exclude=["peanut"]),
+    )
+    bot = Agent(None, AsyncMock(), state, AsyncMock())
+    bot.call = AsyncMock(
+        side_effect=[
+            before,
+            after,
+            dict(items=[dict(name="Pepper soup", spice_level=4)]),
+        ]
+    )
+    bot.planner.propose.side_effect = AssertionError("Unnecessary planning")
+
+    async def read(name, **kwargs):
+        if name == "restrict_cart":
+            state["cart"] = after
+        return await calls(name, **kwargs)
+
+    calls = bot.call
+    bot.call = read
+    asyncio.run(bot.turn(Turn(version=2, text=f"{prefix} ₹400 se kam")))
+    assert calls.await_args_list[-1] == call(
+        "search_restaurants",
+        query="lemon soup",
+        city="Pune",
+        max_price=199.99,
+        allergens_to_exclude=["peanut"],
+        limit=40,
+    )
+    assert state["servings"] == 2 and state["discovery"] == menu
+
+
+def test_only_an_independent_replacement_search_can_drop_history():
+    from twiggy.planner import BUDGET_FOLLOWUP, Planner
+
+    ctx = dict(step=1, candidates=[dict(name="chai")], previous=["a prior dish"])
+    planner = Planner(None, "http://localhost:8089/v1", "qwen2.5-1.5b")
+    for text in (
+        "show mushroom pasta instead please",
+        "find coconut soup instead, please!",
+    ):
+        assert "grammar" in planner._payload(text, ctx)
+        assert "response_format" in planner._payload(
+            text, ctx | {"cart": [dict(name="rice")]}
+        )
+    for text in (
+        "show that instead please",
+        "show soup instead of rice please",
+        "show tea instead and order",
+        "show milk without nuts instead please",
+    ):
+        assert "response_format" in planner._payload(text, ctx)
+    for text in (
+        "ab bas add it",
+        "just under ₹400 with no soy",
+        "now just show pasta below 300",
+        "ab bas 2 kar do",
+        "same dishes, just under ₹400 in 20 minutes",
+    ):
+        assert not BUDGET_FOLLOWUP.fullmatch(text)

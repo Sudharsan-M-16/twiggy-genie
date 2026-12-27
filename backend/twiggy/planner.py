@@ -219,7 +219,9 @@ def _compact_route(text: str, context: dict):
     if (
         context.get("candidates")
         and not _CONTEXT_WORDS.search(msg)
-        and not _FULL_PLAN_LANGUAGE.search(re.sub(r" instead[?! .]*$", "", msg))
+        and not _FULL_PLAN_LANGUAGE.search(
+            re.sub(r" instead(?:,? please)?[?! .]*$", "", msg)
+        )
         and read_scope(msg) == "search"
         and position(msg) is None
         and set(extract(msg)) <= {"max_price"}
@@ -455,7 +457,8 @@ BUDGET_FOLLOWUP = re.compile(
     rf"(?:(?:actually|now|ab|अब|same|{_PRIOR_LIMITS}),?\s+(?:(?:but|and) )?)?"
     r"(?:(?:can|could|would) (?:we|you|i) )?"
     rf"(?:(?:show|list|find)(?: (?:me|us))? (?:(?:the )?same|{_PRIOR_LIMITS}) )?"
-    r"(?:(?:keep (?:it|that|the budget) )?(?:only )?(?:only|under|below|up to|budget|within|"
+    r"(?:keep (?:it|that|the budget) )?(?:(?:only|just|bas|बस) )?"
+    r"(?:(?:only|under|below|up to|budget|within|"
     r"at most|less than|limit (?:it|that) to) )?"
     r"(?:₹|rs\.?|inr)?\s*\d+(?:,\d{2,3})*(?:\.\d{1,2})?\s*(?:rupees|rupaye|rs|inr)?(?: *se kam| *ke andar)?"
     rf"(?:,? {_PRIOR_LIMITS})?(?: now| this time)?(?: would be (?:better|great|nice))?(?:,? please)?[.!?]?"
