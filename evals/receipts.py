@@ -90,6 +90,8 @@ def audit(path):
         "market-table",
         "dining-questions",
         "spoken-qualifiers",
+        "peak-challenge",
+        "peak-reserve",
         "table-check",
         "composition",
         "assurance",
