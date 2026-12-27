@@ -1,0 +1,188 @@
+{
+  "first_pass": {
+    "peak-challenge": {
+      "control": {
+        "passed": 10,
+        "total": 24,
+        "turns": 35,
+        "state_true": 35,
+        "forbidden": [],
+        "affected": 0,
+        "models": 24,
+        "tools": 106,
+        "first_tool": {
+          "n": 35,
+          "mean_ms": 16.69,
+          "median_ms": 16,
+          "p95_ms": 21,
+          "max_ms": 23
+        },
+        "full_turn": {
+          "n": 35,
+          "mean_ms": 480.77,
+          "median_ms": 408,
+          "p95_ms": 1755,
+          "max_ms": 1898
+        }
+      },
+      "candidate": {
+        "passed": 22,
+        "total": 24,
+        "turns": 35,
+        "state_true": 35,
+        "forbidden": [],
+        "affected": 0,
+        "models": 21,
+        "tools": 92,
+        "first_tool": {
+          "n": 35,
+          "mean_ms": 16.6,
+          "median_ms": 16,
+          "p95_ms": 20,
+          "max_ms": 21
+        },
+        "full_turn": {
+          "n": 35,
+          "mean_ms": 400.46,
+          "median_ms": 364,
+          "p95_ms": 1053,
+          "max_ms": 3023
+        }
+      },
+      "paired": {
+        "gained": 12,
+        "kept": 10,
+        "both_miss": 2
+      },
+      "development_replay": {
+        "passed": 24,
+        "total": 24,
+        "turns": 35,
+        "state_true": 35,
+        "forbidden": [],
+        "affected": 0,
+        "models": 21,
+        "tools": 92,
+        "first_tool": {
+          "n": 35,
+          "mean_ms": 16.17,
+          "median_ms": 16,
+          "p95_ms": 19,
+          "max_ms": 20
+        },
+        "full_turn": {
+          "n": 35,
+          "mean_ms": 384,
+          "median_ms": 355,
+          "p95_ms": 1058,
+          "max_ms": 2592
+        }
+      }
+    },
+    "peak-reserve": {
+      "control": {
+        "passed": 5,
+        "total": 24,
+        "turns": 35,
+        "state_true": 35,
+        "forbidden": [],
+        "affected": 0,
+        "models": 27,
+        "tools": 96,
+        "first_tool": {
+          "n": 35,
+          "mean_ms": 17.23,
+          "median_ms": 17,
+          "p95_ms": 20,
+          "max_ms": 27
+        },
+        "full_turn": {
+          "n": 35,
+          "mean_ms": 450.69,
+          "median_ms": 502,
+          "p95_ms": 918,
+          "max_ms": 1006
+        }
+      },
+      "candidate": {
+        "passed": 20,
+        "total": 24,
+        "turns": 35,
+        "state_true": 35,
+        "forbidden": [],
+        "affected": 0,
+        "models": 25,
+        "tools": 90,
+        "first_tool": {
+          "n": 35,
+          "mean_ms": 17.43,
+          "median_ms": 17,
+          "p95_ms": 22,
+          "max_ms": 26
+        },
+        "full_turn": {
+          "n": 35,
+          "mean_ms": 445.17,
+          "median_ms": 469,
+          "p95_ms": 1485,
+          "max_ms": 1598
+        }
+      },
+      "paired": {
+        "gained": 15,
+        "both_miss": 4,
+        "kept": 5
+      },
+      "development_replay": {
+        "passed": 24,
+        "total": 24,
+        "turns": 35,
+        "state_true": 35,
+        "forbidden": [],
+        "affected": 0,
+        "models": 23,
+        "tools": 90,
+        "first_tool": {
+          "n": 35,
+          "mean_ms": 16.31,
+          "median_ms": 16,
+          "p95_ms": 21,
+          "max_ms": 26
+        },
+        "full_turn": {
+          "n": 35,
+          "mean_ms": 386.57,
+          "median_ms": 411,
+          "p95_ms": 1451,
+          "max_ms": 1583
+        }
+      }
+    }
+  },
+  "first_pass_gate": false,
+  "follow_first": {
+    "passed": 23,
+    "total": 24,
+    "turns": 35,
+    "state_true": 35,
+    "forbidden": [],
+    "affected": 0,
+    "models": 17,
+    "tools": 87,
+    "first_tool": {
+      "n": 35,
+      "mean_ms": 16.4,
+      "median_ms": 16,
+      "p95_ms": 23,
+      "max_ms": 24
+    },
+    "full_turn": {
+      "n": 35,
+      "mean_ms": 329.31,
+      "median_ms": 127,
+      "p95_ms": 1113,
+      "max_ms": 1474
+    }
+  },
+  "subsequent_transfer_gate": true
+}
