@@ -89,6 +89,8 @@ Both the concierge and external assistants use the same authenticated MCP tools.
 
 [72 criteria](artifacts/diner/release/criteria.csv) · [Comparison with seven projects](docs/competition-review.md) · [Evaluation history](docs/evaluation-history.md) · [20-minute walkthrough](docs/WALKTHROUGH_GUIDE.md)
 
+**Can Genie answer the thali question?** On the live demo it returned alternatives. A [local experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) found five direct matches. On 24 new meal questions the same change improved first-pass success from 12 to 23. The experiment stays on its own branch. The public scores above are unchanged.
+
 **Experimental branch.** [Connected assistants](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) demonstrates OAuth with the Python MCP SDK, explicit owner approval, spending limits and assistant order history on loopback. The public server uses bearer authentication. The [integrated local branch](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) preserved 47/48 on replay. Real Claude and ChatGPT orders remain unverified.
 
 ## Run locally

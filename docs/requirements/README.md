@@ -6,6 +6,8 @@ The language release adds contextual discovery and safe single-line edits. Both 
 
 The previous release 66538c71df4c remains the [rollback](../OPERATIONS.md). Experimental OAuth, assistant approvals and usage caps receive no live credit. The dated entries below describe earlier builds.
 
+The [latest local comparison](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) reached 23/24 on a new 37-turn set. There was no public deployment of this candidate. All 72 decisions stay on the verified release.
+
 ## Prior checkpoints
 
 [Day 10 comparison](../../artifacts/day10/README.md) · [72 public criteria](../../artifacts/day10/criteria.csv). Live db95fdfe666c, local concierge 2d5fc2b. Hold promotion pending device and comparative checks.

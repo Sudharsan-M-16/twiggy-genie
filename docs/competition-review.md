@@ -23,6 +23,8 @@ The seven source reviews below remain pinned to the versions inspected. No compe
 
 [Connected trial and limitations](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) · [CI](https://github.com/Sudharsan-M-16/twiggy-genie/actions/runs/52060693545). Registered callback fixtures cannot establish a real Claude or ChatGPT order. A [later integration](https://github.com/Sudharsan-M-16/twiggy-genie/tree/7a903af/artifacts/diner/integration) combined both branches and repeated 176 local state checks. It adds four migration files and remains outside the judged service.
 
+**What still separates a good demo from flexible conversation?** [The local question experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) preserved all 12 baseline successes and gained 11. Across all 230 distinct menu names, price and allergy extraction held in every tested sentence pattern. Three of eight patterns still lost the intended search terms. These are internal diagnostics. No competitor has a score on this workload.
+
 26 December 2026 · [Previous serving code](https://github.com/Sudharsan-M-16/twiggy-genie/tree/66538c71df4c) · [Earlier review of seven graders](../artifacts/ascension/comparison.md)
 
 ## Seven requested entries and three live entry screens

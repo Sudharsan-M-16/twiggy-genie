@@ -18,6 +18,8 @@
 3. Name the remaining failure. The English question about recommending a thali for lunch returned alternatives. The 47/48 result covers internally authored, pre-frozen requests. A repeat against production is regression evidence. This test used typed utterances, so microphone quality remains separate.
 4. Explain that a custom bearer client must ask the owner for consent. Do not demonstrate vendor OAuth or human approval links as deployed features.
 
+**If asked how you would fix it**, explain that “would you recommend” sits between the food and the occasion. [The local experiment](https://github.com/Sudharsan-M-16/twiggy-genie/tree/c627adf/artifacts/diner/questions) kept the words on both sides and returned five direct options. Its 23/24 score measures a separate set of new questions. On the earlier tasks it reached 48/48 in a development replay. Only the 47/48 result was repeated in production.
+
 ### Follow one decision from source to evidence
 
 1. In [the browser](../frontend/src/main.tsx), use a disposable demo. Set exclusions in the profile. Confirm spoken words become an editable draft. Do not project the network inspector or bearer.
