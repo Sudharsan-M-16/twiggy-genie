@@ -2,6 +2,8 @@
 
 [Live city verification and candidate changes](artifacts/continuity/city/README.md). Production stays fabf1850ced1. All six guest menu responses matched on the public domain. This branch adds signed-in header access, guest form cleanup, larger targets and an in-cart city warning. Local production build, lint and 116 browser checks passed. No server deployment. Keep the release and candidate migrations separate. No fresh language change. The previous 19/24 reserve remains a hold.
 
+[Judging guide f1773f3](https://github.com/Sudharsan-M-16/twiggy-genie/tree/f1773f3) keeps the public application tree unchanged and adds the updated submission package. This development branch incorporates the guide while retaining the development-specific walkthrough, results and setup. Verify with `git diff --exit-code a8f2069 HEAD -- backend frontend deploy`, `git branch -r --no-merged HEAD` and `git diff --exit-code fabf1850ced1 origin/main -- backend frontend deploy`. No need to promote a development migration to merge documentation.
+
 The [APEX trials](artifacts/apex/README.md) are now archived here. The merge kept the application tree from a8f2069. The oracle registry initially flagged three omitted workloads. After registration all ten oracle tests and seven historical receipt audits passed. Check with `python -m evals.receipts artifacts/apex/*/apex*.json`.
 
 # December 27 · local language and follow-up comparison

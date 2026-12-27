@@ -6,6 +6,7 @@
 
 | Question | Evidence |
 |---|---|
+| Where are all six cities? | [Public guest menus](continuity/live/cities.json) · [Development UI and profile protection](continuity/city/README.md) |
 | Can I watch an actual order? | [Earlier Delhi recording and transcript](diner/live/README.md) · [Live probes](diner/release/live/probe.jsonl) |
 | What changed after the freeze? | [Seven project comparison](../docs/competition-review.md) · [Separate assistant consent prototype](https://github.com/Sudharsan-M-16/twiggy-genie/tree/20d3425/artifacts/diner/connected) |
 | What should I try first? | [A real three-turn dinner request](zenith/selection/live/readme-demo.json) · [Screen gallery](diner/release/live/concierge/) · [Phone](diner/release/live/concierge/compare-390.jpg) |

@@ -1,4 +1,6 @@
-# Twiggy Genie
+# Twiggy Genie · development
+
+**For judging** use [main](https://github.com/Sudharsan-M-16/twiggy-genie/tree/main) and the public build below. This branch has a separate database schema, session handling and assistant experiments. Keep its database separate.
 
 [**Try the live demo**](https://13.239.133.4/) · [Watch a 28-second order](https://raw.githubusercontent.com/Sudharsan-M-16/twiggy-genie/main/artifacts/diner/live/delhi.mp4) · [Judging source](https://github.com/Sudharsan-M-16/twiggy-genie/tree/fabf1850ced1) · [Evidence](artifacts/continuity/README.md)
 
@@ -13,6 +15,8 @@ Ask by voice or text in English, Hindi or Hinglish across six Indian cities. Ord
 </p>
 
 ## Try it in a minute
+
+The [six public guest menus](artifacts/continuity/live/cities.json) are available from the current city next to the logo. A new guest city starts a fresh demo. Signed in on the live site, use **My profile → City → Save changes**. The [development UI](artifacts/continuity/city/README.md) also opens this field directly from **Change city**, keeps the old cart on cancellation and blocks switching a saved profile with a filled cart.
 
 1. Open a fresh demo in Chennai. Choose vegetarian and ask “I have a tree nut and peanut allergy. Find me vegetarian food under 300 rupees.” Check the restrictions and expand the tool activity.
 2. Add one dish and choose **Review order**. Change the quantity. Check the updated total or the budget refusal. Review again before confirming.
