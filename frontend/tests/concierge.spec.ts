@@ -223,3 +223,78 @@ test("portion comparison prices visible rows without changing the cart", async (
   await page.getByRole("button", { name: "Compare one fewer portion" }).click();
   await expect(comparison.getByRole("status")).toContainText("1 portion");
 });
+
+test("an interrupted mic cannot listen behind sign-in or insert a late approval", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    class Recognizer {
+      onstart!: () => void;
+      onresult!: (event: unknown) => void;
+      start() {
+        this.onstart();
+        document.addEventListener(
+          "late",
+          () => this.onresult({ results: [[{ transcript: "yes" }]] }),
+          { once: true },
+        );
+      }
+      abort() {
+        document.body.dataset.mic = "off";
+      }
+    }
+    Object.defineProperty(window, "SpeechRecognition", { value: Recognizer });
+    Object.defineProperty(window, "webkitSpeechRecognition", {
+      value: undefined,
+    });
+  });
+  await page.goto("/");
+  const input = page.getByLabel("Message Genie");
+  await input.fill("Keep this draft");
+  const mic = page.getByRole("button", { name: "Speak to Genie" });
+  await expect(mic).toBeEnabled({ timeout: 2500 });
+  await mic.click();
+  await expect(page.getByRole("heading", { name: /listening/i })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Sign in", exact: true })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-mic", "off");
+  await page.evaluate(() => document.dispatchEvent(new Event("late")));
+  await page.keyboard.press("Escape");
+  await expect(input).toHaveValue("Keep this draft");
+  await expect(input).toBeEditable();
+  await expect(page.getByTestId("preview")).toHaveCount(0);
+});
+test("empty and overlong transcripts leave an editable draft intact", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let attempt = 0;
+    class Recognition {
+      onresult!: (event: unknown) => void;
+      start() {
+        this.onresult({
+          results: attempt++ === 0 ? [] : [[{ transcript: "a".repeat(701) }]],
+        });
+      }
+      abort() {}
+    }
+    Object.defineProperty(window, "webkitSpeechRecognition", {
+      value: Recognition,
+    });
+  });
+  await page.goto("/");
+  const input = page.getByLabel("Message Genie");
+  await input.fill("tea");
+  for (const reason of [/didn.t catch/i, /shorter/i]) {
+    await page.getByRole("button", { name: "Dictate message" }).click();
+    await expect(page.getByRole("alert")).toContainText(reason, {
+      timeout: 1800,
+    });
+    await expect(input).toHaveValue("tea");
+    await expect(input).toBeEditable();
+    await expect(page.getByTestId("preview")).toHaveCount(0);
+  }
+});

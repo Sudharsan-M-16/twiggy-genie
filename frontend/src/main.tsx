@@ -590,6 +590,19 @@ function Tracking({ order, cancel }: { order: Order; cancel: () => void }) {
     </section>
   );
 }
+type VoiceSession = {
+  lang: string;
+  onresult: (e: {
+    results?: ArrayLike<ArrayLike<{ transcript?: string }>>;
+  }) => void;
+  onstart: () => void;
+  onerror: () => void;
+  start: () => void;
+  abort: () => void;
+  onend: () => void;
+};
+
+const messageLimit = 700;
 function App() {
   const [token, setToken] = useState(""),
     [account, setAccount] = useState(false),
@@ -937,18 +950,29 @@ function App() {
     window.speechSynthesis?.cancel();
     setPlaying(null);
   }
-  const recognizer = useRef<{ abort: () => void } | null>(null);
-  useEffect(() => {
+  const recognizer = useRef<VoiceSession | null>(null);
+  // Losing the active conversation also withdraws permission to populate its draft.
+  function stopMic() {
+    const previous = recognizer.current;
+    recognizer.current = null;
     setVoice("idle");
-    setPlaying(null);
+    previous?.abort();
+  }
+  useEffect(() => {
+    function interrupt() {
+      stopMic();
+      stopPlayback();
+    }
+    function onVisibility() {
+      if (document.hidden) interrupt();
+    }
+    if (login || view || connection || working) interrupt();
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      activeSpeech.current = null;
-      const previous = recognizer.current;
-      recognizer.current = null;
-      previous?.abort();
-      window.speechSynthesis?.cancel();
+      document.removeEventListener("visibilitychange", onVisibility);
+      interrupt();
     };
-  }, [token]);
+  }, [token, login, view, connection, working]);
 
   const choices = (candidates ?? food).filter(
     (x) =>
@@ -968,29 +992,24 @@ function App() {
   );
   const [compare, setCompare] = useState(false);
   const pageItems = menu.slice(start, start + PAGE_SIZE);
-  const Speech = (
-    window as unknown as {
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        onresult: (e: { results: { transcript: string }[][] }) => void;
-        onstart: () => void;
-        onerror: () => void;
-        start: () => void;
-        abort: () => void;
-        onend: () => void;
-      };
-    }
-  ).webkitSpeechRecognition;
+  const { SpeechRecognition, webkitSpeechRecognition } = window as Window & {
+    SpeechRecognition?: new () => VoiceSession;
+    webkitSpeechRecognition?: new () => VoiceSession;
+  };
+  const Speech = webkitSpeechRecognition ?? SpeechRecognition;
   function dictate() {
     if (!Speech) return;
     if (recognizer.current) {
-      const previous = recognizer.current;
-      recognizer.current = null;
-      previous.abort();
-      setVoice("idle");
+      stopMic();
       return;
     }
-    const rec = new Speech();
+    let rec: VoiceSession;
+    try {
+      rec = new Speech();
+    } catch {
+      setError("Voice input unavailable. Type a message instead.");
+      return;
+    }
     rec.lang = locale;
     rec.onstart = () => {
       if (recognizer.current === rec) setVoice("listening");
@@ -1020,11 +1039,18 @@ function App() {
       }
     }, 15000);
     rec.onresult = (e) => {
-      if (finish()) {
+      if (!finish()) return;
+      const spoken = e.results?.[0]?.[0]?.transcript;
+      // Never truncate: the last few words might be an allergy or a veto.
+      if (typeof spoken !== "string" || !spoken.trim()) {
+        setError("I didn’t catch that. Try again or type your request.");
+      } else if (spoken.trim().length > messageLimit) {
+        setError("Try a shorter voice message. Your draft is unchanged.");
+      } else {
         setDictated(true);
-        setMsg(e.results[0][0].transcript);
-        input.current?.focus();
+        setMsg(spoken.trim());
       }
+      input.current?.focus();
     };
     rec.onerror = fail;
     rec.onend = fail;
@@ -1238,7 +1264,7 @@ function App() {
               ref={input}
               aria-label="Message Genie"
               readOnly={busy || listening || !token}
-              maxLength={700}
+              maxLength={messageLimit}
               placeholder={
                 !token
                   ? "Loading menu…"
@@ -1321,7 +1347,7 @@ function App() {
             >
               <MenuMark name="quick" />
               <span>Within 30 min</span>
-              <span aria-hidden="true">In 30 min</span>
+              <span aria-hidden="true">30 min</span>
             </button>
             <button
               aria-label="For right now"

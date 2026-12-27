@@ -108,6 +108,7 @@ if (process.env.OFFICIAL === "1") {
   }) => {
     await page.addInitScript(() => {
       Reflect.deleteProperty(window, "webkitSpeechRecognition");
+      Reflect.deleteProperty(window, "SpeechRecognition");
       Reflect.deleteProperty(window, "speechSynthesis");
     });
     const posts: string[] = [];
