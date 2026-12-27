@@ -2589,8 +2589,21 @@ def test_oauth_connection_is_not_checkout_consent(
 
     code = decide()["code"][0]
     assert exchange(code, scope="admin").json() == {"error": "invalid_scope"}
+    # Reject malformed exchanges before attempting redemption. The same
+    # owner code must still be consumable exactly once by the valid client.
+    for malformed in (
+        dict(grant_type="refresh_token"),
+        dict(code_verifier=verifier[:42]),
+        dict(code_verifier=verifier * 2 + "x"),
+        dict(code_verifier=verifier[:-1] + " "),
+    ):
+        denied = exchange(code, **malformed)
+        assert denied.status_code == 400
+        assert denied.json() == {"error": "invalid_request"}
+    assert exchange(code[:-1]).json() == {"error": "invalid_request"}
+    wrong = exchange(code, code_verifier="x" * 64)
+    assert wrong.status_code == 400 and wrong.json() == {"error": "invalid_grant"}
     for invalid in (
-        dict(code_verifier="x" * 64),
         dict(redirect_uri="https://example.org/"),
         dict(
             client_id="twiggy-chatgpt" if client == "twiggy-claude" else "twiggy-claude"
