@@ -1,4 +1,5 @@
 import { Assistant, Consent } from "./Assistant";
+import { hasDevanagari, replyText, speakable, voicesFor } from "./voice";
 import { Compare } from "./Compare";
 import { MenuMark } from "./Shortcuts";
 import { ChevronLeft, Columns2 } from "lucide-react";
@@ -50,8 +51,6 @@ import { TicketHead, useExpired } from "./Ticket";
 import "./style.css";
 import "./ticket.css";
 import "./concierge.css";
-
-const hasDevanagari = (text: string) => /[\u0900-\u097F]/.test(text);
 
 const isConnection = () =>
   location.hash === "#assistant" || location.hash.startsWith("#connect?");
@@ -713,6 +712,9 @@ function App() {
     [view, setView] = useState(false);
   const busy = working || disconnected;
   const filterForm = useRef<HTMLFormElement>(null);
+  const [readingSpeed, setReadingSpeed] = useState(0.96);
+  const [voiceURI, setVoiceURI] = useState("");
+  const [voiceList, setVoiceList] = useState<SpeechSynthesisVoice[]>([]);
   const bottom = useRef<HTMLDivElement>(null),
     bag = useRef<HTMLElement>(null),
     guard = useRef(false),
@@ -1159,6 +1161,14 @@ function App() {
     };
   }, [token, login, view, connection, working]);
 
+  useEffect(() => {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    const refresh = () => setVoiceList(voicesFor(locale));
+    refresh();
+    synth.addEventListener?.("voiceschanged", refresh);
+    return () => synth.removeEventListener?.("voiceschanged", refresh);
+  }, [locale]);
   const choices = (candidates ?? food).filter(
     (x) =>
       category === "All" ||
@@ -1257,19 +1267,13 @@ function App() {
   function readReply(reply: string, index: number) {
     stopPlayback();
     if (index === playing) return;
-    const speech = new SpeechSynthesisUtterance(reply);
-    speech.lang = hasDevanagari(reply) ? "hi-IN" : "en-IN";
-    // Prefer an installed local Indian voice. The browser keeps its
-    // default when none is available. Never initiate a provider request.
-    const voice = window.speechSynthesis
-      .getVoices?.()
-      .find(
-        (v) =>
-          v.localService &&
-          v.lang.replace("_", "-").toLowerCase() === speech.lang.toLowerCase(),
-      );
-    if (voice) speech.voice = voice;
-    speech.rate = 0.96;
+    const hi = hasDevanagari(reply);
+    const speech = new SpeechSynthesisUtterance(speakable(reply, hi));
+    speech.lang = hi ? "hi-IN" : "en-IN";
+    const voices = voicesFor(speech.lang);
+    const selected = voices.find((v) => v.voiceURI === voiceURI) ?? voices[0];
+    if (selected) speech.voice = selected;
+    speech.rate = readingSpeed;
     activeSpeech.current = speech;
     setPlaying(index);
     const finish = () => {
@@ -1436,38 +1440,41 @@ function App() {
                 </button>
               </div>
               <div className="messages" aria-live="polite">
-                {state.history.map(({ user, reply }, i) => (
-                  <div key={i}>
-                    <p
-                      className="user"
-                      lang={hasDevanagari(user) ? "hi" : undefined}
-                    >
-                      {user}
-                    </p>
-                    <p
-                      className="reply"
-                      lang={hasDevanagari(reply) ? "hi" : undefined}
-                    >
-                      {reply}
-                      {"speechSynthesis" in window && (
-                        <button
-                          lang="en"
-                          aria-label={
-                            playing === i ? "Stop playback" : "Read reply"
-                          }
-                          disabled={busy}
-                          onClick={() => readReply(reply, i)}
-                        >
-                          {playing === i ? (
-                            <Square size={14} fill="currentColor" />
-                          ) : (
-                            <Volume2 size={16} />
-                          )}
-                        </button>
-                      )}
-                    </p>
-                  </div>
-                ))}
+                {state.history.map(({ user, reply: original }, i) => {
+                  const reply = replyText(original, locale);
+                  return (
+                    <div key={i}>
+                      <p
+                        className="user"
+                        lang={hasDevanagari(user) ? "hi" : undefined}
+                      >
+                        {user}
+                      </p>
+                      <p
+                        className="reply"
+                        lang={hasDevanagari(reply) ? "hi" : undefined}
+                      >
+                        {reply}
+                        {"speechSynthesis" in window && (
+                          <button
+                            lang="en"
+                            aria-label={
+                              playing === i ? "Stop playback" : "Read reply"
+                            }
+                            disabled={busy}
+                            onClick={() => readReply(reply, i)}
+                          >
+                            {playing === i ? (
+                              <Square size={14} fill="currentColor" />
+                            ) : (
+                              <Volume2 size={16} />
+                            )}
+                          </button>
+                        )}
+                      </p>
+                    </div>
+                  );
+                })}
                 <div ref={bottom} />
               </div>
               {!!trace.length && (
@@ -1535,7 +1542,7 @@ function App() {
                 title="Your browser may send audio to its speech service. Review the transcript before sending."
                 aria-label={listening ? "Stop listening" : "Dictate message"}
                 aria-pressed={listening}
-                disabled={busy || !token}
+                disabled={busy || !token || voice === "finishing"}
                 onClick={dictate}
               >
                 <Mic size={20} />
@@ -1614,22 +1621,24 @@ function App() {
             </button>
           </div>
           <div className="contextLine">
-            {Speech && (
-              <label className="language">
-                <Mic size={13} />
-                <select
-                  disabled={listening}
-                  aria-label="Voice language"
-                  value={locale}
-                  onChange={(e) => setLocale(e.target.value)}
-                >
-                  <option value="en-IN">English</option>
-                  <option value="hi-IN" lang={locale === "hi-IN" ? "hi" : "en"}>
-                    {locale === "hi-IN" ? "हिन्दी" : "Hindi"}
-                  </option>
-                </select>
-              </label>
-            )}
+            <label className="language">
+              <Mic size={14} />
+              <select
+                aria-label="Voice language"
+                disabled={listening || busy}
+                value={locale}
+                onChange={(e) => {
+                  stopPlayback();
+                  setLocale(e.target.value);
+                  setVoiceURI("");
+                }}
+              >
+                <option value="en-IN">English</option>
+                <option value="hi-IN" lang={locale === "hi-IN" ? "hi" : "en"}>
+                  {locale === "hi-IN" ? "हिन्दी" : "Hindi"}
+                </option>
+              </select>
+            </label>
             <div className="contextRules">
               {String(state.limits?.diet || profile.diet)} · {limitsText}
               {state.limits?.max_eta_minutes
@@ -1637,6 +1646,55 @@ function App() {
                 : ""}
             </div>
           </div>
+          {"speechSynthesis" in window && !listening && (
+            <details className="reading">
+              <summary>Playback settings</summary>
+              <div>
+                <label>
+                  Device voice
+                  <select
+                    value={
+                      voiceList.some((v) => v.voiceURI === voiceURI)
+                        ? voiceURI
+                        : ""
+                    }
+                    onChange={(e) => {
+                      stopPlayback();
+                      setVoiceURI(e.target.value);
+                    }}
+                  >
+                    <option value="">
+                      {voiceList.length ? "Automatic" : "Browser default"}
+                    </option>
+                    {voiceList.map((v) => (
+                      <option key={v.voiceURI} value={v.voiceURI}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Reading speed
+                  <select
+                    value={readingSpeed}
+                    onChange={(e) => {
+                      stopPlayback();
+                      setReadingSpeed(Number(e.target.value));
+                    }}
+                  >
+                    <option value="0.85">Relaxed · 0.85×</option>
+                    <option value="0.96">Natural · 0.96×</option>
+                    <option value="1.12">Brisk · 1.12×</option>
+                  </select>
+                </label>
+              </div>
+              <small>
+                {voiceList.length
+                  ? "Change the voice here, then use Read reply to listen."
+                  : "No matching device voice found. Playback depends on your browser."}
+              </small>
+            </details>
+          )}
           <div className="row menuTitle" id="menu">
             <h2>
               {alternatives
@@ -2110,8 +2168,8 @@ function App() {
           )}
           {order && (
             <Tracking
-              order={order}
               busy={busy}
+              order={order}
               cancel={() => act("cancel", { order_id: order.order_id })}
             />
           )}

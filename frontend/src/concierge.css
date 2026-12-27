@@ -1701,3 +1701,42 @@ main.resume {
 .bridge .tighten label {
   min-width: 0;
 }
+
+.reading {
+  margin: -10px auto 0;
+  max-width: 480px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.reading summary {
+  cursor: pointer;
+  padding: 10px;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 600;
+  list-style-position: inside;
+}
+.reading > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 14px;
+}
+.reading label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.reading select {
+  width: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 8px;
+  border: 1px solid #93776d;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.reading small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+}

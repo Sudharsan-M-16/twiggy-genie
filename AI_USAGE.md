@@ -171,3 +171,9 @@ December 27 · Codex compared the older APEX branch to the integrated applicatio
 ## 27 December · delegated control experiment
 
 Codex added owner-only approval withdrawal, decline and limit reductions and tested intermediate states through the external Python MCP SDK with a local callback. Simulated clients and local browser tests do not demonstrate a hosted app connection. The production server keeps its bearer contract.
+
+## 27 December · voice and transaction review
+
+Codex isolated a browser-only change from the assistant experiments, implemented the Hindi response mappings and voice controls, improved discard, filter reset and receipt feedback, added browser regressions and checked the rendered views. Browser speech fixtures exercise software behavior. Owner listening on this version is outstanding. No inference or speech provider was added.
+
+Codex reconciled the public playback changes with the development-only spoken-input contract and connected assistant UI. The development browser test exercises an explicit dictated turn and server refusal. The public version guards recordings in the browser because its existing API accepts ordinary text.

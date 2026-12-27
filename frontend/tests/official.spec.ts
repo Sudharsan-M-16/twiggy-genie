@@ -13,7 +13,7 @@ if (process.env.OFFICIAL === "1") {
     await expect(page.getByText("Your matches")).toBeVisible({
       timeout: 15000,
     });
-    await page.locator("summary").first().click();
+    await page.locator("details.activity summary").click();
     await expect(page.getByText(/search_restaurants/).first()).toBeVisible();
     const card = page.locator("article").first();
     const total = await card.locator("strong").innerText();

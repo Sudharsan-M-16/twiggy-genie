@@ -498,3 +498,11 @@ Continue with git status -sb, git log -5 --oneline, git diff 6a0a085c748b HEAD -
 ### Development only · spending and review decisions
 
 The missing decline endpoint initially returned 405. The signed-in owner can now decline a specific review, withdraw before placement and lower caps. The new browser flow first failed on a missing withdrawal button. Eight assistant checks subsequently passed on desktop and mobile. The OAuth SDK round trip passed with independent owner checks after placement and refusals. See docs/assisted-checkout.md. Production uses its existing backend.
+
+## December 27 browser candidate
+
+[Candidate scope and verification](artifacts/voice-review/README.md). Only promote after the full release checks. Preserve the current release and previous evidence.
+
+### Integrated development verification · December 27 at 16:22 UTC
+
+Live dcf657784711 passed 35/40 and 5/5 separate recovery checks. Previous live fabf1850ced1 is retained. Development merged the voice changes with the existing server guard for dictated turns. It keeps the explicit input mode and locale on edited dictation, checks the refusal at the server, and retains the spending and approval endpoints from 86f42f9. Build and lint passed after resolving the duplicated tracking prop. All 102 desktop and mobile synthetic browser checks passed. Local make verify passed 652 tests with 99.14% branch coverage. Do not promote this development branch. Its previous reserved language gate, separate migrations and hosted OAuth checks are outstanding.

@@ -146,7 +146,7 @@ test("open restaurant menu and see the real tool trace", async ({ page }) => {
     .getByRole("button", { name: selected, exact: true })
     .first()
     .click();
-  await page.locator("summary").click();
+  await page.locator("details.activity summary").click();
   await expect(page.getByText(/get_menu/)).toBeVisible();
   const labels = await menus.evaluateAll((nodes) =>
     nodes.map((n) => n.getAttribute("aria-label")),
