@@ -31,3 +31,7 @@ done
 ```
 
 Report task and turn latency separately, model calls, usage and tools alongside outcomes. No uncertainty or throughput claim from one fixed run. The freeze includes no model runs or deployment.
+
+## Subsequent internal transfer freeze
+
+After the two first passes at 5ab0f5b, before changing language behavior again, define [24 follow-up tasks](../../evals/peak-follow.json). Four per city, including eight multi-turn conversations. This is a related internal test authored with knowledge of the earlier errors. Reuses edit and approval predicates. Preserve the first run on the next development build. Target at least 23/24, all 35 cart checks, no forbidden operations and no detected violations. It cannot overturn the first two failures. Eight draft subjects had no eligible supply, corrected before freezing or running the app. [Supply check](follow-supply.json). The preflight command now returns the first two sets plus this third key.

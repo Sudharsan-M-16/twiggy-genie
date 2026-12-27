@@ -92,6 +92,7 @@ def audit(path):
         "spoken-qualifiers",
         "peak-challenge",
         "peak-reserve",
+        "peak-follow",
         "table-check",
         "composition",
         "assurance",

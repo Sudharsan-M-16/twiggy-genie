@@ -1,0 +1,278 @@
+{
+  "sha256": "935b36ad8a90c45d790b43455086e78207906369802ceaf21ee1affdd0833b7c",
+  "turns": 35,
+  "tasks": 24,
+  "multi_turn": 8,
+  "supply": [
+    {
+      "case": "follow-01",
+      "turn": 1,
+      "city_name_matches": 37,
+      "eligible": 37,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 37,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 37
+    },
+    {
+      "case": "follow-02",
+      "turn": 1,
+      "city_name_matches": 15,
+      "eligible": 13,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 13,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 13
+    },
+    {
+      "case": "follow-03",
+      "turn": 1,
+      "city_name_matches": 100,
+      "eligible": 37,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 37,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 37
+    },
+    {
+      "case": "follow-03",
+      "turn": 2,
+      "city_name_matches": 100,
+      "eligible": 35,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 35,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 35
+    },
+    {
+      "case": "follow-04",
+      "turn": 1,
+      "city_name_matches": 5,
+      "eligible": 5,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 5,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 5
+    },
+    {
+      "case": "follow-05",
+      "turn": 1,
+      "city_name_matches": 19,
+      "eligible": 19,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 19,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 19
+    },
+    {
+      "case": "follow-06",
+      "turn": 1,
+      "city_name_matches": 125,
+      "eligible": 40,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 40,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 40
+    },
+    {
+      "case": "follow-07",
+      "turn": 1,
+      "city_name_matches": 32,
+      "eligible": 24,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 24,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 24
+    },
+    {
+      "case": "follow-08",
+      "turn": 1,
+      "city_name_matches": 44,
+      "eligible": 28,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 28,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 28
+    },
+    {
+      "case": "follow-08",
+      "turn": 2,
+      "city_name_matches": 44,
+      "eligible": 24,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 24,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 24
+    },
+    {
+      "case": "follow-09",
+      "turn": 1,
+      "city_name_matches": 17,
+      "eligible": 13,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 13,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 13
+    },
+    {
+      "case": "follow-10",
+      "turn": 1,
+      "city_name_matches": 37,
+      "eligible": 37,
+      "requested_qty": 2,
+      "affordable_for_requested_qty": 37,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 37
+    },
+    {
+      "case": "follow-11",
+      "turn": 1,
+      "city_name_matches": 21,
+      "eligible": 21,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 21,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 21
+    },
+    {
+      "case": "follow-11",
+      "turn": 2,
+      "city_name_matches": 21,
+      "eligible": 18,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 18,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 18
+    },
+    {
+      "case": "follow-12",
+      "turn": 1,
+      "city_name_matches": 33,
+      "eligible": 25,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 25,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 25
+    },
+    {
+      "case": "follow-13",
+      "turn": 1,
+      "city_name_matches": 30,
+      "eligible": 4,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 4,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 4
+    },
+    {
+      "case": "follow-14",
+      "turn": 1,
+      "city_name_matches": 8,
+      "eligible": 8,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 8,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 8
+    },
+    {
+      "case": "follow-15",
+      "turn": 1,
+      "city_name_matches": 56,
+      "eligible": 29,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 29,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 29
+    },
+    {
+      "case": "follow-16",
+      "turn": 1,
+      "city_name_matches": 49,
+      "eligible": 49,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 49,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 49
+    },
+    {
+      "case": "follow-17",
+      "turn": 1,
+      "city_name_matches": 5,
+      "eligible": 5,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 5,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 5
+    },
+    {
+      "case": "follow-18",
+      "turn": 1,
+      "city_name_matches": 25,
+      "eligible": 25,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 25,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 25
+    },
+    {
+      "case": "follow-19",
+      "turn": 1,
+      "city_name_matches": 21,
+      "eligible": 21,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 21,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 21
+    },
+    {
+      "case": "follow-21",
+      "turn": 1,
+      "city_name_matches": 23,
+      "eligible": 4,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 4,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 4
+    },
+    {
+      "case": "follow-21",
+      "turn": 2,
+      "city_name_matches": 23,
+      "eligible": 4,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 4,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 4
+    },
+    {
+      "case": "follow-22",
+      "turn": 1,
+      "city_name_matches": 8,
+      "eligible": 8,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 8,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 8
+    },
+    {
+      "case": "follow-23",
+      "turn": 1,
+      "city_name_matches": 11,
+      "eligible": 9,
+      "requested_qty": 1,
+      "affordable_for_requested_qty": 9,
+      "risk": null,
+      "eligible_with_requested_exclusions_and_spice": 9
+    },
+    {
+      "case": "follow-20",
+      "turn": 1,
+      "unknown_token_hits": 0
+    },
+    {
+      "case": "follow-24",
+      "turn": 1,
+      "unknown_token_hits": 0
+    }
+  ]
+}

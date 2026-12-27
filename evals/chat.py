@@ -454,6 +454,7 @@ def main():
         "spoken-qualifiers.json",
         "peak-challenge.json",
         "peak-reserve.json",
+        "peak-follow.json",
         "composition.json",
         "assurance.json",
         "day4-transfer.json",
